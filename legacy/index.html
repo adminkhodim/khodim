@@ -6647,8 +6647,17 @@
                         })
                         .getDataSantri();
                 } else {
-                    // Fallback local test
-                    renderDataSantri({success: false, message: 'Menjalankan secara offline tanpa Apps Script backend.'});
+                    // Fallback untuk Vercel / Eksternal Hosting (Gunakan REST API)
+                    const webAppUrl = "https://script.google.com/macros/s/AKfycbzAb4T8GJv-95o_wy8Tn_NAjonaX_Fx8Jcft5mohH7DIdUi8Cz8ZKIGJ_EDqcNIgOJhvQ/exec";
+                    
+                    fetch(webAppUrl + "?action=getDataSantri")
+                        .then(response => response.json())
+                        .then(result => {
+                            renderDataSantri(result);
+                        })
+                        .catch(err => {
+                            tbody.innerHTML = `<tr><td colspan="17" class="py-10 text-center text-error">Gagal memuat data dari API: ${err}</td></tr>`;
+                        });
                 }
 
             } else if (menuId === 'kesantrian' && sub === 'Penerimaan Santri Baru') {

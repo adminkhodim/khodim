@@ -5,6 +5,20 @@
 
 // 1. Fungsi doGet() dieksekusi saat URL Web App diakses
 function doGet(e) {
+  // Jika ada parameter action, bertindak sebagai REST API (untuk Vercel/Next.js)
+  if (e && e.parameter && e.parameter.action) {
+    let result = { success: false, message: "Aksi tidak ditemukan" };
+    
+    if (e.parameter.action === 'getDataSantri') {
+      result = getDataSantri();
+    }
+    
+    // Kembalikan JSON (Mendukung CORS secara otomatis dari Apps Script)
+    return ContentService.createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Default: Kembalikan tampilan HTML
   var template = HtmlService.createTemplateFromFile('Index');
   
   return template.evaluate()
