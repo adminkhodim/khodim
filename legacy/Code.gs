@@ -1,4 +1,4 @@
-﻿/**
+/**
  * KHODIM.id - Google Apps Script Backend
  * File: Code.gs
  */
@@ -278,7 +278,7 @@ function setupDataSantriSheet() {
     const headers = [
       'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
       'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
-      'Tanggal Lahir', 'Alamat', 'Nama Wali', 'Nomor WA Wali', 'Status'
+      'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
     ];
     
     // Set text Header di baris ke-1

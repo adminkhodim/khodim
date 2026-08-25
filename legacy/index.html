@@ -789,7 +789,19 @@
                                                 Tanggal Lahir</th>
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
-                                                Alamat</th>
+                                                Jalan RT/RW</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                Desa/Kelurahan</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                Kecamatan</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                Kab/Kota</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                Provinsi</th>
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
                                                 Nama Wali</th>
@@ -808,7 +820,7 @@
                                         class="divide-y divide-outline-variant/30 text-sm text-on-surface">
                                         <!-- Data will be loaded dynamically -->
                                         <tr>
-                                            <td colspan="18" class="py-10 text-center text-on-surface-variant">
+                                            <td colspan="22" class="py-10 text-center text-on-surface-variant">
                                                 <div class="flex flex-col items-center justify-center gap-3">
                                                     <span
                                                         class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
@@ -11166,7 +11178,7 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
                 updatePaginationUI(0, 0);
             } else {
                 let html = '';
@@ -11209,7 +11221,11 @@
                         <td class="py-3.5 px-5 text-on-surface-variant">
                             ${santri['Tanggal Lahir'] instanceof Date ? santri['Tanggal Lahir'].toLocaleDateString('id-ID') : (santri['Tanggal Lahir'] || '-')}
                         </td>
-                        <td class="py-3.5 px-5 text-on-surface-variant truncate max-w-[150px]" title="${santri['Alamat'] || ''}">${santri['Alamat'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant truncate max-w-[150px]" title="${santri['Jalan RT/RW'] || ''}">${santri['Jalan RT/RW'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant">${santri['Desa/Kelurahan'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant">${santri['Kecamatan'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant">${santri['Kab/Kota'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant">${santri['Provinsi'] || '-'}</td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri['Nama Wali'] || '-'}</td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri['Nomor WA Wali'] || '-'}</td>
                         <td class="py-3.5 px-5">
@@ -11274,13 +11290,13 @@
         function renderDataSantri(response) {
             const tbody = document.getElementById('data-santri-tbody');
             if (!response.success) {
-                tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-on-surface-variant">Tampilan dummy (Offline / Error: \${response.message})</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tampilan dummy (Offline / Error: \${response.message})</td></tr>`;
                 return;
             }
 
             globalDataSantri = response.data || [];
             if (globalDataSantri.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-on-surface-variant">Data Santri kosong. Silakan isi di Spreadsheet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Data Santri kosong. Silakan isi di Spreadsheet.</td></tr>`;
                 return;
             }
 
