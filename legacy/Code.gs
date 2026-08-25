@@ -1,4 +1,4 @@
-/**
+﻿/**
  * KHODIM.id - Google Apps Script Backend
  * File: Code.gs
  */
@@ -277,7 +277,7 @@ function setupDataSantriSheet() {
     // Header Kolom Data Santri sesuai urutan UI
     const headers = [
       'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
-      'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tempat Lahir', 
+      'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
       'Tanggal Lahir', 'Alamat', 'Nama Wali', 'Nomor WA Wali', 'Status'
     ];
     
