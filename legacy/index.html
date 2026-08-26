@@ -12105,7 +12105,7 @@
                 const activeIndicator = isActive ? '<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>' : '';
                 
                 return `
-                    <div onclick="selectGedung('${g.ID_GEDUNG}', '${g.NAMA_GEDUNG}')"
+                    <div onclick="selectGedung('${g.ID_GEDUNG}')"
                         class="bg-surface-container-lowest rounded-2xl p-3 cursor-pointer relative overflow-hidden transition-all ${activeClass}">
                         ${activeIndicator}
                         <div class="flex justify-between items-start mb-2">
@@ -12133,9 +12133,12 @@
             if(selectAssign) selectAssign.innerHTML = options;
         }
 
-        function selectGedung(idGedung, namaGedung) {
+        function selectGedung(idGedung) {
             selectedGedungId = idGedung;
             renderGedungCards(); // update active state
+            
+            const gedung = globalGedung.find(g => g.ID_GEDUNG === idGedung);
+            const namaGedung = gedung ? gedung.NAMA_GEDUNG : '';
             
             document.getElementById('kamar-table-title').innerHTML = `
                 <span class="material-symbols-outlined text-primary">apartment</span>
