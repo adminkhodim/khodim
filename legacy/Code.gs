@@ -343,3 +343,62 @@ function getDataSantri() {
     return { success: false, message: error.toString() };
   }
 }
+
+/**
+ * TAHAP 5: Menambahkan data Santri baru ke Tab Data_Santri
+ */
+function addDataSantri(santriData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Data_Santri');
+    
+    if (!sheet) {
+      return { success: false, message: 'Tab Data_Santri tidak ditemukan. Silakan Setup Database dulu.' };
+    }
+    
+    // Ambil header untuk mapping
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    
+    // Handle Upload Foto jika ada base64
+    if (santriData.fotoBase64) {
+      try {
+        const folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+        const folder = DriveApp.getFolderById(folderId);
+        
+        // Memisahkan metadata data:image/png;base64,...
+        const data = santriData.fotoBase64;
+        const contentType = data.split(';')[0].split(':')[1];
+        const base64Data = data.split(',')[1];
+        
+        const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, (santriData['NIS'] || 'Foto') + '_Profil');
+        const file = folder.createFile(blob);
+        
+        // Ubah akses menjadi Anyone with link
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        
+        // Simpan link-nya
+        santriData['Foto Profil'] = file.getUrl();
+      } catch (err) {
+        Logger.log('Error upload foto: ' + err.toString());
+      }
+    }
+
+    
+    let newRow = [];
+    for (let i = 0; i < headers.length; i++) {
+      let val = santriData[headers[i]];
+      // Jika kolom Kosong atau undefined
+      if (val === undefined || val === null) {
+        val = '';
+      }
+      newRow.push(val);
+    }
+    
+    sheet.appendRow(newRow);
+    
+    return { success: true, message: 'Data santri berhasil ditambahkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+

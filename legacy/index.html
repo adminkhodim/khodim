@@ -716,19 +716,26 @@
                                     placeholder="Cari nama, NIS, atau asrama..." type="text">
                             </div>
                             <div class="flex gap-3 w-full sm:w-auto">
-                                <select id="filter-kelas-santri" onchange="applySantriFilter()"
-                                    class="bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/60 rounded-xl py-2.5 px-4 text-[13px] font-medium text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all appearance-none min-w-[130px] outline-none shadow-sm cursor-pointer">
-                                    <option value="">Semua Kelas</option>
-                                    <option value="7">Kelas 7</option>
-                                    <option value="10">Kelas 10</option>
-                                    <option value="12">Kelas 12</option>
+                                <select id="filter-kolom-santri" onchange="populateSubFilter()"
+                                    class="bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/60 rounded-xl py-2.5 px-4 text-[13px] font-medium text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all appearance-none min-w-[150px] outline-none shadow-sm cursor-pointer">
+                                    <option value="">Pilih Nama Kolom</option>
+                                    <option value="Kategori">Kategori</option>
+                                    <option value="Asrama/Kamar">Asrama/Kamar</option>
+                                    <option value="Tingkatan Al-Qur'an">Tgkt Al-Qur'an</option>
+                                    <option value="Tingkatan Diniyah">Tgkt Diniyah</option>
+                                    <option value="Tingkatan Formal">Tgkt Formal</option>
+                                    <option value="Tahun Masuk">Tahun Masuk</option>
+                                    <option value="Tempat Lahir">Tempat Lahir</option>
+                                    <option value="Tanggal Lahir">Tanggal Lahir</option>
+                                    <option value="Jalan RT/RW">Jalan RT/RW</option>
+                                    <option value="Desa/Kelurahan">Desa/Kelurahan</option>
+                                    <option value="Kecamatan">Kecamatan</option>
+                                    <option value="Kab/Kota">Kab/Kota</option>
+                                    <option value="Provinsi">Provinsi</option>
                                 </select>
-                                <select id="filter-asrama-santri" onchange="applySantriFilter()"
-                                    class="bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/60 rounded-xl py-2.5 px-4 text-[13px] font-medium text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all appearance-none min-w-[140px] outline-none shadow-sm cursor-pointer">
-                                    <option value="">Semua Asrama</option>
-                                    <option value="abubakar">Asrama Abu Bakar</option>
-                                    <option value="umar">Asrama Umar</option>
-                                    <option value="utsman">Asrama Utsman</option>
+                                <select id="filter-nilai-santri" onchange="applySantriFilter(true)"
+                                    class="bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/60 rounded-xl py-2.5 px-4 text-[13px] font-medium text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all appearance-none min-w-[150px] outline-none shadow-sm cursor-pointer" disabled>
+                                    <option value="">Sub Nilai (Pilih Kolom Dulu)</option>
                                 </select>
                                 <button
                                     class="p-2.5 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-xl transition-all flex items-center justify-center border border-outline-variant/60 hover:border-primary/30 shadow-sm bg-surface-container-lowest">
@@ -858,6 +865,176 @@
                         </div>
                     </div>
 
+                    <!-- Modal Pop-up: Tambah Santri -->
+                    <aside id="tambah-santri-panel"
+                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
+                        >
+                        <div class="w-full max-w-[800px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up">
+                            
+                            <!-- Header -->
+                            <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                                <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">person_add</span> Tambah Data Santri
+                                </h3>
+                                <button type="button" onclick="document.getElementById('tambah-santri-panel').style.display='none'"
+                                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">close</span>
+                                </button>
+                            </div>
+
+                            <!-- Body / Form -->
+                            <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+                                <form id="form-tambah-santri" class="space-y-8" onsubmit="submitTambahSantri(event)">
+                                    
+                                    <!-- Bagian 0: Foto Profil -->
+                                    <div class="flex flex-col items-center mb-6">
+                                        <div class="relative w-28 h-28 rounded-full border-2 border-dashed border-outline-variant/60 bg-surface-container-low flex items-center justify-center overflow-hidden mb-3 group hover:border-primary transition-colors">
+                                            <img id="preview-foto-tambah" src="" class="hidden w-full h-full object-cover">
+                                            <div id="placeholder-foto-tambah" class="text-on-surface-variant flex flex-col items-center group-hover:text-primary transition-colors">
+                                                <span class="material-symbols-outlined text-[32px]">add_a_photo</span>
+                                            </div>
+                                            <input type="file" id="input-foto-tambah" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="previewTambahFoto(event)">
+                                        </div>
+                                        <p class="text-[11px] text-on-surface-variant font-medium">Klik untuk upload foto</p>
+                                        <input type="hidden" id="hidden-foto-base64" name="fotoBase64" value="">
+                                    </div>
+                                    
+                                    <!-- Bagian 1: Data Pribadi -->
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                            <span class="material-symbols-outlined text-[18px]">badge</span> Data Pribadi
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">NIS <span class="text-error">*</span></label>
+                                                <input type="text" name="NIS" required class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Lengkap <span class="text-error">*</span></label>
+                                                <input type="text" name="Nama Lengkap" required class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis(L/P)</label>
+                                                <select name="Jenis(L/P)" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="L">Laki-laki (L)</option>
+                                                    <option value="P">Perempuan (P)</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tempat Lahir</label>
+                                                <input type="text" name="Tempat Lahir" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tanggal Lahir</label>
+                                                <input type="date" name="Tanggal Lahir" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 2: Akademik & Asrama -->
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                            <span class="material-symbols-outlined text-[18px]">school</span> Akademik & Asrama
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kategori</label>
+                                                <input type="text" name="Kategori" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tahun Masuk</label>
+                                                <input type="text" name="Tahun Masuk" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Asrama/Kamar</label>
+                                                <input type="text" name="Asrama/Kamar" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan Formal</label>
+                                                <input type="text" name="Tingkatan Formal" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan Diniyah</label>
+                                                <input type="text" name="Tingkatan Diniyah" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan Al-Qur'an</label>
+                                                <input type="text" name="Tingkatan Al-Qur'an" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 3: Alamat -->
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                            <span class="material-symbols-outlined text-[18px]">location_on</span> Alamat Lengkap
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="md:col-span-2">
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jalan RT/RW</label>
+                                                <input type="text" name="Jalan RT/RW" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Desa/Kelurahan</label>
+                                                <input type="text" name="Desa/Kelurahan" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kecamatan</label>
+                                                <input type="text" name="Kecamatan" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kab/Kota</label>
+                                                <input type="text" name="Kab/Kota" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Provinsi</label>
+                                                <input type="text" name="Provinsi" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 4: Wali & Lainnya -->
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                            <span class="material-symbols-outlined text-[18px]">family_restroom</span> Data Wali & Status
+                                        </h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Wali</label>
+                                                <input type="text" name="Nama Wali" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nomor WA Wali</label>
+                                                <input type="text" name="Nomor WA Wali" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Status</label>
+                                                <select name="Status" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="Aktif">Aktif</option>
+                                                    <option value="Non-Aktif">Non-Aktif</option>
+                                                    <option value="Alumni">Alumni</option>
+                                                    <option value="Keluar">Keluar</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Foto Profil ditangani terpisah -->
+                                    <button type="submit" id="hidden-submit-tambah" class="hidden"></button>
+                                </form>
+                            </div>
+
+                            <!-- Footer / Actions -->
+                            <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                                <button type="button" onclick="document.getElementById('tambah-santri-panel').style.display='none'" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                                    Batal
+                                </button>
+                                <button type="button" onclick="document.getElementById('hidden-submit-tambah').click()" id="btn-save-santri" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Data
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
                     <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
                     <aside id="santri-detail-panel"
                         class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
@@ -874,17 +1051,17 @@
 
                             <!-- Profile Header -->
                             <div class="flex flex-col items-center text-center mb-8">
-                                <div
+                                <div id="detail-inisial-container"
                                     class="w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center text-[36px] font-bold mb-4 shadow-sm relative border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/30">
-                                    MF
+                                    <span id="detail-inisial">MF</span>
                                     <div class="absolute bottom-1 right-1 w-5 h-5 bg-primary/20 border-2 border-surface-container-lowest rounded-full flex items-center justify-center backdrop-blur-sm"
                                         title="Status: Aktif">
                                         <span class="w-2 h-2 bg-primary rounded-full"></span>
                                     </div>
                                 </div>
-                                <h3 class="text-[22px] font-bold text-on-surface mb-1 tracking-tight">Muhammad Fatih
+                                <h3 id="detail-nama" class="text-[22px] font-bold text-on-surface mb-1 tracking-tight">Muhammad Fatih
                                 </h3>
-                                <p
+                                <p id="detail-nis"
                                     class="text-[13px] font-medium text-on-surface-variant bg-surface-container-low px-4 py-1.5 rounded-full inline-block border border-outline-variant/40 shadow-sm mt-1">
                                     NIS: 202301045</p>
 
@@ -918,14 +1095,32 @@
                                         <div>
                                             <p
                                                 class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Kelas Saat Ini</p>
-                                            <p class="text-[14px] font-semibold text-on-surface">10 IPA 1</p>
+                                                Kategori</p>
+                                            <p id="detail-kategori" class="text-[14px] font-semibold text-on-surface">-</p>
                                         </div>
                                         <div>
                                             <p
                                                 class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
                                                 Tahun Masuk</p>
-                                            <p class="text-[14px] font-semibold text-on-surface">2023/2024</p>
+                                            <p id="detail-tahun-masuk" class="text-[14px] font-semibold text-on-surface">-</p>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
+                                                Tingkatan Formal</p>
+                                            <p id="detail-kelas" class="text-[14px] font-semibold text-on-surface">-</p>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
+                                                Tingkatan Diniyah</p>
+                                            <p id="detail-diniyah" class="text-[14px] font-semibold text-on-surface">-</p>
+                                        </div>
+                                        <div class="col-span-2">
+                                            <p
+                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
+                                                Tingkatan Al-Qur'an</p>
+                                            <p id="detail-quran" class="text-[14px] font-semibold text-on-surface">-</p>
                                         </div>
                                         <div class="col-span-2">
                                             <p
@@ -937,7 +1132,7 @@
                                                     class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex items-center justify-center text-on-surface-variant">
                                                     <span class="material-symbols-outlined text-[18px]">bed</span>
                                                 </div>
-                                                <p class="text-[13px] font-semibold text-on-surface">Abu Bakar <span
+                                                <p id="detail-asrama" class="text-[13px] font-semibold text-on-surface">Abu Bakar <span
                                                         class="text-on-surface-variant font-normal mx-1">•</span> Kamar
                                                     102</p>
                                             </div>
@@ -961,14 +1156,14 @@
                                             <p
                                                 class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
                                                 Tempat, Tanggal Lahir</p>
-                                            <p class="text-[14px] font-medium text-on-surface">Jakarta, 15 Agustus 2008
+                                            <p id="detail-ttl" class="text-[14px] font-medium text-on-surface">Jakarta, 15 Agustus 2008
                                             </p>
                                         </div>
                                         <div>
                                             <p
                                                 class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
                                                 Alamat Asal</p>
-                                            <p class="text-[14px] font-medium text-on-surface leading-snug">Jl. Sudirman
+                                            <p id="detail-alamat" class="text-[14px] font-medium text-on-surface leading-snug">Jl. Sudirman
                                                 No. 45, Kebayoran Baru, Jakarta Selatan, DKI Jakarta</p>
                                         </div>
                                     </div>
@@ -988,8 +1183,8 @@
                                     <div
                                         class="flex justify-between items-center bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
                                         <div>
-                                            <p class="text-[14px] font-bold text-on-surface">Bpk. Ahmad Subarjo</p>
-                                            <p class="text-[12px] text-on-surface-variant mt-1 font-medium">Ayah Kandung
+                                            <p id="detail-wali-nama" class="text-[14px] font-bold text-on-surface">Bpk. Ahmad Subarjo</p>
+                                            <p id="detail-wali-kontak" class="text-[12px] text-on-surface-variant mt-1 font-medium">Ayah Kandung
                                                 &bull; 0812-3456-7890</p>
                                         </div>
                                         <button
@@ -10388,7 +10583,7 @@
 
                 // Tambahkan tombol Aksi "Tambah Santri"
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Fitur Tambah Santri belum aktif pada prototipe', false)" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                    <button onclick="document.getElementById('tambah-santri-panel').style.display='flex'" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Santri
                     </button>
                 `;
@@ -11156,13 +11351,52 @@
         let currentPageSantri = 1;
         const SANTRI_PER_PAGE = 5;
 
+        function populateSubFilter() {
+            const kolomSelect = document.getElementById('filter-kolom-santri');
+            const nilaiSelect = document.getElementById('filter-nilai-santri');
+            const selectedKolom = kolomSelect.value;
+
+            if (!selectedKolom) {
+                nilaiSelect.innerHTML = '<option value="">Sub Nilai (Pilih Kolom Dulu)</option>';
+                nilaiSelect.disabled = true;
+                applySantriFilter(true);
+                return;
+            }
+
+            // Dapatkan nilai unik dari kolom yang dipilih
+            const uniqueValues = new Set();
+            globalDataSantri.forEach(santri => {
+                let val = santri[selectedKolom];
+                if (val !== undefined && val !== null && val.toString().trim() !== '') {
+                    // Format khusus untuk tanggal lahir
+                    if (selectedKolom === 'Tanggal Lahir' && val instanceof Date) {
+                        val = val.toLocaleDateString('id-ID');
+                    }
+                    uniqueValues.add(val.toString().trim());
+                }
+            });
+
+            // Urutkan nilai secara alfabetis
+            const sortedValues = Array.from(uniqueValues).sort();
+
+            // Populate dropdown nilai
+            let optionsHtml = '<option value="">Semua ' + selectedKolom + '</option>';
+            sortedValues.forEach(val => {
+                optionsHtml += `<option value="${val}">${val}</option>`;
+            });
+
+            nilaiSelect.innerHTML = optionsHtml;
+            nilaiSelect.disabled = false;
+            applySantriFilter(true);
+        }
+
         function applySantriFilter(resetPage = false) {
             if (resetPage) currentPageSantri = 1;
             
             const tbody = document.getElementById('data-santri-tbody');
             const searchVal = (document.getElementById('filter-search-santri')?.value || '').toLowerCase();
-            const kelasVal = (document.getElementById('filter-kelas-santri')?.value || '').toLowerCase();
-            const asramaVal = (document.getElementById('filter-asrama-santri')?.value || '').toLowerCase();
+            const selectedKolom = document.getElementById('filter-kolom-santri')?.value || '';
+            const selectedNilai = document.getElementById('filter-nilai-santri')?.value || '';
 
             let filtered = globalDataSantri.filter(santri => {
                 const matchSearch = !searchVal ||
@@ -11170,11 +11404,18 @@
                     (santri['NIS'] && String(santri['NIS']).toLowerCase().includes(searchVal)) ||
                     (santri['Asrama/Kamar'] && santri['Asrama/Kamar'].toLowerCase().includes(searchVal));
 
-                const matchKelas = !kelasVal || (santri['Tingkatan Formal'] && String(santri['Tingkatan Formal']).toLowerCase().includes(kelasVal));
+                let matchKolom = true;
+                if (selectedKolom && selectedNilai) {
+                    let cellVal = santri[selectedKolom];
+                    if (selectedKolom === 'Tanggal Lahir' && cellVal instanceof Date) {
+                        cellVal = cellVal.toLocaleDateString('id-ID');
+                    }
+                    cellVal = cellVal ? String(cellVal).toLowerCase().trim() : '';
+                    matchKolom = cellVal === selectedNilai.toLowerCase().trim();
+                }
 
-                const matchAsrama = !asramaVal || (santri['Asrama/Kamar'] && santri['Asrama/Kamar'].toLowerCase().replace(/\s/g, '').includes(asramaVal.replace(/\s/g, '')));
+                return matchSearch && matchKolom;
 
-                return matchSearch && matchKelas && matchAsrama;
             });
 
             if (filtered.length === 0) {
@@ -11205,7 +11446,7 @@
                     else if (status.toLowerCase().includes('keluar') || status.toLowerCase().includes('izin')) statusClass = 'bg-error/10 text-error border-error/20';
 
                     html += `
-                    <tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="document.getElementById('santri-detail-panel').style.display='flex'">
+                    <tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="showSantriDetail('${santri['NIS']}')">
                         <td class="py-3.5 px-5 sticky left-0 bg-surface-container-lowest group-hover:bg-surface-container-low z-10"><input class="rounded border-outline-variant/60 text-primary focus:ring-primary cursor-pointer w-4 h-4" type="checkbox"></td>
                         <td class="py-3.5 px-5 sticky left-[68px] bg-surface-container-lowest group-hover:bg-surface-container-low z-10 text-on-surface-variant text-[13px] font-medium">${santri['NIS'] || '-'}</td>
                         <td class="py-3.5 px-5 font-semibold text-on-surface group-hover:text-primary transition-colors">${santri['Nama Lengkap'] || '-'}</td>
@@ -11300,7 +11541,56 @@
                 return;
             }
 
+            // Populate the subfilter if a column was already selected (e.g. on reload)
+            populateSubFilter();
+            
             applySantriFilter();
+        }
+
+        function showSantriDetail(nis) {
+            const santri = globalDataSantri.find(s => s['NIS'] == nis);
+            if(!santri) return;
+            
+            document.getElementById('detail-nama').textContent = santri['Nama Lengkap'] || '-';
+            document.getElementById('detail-nis').textContent = 'NIS: ' + (santri['NIS'] || '-');
+            
+            // Inisial
+            let inisial = '';
+            if (santri['Nama Lengkap']) {
+                const words = santri['Nama Lengkap'].trim().split(' ');
+                inisial = words[0][0];
+                if (words.length > 1) inisial += words[1][0];
+            } else {
+                inisial = '-';
+            }
+            // Tampilkan foto profil atau inisial
+            const inisialContainer = document.getElementById('detail-inisial-container');
+            const fotoUrl = santri['Foto Profil'];
+            if (fotoUrl && fotoUrl.toString().startsWith('http')) {
+                inisialContainer.innerHTML = '<img src="' + fotoUrl + '" class="w-full h-full object-cover rounded-full">';
+            } else {
+                inisialContainer.innerHTML = '<span id="detail-inisial">' + inisial.toUpperCase() + '</span>';
+            }
+
+            
+            document.getElementById('detail-kelas').textContent = santri['Tingkatan Formal'] || '-';
+            document.getElementById('detail-diniyah').textContent = santri['Tingkatan Diniyah'] || '-';
+            document.getElementById('detail-quran').textContent = santri["Tingkatan Al-Qur'an"] || '-';
+            document.getElementById('detail-kategori').textContent = santri['Kategori'] || '-';
+            document.getElementById('detail-tahun-masuk').textContent = santri['Tahun Masuk'] || '-';
+            document.getElementById('detail-asrama').innerHTML = (santri['Asrama/Kamar'] || '-');
+            
+            let tglLahir = santri['Tanggal Lahir'];
+            if(tglLahir instanceof Date) tglLahir = tglLahir.toLocaleDateString('id-ID');
+            document.getElementById('detail-ttl').textContent = (santri['Tempat Lahir'] || '-') + ', ' + (tglLahir || '-');
+            
+            const alamatParts = [santri['Jalan RT/RW'], santri['Desa/Kelurahan'], santri['Kecamatan'], santri['Kab/Kota'], santri['Provinsi']].filter(Boolean);
+            document.getElementById('detail-alamat').textContent = alamatParts.join(', ') || '-';
+            
+            document.getElementById('detail-wali-nama').textContent = santri['Nama Wali'] || '-';
+            document.getElementById('detail-wali-kontak').textContent = santri['Nomor WA Wali'] || '-';
+
+            document.getElementById('santri-detail-panel').style.display = 'flex';
         }
 
         // =========================================================
@@ -11681,8 +11971,81 @@
                 }, 500); // Waktu sesuai durasi animasi (duration-500)
             }
         }
+
+        // =========================================================
+        // TAMBAH SANTRI LOGIC
+        // =========================================================
+        function previewTambahFoto(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('preview-foto-tambah');
+            const placeholder = document.getElementById('placeholder-foto-tambah');
+            const hiddenBase64 = document.getElementById('hidden-foto-base64');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    hiddenBase64.value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                hiddenBase64.value = '';
+            }
+        }
+
+        function submitTambahSantri(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Tampilkan state loading
+            const btn = document.getElementById('btn-save-santri');
+            const originalBtnHtml = btn.innerHTML;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...`;
+            btn.disabled = true;
+
+            // Kumpulkan data
+            const formData = new FormData(form);
+            const santriData = {};
+            for (let [key, value] of formData.entries()) {
+                santriData[key] = value;
+            }
+
+            // Panggil Apps Script
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    btn.innerHTML = originalBtnHtml;
+                    btn.disabled = false;
+                    
+                    if (response.success) {
+                        showToast(response.message, true);
+                        document.getElementById('tambah-santri-panel').style.display = 'none';
+                        form.reset();
+                        document.getElementById('preview-foto-tambah').src = '';
+                        document.getElementById('preview-foto-tambah').classList.add('hidden');
+                        document.getElementById('placeholder-foto-tambah').classList.remove('hidden');
+                        document.getElementById('hidden-foto-base64').value = '';
+                        
+                        // Tambahkan ke array lokal agar langsung terlihat
+                        globalDataSantri.push(santriData);
+                        applySantriFilter(); // Render ulang tabel
+                    } else {
+                        showToast('Gagal: ' + response.message, false);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    btn.innerHTML = originalBtnHtml;
+                    btn.disabled = false;
+                    showToast('Terjadi kesalahan jaringan/server.', false);
+                })
+                .addDataSantri(santriData);
+        }
+
     </script>
 </body>
 
 </html>
-
