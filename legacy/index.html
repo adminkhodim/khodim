@@ -1485,200 +1485,31 @@
                     </div>
                 </div>
 
-                <!-- B.3. KAMAR & ASRAMA CONTENT -->
+                                <!-- B.3. KAMAR & ASRAMA CONTENT -->
                 <div id="kamar-asrama-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5">
-                    <!-- Top Metrics Grid -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                        <!-- Metric 1 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total
-                                    Kamar</span>
-                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-primary text-[18px]">meeting_room</span>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="font-display text-2xl font-bold text-on-surface">142</div>
-                                <div class="flex items-center gap-1 mt-1 text-primary">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span>
-                                    <span class="text-xs font-semibold">+5 semester ini</span>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Metric 2 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total
-                                    Kapasitas</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-secondary-container/50 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-secondary text-[18px]">group</span>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="font-display text-2xl font-bold text-on-surface">850</div>
-                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
-                                    <span class="text-xs font-medium">Kapasitas kasur</span>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Metric 3 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow border-l-4 border-l-[#68dba9]">
-                            <div class="flex items-center justify-between mb-2">
-                                <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kasur
-                                    Tersedia</span>
-                                <div class="w-8 h-8 rounded-full bg-[#b0f0d6]/50 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-primary text-[18px]">bed</span>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="font-display text-2xl font-bold text-on-surface">45</div>
-                                <div class="flex items-center gap-1 mt-1 text-primary">
-                                    <span class="text-xs font-medium">Siap dihuni</span>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Metric 4 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none">
-                            </div>
-                            <div class="flex items-center justify-between mb-2 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Tingkat
-                                    Hunian</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center">
-                                    <span
-                                        class="material-symbols-outlined text-on-surface-variant text-[18px]">pie_chart</span>
-                                </div>
-                            </div>
-                            <div class="relative z-10">
-                                <div class="flex items-baseline gap-1">
-                                    <div class="font-display text-2xl font-bold text-on-surface">94.7</div>
-                                    <span class="text-lg font-semibold text-on-surface-variant">%</span>
-                                </div>
-                                <!-- Mini Progress Bar -->
-                                <div class="w-full h-1.5 bg-surface-container-high rounded-full mt-2.5 overflow-hidden">
-                                    <div class="h-full bg-primary rounded-full" style="width: 94.7%"></div>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- Top Metrics Grid (Dynamic) -->
+                    <div id="kamar-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Rendered by JS -->
                     </div>
 
                     <!-- Split Layout Content -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
 
-                        <!-- Left Column: Dormitory Overview -->
+                        <!-- Left Column: Gedung Overview -->
                         <div class="lg:col-span-1 space-y-3">
                             <div class="flex items-center justify-between mb-1">
                                 <h3 class="font-display text-lg font-semibold text-on-surface">Gedung Asrama</h3>
-                                <button
-                                    class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded-md hover:bg-surface-container-low">
-                                    <span class="material-symbols-outlined text-[20px]">filter_list</span>
+                                <button onclick="openTambahGedungModal()"
+                                    class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded-md hover:bg-surface-container-low"
+                                    title="Tambah Gedung">
+                                    <span class="material-symbols-outlined text-[20px]">add_circle</span>
                                 </button>
                             </div>
-
-                            <!-- Building Card 1 (Active) -->
-                            <div
-                                class="bg-surface border-2 border-primary shadow-sm rounded-2xl p-3 cursor-pointer relative overflow-hidden">
-                                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
-                                <div class="flex justify-between items-start mb-2">
-                                    <div>
-                                        <h4 class="text-base font-semibold text-on-surface leading-tight">Gedung
-                                            Al-Azhar</h4>
-                                        <p class="text-xs text-on-surface-variant mt-1">Asrama Putra &bull; 4 Lantai</p>
-                                    </div>
-                                    <span
-                                        class="px-2.5 py-1 bg-surface-container text-on-surface-variant text-[10px] font-bold uppercase tracking-wider rounded-md border border-outline-variant/50">Penuh</span>
-                                </div>
-                                <div class="space-y-2 mt-3">
-                                    <div class="flex justify-between text-[11px] font-medium text-on-surface-variant">
-                                        <span>Kapasitas: 400 Santri</span>
-                                        <span class="text-on-surface font-bold text-xs">398 / 400</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-                                        <div class="h-full bg-primary rounded-full" style="width: 99.5%"></div>
-                                    </div>
-                                    <div class="flex gap-4 mt-2 pt-2 border-t border-outline-variant/50">
-                                        <div class="flex items-center gap-1.5">
-                                            <span
-                                                class="material-symbols-outlined text-[16px] text-outline">meeting_room</span>
-                                            <span class="text-xs font-semibold text-on-surface">64 Kamar</span>
-                                        </div>
-                                        <div class="flex items-center gap-1.5">
-                                            <span
-                                                class="material-symbols-outlined text-[16px] text-error">person_off</span>
-                                            <span class="text-xs font-semibold text-error">2 Kosong</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Building Card 2 -->
-                            <div
-                                class="bg-surface-container-lowest border border-outline-variant shadow-sm rounded-2xl p-3 cursor-pointer hover:border-primary/50 transition-colors">
-                                <div class="flex justify-between items-start mb-2">
-                                    <div>
-                                        <h4 class="text-base font-semibold text-on-surface leading-tight">Gedung
-                                            Al-Mansur</h4>
-                                        <p class="text-xs text-on-surface-variant mt-1">Asrama Putra &bull; 3 Lantai</p>
-                                    </div>
-                                    <span
-                                        class="px-2.5 py-1 bg-[#f5fff7] text-[#006948] text-[10px] font-bold uppercase tracking-wider rounded-md border border-[#85f8c4]">Tersedia</span>
-                                </div>
-                                <div class="space-y-2 mt-3">
-                                    <div class="flex justify-between text-[11px] font-medium text-on-surface-variant">
-                                        <span>Kapasitas: 250 Santri</span>
-                                        <span class="text-on-surface font-bold text-xs">210 / 250</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-                                        <div class="h-full bg-[#68dba9] rounded-full" style="width: 84%"></div>
-                                    </div>
-                                    <div class="flex gap-4 mt-2 pt-2 border-t border-outline-variant/50">
-                                        <div class="flex items-center gap-1.5">
-                                            <span
-                                                class="material-symbols-outlined text-[16px] text-outline">meeting_room</span>
-                                            <span class="text-xs font-semibold text-on-surface">42 Kamar</span>
-                                        </div>
-                                        <div class="flex items-center gap-1.5">
-                                            <span
-                                                class="material-symbols-outlined text-[16px] text-primary">person_add</span>
-                                            <span class="text-xs font-semibold text-primary">40 Kosong</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Building Card 3 -->
-                            <div
-                                class="bg-surface-container-lowest border border-outline-variant shadow-sm rounded-2xl p-3 cursor-pointer hover:border-primary/50 transition-colors">
-                                <div class="flex justify-between items-start mb-2">
-                                    <div>
-                                        <h4 class="text-base font-semibold text-on-surface leading-tight">Gedung
-                                            Khadijah</h4>
-                                        <p class="text-xs text-on-surface-variant mt-1">Asrama Putri &bull; 4 Lantai</p>
-                                    </div>
-                                    <span
-                                        class="px-2.5 py-1 bg-[#fffbf0] text-[#7a5a00] text-[10px] font-bold uppercase tracking-wider rounded-md border border-[#ffdf99]">Hampir
-                                        Penuh</span>
-                                </div>
-                                <div class="space-y-2 mt-3">
-                                    <div class="flex justify-between text-[11px] font-medium text-on-surface-variant">
-                                        <span>Kapasitas: 200 Santri</span>
-                                        <span class="text-on-surface font-bold text-xs">197 / 200</span>
-                                    </div>
-                                    <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-                                        <div class="h-full bg-primary rounded-full" style="width: 98.5%"></div>
-                                    </div>
+                            <div id="gedung-cards-container" class="space-y-3">
+                                <!-- Rendered by JS -->
+                                <div class="flex flex-col items-center justify-center py-10 text-on-surface-variant opacity-60">
+                                    <span class="material-symbols-outlined text-[40px] mb-2">apartment</span>
+                                    <p class="text-sm">Memuat data gedung...</p>
                                 </div>
                             </div>
                         </div>
@@ -1690,27 +1521,27 @@
                             <div
                                 class="p-3 md:p-4 border-b border-outline-variant/50 flex flex-wrap items-center justify-between gap-3 bg-surface-bright">
                                 <div>
-                                    <h3
+                                    <h3 id="kamar-table-title"
                                         class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
                                         <span class="material-symbols-outlined text-primary">apartment</span>
-                                        Detail Kamar: Gedung Al-Azhar
+                                        Pilih Gedung untuk Melihat Kamar
                                     </h3>
-                                    <p class="text-xs text-on-surface-variant mt-1">Menampilkan 64 kamar aktif.</p>
+                                    <p id="kamar-table-subtitle" class="text-xs text-on-surface-variant mt-1">Klik gedung di panel kiri.</p>
                                 </div>
                                 <!-- Mini Filters -->
                                 <div class="flex gap-2">
-                                    <select
+                                    <select id="filter-lantai-kamar"
+                                        onchange="applyKamarFilter()"
                                         class="bg-surface border border-outline-variant rounded-lg px-3 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                        <option>Semua Lantai</option>
-                                        <option>Lantai 1</option>
-                                        <option>Lantai 2</option>
-                                        <option>Lantai 3</option>
+                                        <option value="">Semua Lantai</option>
                                     </select>
-                                    <select
+                                    <select id="filter-status-kamar"
+                                        onchange="applyKamarFilter()"
                                         class="bg-surface border border-outline-variant rounded-lg px-3 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                        <option>Semua Status</option>
-                                        <option>Kosong</option>
-                                        <option>Penuh</option>
+                                        <option value="">Semua Status</option>
+                                        <option value="Aktif">Aktif</option>
+                                        <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+                                        <option value="Non-Aktif">Non-Aktif</option>
                                     </select>
                                 </div>
                             </div>
@@ -1738,207 +1569,202 @@
                                                 Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <!-- Row 1 (Standard, Full) -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-3 py-1.5">
-                                                <div class="font-semibold text-on-surface">A-101</div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-on-surface-variant">Lt. 1</td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex flex-col gap-1.5">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-surface-container rounded text-[11px] font-semibold w-max text-on-surface-variant">Standard</span>
-                                                    <div class="flex items-center gap-2">
-                                                        <div
-                                                            class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                                                            <div class="h-full bg-primary rounded-full"
-                                                                style="width: 100%"></div>
-                                                        </div>
-                                                        <span class="text-xs font-semibold text-on-surface">8/8</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5">
-                                                <!-- Stacked Avatars -->
-                                                <div class="flex -space-x-2.5 overflow-hidden">
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-[#adedd3] text-[#306d58] flex items-center justify-center text-[11px] font-bold">
-                                                        AH</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-[#00855d] text-[#f5fff7] flex items-center justify-center text-[11px] font-bold">
-                                                        MK</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-[#ba5551] text-white flex items-center justify-center text-[11px] font-bold">
-                                                        FA</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-container-high text-on-surface-variant flex items-center justify-center text-[11px] font-bold">
-                                                        +5</div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 2 (VIP, Partial) -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-3 py-1.5">
-                                                <div class="font-semibold text-on-surface">A-102</div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-on-surface-variant">Lt. 1</td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex flex-col gap-1.5">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-[#ffdad6]/60 text-[#ba1a1a] rounded text-[11px] font-semibold w-max">VIP
-                                                        Room</span>
-                                                    <div class="flex items-center gap-2">
-                                                        <div
-                                                            class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                                                            <div class="h-full bg-[#68dba9] rounded-full"
-                                                                style="width: 50%"></div>
-                                                        </div>
-                                                        <span class="text-xs font-semibold text-on-surface">2/4</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex -space-x-2.5 overflow-hidden">
-                                                    <img alt="Student"
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface object-cover"
-                                                        src="https://ui-avatars.com/api/?name=Budi+S&background=d5dcd6&color=3d4a42" />
-                                                    <img alt="Student"
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface object-cover"
-                                                        src="https://ui-avatars.com/api/?name=Zaki+M&background=006948&color=fff" />
-                                                    <div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface border border-dashed border-outline-variant bg-surface flex items-center justify-center text-outline hover:border-primary hover:text-primary cursor-pointer transition-colors"
-                                                        title="Assign Student">
-                                                        <span class="material-symbols-outlined text-[16px]">add</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 3 (Maintenance) -->
-                                        <tr
-                                            class="hover:bg-surface-container-lowest transition-colors group bg-error/5">
-                                            <td class="px-3 py-1.5">
-                                                <div class="font-semibold text-on-surface flex items-center gap-2">A-103
-                                                    <span class="material-symbols-outlined text-error text-[16px]"
-                                                        title="Perlu Perbaikan">build</span></div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-on-surface-variant">Lt. 1</td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex flex-col gap-1.5">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-surface-container rounded text-[11px] font-semibold w-max text-on-surface-variant">Standard</span>
-                                                    <div class="flex items-center gap-2">
-                                                        <div
-                                                            class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                                                        </div>
-                                                        <span
-                                                            class="text-xs font-semibold text-on-surface-variant">0/8</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5">
-                                                <span
-                                                    class="px-3 py-1.5 bg-[#ffdad6] text-[#93000a] text-[11px] font-bold rounded-md border border-[#ba1a1a]/20 inline-block">Dalam
-                                                    Perbaikan</span>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 4 (Standard) -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-3 py-1.5">
-                                                <div class="font-semibold text-on-surface">A-201</div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-on-surface-variant">Lt. 2</td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex flex-col gap-1.5">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-surface-container rounded text-[11px] font-semibold w-max text-on-surface-variant">Standard</span>
-                                                    <div class="flex items-center gap-2">
-                                                        <div
-                                                            class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                                                            <div class="h-full bg-primary rounded-full"
-                                                                style="width: 87.5%"></div>
-                                                        </div>
-                                                        <span class="text-xs font-semibold text-on-surface">7/8</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5">
-                                                <div class="flex -space-x-2.5 overflow-hidden">
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-dim text-on-surface flex items-center justify-center text-[11px] font-bold">
-                                                        AL</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-dim text-on-surface flex items-center justify-center text-[11px] font-bold">
-                                                        RI</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-dim text-on-surface flex items-center justify-center text-[11px] font-bold">
-                                                        DS</div>
-                                                    <div
-                                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-container-high text-on-surface-variant flex items-center justify-center text-[11px] font-bold">
-                                                        +4</div>
-                                                </div>
-                                            </td>
-                                            <td class="px-3 py-1.5 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">more_vert</span></button>
+                                    <tbody id="kamar-table-body" class="divide-y divide-outline-variant/30 text-sm">
+                                        <tr>
+                                            <td colspan="5" class="py-10 text-center text-on-surface-variant opacity-60">
+                                                <span class="material-symbols-outlined text-[32px] mb-2 block">meeting_room</span>
+                                                Pilih gedung untuk melihat daftar kamar
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <!-- Table Footer / Pagination -->
-                            <div
+                            <div id="kamar-pagination"
                                 class="px-5 py-3 border-t border-outline-variant/50 bg-surface-bright rounded-b-xl flex items-center justify-between text-xs text-on-surface-variant">
-                                <span>Showing 1 to 4 of 64 rooms</span>
-                                <div class="flex items-center gap-1">
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50"
-                                        disabled>
-                                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-                                    </button>
-                                    <button
-                                        class="w-7 h-7 rounded bg-primary text-white font-bold flex items-center justify-center">1</button>
-                                    <button
-                                        class="w-7 h-7 rounded hover:bg-surface-container text-on-surface font-semibold flex items-center justify-center transition-colors">2</button>
-                                    <button
-                                        class="w-7 h-7 rounded hover:bg-surface-container text-on-surface font-semibold flex items-center justify-center transition-colors">3</button>
-                                    <span class="w-7 h-7 flex items-center justify-center">...</span>
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-                                    </button>
-                                </div>
+                                <span id="kamar-page-info">-</span>
+                                <div id="kamar-page-buttons" class="flex items-center gap-1"></div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- ====== MODAL: TAMBAH GEDUNG ====== -->
+                <aside id="modal-tambah-gedung"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[480px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">domain_add</span> Tambah Gedung
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-tambah-gedung')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6">
+                            <form id="form-tambah-gedung" onsubmit="submitTambahGedung(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Gedung <span class="text-error">*</span></label>
+                                    <input type="text" name="NAMA_GEDUNG" required placeholder="Contoh: Gedung Al-Azhar"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tipe Asrama</label>
+                                        <select name="TIPE"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            <option value="Putra">Putra</option>
+                                            <option value="Putri">Putri</option>
+                                            <option value="Campuran">Campuran</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jumlah Lantai</label>
+                                        <input type="number" name="JUMLAH_LANTAI" value="1" min="1" max="20"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+                                <button type="submit" class="hidden" id="btn-submit-gedung-hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-tambah-gedung')" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-save-gedung" onclick="document.getElementById('btn-submit-gedung-hidden').click()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan Gedung
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- ====== MODAL: TAMBAH KAMAR ====== -->
+                <aside id="modal-tambah-kamar"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[520px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">add_home</span> Tambah Kamar
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-tambah-kamar')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6">
+                            <form id="form-tambah-kamar" onsubmit="submitTambahKamar(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Gedung <span class="text-error">*</span></label>
+                                    <select name="ID_GEDUNG" id="select-gedung-kamar" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        <option value="">Pilih Gedung...</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama/No Kamar <span class="text-error">*</span></label>
+                                        <input type="text" name="NAMA_KAMAR" required placeholder="Contoh: A-101"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Lantai</label>
+                                        <input type="number" name="LANTAI" value="1" min="1" max="20"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tipe Kamar</label>
+                                        <input type="text" name="TIPE_KAMAR" value="Standard" placeholder="Standard, VIP, dll"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kapasitas</label>
+                                        <input type="number" name="KAPASITAS" value="8" min="1" max="50"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+                                <button type="submit" class="hidden" id="btn-submit-kamar-hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-tambah-kamar')" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-save-kamar" onclick="document.getElementById('btn-submit-kamar-hidden').click()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan Kamar
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- ====== MODAL: ASSIGN SANTRI (Bulk) ====== -->
+                <aside id="modal-assign-santri"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">person_add</span> Assign Santri ke Kamar
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-assign-santri')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+                            <!-- Pilih Gedung & Kamar -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Gedung</label>
+                                    <select id="assign-gedung-select" onchange="loadKamarForAssign()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        <option value="">Pilih Gedung...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kamar Tujuan</label>
+                                    <select id="assign-kamar-select"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        <option value="">Pilih Kamar...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Info Kapasitas -->
+                            <div id="assign-kapasitas-info" class="hidden bg-surface-container rounded-xl p-3 flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary">info</span>
+                                <span class="text-xs text-on-surface-variant" id="assign-kapasitas-text">-</span>
+                            </div>
+                            <!-- Search Santri -->
+                            <div>
+                                <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Cari Santri (belum punya kamar)</label>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                                    <input type="text" id="assign-search-santri" placeholder="Ketik NIS atau nama..." oninput="filterAssignSantriList()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl pl-10 pr-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+                            </div>
+                            <!-- Daftar Santri -->
+                            <div id="assign-santri-list" class="max-h-[250px] overflow-y-auto custom-scrollbar space-y-1 border border-outline-variant/40 rounded-xl p-2 bg-surface">
+                                <p class="text-xs text-on-surface-variant text-center py-4">Memuat data santri...</p>
+                            </div>
+                            <!-- Selected Summary -->
+                            <div id="assign-selected-summary" class="hidden bg-primary/5 border border-primary/20 rounded-xl p-3">
+                                <p class="text-xs font-semibold text-primary mb-1">Santri Terpilih: <span id="assign-selected-count">0</span></p>
+                                <div id="assign-selected-names" class="flex flex-wrap gap-1"></div>
+                            </div>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-assign-santri')" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-assign-santri" onclick="submitAssignSantri()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">group_add</span> Assign Santri
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
 
                 <!-- B.4. JADWAL KEGIATAN CONTENT -->
                 <div id="jadwal-kegiatan-content" style="display: none;" class="flex-col w-full">
@@ -10639,13 +10465,15 @@
                 kamarAsramaContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Tambah Kamar', false)" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">add_home</span> Add Room
+                    <button onclick="openTambahKamarModal()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">add_home</span> Tambah Kamar
                     </button>
-                    <button onclick="showToast('Assign Santri', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">person_add</span> Assign Santri
+                    <button onclick="openAssignModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">person_add</span> Assign Santri (Bulk)
                     </button>
                 `;
+                
+                loadKamarAsramaData();
 
             } else if (menuId === 'kesantrian' && sub === 'Jadwal Kegiatan') {
                 subtitle.innerHTML = 'Kelola jadwal rutin harian, mingguan, bulanan, dan kalender tahunan santri.';
@@ -12111,6 +11939,545 @@
                 .withFailureHandler(finishError)
                 .addDataSantri(santriData);
         }
+
+    
+// =====================================================================
+        // KAMAR & ASRAMA — Frontend Logic
+        // =====================================================================
+
+        let globalGedung = [];
+        let globalKamar = [];
+        let globalSantriTanpaKamar = [];
+        let selectedGedungId = null;
+        let selectedSantriAssign = []; // Array of NIS
+
+        function loadKamarAsramaData() {
+            showToast("Memuat data Kamar & Asrama...", true);
+            
+            // Fetch Stats
+            google.script.run
+                .withSuccessHandler(renderKamarStats)
+                .withFailureHandler(err => console.error(err))
+                .getKamarStats();
+
+            // Fetch Gedung
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        globalGedung = res.data;
+                        renderGedungCards();
+                        populateGedungSelects();
+                    } else {
+                        showToast("Gagal memuat gedung: " + res.message, false);
+                    }
+                })
+                .withFailureHandler(err => showToast("Gagal memuat gedung.", false))
+                .getDataGedung();
+        }
+
+        function renderKamarStats(res) {
+            if (!res.success) return;
+            const stats = res.data;
+            const container = document.getElementById('kamar-stats-grid');
+            if (!container) return;
+
+            container.innerHTML = `
+                <!-- Total Kamar -->
+                <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Kamar</span>
+                        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-[18px]">meeting_room</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl font-bold text-on-surface">${stats.totalKamar}</div>
+                        <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                            <span class="text-xs">${stats.kamarAktif} aktif</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Kapasitas Total -->
+                <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kapasitas</span>
+                        <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-secondary text-[18px]">group</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl font-bold text-on-surface">${stats.totalKapasitas}</div>
+                        <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                            <span class="text-xs">Santri</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Kasur Tersedia -->
+                <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kasur Tersedia</span>
+                        <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-tertiary text-[18px]">bed</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-display text-2xl font-bold text-on-surface">${stats.kasurTersedia}</div>
+                        <div class="flex items-center gap-1 mt-1 text-primary">
+                            <span class="text-xs font-medium">Siap dihuni</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tingkat Hunian -->
+                <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-2 relative z-10">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Tingkat Hunian</span>
+                        <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center">
+                            <span class="material-symbols-outlined text-on-surface-variant text-[18px]">pie_chart</span>
+                        </div>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="flex items-baseline gap-1">
+                            <div class="font-display text-2xl font-bold text-on-surface">${stats.tingkatHunian}</div>
+                            <span class="text-lg font-semibold text-on-surface-variant">%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-surface-container-high rounded-full mt-2.5 overflow-hidden">
+                            <div class="h-full bg-primary rounded-full" style="width: ${stats.tingkatHunian}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGedungCards() {
+            const container = document.getElementById('gedung-cards-container');
+            if (!container) return;
+
+            if (globalGedung.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-10 border border-dashed border-outline-variant rounded-xl text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[32px] mb-2 opacity-50">domain</span>
+                        <p class="text-sm">Belum ada data gedung</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = globalGedung.map(g => {
+                const isActive = selectedGedungId === g.ID_GEDUNG;
+                const activeClass = isActive ? 'border-2 border-primary shadow-sm' : 'border border-outline-variant hover:border-primary/50 shadow-sm';
+                const activeIndicator = isActive ? '<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>' : '';
+                
+                return `
+                    <div onclick="selectGedung('${g.ID_GEDUNG}', '${g.NAMA_GEDUNG}')"
+                        class="bg-surface-container-lowest rounded-2xl p-3 cursor-pointer relative overflow-hidden transition-all ${activeClass}">
+                        ${activeIndicator}
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h4 class="text-base font-semibold text-on-surface leading-tight">${g.NAMA_GEDUNG}</h4>
+                                <p class="text-xs text-on-surface-variant mt-1">Asrama ${g.TIPE} &bull; ${g.JUMLAH_LANTAI} Lantai</p>
+                            </div>
+                            <span class="px-2.5 py-1 ${g.STATUS === 'Aktif' ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-surface-container text-on-surface-variant border border-outline-variant/50'} text-[10px] font-bold uppercase tracking-wider rounded-md">${g.STATUS}</span>
+                        </div>
+                        <div class="flex gap-4 mt-2 pt-2 border-t border-outline-variant/50">
+                            <button onclick="event.stopPropagation(); deleteGedung('${g.ID_GEDUNG}')" class="text-xs text-error hover:underline flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">delete</span> Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateGedungSelects() {
+            const options = '<option value="">Pilih Gedung...</option>' + globalGedung.map(g => `<option value="${g.ID_GEDUNG}">${g.NAMA_GEDUNG}</option>`).join('');
+            const selectTambah = document.getElementById('select-gedung-kamar');
+            const selectAssign = document.getElementById('assign-gedung-select');
+            if(selectTambah) selectTambah.innerHTML = options;
+            if(selectAssign) selectAssign.innerHTML = options;
+        }
+
+        function selectGedung(idGedung, namaGedung) {
+            selectedGedungId = idGedung;
+            renderGedungCards(); // update active state
+            
+            document.getElementById('kamar-table-title').innerHTML = `
+                <span class="material-symbols-outlined text-primary">apartment</span>
+                Detail Kamar: ${namaGedung}
+            `;
+            document.getElementById('kamar-table-body').innerHTML = `
+                <tr><td colspan="5" class="py-10 text-center"><span class="material-symbols-outlined animate-spin text-[24px]">progress_activity</span> Memuat kamar...</td></tr>
+            `;
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        globalKamar = res.data;
+                        
+                        // Populate filter lantai
+                        const lantaiSet = new Set(globalKamar.map(k => k.LANTAI));
+                        const filterLantai = document.getElementById('filter-lantai-kamar');
+                        let lantaiOptions = '<option value="">Semua Lantai</option>';
+                        Array.from(lantaiSet).sort((a,b) => a-b).forEach(l => {
+                            lantaiOptions += `<option value="${l}">Lantai ${l}</option>`;
+                        });
+                        filterLantai.innerHTML = lantaiOptions;
+                        
+                        applyKamarFilter();
+                    }
+                })
+                .getDataKamar(idGedung);
+        }
+
+        function applyKamarFilter() {
+            const lantaiFilter = document.getElementById('filter-lantai-kamar').value;
+            const statusFilter = document.getElementById('filter-status-kamar').value;
+            
+            let filtered = globalKamar;
+            if (lantaiFilter) {
+                filtered = filtered.filter(k => k.LANTAI.toString() === lantaiFilter);
+            }
+            if (statusFilter) {
+                filtered = filtered.filter(k => k.STATUS === statusFilter);
+            }
+            
+            renderKamarTable(filtered);
+        }
+
+        function renderKamarTable(data) {
+            const tbody = document.getElementById('kamar-table-body');
+            document.getElementById('kamar-table-subtitle').innerText = `Menampilkan ${data.length} kamar.`;
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-on-surface-variant">Tidak ada data kamar.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(k => {
+                const kap = parseInt(k.KAPASITAS) || 0;
+                const penghuni = parseInt(k.JUMLAH_PENGHUNI) || 0;
+                const percent = kap > 0 ? (penghuni / kap) * 100 : 0;
+                
+                let bgClass = "bg-primary";
+                if (percent >= 100) bgClass = "bg-[#ba1a1a]"; // Penuh
+                else if (percent >= 80) bgClass = "bg-[#7a5a00]"; // Hampir penuh
+                
+                const isError = k.STATUS === 'Dalam Perbaikan';
+                const rowClass = isError ? 'bg-error/5' : 'hover:bg-surface-container-lowest transition-colors group';
+
+                // Avatars
+                let avatarsHtml = '';
+                if (k.PENGHUNI && k.PENGHUNI.length > 0) {
+                    const maxDisplay = 3;
+                    for (let i = 0; i < Math.min(k.PENGHUNI.length, maxDisplay); i++) {
+                        const p = k.PENGHUNI[i];
+                        if (p.FOTO) {
+                            avatarsHtml += `<img src="${p.FOTO}" class="inline-block h-8 w-8 rounded-full ring-2 ring-surface object-cover" title="${p.NAMA}">`;
+                        } else {
+                            const init = p.NAMA ? p.NAMA.substring(0,2).toUpperCase() : '??';
+                            avatarsHtml += `<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-dim text-on-surface flex items-center justify-center text-[11px] font-bold" title="${p.NAMA}">${init}</div>`;
+                        }
+                    }
+                    if (k.PENGHUNI.length > maxDisplay) {
+                        avatarsHtml += `<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-container-high text-on-surface-variant flex items-center justify-center text-[11px] font-bold">+${k.PENGHUNI.length - maxDisplay}</div>`;
+                    }
+                }
+                
+                if (percent < 100 && !isError) {
+                    avatarsHtml += `<div onclick="openAssignModalForRoom('${k.ID_GEDUNG}','${k.ID_KAMAR}')" class="inline-block h-8 w-8 rounded-full ring-2 ring-surface border border-dashed border-outline-variant bg-surface flex items-center justify-center text-outline hover:border-primary hover:text-primary cursor-pointer transition-colors" title="Assign Student"><span class="material-symbols-outlined text-[16px]">add</span></div>`;
+                }
+
+                return `
+                    <tr class="${rowClass}">
+                        <td class="px-3 py-1.5">
+                            <div class="font-semibold text-on-surface flex items-center gap-2">
+                                ${k.NAMA_KAMAR}
+                                ${isError ? '<span class="material-symbols-outlined text-error text-[16px]" title="Perlu Perbaikan">build</span>' : ''}
+                            </div>
+                        </td>
+                        <td class="px-3 py-1.5 text-on-surface-variant">Lt. ${k.LANTAI}</td>
+                        <td class="px-3 py-1.5">
+                            <div class="flex flex-col gap-1.5">
+                                <span class="px-2 py-0.5 bg-surface-container rounded text-[11px] font-semibold w-max text-on-surface-variant">${k.TIPE_KAMAR}</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-16 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                                        <div class="h-full ${bgClass} rounded-full" style="width: ${percent}%"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-on-surface">${penghuni}/${kap}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-3 py-1.5">
+                            ${isError ? `<span class="px-3 py-1.5 bg-[#ffdad6] text-[#93000a] text-[11px] font-bold rounded-md border border-[#ba1a1a]/20 inline-block">Dalam Perbaikan</span>` : `<div class="flex -space-x-2.5 overflow-hidden">${avatarsHtml}</div>`}
+                        </td>
+                        <td class="px-3 py-1.5 text-right">
+                            <button onclick="deleteKamar('${k.ID_KAMAR}')" class="p-1.5 text-error hover:bg-error/10 rounded-md transition-colors opacity-0 group-hover:opacity-100" title="Hapus Kamar"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Modals Functions
+        function openTambahGedungModal() {
+            document.getElementById('modal-tambah-gedung').classList.remove('hidden');
+        }
+
+        function openTambahKamarModal() {
+            document.getElementById('modal-tambah-kamar').classList.remove('hidden');
+            const select = document.getElementById('select-gedung-kamar');
+            if (selectedGedungId) select.value = selectedGedungId;
+        }
+
+        function submitTambahGedung(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                NAMA_GEDUNG: form.NAMA_GEDUNG.value,
+                TIPE: form.TIPE.value,
+                JUMLAH_LANTAI: form.JUMLAH_LANTAI.value,
+                STATUS: 'Aktif'
+            };
+            
+            showToast("Menyimpan gedung...", true);
+            closeModal('modal-tambah-gedung');
+            form.reset();
+            
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if(res.success) loadKamarAsramaData();
+                })
+                .addGedung(data);
+        }
+
+        function submitTambahKamar(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                ID_GEDUNG: form.ID_GEDUNG.value,
+                NAMA_KAMAR: form.NAMA_KAMAR.value,
+                LANTAI: form.LANTAI.value,
+                TIPE_KAMAR: form.TIPE_KAMAR.value,
+                KAPASITAS: form.KAPASITAS.value,
+                STATUS: 'Aktif'
+            };
+            
+            showToast("Menyimpan kamar...", true);
+            closeModal('modal-tambah-kamar');
+            form.reset();
+            
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if(res.success && data.ID_GEDUNG === selectedGedungId) {
+                        selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
+                        // Refresh stats
+                        google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
+                    } else if(res.success) {
+                        loadKamarAsramaData();
+                    }
+                })
+                .addKamar(data);
+        }
+
+        function deleteGedung(id) {
+            if(!confirm("Yakin ingin menghapus gedung ini dan SEMUA kamar di dalamnya?")) return;
+            showToast("Menghapus gedung...", true);
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if(res.success) {
+                        if(selectedGedungId === id) {
+                            selectedGedungId = null;
+                            document.getElementById('kamar-table-body').innerHTML = `<tr><td colspan="5" class="py-10 text-center text-on-surface-variant">Pilih gedung untuk melihat daftar kamar</td></tr>`;
+                        }
+                        loadKamarAsramaData();
+                    }
+                })
+                .deleteGedung(id);
+        }
+
+        function deleteKamar(id) {
+            if(!confirm("Yakin ingin menghapus kamar ini? Santri di dalamnya akan di-unassign.")) return;
+            showToast("Menghapus kamar...", true);
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if(res.success && selectedGedungId) {
+                        selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
+                        google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
+                    }
+                })
+                .deleteKamar(id);
+        }
+
+        // --- Assign Santri Logic ---
+        function openAssignModalForRoom(idGedung, idKamar) {
+            openAssignModal();
+            document.getElementById('assign-gedung-select').value = idGedung;
+            loadKamarForAssign(() => {
+                document.getElementById('assign-kamar-select').value = idKamar;
+                updateKapasitasInfo();
+            });
+        }
+
+        function openAssignModal() {
+            document.getElementById('modal-assign-santri').classList.remove('hidden');
+            selectedSantriAssign = [];
+            updateSelectedSummary();
+            
+            // Load santri yang belum punya kamar
+            document.getElementById('assign-santri-list').innerHTML = `<p class="text-xs text-center py-4">Memuat data santri...</p>`;
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        globalSantriTanpaKamar = res.data;
+                        renderAssignSantriList(globalSantriTanpaKamar);
+                    }
+                })
+                .getSantriTanpaKamar();
+                
+            document.getElementById('assign-kamar-select').addEventListener('change', updateKapasitasInfo);
+        }
+
+        function loadKamarForAssign(callback) {
+            const idGedung = document.getElementById('assign-gedung-select').value;
+            const selectKamar = document.getElementById('assign-kamar-select');
+            
+            if (!idGedung) {
+                selectKamar.innerHTML = '<option value="">Pilih Kamar...</option>';
+                return;
+            }
+            
+            selectKamar.innerHTML = '<option value="">Memuat...</option>';
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        // Store temp kamar data
+                        window.tempKamarForAssign = res.data;
+                        let options = '<option value="">Pilih Kamar...</option>';
+                        res.data.forEach(k => {
+                            if (k.STATUS === 'Aktif') {
+                                const sisa = parseInt(k.KAPASITAS) - parseInt(k.JUMLAH_PENGHUNI);
+                                options += `<option value="${k.ID_KAMAR}">Lt. ${k.LANTAI} - ${k.NAMA_KAMAR} (Sisa ${sisa})</option>`;
+                            }
+                        });
+                        selectKamar.innerHTML = options;
+                        updateKapasitasInfo();
+                        if(callback) callback();
+                    }
+                })
+                .getDataKamar(idGedung);
+        }
+
+        function updateKapasitasInfo() {
+            const idKamar = document.getElementById('assign-kamar-select').value;
+            const infoBox = document.getElementById('assign-kapasitas-info');
+            const infoText = document.getElementById('assign-kapasitas-text');
+            
+            if(!idKamar || !window.tempKamarForAssign) {
+                infoBox.classList.add('hidden');
+                return;
+            }
+            
+            const kamar = window.tempKamarForAssign.find(k => k.ID_KAMAR === idKamar);
+            if(kamar) {
+                const sisa = parseInt(kamar.KAPASITAS) - parseInt(kamar.JUMLAH_PENGHUNI);
+                infoText.innerText = `Kamar ${kamar.NAMA_KAMAR} memiliki sisa kapasitas untuk ${sisa} santri.`;
+                infoBox.classList.remove('hidden');
+            }
+        }
+
+        function renderAssignSantriList(data) {
+            const container = document.getElementById('assign-santri-list');
+            if (data.length === 0) {
+                container.innerHTML = `<p class="text-xs text-center py-4">Semua santri sudah memiliki kamar.</p>`;
+                return;
+            }
+            
+            container.innerHTML = data.map(s => {
+                const isSelected = selectedSantriAssign.includes(s.NIS);
+                return `
+                    <div class="flex items-center gap-3 p-2 hover:bg-surface-container-low rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-primary/5' : ''}" onclick="toggleAssignSantri('${s.NIS}')">
+                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleAssignSantri('${s.NIS}')">
+                        <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
+                            ${s.FOTO ? `<img src="${s.FOTO}" class="w-full h-full object-cover">` : `<span class="text-[10px] font-bold text-on-surface-variant">${s.NAMA.substring(0,2).toUpperCase()}</span>`}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-on-surface truncate">${s.NAMA}</p>
+                            <p class="text-[10px] text-on-surface-variant">${s.NIS} • ${s.JENIS}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterAssignSantriList() {
+            const q = document.getElementById('assign-search-santri').value.toLowerCase();
+            const filtered = globalSantriTanpaKamar.filter(s => s.NAMA.toLowerCase().includes(q) || s.NIS.toLowerCase().includes(q));
+            renderAssignSantriList(filtered);
+        }
+
+        function toggleAssignSantri(nis) {
+            const idx = selectedSantriAssign.indexOf(nis);
+            if (idx > -1) {
+                selectedSantriAssign.splice(idx, 1);
+            } else {
+                selectedSantriAssign.push(nis);
+            }
+            // Re-render list to update checkboxes
+            filterAssignSantriList();
+            updateSelectedSummary();
+        }
+
+        function updateSelectedSummary() {
+            const summaryBox = document.getElementById('assign-selected-summary');
+            const countText = document.getElementById('assign-selected-count');
+            const namesContainer = document.getElementById('assign-selected-names');
+            
+            if (selectedSantriAssign.length === 0) {
+                summaryBox.classList.add('hidden');
+                return;
+            }
+            
+            summaryBox.classList.remove('hidden');
+            countText.innerText = selectedSantriAssign.length;
+            
+            const names = selectedSantriAssign.map(nis => {
+                const s = globalSantriTanpaKamar.find(x => x.NIS === nis);
+                return s ? `<span class="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-semibold">${s.NAMA.split(' ')[0]}</span>` : '';
+            }).join('');
+            
+            namesContainer.innerHTML = names;
+        }
+
+        function submitAssignSantri() {
+            const idKamar = document.getElementById('assign-kamar-select').value;
+            if (!idKamar) {
+                alert("Pilih kamar tujuan!");
+                return;
+            }
+            if (selectedSantriAssign.length === 0) {
+                alert("Pilih setidaknya satu santri!");
+                return;
+            }
+            
+            showToast("Memproses assignment...", true);
+            closeModal('modal-assign-santri');
+            
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if(res.success && selectedGedungId) {
+                        selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
+                        google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
+                    }
+                })
+                .assignSantriToRoom(idKamar, selectedSantriAssign);
+        }
+
+        // =====================================================================
 
     </script>
 </body>

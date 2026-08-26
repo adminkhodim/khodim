@@ -486,3 +486,537 @@ function finalizeFotoUpload(nis) {
     return { success: false, message: error.toString() };
   }
 }
+
+// =====================================================================
+//  KAMAR & ASRAMA — Backend Functions
+// =====================================================================
+
+/**
+ * Setup: Membuat tab DB_Gedung dan DB_Kamar di Spreadsheet
+ */
+function setupKamarAsramaSheets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // --- Tab DB_Gedung ---
+    let sheetGedung = ss.getSheetByName('DB_Gedung');
+    if (!sheetGedung) {
+      sheetGedung = ss.insertSheet('DB_Gedung');
+    }
+    const headersGedung = ['ID_GEDUNG', 'NAMA_GEDUNG', 'TIPE', 'JUMLAH_LANTAI', 'STATUS'];
+    sheetGedung.getRange(1, 1, 1, headersGedung.length).setValues([headersGedung]);
+    sheetGedung.getRange(1, 1, 1, headersGedung.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetGedung.setFrozenRows(1);
+    sheetGedung.autoResizeColumns(1, headersGedung.length);
+    
+    // --- Tab DB_Kamar ---
+    let sheetKamar = ss.getSheetByName('DB_Kamar');
+    if (!sheetKamar) {
+      sheetKamar = ss.insertSheet('DB_Kamar');
+    }
+    const headersKamar = ['ID_KAMAR', 'ID_GEDUNG', 'NAMA_KAMAR', 'LANTAI', 'TIPE_KAMAR', 'KAPASITAS', 'STATUS'];
+    sheetKamar.getRange(1, 1, 1, headersKamar.length).setValues([headersKamar]);
+    sheetKamar.getRange(1, 1, 1, headersKamar.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetKamar.setFrozenRows(1);
+    sheetKamar.autoResizeColumns(1, headersKamar.length);
+    
+    return { success: true, message: 'Tab DB_Gedung dan DB_Kamar berhasil dibuat.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data gedung dari DB_Gedung
+ */
+function getDataGedung() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Gedung');
+    if (!sheet) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        obj[headers[j]] = data[i][j];
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambah gedung baru ke DB_Gedung
+ */
+function addGedung(gedungData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Gedung');
+    if (!sheet) {
+      // Auto-setup jika belum ada
+      setupKamarAsramaSheets();
+      sheet = ss.getSheetByName('DB_Gedung');
+    }
+    
+    // Generate ID otomatis
+    var lastRow = sheet.getLastRow();
+    var newId = 'GD-' + String(lastRow).padStart(3, '0');
+    
+    var newRow = [
+      newId,
+      gedungData.NAMA_GEDUNG || '',
+      gedungData.TIPE || 'Putra',
+      gedungData.JUMLAH_LANTAI || 1,
+      gedungData.STATUS || 'Aktif'
+    ];
+    
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Gedung berhasil ditambahkan.', id: newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil data kamar dari DB_Kamar.
+ * Jika idGedung diberikan, filter per gedung.
+ * Juga menghitung jumlah penghuni dari Data_Santri.
+ */
+function getDataKamar(idGedung) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Kamar');
+    if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    var rows = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        obj[headers[j]] = data[i][j];
+      }
+      // Filter per gedung jika parameter diberikan
+      if (idGedung && obj.ID_GEDUNG !== idGedung) continue;
+      rows.push(obj);
+    }
+    
+    // Hitung penghuni dari Data_Santri
+    var santriSheet = ss.getSheetByName('Data_Santri');
+    var penghuniMap = {}; // { ID_KAMAR: [{NIS, Nama, Foto}] }
+    
+    if (santriSheet) {
+      var santriData = santriSheet.getDataRange().getValues();
+      var santriHeaders = santriData[0];
+      var nisIdx = santriHeaders.indexOf('NIS');
+      var namaIdx = santriHeaders.indexOf('Nama Lengkap');
+      var fotoIdx = santriHeaders.indexOf('Foto Profil');
+      var kamarIdx = santriHeaders.indexOf('Asrama/Kamar');
+      
+      if (kamarIdx !== -1) {
+        for (var s = 1; s < santriData.length; s++) {
+          var kamarVal = santriData[s][kamarIdx] ? santriData[s][kamarIdx].toString().trim() : '';
+          if (kamarVal) {
+            if (!penghuniMap[kamarVal]) penghuniMap[kamarVal] = [];
+            penghuniMap[kamarVal].push({
+              NIS: santriData[s][nisIdx] ? santriData[s][nisIdx].toString() : '',
+              NAMA: santriData[s][namaIdx] ? santriData[s][namaIdx].toString() : '',
+              FOTO: santriData[s][fotoIdx] ? santriData[s][fotoIdx].toString() : ''
+            });
+          }
+        }
+      }
+    }
+    
+    // Attach penghuni ke setiap kamar
+    for (var k = 0; k < rows.length; k++) {
+      rows[k].PENGHUNI = penghuniMap[rows[k].ID_KAMAR] || [];
+      rows[k].JUMLAH_PENGHUNI = rows[k].PENGHUNI.length;
+    }
+    
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambah kamar baru ke DB_Kamar
+ */
+function addKamar(kamarData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Kamar');
+    if (!sheet) {
+      setupKamarAsramaSheets();
+      sheet = ss.getSheetByName('DB_Kamar');
+    }
+    
+    var lastRow = sheet.getLastRow();
+    var newId = 'KM-' + String(lastRow).padStart(3, '0');
+    
+    var newRow = [
+      newId,
+      kamarData.ID_GEDUNG || '',
+      kamarData.NAMA_KAMAR || '',
+      kamarData.LANTAI || 1,
+      kamarData.TIPE_KAMAR || 'Standard',
+      kamarData.KAPASITAS || 8,
+      kamarData.STATUS || 'Aktif'
+    ];
+    
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Kamar berhasil ditambahkan.', id: newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Update data kamar berdasarkan ID_KAMAR
+ */
+function updateKamar(idKamar, kamarData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Kamar');
+    if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    var found = false;
+    
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0].toString().trim() === idKamar) {
+        // Update kolom sesuai data yang diberikan
+        if (kamarData.NAMA_KAMAR !== undefined) sheet.getRange(i + 1, 3).setValue(kamarData.NAMA_KAMAR);
+        if (kamarData.LANTAI !== undefined) sheet.getRange(i + 1, 4).setValue(kamarData.LANTAI);
+        if (kamarData.TIPE_KAMAR !== undefined) sheet.getRange(i + 1, 5).setValue(kamarData.TIPE_KAMAR);
+        if (kamarData.KAPASITAS !== undefined) sheet.getRange(i + 1, 6).setValue(kamarData.KAPASITAS);
+        if (kamarData.STATUS !== undefined) sheet.getRange(i + 1, 7).setValue(kamarData.STATUS);
+        found = true;
+        break;
+      }
+    }
+    
+    if (!found) return { success: false, message: 'Kamar dengan ID ' + idKamar + ' tidak ditemukan.' };
+    return { success: true, message: 'Data kamar berhasil diperbarui.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Hapus kamar berdasarkan ID_KAMAR
+ */
+function deleteKamar(idKamar) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Kamar');
+    if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0].toString().trim() === idKamar) {
+        sheet.deleteRow(i + 1);
+        
+        // Unassign semua santri dari kamar ini
+        var santriSheet = ss.getSheetByName('Data_Santri');
+        if (santriSheet) {
+          var santriData = santriSheet.getDataRange().getValues();
+          var kamarIdx = santriData[0].indexOf('Asrama/Kamar');
+          if (kamarIdx !== -1) {
+            for (var s = santriData.length - 1; s >= 1; s--) {
+              if (santriData[s][kamarIdx] && santriData[s][kamarIdx].toString().trim() === idKamar) {
+                santriSheet.getRange(s + 1, kamarIdx + 1).setValue('');
+              }
+            }
+          }
+        }
+        
+        return { success: true, message: 'Kamar berhasil dihapus.' };
+      }
+    }
+    
+    return { success: false, message: 'Kamar tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Bulk Assign: Menempatkan beberapa santri ke satu kamar sekaligus
+ * @param {string} idKamar - ID kamar tujuan
+ * @param {string[]} nisArray - Array NIS santri yang akan di-assign
+ */
+function assignSantriToRoom(idKamar, nisArray) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const santriSheet = ss.getSheetByName('Data_Santri');
+    if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+    
+    // Validasi kamar
+    const kamarSheet = ss.getSheetByName('DB_Kamar');
+    if (kamarSheet) {
+      var kamarData = kamarSheet.getDataRange().getValues();
+      var kamarFound = false;
+      var kapasitas = 0;
+      for (var k = 1; k < kamarData.length; k++) {
+        if (kamarData[k][0].toString().trim() === idKamar) {
+          kamarFound = true;
+          kapasitas = parseInt(kamarData[k][5]) || 0;
+          break;
+        }
+      }
+      if (!kamarFound) return { success: false, message: 'Kamar ' + idKamar + ' tidak ditemukan.' };
+    }
+    
+    var santriData = santriSheet.getDataRange().getValues();
+    var headers = santriData[0];
+    var nisIdx = headers.indexOf('NIS');
+    var kamarIdx = headers.indexOf('Asrama/Kamar');
+    
+    if (kamarIdx === -1) return { success: false, message: 'Kolom Asrama/Kamar tidak ditemukan.' };
+    
+    // Hitung penghuni saat ini
+    var currentCount = 0;
+    for (var c = 1; c < santriData.length; c++) {
+      if (santriData[c][kamarIdx] && santriData[c][kamarIdx].toString().trim() === idKamar) {
+        currentCount++;
+      }
+    }
+    
+    if (kapasitas > 0 && (currentCount + nisArray.length) > kapasitas) {
+      return { success: false, message: 'Kapasitas kamar tidak mencukupi. Sisa: ' + (kapasitas - currentCount) + ' slot.' };
+    }
+    
+    var assigned = 0;
+    for (var n = 0; n < nisArray.length; n++) {
+      var nis = nisArray[n].toString().trim();
+      for (var s = 1; s < santriData.length; s++) {
+        if (santriData[s][nisIdx] && santriData[s][nisIdx].toString().trim() === nis) {
+          santriSheet.getRange(s + 1, kamarIdx + 1).setValue(idKamar);
+          assigned++;
+          break;
+        }
+      }
+    }
+    
+    return { success: true, message: assigned + ' santri berhasil ditempatkan ke kamar.', count: assigned };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Unassign satu santri dari kamarnya
+ */
+function unassignSantri(nis) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Data_Santri');
+    if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+    
+    var data = sheet.getDataRange().getValues();
+    var headers = data[0];
+    var nisIdx = headers.indexOf('NIS');
+    var kamarIdx = headers.indexOf('Asrama/Kamar');
+    
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][nisIdx] && data[i][nisIdx].toString().trim() === nis.toString().trim()) {
+        sheet.getRange(i + 1, kamarIdx + 1).setValue('');
+        return { success: true, message: 'Santri berhasil dikeluarkan dari kamar.' };
+      }
+    }
+    return { success: false, message: 'Santri tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil statistik keseluruhan Kamar & Asrama
+ */
+function getKamarStats() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // Data Kamar
+    var kamarSheet = ss.getSheetByName('DB_Kamar');
+    var totalKamar = 0;
+    var totalKapasitas = 0;
+    var kamarAktif = 0;
+    
+    if (kamarSheet) {
+      var kamarData = kamarSheet.getDataRange().getValues();
+      for (var i = 1; i < kamarData.length; i++) {
+        if (!kamarData[i][0] || kamarData[i][0].toString().trim() === '') continue;
+        totalKamar++;
+        var kap = parseInt(kamarData[i][5]) || 0;
+        totalKapasitas += kap;
+        if (kamarData[i][6] && kamarData[i][6].toString().trim() === 'Aktif') {
+          kamarAktif++;
+        }
+      }
+    }
+    
+    // Data Penghuni dari Data_Santri
+    var santriSheet = ss.getSheetByName('Data_Santri');
+    var totalPenghuni = 0;
+    
+    if (santriSheet) {
+      var santriData = santriSheet.getDataRange().getValues();
+      var kamarIdx = santriData[0].indexOf('Asrama/Kamar');
+      if (kamarIdx !== -1) {
+        for (var s = 1; s < santriData.length; s++) {
+          if (santriData[s][kamarIdx] && santriData[s][kamarIdx].toString().trim() !== '') {
+            totalPenghuni++;
+          }
+        }
+      }
+    }
+    
+    var kasurTersedia = totalKapasitas - totalPenghuni;
+    if (kasurTersedia < 0) kasurTersedia = 0;
+    var tingkatHunian = totalKapasitas > 0 ? Math.round((totalPenghuni / totalKapasitas) * 1000) / 10 : 0;
+    
+    return {
+      success: true,
+      data: {
+        totalKamar: totalKamar,
+        totalKapasitas: totalKapasitas,
+        kasurTersedia: kasurTersedia,
+        tingkatHunian: tingkatHunian,
+        totalPenghuni: totalPenghuni,
+        kamarAktif: kamarAktif
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil santri yang belum memiliki kamar (untuk dropdown Assign)
+ */
+function getSantriTanpaKamar() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Data_Santri');
+    if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+    
+    var data = sheet.getDataRange().getValues();
+    var headers = data[0];
+    var nisIdx = headers.indexOf('NIS');
+    var namaIdx = headers.indexOf('Nama Lengkap');
+    var fotoIdx = headers.indexOf('Foto Profil');
+    var kamarIdx = headers.indexOf('Asrama/Kamar');
+    var jenisIdx = headers.indexOf('Jenis(L/P)');
+    
+    var result = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][nisIdx] || data[i][nisIdx].toString().trim() === '') continue;
+      var kamarVal = kamarIdx !== -1 ? (data[i][kamarIdx] || '').toString().trim() : '';
+      if (kamarVal === '') {
+        result.push({
+          NIS: data[i][nisIdx].toString(),
+          NAMA: data[i][namaIdx] ? data[i][namaIdx].toString() : '',
+          FOTO: data[i][fotoIdx] ? data[i][fotoIdx].toString() : '',
+          JENIS: data[i][jenisIdx] ? data[i][jenisIdx].toString() : ''
+        });
+      }
+    }
+    
+    return { success: true, data: result };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Update data gedung berdasarkan ID_GEDUNG
+ */
+function updateGedung(idGedung, gedungData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Gedung');
+    if (!sheet) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0].toString().trim() === idGedung) {
+        if (gedungData.NAMA_GEDUNG !== undefined) sheet.getRange(i + 1, 2).setValue(gedungData.NAMA_GEDUNG);
+        if (gedungData.TIPE !== undefined) sheet.getRange(i + 1, 3).setValue(gedungData.TIPE);
+        if (gedungData.JUMLAH_LANTAI !== undefined) sheet.getRange(i + 1, 4).setValue(gedungData.JUMLAH_LANTAI);
+        if (gedungData.STATUS !== undefined) sheet.getRange(i + 1, 5).setValue(gedungData.STATUS);
+        return { success: true, message: 'Data gedung berhasil diperbarui.' };
+      }
+    }
+    return { success: false, message: 'Gedung tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Hapus gedung beserta semua kamarnya
+ */
+function deleteGedung(idGedung) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetGedung = ss.getSheetByName('DB_Gedung');
+    if (!sheetGedung) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
+    
+    // Hapus semua kamar di gedung ini
+    var sheetKamar = ss.getSheetByName('DB_Kamar');
+    if (sheetKamar) {
+      var kamarData = sheetKamar.getDataRange().getValues();
+      for (var k = kamarData.length - 1; k >= 1; k--) {
+        if (kamarData[k][1] && kamarData[k][1].toString().trim() === idGedung) {
+          // Unassign santri dari kamar ini
+          var idKamar = kamarData[k][0].toString().trim();
+          var santriSheet = ss.getSheetByName('Data_Santri');
+          if (santriSheet) {
+            var santriData = santriSheet.getDataRange().getValues();
+            var kamarIdx = santriData[0].indexOf('Asrama/Kamar');
+            if (kamarIdx !== -1) {
+              for (var s = santriData.length - 1; s >= 1; s--) {
+                if (santriData[s][kamarIdx] && santriData[s][kamarIdx].toString().trim() === idKamar) {
+                  santriSheet.getRange(s + 1, kamarIdx + 1).setValue('');
+                }
+              }
+            }
+          }
+          sheetKamar.deleteRow(k + 1);
+        }
+      }
+    }
+    
+    // Hapus gedung
+    var gedungData = sheetGedung.getDataRange().getValues();
+    for (var g = 1; g < gedungData.length; g++) {
+      if (gedungData[g][0].toString().trim() === idGedung) {
+        sheetGedung.deleteRow(g + 1);
+        return { success: true, message: 'Gedung dan semua kamarnya berhasil dihapus.' };
+      }
+    }
+    
+    return { success: false, message: 'Gedung tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
