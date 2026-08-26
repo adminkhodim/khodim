@@ -1,4 +1,4 @@
-/**
+﻿/**
  * KHODIM.id - Google Apps Script Backend
  * File: Code.gs
  */
