@@ -3,7 +3,31 @@
  * File: Code.gs
  */
 
-// 1. Fungsi doGet() dieksekusi saat URL Web App diakses
+// 1A. Fungsi doPost() untuk menerima API Call dari Vercel via Fetch
+function doPost(e) {
+  try {
+    // Apps Script requires requests using text/plain to avoid CORS preflight,
+    // so we parse the raw POST data contents
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action;
+    var args = payload.args || [];
+    
+    // Keamanan: Cek apakah fungsi yang diminta benar-benar ada di global scope file ini
+    if (typeof this[action] === 'function') {
+      var result = this[action].apply(this, args);
+      return ContentService.createTextOutput(JSON.stringify({ result: result }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } else {
+      return ContentService.createTextOutput(JSON.stringify({ error: 'Function not found: ' + action }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({ error: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// 1B. Fungsi doGet() dieksekusi saat URL Web App diakses
 function doGet(e) {
   // Jika ada parameter action, bertindak sebagai REST API (untuk Vercel/Next.js)
   if (e && e.parameter && e.parameter.action) {

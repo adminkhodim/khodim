@@ -10143,6 +10143,42 @@
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
+        // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL ---
+        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAb4T8GJv-95o_wy8Tn_NAjonaX_Fx8Jcft5mohH7DIdUi8Cz8ZKIGJ_EDqcNIgOJhvQ/exec";
+        
+        if (typeof google === 'undefined') {
+            const createRunner = (successHandler, failureHandler) => {
+                return new Proxy({}, {
+                    get: function(target, prop) {
+                        if (prop === 'withSuccessHandler') return (handler) => createRunner(handler, failureHandler);
+                        if (prop === 'withFailureHandler') return (handler) => createRunner(successHandler, handler);
+                        
+                        return (...args) => {
+                            const payload = { action: prop, args: args };
+                            fetch(window.APPS_SCRIPT_WEB_APP_URL, {
+                                method: 'POST',
+                                mode: 'cors',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify(payload)
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data.error && failureHandler) failureHandler(data.error);
+                                else if (data.error) console.error("Apps Script Error:", data.error);
+                                else if (successHandler) successHandler(data.result);
+                            })
+                            .catch(err => {
+                                if (failureHandler) failureHandler(err);
+                                else console.error('Fetch error:', err);
+                            });
+                        };
+                    }
+                });
+            };
+            window.google = { script: { run: createRunner(null, null) } };
+            console.log("Berjalan di mode Vercel. Polyfill google.script.run diaktifkan.");
+        }
+        // --- END POLYFILL ---
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
