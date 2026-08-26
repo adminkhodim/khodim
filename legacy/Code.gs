@@ -402,3 +402,87 @@ function addDataSantri(santriData) {
   }
 }
 
+/**
+ * Menyimpan chunk foto sementara di CacheService
+ * Dipanggil oleh frontend secara berurutan untuk setiap potongan base64
+ */
+function uploadFotoChunk(nis, chunk, chunkIndex, totalChunks) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var cacheKey = 'foto_chunk_' + nis + '_' + chunkIndex;
+    // Cache berlaku 10 menit (600 detik)
+    cache.put(cacheKey, chunk, 600);
+    // Simpan juga info total chunks
+    cache.put('foto_total_' + nis, totalChunks.toString(), 600);
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menggabungkan semua chunk foto dari cache, upload ke Drive, dan update Data_Santri
+ */
+function finalizeFotoUpload(nis) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var totalChunks = parseInt(cache.get('foto_total_' + nis) || '0');
+    
+    if (totalChunks === 0) {
+      return { success: false, message: 'Tidak ada data foto yang ditemukan di cache.' };
+    }
+    
+    // Gabungkan semua chunk
+    var fullBase64 = '';
+    for (var i = 0; i < totalChunks; i++) {
+      var cacheKey = 'foto_chunk_' + nis + '_' + i;
+      var chunk = cache.get(cacheKey);
+      if (!chunk) {
+        return { success: false, message: 'Chunk foto ke-' + i + ' hilang dari cache.' };
+      }
+      fullBase64 += chunk;
+      // Hapus chunk setelah diambil
+      cache.remove(cacheKey);
+    }
+    cache.remove('foto_total_' + nis);
+    
+    // Upload ke Google Drive
+    var folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+    var folder = DriveApp.getFolderById(folderId);
+    
+    var contentType = fullBase64.split(';')[0].split(':')[1];
+    var base64Data = fullBase64.split(',')[1];
+    
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, (nis || 'Foto') + '_Profil');
+    var file = folder.createFile(blob);
+    
+    // Ubah akses menjadi Anyone with link
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    var fotoUrl = file.getUrl();
+    
+    // Update kolom Foto Profil di Data_Santri
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Data_Santri');
+    
+    if (sheet) {
+      var data = sheet.getDataRange().getValues();
+      var headers = data[0];
+      var nisColIdx = headers.indexOf('NIS');
+      var fotoColIdx = headers.indexOf('Foto Profil');
+      
+      if (nisColIdx !== -1 && fotoColIdx !== -1) {
+        for (var i = 1; i < data.length; i++) {
+          if (data[i][nisColIdx].toString().trim() === nis.toString().trim()) {
+            sheet.getRange(i + 1, fotoColIdx + 1).setValue(fotoUrl);
+            break;
+          }
+        }
+      }
+    }
+    
+    return { success: true, message: 'Data santri dan foto berhasil disimpan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
