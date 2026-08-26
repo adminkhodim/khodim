@@ -12008,40 +12008,107 @@
             btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...`;
             btn.disabled = true;
 
-            // Kumpulkan data
+            // Kumpulkan data dari form
             const formData = new FormData(form);
             const santriData = {};
             for (let [key, value] of formData.entries()) {
                 santriData[key] = value;
             }
 
-            // Panggil Apps Script
+            // Pisahkan foto base64 dari data utama agar tidak melebihi batas ukuran parameter google.script.run (~256KB)
+            const fotoBase64 = santriData.fotoBase64 || '';
+            delete santriData.fotoBase64; // Hapus dari data utama
+
+            function resetForm() {
+                form.reset();
+                document.getElementById('preview-foto-tambah').src = '';
+                document.getElementById('preview-foto-tambah').classList.add('hidden');
+                document.getElementById('placeholder-foto-tambah').classList.remove('hidden');
+                document.getElementById('hidden-foto-base64').value = '';
+            }
+
+            function finishSuccess(response) {
+                btn.innerHTML = originalBtnHtml;
+                btn.disabled = false;
+                
+                if (response.success) {
+                    showToast(response.message, true);
+                    document.getElementById('tambah-santri-panel').style.display = 'none';
+                    resetForm();
+                    
+                    // Tambahkan ke array lokal agar langsung terlihat
+                    globalDataSantri.push(santriData);
+                    applySantriFilter(); // Render ulang tabel
+                } else {
+                    showToast('Gagal: ' + response.message, false);
+                }
+            }
+
+            function finishError(error) {
+                btn.innerHTML = originalBtnHtml;
+                btn.disabled = false;
+                showToast('Terjadi kesalahan: ' + (error.message || error), false);
+                console.error('Error submitTambahSantri:', error);
+            }
+
+            // Langkah 1: Simpan data santri (tanpa foto)
             google.script.run
                 .withSuccessHandler(function(response) {
-                    btn.innerHTML = originalBtnHtml;
-                    btn.disabled = false;
-                    
-                    if (response.success) {
-                        showToast(response.message, true);
-                        document.getElementById('tambah-santri-panel').style.display = 'none';
-                        form.reset();
-                        document.getElementById('preview-foto-tambah').src = '';
-                        document.getElementById('preview-foto-tambah').classList.add('hidden');
-                        document.getElementById('placeholder-foto-tambah').classList.remove('hidden');
-                        document.getElementById('hidden-foto-base64').value = '';
+                    if (response.success && fotoBase64) {
+                        // Langkah 2: Upload foto terpisah jika ada
+                        btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Mengupload foto...`;
                         
-                        // Tambahkan ke array lokal agar langsung terlihat
-                        globalDataSantri.push(santriData);
-                        applySantriFilter(); // Render ulang tabel
+                        // Potong base64 menjadi chunk agar tidak melebihi batas
+                        const MAX_CHUNK = 90000; // ~90KB per chunk (CacheService limit = 100KB per key)
+                        const totalChunks = Math.ceil(fotoBase64.length / MAX_CHUNK);
+                        let currentChunk = 0;
+
+                        function sendChunk() {
+                            if (currentChunk < totalChunks) {
+                                const chunk = fotoBase64.substring(currentChunk * MAX_CHUNK, (currentChunk + 1) * MAX_CHUNK);
+                                google.script.run
+                                    .withSuccessHandler(function() {
+                                        currentChunk++;
+                                        sendChunk();
+                                    })
+                                    .withFailureHandler(function(err) {
+                                        // Foto gagal upload tapi data sudah tersimpan
+                                        btn.innerHTML = originalBtnHtml;
+                                        btn.disabled = false;
+                                        showToast('Data tersimpan, tapi foto gagal diupload.', true);
+                                        document.getElementById('tambah-santri-panel').style.display = 'none';
+                                        resetForm();
+                                        globalDataSantri.push(santriData);
+                                        applySantriFilter();
+                                        console.error('Error upload foto chunk:', err);
+                                    })
+                                    .uploadFotoChunk(santriData['NIS'], chunk, currentChunk, totalChunks);
+                            } else {
+                                // Semua chunk terkirim, finalisasi
+                                google.script.run
+                                    .withSuccessHandler(function(finalResponse) {
+                                        finishSuccess(finalResponse);
+                                    })
+                                    .withFailureHandler(function(err) {
+                                        btn.innerHTML = originalBtnHtml;
+                                        btn.disabled = false;
+                                        showToast('Data tersimpan, tapi foto gagal diproses.', true);
+                                        document.getElementById('tambah-santri-panel').style.display = 'none';
+                                        resetForm();
+                                        globalDataSantri.push(santriData);
+                                        applySantriFilter();
+                                        console.error('Error finalize foto:', err);
+                                    })
+                                    .finalizeFotoUpload(santriData['NIS']);
+                            }
+                        }
+                        sendChunk();
                     } else {
-                        showToast('Gagal: ' + response.message, false);
+                        // Tidak ada foto, langsung selesai
+                        finishSuccess(response);
                     }
                 })
-                .withFailureHandler(function(error) {
-                    btn.innerHTML = originalBtnHtml;
-                    btn.disabled = false;
-                    showToast('Terjadi kesalahan jaringan/server.', false);
-                })
+                .withFailureHandler(finishError)
                 .addDataSantri(santriData);
         }
 
