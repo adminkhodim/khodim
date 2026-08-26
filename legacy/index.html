@@ -1485,7 +1485,7 @@
                     </div>
                 </div>
 
-                                                <!-- B.3. KAMAR & ASRAMA CONTENT -->
+                                                                <!-- B.3. KAMAR & ASRAMA CONTENT -->
                 <div id="kamar-asrama-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5">
                     <!-- Top Metrics Grid (Dynamic) -->
                     <div id="kamar-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
@@ -1858,8 +1858,10 @@
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Kategori Santri <span class="text-error">*</span></label>
-                                            <input type="text" name="KATEGORI" id="input-kategori-pendaftar" required readonly
-                                                class="w-full bg-surface-container-low/50 border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface-variant focus:outline-none">
+                                            <select name="KATEGORI" id="input-kategori-pendaftar" required
+                                                class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                                <option value="">Pilih Kategori...</option>
+                                            </select>
                                         </div>
                                         <div>
                                             <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tahun Masuk <span class="text-error">*</span></label>
@@ -10689,6 +10691,8 @@
 
                 loadPSBData();
 
+                loadPSBData();
+
             } else if (menuId === 'kesantrian' && sub === 'Kamar & Asrama') {
                 subtitle.innerHTML = 'Pantau kapasitas dan penempatan santri di seluruh gedung asrama.';
                 kamarAsramaContent.style.display = 'flex';
@@ -12775,8 +12779,8 @@
             let html = `
                 <div class="flex items-center justify-between mb-4">
                     <h4 class="font-display font-semibold text-on-surface">Gelombang Pendaftaran</h4>
-                    <button onclick="openModalPSBGelombang()" class="p-1.5 text-primary hover:bg-surface-container rounded-lg transition-colors" title="Atur Gelombang">
-                        <span class="material-symbols-outlined text-[18px]">edit_calendar</span>
+                    <button onclick="openModalPSBGelombang()" class="px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/20 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Atur Gelombang">
+                        <span class="material-symbols-outlined text-[16px]">add</span> Tambah Gelombang
                     </button>
                 </div>
             `;
@@ -12915,6 +12919,17 @@
 
         function openModalPSBPendaftar() {
             document.getElementById('form-psb-pendaftar').reset();
+            
+            // Load kategori from data santri
+            google.script.run.withSuccessHandler(res => {
+                if(res.success) {
+                    const selectKategori = document.getElementById('input-kategori-pendaftar');
+                    if (selectKategori) {
+                        selectKategori.innerHTML = '<option value="">Pilih Kategori...</option>' + res.data.map(k => `<option value="${k}">${k}</option>`).join('');
+                    }
+                }
+            }).getKategoriSantri();
+
             document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
         }
 
