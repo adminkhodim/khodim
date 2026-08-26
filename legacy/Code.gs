@@ -1044,3 +1044,264 @@ function deleteGedung(idGedung) {
     return { success: false, message: error.toString() };
   }
 }
+
+// =====================================================================
+// PENERIMAAN SANTRI BARU (PSB) — Backend Functions
+// =====================================================================
+
+function setupPSBSheets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    let sheetGelombang = ss.getSheetByName('DB_PSB_Gelombang');
+    if (!sheetGelombang) {
+      sheetGelombang = ss.insertSheet('DB_PSB_Gelombang');
+      const headersG = ['ID Gelombang', 'Nama Gelombang', 'Kategori', 'Tanggal Buka', 'Tanggal Tutup', 'Target Kuota', 'Status'];
+      sheetGelombang.getRange(1, 1, 1, headersG.length).setValues([headersG])
+        .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      sheetGelombang.setFrozenRows(1);
+    }
+    
+    let sheetPendaftar = ss.getSheetByName('DB_PSB_Pendaftar');
+    if (!sheetPendaftar) {
+      sheetPendaftar = ss.insertSheet('DB_PSB_Pendaftar');
+      const headersP = [
+        'ID Registrasi', 'Tanggal Daftar', 'Gelombang', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 
+        'Kategori', 'Asrama/Kamar', 'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 
+        'Tahun Masuk', 'Tempat Lahir', 'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 
+        'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Asal Sekolah', 'Asal Pesantren', 'Status Seleksi'
+      ];
+      sheetPendaftar.getRange(1, 1, 1, headersP.length).setValues([headersP])
+        .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      sheetPendaftar.setFrozenRows(1);
+    }
+    return { success: true };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function getKategoriSantri() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Data_Santri');
+    if (!sheet) return { success: true, data: [] };
+    const data = sheet.getDataRange().getValues();
+    const categories = new Set();
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][4]) categories.add(data[i][4].toString().trim());
+    }
+    return { success: true, data: Array.from(categories) };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function getPSBStats() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    
+    const sheetG = ss.getSheetByName('DB_PSB_Gelombang');
+    const sheetP = ss.getSheetByName('DB_PSB_Pendaftar');
+    
+    let totalKuota = 0;
+    if (sheetG) {
+      const dataG = sheetG.getDataRange().getValues();
+      for (let i = 1; i < dataG.length; i++) {
+        if (dataG[i][6] === 'Aktif') totalKuota += parseInt(dataG[i][5]) || 0;
+      }
+    }
+    
+    let stats = { totalPendaftar: 0, menunggu: 0, lulus: 0, kuotaTersisa: totalKuota };
+    if (sheetP) {
+      const dataP = sheetP.getDataRange().getValues();
+      for (let i = 1; i < dataP.length; i++) {
+        if (!dataP[i][0]) continue;
+        stats.totalPendaftar++;
+        const status = dataP[i][23]; // Status Seleksi
+        if (status === 'Pending') stats.menunggu++;
+        else if (status === 'Lulus') stats.lulus++;
+      }
+    }
+    stats.kuotaTersisa = Math.max(0, totalKuota - stats.lulus);
+    stats.totalKuota = totalKuota;
+    
+    return { success: true, data: stats };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function getGelombangData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Gelombang');
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const rows = [];
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0]) continue;
+      let obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        obj[headers[j]] = data[i][j];
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function saveGelombang(data) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Gelombang');
+    
+    if (data['ID Gelombang']) {
+      // Update
+      const sheetData = sheet.getDataRange().getValues();
+      for (let i = 1; i < sheetData.length; i++) {
+        if (sheetData[i][0].toString() === data['ID Gelombang']) {
+          sheet.getRange(i + 1, 2, 1, 6).setValues([[
+            data['Nama Gelombang'], data['Kategori'], data['Tanggal Buka'], data['Tanggal Tutup'], data['Target Kuota'], data['Status']
+          ]]);
+          return { success: true, message: 'Gelombang diperbarui.' };
+        }
+      }
+    } else {
+      // Create
+      const lastRow = sheet.getLastRow();
+      const newId = 'GLB-' + String(lastRow).padStart(3, '0');
+      const newRow = [
+        newId, data['Nama Gelombang'], data['Kategori'], data['Tanggal Buka'], data['Tanggal Tutup'], data['Target Kuota'], data['Status'] || 'Aktif'
+      ];
+      sheet.appendRow(newRow);
+      return { success: true, message: 'Gelombang ditambahkan.' };
+    }
+    return { success: false, message: 'ID Gelombang tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function getPendaftarData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const rows = [];
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0]) continue;
+      let obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        // Handle date formatting
+        if (headers[j] && headers[j].toString().includes('Tanggal') && data[i][j] instanceof Date) {
+            let d = data[i][j];
+            obj[headers[j]] = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+        } else {
+            obj[headers[j]] = data[i][j];
+        }
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function savePendaftar(data) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    
+    const tz = ss.getSpreadsheetTimeZone();
+    const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+    
+    // Generate ID Registrasi: PSB-[Tahun]-[Sequence]
+    const year = new Date().getFullYear().toString().slice(-2);
+    const lastRow = sheet.getLastRow();
+    const newId = 'PSB-' + year + '-' + String(lastRow).padStart(4, '0');
+    
+    const newRow = [
+      newId, today, data['Gelombang'], data['Nama Lengkap'], data['Jenis(L/P)'], data['Foto Profil'] || '',
+      data['Kategori'], '', '', '', '', 
+      data['Tahun Masuk'], data['Tempat Lahir'], data['Tanggal Lahir'], data['Jalan RT/RW'], data['Desa/Kelurahan'], data['Kecamatan'],
+      data['Kab/Kota'], data['Provinsi'], data['Nama Wali'], data['Nomor WA Wali'], data['Asal Sekolah'], data['Asal Pesantren'], 'Pending'
+    ];
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Pendaftar berhasil ditambahkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function updateStatusPendaftar(idRegistrasi, status) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === idRegistrasi) {
+        sheet.getRange(i + 1, 24).setValue(status); // Kolom ke-24 adalah Status Seleksi
+        return { success: true, message: 'Status berhasil diubah menjadi ' + status };
+      }
+    }
+    return { success: false, message: 'ID Registrasi tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function migrateToDataSantri(idRegistrasi) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetPSB = ss.getSheetByName('DB_PSB_Pendaftar');
+    const sheetSantri = ss.getSheetByName('Data_Santri');
+    
+    if (!sheetSantri) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+    
+    const dataPSB = sheetPSB.getDataRange().getValues();
+    let rowData = null;
+    let rowIndex = -1;
+    for (let i = 1; i < dataPSB.length; i++) {
+      if (dataPSB[i][0] === idRegistrasi) {
+        rowData = dataPSB[i];
+        rowIndex = i + 1;
+        break;
+      }
+    }
+    
+    if (!rowData) return { success: false, message: 'Data pendaftar tidak ditemukan.' };
+    if (rowData[23] !== 'Lulus') return { success: false, message: 'Status santri belum Lulus.' };
+    
+    // Auto Generate NIS if needed, or use ID Registrasi temporarily
+    const lastRowSantri = sheetSantri.getLastRow();
+    const newNIS = 'NIS-' + String(lastRowSantri).padStart(4, '0');
+    
+    // Map from DB_PSB_Pendaftar to Data_Santri
+    // Headers Data_Santri: NIS, Nama, Jenis, Foto, Kategori, Asrama, TQ, TD, TF, Tahun, Tempat, TanggalL, Jalan, Desa, Kec, Kab, Prov, NamaWali, WAWali, Status
+    const santriRow = [
+      newNIS, rowData[3], rowData[4], rowData[5], rowData[6], rowData[7], 
+      rowData[8], rowData[9], rowData[10], rowData[11], rowData[12], 
+      rowData[13], rowData[14], rowData[15], rowData[16], rowData[17], rowData[18], 
+      rowData[19], rowData[20], 'Aktif'
+    ];
+    
+    sheetSantri.appendRow(santriRow);
+    
+    // Update status in PSB
+    sheetPSB.getRange(rowIndex, 24).setValue('Diterima & Terdaftar');
+    
+    return { success: true, message: 'Data santri berhasil dipindahkan ke Buku Induk dengan NIS: ' + newNIS };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
