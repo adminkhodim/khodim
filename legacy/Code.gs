@@ -1,4 +1,4 @@
-﻿/**
+/**
  * KHODIM.id - Google Apps Script Backend
  * File: Code.gs
  */
@@ -1305,3 +1305,182 @@ function migrateToDataSantri(idRegistrasi) {
     return { success: false, message: error.toString() };
   }
 }
+
+/**
+ * ==========================================
+ * FITUR JADWAL KEGIATAN BACKEND SYSTEM
+ * ==========================================
+ */
+
+/**
+ * Inisialisasi lembar kerja DB_Jadwal dengan data awal
+ */
+function setupJadwalSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Jadwal');
+    }
+    const headers = ['ID_JADWAL', 'TIPE', 'NAMA_KEGIATAN', 'KATEGORI', 'HARI', 'TANGGAL', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'LOKASI', 'PJ', 'DESKRIPSI'];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    
+    // Add default mock data if sheet is empty
+    if (sheet.getLastRow() <= 1) {
+      const mockData = [
+        ['JW-001', 'Rutin', 'Tahfidz Pagi', 'Keagamaan', 'Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Ahad', '', '04:30', '05:30', "Masjid Jami'", 'Ustadz Farhan', 'Murojaah dan setor hafalan baru.'],
+        ['JW-002', 'Rutin', 'Makan Siang & Istirahat', 'Akademik', 'Senin,Selasa,Rabu,Kamis,Sabtu', '', '12:30', '13:30', 'Ruang Makan Utama', '', 'Makan siang prasmanan.'],
+        ['JW-003', 'Rutin', 'Sekolah Formal (Sore)', 'Akademik', 'Senin,Selasa,Rabu,Kamis,Sabtu', '', '14:00', '15:30', 'Madrasah Aliyah', 'Ustadz Farhan', 'Pelajaran Kurikulum Kementerian Agama.'],
+        ['JW-004', 'Rutin', 'Kajian Kitab', 'Keagamaan', 'Kamis', '', '20:00', '21:30', "Masjid Jami'", 'Kyai Anwar', 'Kajian Kitab kuning Nashoihul Ibad.'],
+        ['JW-005', 'Rutin', 'Lomba Asrama', 'Ekstrakurikuler', 'Sabtu', '', '15:30', '17:30', 'Lapangan Utama', 'Ustadz Farhan', 'Turnamen futsal antar asrama.'],
+        ['JW-006', 'Spesial', 'Pengajian Akbar bersama Wali Santri', 'Keagamaan', '', '2024-10-17', '08:00', '12:00', 'Aula Utama', 'Syekh Muhammad', 'Pengajian dan temu wali santri semester ganjil.'],
+        ['JW-007', 'Spesial', 'Libur Kepulangan', 'Libur / Lainnya', '', '2024-10-20', '08:00', '17:00', 'Kompleks Asrama', '', 'Libur rutin bulanan kepulangan santri.']
+      ];
+      sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
+    }
+    
+    sheet.autoResizeColumns(1, headers.length);
+    return { success: true, message: 'Tab DB_Jadwal berhasil disiapkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data jadwal dari DB_Jadwal
+ */
+function getJadwalData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) {
+      setupJadwalSheet();
+      sheet = ss.getSheetByName('DB_Jadwal');
+    }
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (headers[j] === 'TANGGAL' && val instanceof Date) {
+          const year = val.getFullYear();
+          const month = String(val.getMonth() + 1).padStart(2, '0');
+          const day = String(val.getDate()).padStart(2, '0');
+          val = `${year}-${month}-${day}`;
+        }
+        obj[headers[j]] = val;
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambah jadwal baru ke DB_Jadwal
+ */
+function addJadwal(eventData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) {
+      setupJadwalSheet();
+      sheet = ss.getSheetByName('DB_Jadwal');
+    }
+    
+    var lastRow = sheet.getLastRow();
+    var newId = 'JW-' + String(lastRow).padStart(3, '0');
+    
+    var newRow = [
+      newId,
+      eventData.TIPE || 'Rutin',
+      eventData.NAMA_KEGIATAN || '',
+      eventData.KATEGORI || 'Keagamaan',
+      eventData.HARI || '',
+      eventData.TANGGAL || '',
+      eventData.WAKTU_MULAI || '',
+      eventData.WAKTU_SELESAI || '',
+      eventData.LOKASI || '',
+      eventData.PJ || '',
+      eventData.DESKRIPSI || ''
+    ];
+    
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Jadwal berhasil ditambahkan.', id: newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Memperbarui jadwal di DB_Jadwal
+ */
+function updateJadwal(id, eventData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) return { success: false, message: 'Tab DB_Jadwal tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0] === id) {
+        rowIdx = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIdx === -1) return { success: false, message: 'Jadwal dengan ID ' + id + ' tidak ditemukan.' };
+    
+    const headers = data[0];
+    for (var j = 0; j < headers.length; j++) {
+      const header = headers[j];
+      if (header === 'ID_JADWAL') continue;
+      if (eventData[header] !== undefined) {
+        sheet.getRange(rowIdx, j + 1).setValue(eventData[header]);
+      }
+    }
+    
+    return { success: true, message: 'Jadwal berhasil diperbarui.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menghapus jadwal dari DB_Jadwal
+ */
+function deleteJadwal(id) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) return { success: false, message: 'Tab DB_Jadwal tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0] === id) {
+        rowIdx = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIdx === -1) return { success: false, message: 'Jadwal dengan ID ' + id + ' tidak ditemukan.' };
+    
+    sheet.deleteRow(rowIdx);
+    return { success: true, message: 'Jadwal berhasil dihapus.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+

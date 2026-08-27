@@ -1955,233 +1955,208 @@
                                 <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Daftar Santri
                             </button>
                         </div>
+                          </aside>
+
+                <!-- MODAL TAMBAH JADWAL KEGIATAN -->
+                <aside id="modal-tambah-jadwal"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[520px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">calendar_add_on</span> <span id="modal-jadwal-title">Tambah Jadwal Kegiatan</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-tambah-jadwal')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto max-h-[70vh] custom-scrollbar">
+                            <form id="form-tambah-jadwal" onsubmit="submitTambahJadwal(event)" class="space-y-4">
+                                <input type="hidden" name="ID_JADWAL" id="input-jadwal-id">
+                                
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Kegiatan <span class="text-error">*</span></label>
+                                    <input type="text" name="NAMA_KEGIATAN" required placeholder="Contoh: Tahfidz Pagi"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tipe Kegiatan <span class="text-error">*</span></label>
+                                        <select name="TIPE" id="input-jadwal-tipe" onchange="toggleJadwalTipe()"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            <option value="Rutin">Rutin (Harian/Mingguan)</option>
+                                            <option value="Spesial">Spesial (Satu Kali)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kategori <span class="text-error">*</span></label>
+                                        <select name="KATEGORI"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            <option value="Keagamaan">Keagamaan</option>
+                                            <option value="Akademik">Akademik</option>
+                                            <option value="Ekstrakurikuler">Ekstrakurikuler</option>
+                                            <option value="Libur / Lainnya">Libur / Lainnya</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Fields for Routine Event -->
+                                <div id="div-jadwal-rutin" class="space-y-2">
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Hari Rutin <span class="text-error">*</span></label>
+                                    <div class="grid grid-cols-4 gap-2">
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Senin" class="rounded border-outline-variant text-primary focus:ring-primary"> Senin
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Selasa" class="rounded border-outline-variant text-primary focus:ring-primary"> Selasa
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Rabu" class="rounded border-outline-variant text-primary focus:ring-primary"> Rabu
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Kamis" class="rounded border-outline-variant text-primary focus:ring-primary"> Kamis
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Jumat" class="rounded border-outline-variant text-primary focus:ring-primary"> Jumat
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Sabtu" class="rounded border-outline-variant text-primary focus:ring-primary"> Sabtu
+                                        </label>
+                                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                                            <input type="checkbox" name="HARI" value="Ahad" class="rounded border-outline-variant text-primary focus:ring-primary"> Ahad
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Fields for Special Event -->
+                                <div id="div-jadwal-spesial" class="hidden">
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tanggal Kegiatan <span class="text-error">*</span></label>
+                                    <input type="date" name="TANGGAL"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Waktu Mulai <span class="text-error">*</span></label>
+                                        <input type="time" name="WAKTU_MULAI" required placeholder="HH:mm"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Waktu Selesai <span class="text-error">*</span></label>
+                                        <input type="time" name="WAKTU_SELESAI" required placeholder="HH:mm"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Lokasi</label>
+                                        <input type="text" name="LOKASI" placeholder="Contoh: Masjid Jami'"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">PJ / Ustadz</label>
+                                        <input type="text" name="PJ" placeholder="Contoh: Ustadz Farhan"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Deskripsi / Keterangan</label>
+                                    <textarea name="DESKRIPSI" rows="2" placeholder="Keterangan tambahan..."
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                                </div>
+
+                                <button type="submit" class="hidden" id="btn-submit-jadwal-hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-between items-center rounded-b-3xl">
+                            <!-- Delete Button (Only visible on Edit) -->
+                            <button type="button" id="btn-delete-jadwal" onclick="deleteJadwalEvent()" class="hidden px-4 py-2.5 rounded-xl text-[13px] font-semibold bg-error/10 hover:bg-error/20 text-error flex items-center gap-1.5 transition-all">
+                                <span class="material-symbols-outlined text-[18px]">delete</span> Hapus
+                            </button>
+                            <div class="flex gap-3 ml-auto">
+                                <button type="button" onclick="closeModal('modal-tambah-jadwal')" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                                <button type="button" id="btn-save-jadwal" onclick="document.getElementById('btn-submit-jadwal-hidden').click()"
+                                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </aside>
-
 
                 <!-- B.4. JADWAL KEGIATAN CONTENT -->
                 <div id="jadwal-kegiatan-content" style="display: none;" class="flex-col w-full">
                     <!-- ===================== VIEW HARIAN ===================== -->
                     <div id="view-harian" class="view-section fade-in hidden">
-                        <div
-                            class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-5 mb-4">
+                        <div class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-5 mb-4">
                             <div class="flex items-center justify-between mb-4 px-2">
                                 <div>
-                                    <h3 class="font-semibold flex items-center gap-2 text-on-surface">
+                                    <h3 id="harian-month-title" class="font-semibold flex items-center gap-2 text-on-surface">
                                         <span class="material-symbols-outlined text-primary">calendar_month</span>
                                         Oktober 2024
                                     </h3>
-                                    <p class="text-xs text-on-surface-variant mt-1">Senin, 14 Okt (10 Rabiul Akhir 1446
-                                        H)</p>
+                                    <p id="harian-date-subtitle" class="text-xs text-on-surface-variant mt-1">Senin, 14 Okt (10 Rabiul Akhir 1446 H)</p>
                                 </div>
                                 <div class="flex gap-2">
-                                    <button
-                                        class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant transition-colors text-on-surface-variant"><span
-                                            class="material-symbols-outlined text-[20px]">chevron_left</span></button>
-                                    <button
-                                        class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant transition-colors text-on-surface-variant"><span
-                                            class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+                                    <button onclick="navigateHarian(-7)" class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant transition-colors text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                                    </button>
+                                    <button onclick="navigateHarian(7)" class="p-2 hover:bg-surface-container rounded-lg border border-outline-variant transition-colors text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                                    </button>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-7 gap-2">
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl border border-primary bg-primary/10 cursor-pointer shadow-sm">
-                                    <span class="text-xs text-primary uppercase font-bold tracking-wider">Sen</span>
-                                    <span class="text-xl font-bold text-primary">14</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-surface-container transition-all cursor-pointer group">
-                                    <span
-                                        class="text-xs text-outline group-hover:text-on-surface uppercase font-semibold">Sel</span>
-                                    <span class="text-xl font-bold text-on-surface">15</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-surface-container transition-all cursor-pointer group">
-                                    <span
-                                        class="text-xs text-outline group-hover:text-on-surface uppercase font-semibold">Rab</span>
-                                    <span class="text-xl font-bold text-on-surface">16</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-surface-container transition-all cursor-pointer group">
-                                    <span
-                                        class="text-xs text-outline group-hover:text-on-surface uppercase font-semibold">Kam</span>
-                                    <span class="text-xl font-bold text-on-surface">17</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-surface-container transition-all cursor-pointer group">
-                                    <span
-                                        class="text-xs text-outline group-hover:text-on-surface uppercase font-semibold">Jum</span>
-                                    <span class="text-xl font-bold text-on-surface">18</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-surface-container transition-all cursor-pointer group">
-                                    <span
-                                        class="text-xs text-outline group-hover:text-on-surface uppercase font-semibold">Sab</span>
-                                    <span class="text-xl font-bold text-on-surface">19</span>
-                                </div>
-                                <div
-                                    class="flex flex-col items-center py-2 px-3 rounded-xl hover:bg-error-container/50 transition-all cursor-pointer group">
-                                    <span class="text-xs text-error uppercase font-semibold">Min</span>
-                                    <span class="text-xl font-bold text-error">20</span>
-                                </div>
+                            <div id="harian-days-strip" class="grid grid-cols-7 gap-2">
+                                <!-- Generated by JS -->
                             </div>
                         </div>
 
                         <div class="grid grid-cols-12 gap-6 lg:gap-8">
                             <div class="col-span-12 lg:col-span-8 space-y-3">
                                 <div class="flex items-center justify-between mb-2">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Rincian Kegiatan Hari
-                                        Ini</h3>
+                                    <h3 class="font-display text-lg font-semibold text-on-surface">Rincian Kegiatan Hari Ini</h3>
                                     <div class="flex gap-2">
-                                        <span
-                                            class="px-3 py-1 bg-surface-container-high rounded-full text-[10px] font-bold text-on-surface-variant flex items-center gap-1.5 uppercase tracking-wider"><span
-                                                class="w-1.5 h-1.5 rounded-full bg-outline"></span> Belum Mulai</span>
-                                        <span
-                                            class="px-3 py-1 bg-[#adedd3]/50 rounded-full text-[10px] font-bold text-[#0b513d] flex items-center gap-1.5 uppercase tracking-wider"><span
-                                                class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Berlangsung</span>
+                                        <span class="px-3 py-1 bg-surface-container-high rounded-full text-[10px] font-bold text-on-surface-variant flex items-center gap-1.5 uppercase tracking-wider">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Belum Mulai
+                                        </span>
+                                        <span class="px-3 py-1 bg-[#adedd3]/50 rounded-full text-[10px] font-bold text-[#0b513d] flex items-center gap-1.5 uppercase tracking-wider">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Berlangsung
+                                        </span>
                                     </div>
                                 </div>
 
-                                <!-- Completed -->
-                                <div class="relative pl-8 border-l-2 border-primary ml-4 opacity-70 group">
-                                    <div
-                                        class="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-[10px] text-white">check</span>
-                                    </div>
-                                    <div
-                                        class="bg-surface-container-lowest border border-outline-variant py-3 px-4 rounded-xl shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div class="flex gap-4">
-                                            <div
-                                                class="w-16 flex flex-col items-center justify-center bg-primary/10 rounded-lg p-1.5 text-center border border-primary/20 shrink-0">
-                                                <span class="text-[11px] text-primary font-bold">04:30</span>
-                                                <div class="h-px w-full bg-primary/30 my-1"></div><span
-                                                    class="text-[11px] text-primary font-bold">05:30</span>
-                                            </div>
-                                            <div>
-                                                <h4
-                                                    class="font-semibold text-on-surface line-through decoration-outline-variant">
-                                                    Tahfidz Pagi</h4>
-                                                <div class="flex gap-3 mt-1.5">
-                                                    <div
-                                                        class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
-                                                        <span
-                                                            class="material-symbols-outlined text-[16px]">location_on</span>Masjid
-                                                        Jami'</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span
-                                            class="px-3 py-1 bg-[#f5fff7] text-[#006948] border border-[#85f8c4] rounded-full text-[10px] font-bold uppercase tracking-wider">Selesai</span>
-                                    </div>
-                                </div>
-
-                                <!-- Ongoing -->
-                                <div class="relative pl-8 border-l-2 border-secondary ml-4 group">
-                                    <div
-                                        class="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-secondary ring-4 ring-[#adedd3]">
-                                    </div>
-                                    <div
-                                        class="bg-surface-container-lowest border-2 border-secondary py-3 px-4 rounded-xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div class="flex gap-4">
-                                            <div
-                                                class="w-16 flex flex-col items-center justify-center bg-[#adedd3]/30 rounded-lg p-1.5 text-center border border-[#adedd3] shrink-0">
-                                                <span class="text-[11px] text-[#0b513d] font-bold">12:30</span>
-                                                <div class="h-px w-full bg-[#adedd3] my-1"></div><span
-                                                    class="text-[11px] text-[#0b513d] font-bold">13:30</span>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-semibold text-primary">Makan Siang & Istirahat</h4>
-                                                <div class="flex gap-3 mt-1.5">
-                                                    <div
-                                                        class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
-                                                        <span
-                                                            class="material-symbols-outlined text-[16px]">location_on</span>Ruang
-                                                        Makan Utama</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span
-                                            class="px-3 py-1 bg-secondary text-white rounded-full text-[10px] font-bold uppercase tracking-wider animate-pulse text-center">Berlangsung</span>
-                                    </div>
-                                </div>
-
-                                <!-- Upcoming -->
-                                <div class="relative pl-8 border-l-2 border-outline-variant ml-4 group">
-                                    <div
-                                        class="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-surface-container-lowest border-2 border-outline-variant group-hover:border-primary transition-colors">
-                                    </div>
-                                    <div
-                                        class="bg-surface-container-lowest border border-outline-variant py-3 px-4 rounded-xl shadow-soft hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div class="flex gap-4">
-                                            <div
-                                                class="w-16 flex flex-col items-center justify-center bg-surface-container-low rounded-lg p-1.5 text-center border border-outline-variant/60 shrink-0">
-                                                <span class="text-[11px] text-on-surface font-bold">14:00</span>
-                                                <div class="h-px w-full bg-outline-variant/60 my-1"></div><span
-                                                    class="text-[11px] text-on-surface font-bold">15:30</span>
-                                            </div>
-                                            <div>
-                                                <h4 class="font-semibold text-on-surface">Sekolah Formal (Sore)</h4>
-                                                <div class="flex flex-wrap gap-3 mt-1.5">
-                                                    <div
-                                                        class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
-                                                        <span
-                                                            class="material-symbols-outlined text-[16px]">location_on</span>Madrasah
-                                                        Aliyah</div>
-                                                    <div
-                                                        class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
-                                                        <span
-                                                            class="material-symbols-outlined text-[16px]">person</span>Ustadz
-                                                        Farhan</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <span
-                                            class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full text-[10px] font-bold uppercase tracking-wider text-center">Mendatang</span>
-                                    </div>
+                                <div id="harian-events-list" class="space-y-3">
+                                    <!-- Generated by JS -->
                                 </div>
                             </div>
 
                             <div class="col-span-12 lg:col-span-4 space-y-4 lg:space-y-6">
-                                <div
-                                    class="bg-gradient-to-br from-primary-container to-primary text-white rounded-2xl p-5 relative overflow-hidden shadow-md">
-                                    <span
-                                        class="material-symbols-outlined text-[120px] absolute -top-4 -right-4 opacity-10">star</span>
+                                <div class="bg-gradient-to-br from-primary-container to-primary text-white rounded-2xl p-5 relative overflow-hidden shadow-md">
+                                    <span class="material-symbols-outlined text-[120px] absolute -top-4 -right-4 opacity-10">star</span>
                                     <div class="relative z-10">
                                         <h3 class="font-display text-lg font-semibold flex items-center gap-2 mb-3">
-                                            <span class="material-symbols-outlined">event_upcoming</span> Kegiatan
-                                            Spesial</h3>
-                                        <div
-                                            class="bg-white/10 p-4 rounded-xl border border-white/20 backdrop-blur-sm mb-3">
-                                            <p class="text-[11px] font-bold text-[#85f8c4] uppercase tracking-wider">17
-                                                Okt 2024</p>
-                                            <h4 class="font-semibold mt-1">Pengajian Akbar bersama Wali Santri</h4>
+                                            <span class="material-symbols-outlined">event_upcoming</span> Kegiatan Spesial
+                                        </h3>
+                                        <div id="sidebar-special-events" class="space-y-2 mb-3">
+                                            <!-- Generated by JS -->
                                         </div>
-                                        <button
-                                            class="w-full py-2 bg-[#ffdf99] text-[#7a5a00] font-bold rounded-lg text-xs uppercase tracking-wider hover:opacity-90 transition-opacity">Lihat
-                                            Semua Agenda</button>
+                                        <button onclick="switchTab('bulanan')" class="w-full py-2 bg-[#ffdf99] text-[#7a5a00] font-bold rounded-lg text-xs uppercase tracking-wider hover:opacity-90 transition-opacity">
+                                            Lihat Semua Agenda
+                                        </button>
                                     </div>
                                 </div>
 
-                                <div
-                                    class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-soft">
-                                    <h3 class="font-display text-base font-semibold mb-4 text-on-surface">Statistik
-                                        Kehadiran Kelas (Minggu ini)</h3>
-                                    <div
-                                        class="flex items-end justify-between gap-2 h-24 mb-3 border-b border-outline-variant/50 pb-2">
-                                        <div class="flex-1 bg-primary/40 rounded-t-md hover:bg-primary/50 transition-colors cursor-pointer"
-                                            style="height: 85%;"></div>
-                                        <div class="flex-1 bg-primary/60 rounded-t-md hover:bg-primary/70 transition-colors cursor-pointer"
-                                            style="height: 92%;"></div>
-                                        <div class="flex-1 bg-primary/80 rounded-t-md hover:bg-primary/90 transition-colors cursor-pointer"
-                                            style="height: 78%;"></div>
-                                        <div class="flex-1 bg-primary rounded-t-md shadow-[0_0_8px_rgba(0,105,72,0.3)] cursor-pointer"
-                                            style="height: 95%;"></div>
-                                        <div class="flex-1 bg-primary/20 rounded-t-md hover:bg-primary/30 transition-colors cursor-pointer"
-                                            style="height: 20%;"></div>
+                                <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-soft">
+                                    <h3 class="font-display text-base font-semibold mb-4 text-on-surface">Statistik Kegiatan Mingguan</h3>
+                                    <div id="harian-stats-bars" class="flex items-end justify-between gap-2 h-24 mb-3 border-b border-outline-variant/50 pb-2">
+                                        <!-- Generated by JS -->
                                     </div>
-                                    <div
-                                        class="flex justify-between text-[10px] text-outline font-bold px-1 uppercase tracking-wider">
-                                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span>
+                                    <div id="harian-stats-labels" class="flex justify-between text-[10px] text-outline font-bold px-1 uppercase tracking-wider">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                             </div>
@@ -2192,77 +2167,24 @@
                     <div id="view-mingguan" class="view-section fade-in hidden">
                         <div class="grid grid-cols-12 gap-6 lg:gap-8">
                             <div class="col-span-12 xl:col-span-9">
-                                <div
-                                    class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft flex flex-col border border-outline-variant">
-                                    <div
-                                        class="p-4 border-b border-outline-variant/50 flex flex-wrap gap-4 items-center justify-between bg-surface-bright">
+                                <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft flex flex-col border border-outline-variant">
+                                    <div class="p-4 border-b border-outline-variant/50 flex flex-wrap gap-4 items-center justify-between bg-surface-bright">
                                         <div class="flex items-center gap-2">
-                                            <button
-                                                class="p-1.5 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant"><span
-                                                    class="material-symbols-outlined text-[20px]">chevron_left</span></button>
-                                            <h3 class="font-display text-base font-semibold text-on-surface">14 Okt - 20
-                                                Okt 2024</h3>
-                                            <button
-                                                class="p-1.5 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant"><span
-                                                    class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+                                            <button onclick="navigateMingguan(-7)" class="p-1.5 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant">
+                                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                                            </button>
+                                            <h3 id="mingguan-range-title" class="font-display text-base font-semibold text-on-surface">14 Okt - 20 Okt 2024</h3>
+                                            <button onclick="navigateMingguan(7)" class="p-1.5 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant">
+                                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                                            </button>
                                         </div>
-                                        <button
-                                            class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border border-outline-variant rounded-lg hover:bg-surface-container-low text-on-surface-variant transition-colors">
-                                            <span class="material-symbols-outlined text-[18px]">filter_list</span>
-                                            Filter
-                                        </button>
                                     </div>
                                     <div class="overflow-x-auto custom-scrollbar">
                                         <div class="min-w-[900px]">
-                                            <div
-                                                class="weekly-schedule-grid border-b border-outline-variant/50 bg-surface-container-low/50">
-                                                <div class="p-3 text-center border-r border-outline-variant/50"></div>
-                                                <div class="p-3 text-center border-r border-outline-variant/50">
-                                                    <p
-                                                        class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                        Senin</p>
-                                                    <p class="text-xl font-bold text-on-surface">14</p>
-                                                </div>
-                                                <div class="p-3 text-center border-r border-outline-variant/50">
-                                                    <p
-                                                        class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                        Selasa</p>
-                                                    <p class="text-xl font-bold text-on-surface">15</p>
-                                                </div>
-                                                <div class="p-3 text-center border-r border-outline-variant/50">
-                                                    <p
-                                                        class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                        Rabu</p>
-                                                    <p class="text-xl font-bold text-on-surface">16</p>
-                                                </div>
-                                                <div
-                                                    class="p-3 text-center border-r border-outline-variant/50 bg-primary/5">
-                                                    <p
-                                                        class="text-[10px] font-bold text-primary uppercase tracking-wider">
-                                                        Kamis</p>
-                                                    <p class="text-xl font-bold text-primary">17</p>
-                                                </div>
-                                                <div class="p-3 text-center border-r border-outline-variant/50">
-                                                    <p
-                                                        class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                        Jumat</p>
-                                                    <p class="text-xl font-bold text-on-surface">18</p>
-                                                </div>
-                                                <div class="p-3 text-center border-r border-outline-variant/50">
-                                                    <p
-                                                        class="text-[10px] font-bold text-error uppercase tracking-wider">
-                                                        Sabtu</p>
-                                                    <p class="text-xl font-bold text-error">19</p>
-                                                </div>
-                                                <div class="p-3 text-center">
-                                                    <p
-                                                        class="text-[10px] font-bold text-error uppercase tracking-wider">
-                                                        Ahad</p>
-                                                    <p class="text-xl font-bold text-error">20</p>
-                                                </div>
+                                            <div id="mingguan-days-subheader" class="weekly-schedule-grid border-b border-outline-variant/50 bg-surface-container-low/50">
+                                                <!-- Generated by JS -->
                                             </div>
-                                            <div
-                                                class="relative h-[500px] custom-scrollbar overflow-y-auto bg-surface-container-lowest">
+                                            <div class="relative h-[550px] custom-scrollbar overflow-y-auto bg-surface-container-lowest">
                                                 <div class="absolute inset-0 z-0 pointer-events-none">
                                                     <div class="h-16 border-b border-outline-variant/30"></div>
                                                     <div class="h-16 border-b border-outline-variant/30"></div>
@@ -2271,121 +2193,10 @@
                                                     <div class="h-16 border-b border-outline-variant/30"></div>
                                                     <div class="h-16 border-b border-outline-variant/30"></div>
                                                     <div class="h-16 border-b border-outline-variant/30"></div>
+                                                    <div class="h-16 border-b border-outline-variant/30"></div>
                                                 </div>
-                                                <div class="weekly-schedule-grid relative z-10 min-h-full">
-                                                    <div
-                                                        class="flex flex-col border-r border-outline-variant/50 bg-surface-container-low/30">
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            04:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            06:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            08:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            10:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            12:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            14:00</div>
-                                                        <div
-                                                            class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">
-                                                            16:00</div>
-                                                    </div>
-                                                    <!-- Blocks -->
-                                                    <div class="relative p-1 border-r border-outline-variant/30">
-                                                        <div
-                                                            class="absolute top-2 left-1 right-1 h-14 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2 shadow-sm hover:scale-[1.02] transition-transform cursor-pointer">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Tahfidz Pagi</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-20 left-1 right-1 h-32 rounded-lg bg-primary/10 border-l-4 border-primary p-2 shadow-sm hover:scale-[1.02] transition-transform cursor-pointer">
-                                                            <p class="text-[10px] font-bold text-primary leading-tight">
-                                                                Sekolah Formal</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="relative p-1 border-r border-outline-variant/30">
-                                                        <div
-                                                            class="absolute top-2 left-1 right-1 h-14 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Tahfidz Pagi</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-20 left-1 right-1 h-32 rounded-lg bg-primary/10 border-l-4 border-primary p-2">
-                                                            <p class="text-[10px] font-bold text-primary leading-tight">
-                                                                Sekolah Formal</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-64 left-1 right-1 h-16 rounded-lg bg-secondary-container/50 border-l-4 border-secondary p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-on-secondary-container leading-tight">
-                                                                Istirahat</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="relative p-1 border-r border-outline-variant/30">
-                                                        <div
-                                                            class="absolute top-2 left-1 right-1 h-14 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Tahfidz Pagi</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-20 left-1 right-1 h-32 rounded-lg bg-primary/10 border-l-4 border-primary p-2">
-                                                            <p class="text-[10px] font-bold text-primary leading-tight">
-                                                                Sekolah Formal</p>
-                                                        </div>
-                                                    </div>
-                                                    <div
-                                                        class="relative p-1 border-r border-outline-variant/30 bg-primary/5">
-                                                        <div
-                                                            class="absolute top-2 left-1 right-1 h-14 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Tahfidz Pagi</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-20 left-1 right-1 h-32 rounded-lg bg-primary text-white p-2 shadow-md">
-                                                            <p class="text-[10px] font-bold leading-tight">Ujian Pekanan
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="relative p-1 border-r border-outline-variant/30">
-                                                        <div
-                                                            class="absolute top-2 left-1 right-1 h-14 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Tahfidz Pagi</p>
-                                                        </div>
-                                                        <div
-                                                            class="absolute top-48 left-1 right-1 h-20 rounded-lg bg-[#fffbf0] border-l-4 border-[#ba8a1a] p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-[#7a5a00] leading-tight">
-                                                                Shalat Jumat</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="relative p-1 border-r border-outline-variant/30">
-                                                        <div
-                                                            class="absolute top-20 left-1 right-1 h-24 rounded-lg bg-secondary-container/50 border-l-4 border-secondary p-2">
-                                                            <p
-                                                                class="text-[10px] font-bold text-on-secondary-container leading-tight">
-                                                                Ekstrakurikuler</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="relative p-1">
-                                                        <div
-                                                            class="absolute top-32 left-1 right-1 h-24 rounded-lg bg-error-container/50 border-l-4 border-error p-2">
-                                                            <p class="text-[10px] font-bold text-error leading-tight">
-                                                                Libur (Kunjungan)</p>
-                                                        </div>
-                                                    </div>
+                                                <div id="mingguan-events-grid" class="weekly-schedule-grid relative z-10 min-h-full">
+                                                    <!-- Generated by JS -->
                                                 </div>
                                             </div>
                                         </div>
@@ -2394,64 +2205,18 @@
                             </div>
 
                             <div class="col-span-12 xl:col-span-3 space-y-6">
-                                <div
-                                    class="bg-surface-container-lowest rounded-2xl p-5 shadow-soft border border-outline-variant">
-                                    <h4
-                                        class="font-display text-base font-semibold mb-4 flex items-center gap-2 text-on-surface">
-                                        <span class="material-symbols-outlined text-[#ba8a1a]">stars</span> Spesial
-                                        Mingguan</h4>
-                                    <div class="space-y-3">
-                                        <div
-                                            class="flex gap-3 items-start p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
-                                            <div
-                                                class="w-8 h-8 rounded-lg bg-[#ffdf99]/30 flex items-center justify-center shrink-0">
-                                                <span
-                                                    class="material-symbols-outlined text-[#ba8a1a] text-[18px]">history_edu</span>
-                                            </div>
-                                            <div>
-                                                <p class="text-xs font-semibold text-on-surface">Kajian Kitab</p>
-                                                <p class="text-[10px] font-medium text-on-surface-variant mt-0.5">Kamis,
-                                                    20:00 WIB</p>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="flex gap-3 items-start p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
-                                            <div
-                                                class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                                                <span
-                                                    class="material-symbols-outlined text-primary text-[18px]">sports_soccer</span>
-                                            </div>
-                                            <div>
-                                                <p class="text-xs font-semibold text-on-surface">Lomba Asrama</p>
-                                                <p class="text-[10px] font-medium text-on-surface-variant mt-0.5">Sabtu,
-                                                    15:30 WIB</p>
-                                            </div>
-                                        </div>
+                                <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-soft border border-outline-variant">
+                                    <h4 class="font-display text-base font-semibold mb-4 flex items-center gap-2 text-on-surface">
+                                        <span class="material-symbols-outlined text-[#ba8a1a]">stars</span> Spesial Mingguan
+                                    </h4>
+                                    <div id="sidebar-weekly-specials" class="space-y-3">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
-                                <div
-                                    class="bg-surface-container-lowest rounded-2xl p-5 shadow-soft border border-outline-variant">
-                                    <h4 class="font-display text-base font-semibold mb-5 text-on-surface">Sebaran Sesi
-                                    </h4>
-                                    <div class="space-y-4">
-                                        <div>
-                                            <div class="flex justify-between text-xs font-medium mb-1.5"><span
-                                                    class="text-on-surface-variant">Keagamaan</span><span
-                                                    class="font-bold text-on-surface">24 Sesi</span></div>
-                                            <div
-                                                class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
-                                                <div class="h-full bg-[#ba8a1a] rounded-full" style="width: 85%"></div>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div class="flex justify-between text-xs font-medium mb-1.5"><span
-                                                    class="text-on-surface-variant">Akademik</span><span
-                                                    class="font-bold text-on-surface">32 Sesi</span></div>
-                                            <div
-                                                class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
-                                                <div class="h-full bg-primary rounded-full" style="width: 70%"></div>
-                                            </div>
-                                        </div>
+                                <div class="bg-surface-container-lowest rounded-2xl p-5 shadow-soft border border-outline-variant">
+                                    <h4 class="font-display text-base font-semibold mb-5 text-on-surface">Sebaran Sesi</h4>
+                                    <div id="sidebar-weekly-session-stats" class="space-y-4">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                             </div>
@@ -2462,228 +2227,44 @@
                     <div id="view-bulanan" class="view-section fade-in hidden">
                         <div class="grid grid-cols-12 gap-6 lg:gap-8">
                             <div class="col-span-12 lg:col-span-8 flex flex-col gap-5">
-                                <div
-                                    class="flex items-center justify-between bg-surface-container-lowest shadow-soft border border-outline-variant p-2 rounded-2xl">
+                                <div class="flex items-center justify-between bg-surface-container-lowest shadow-soft border border-outline-variant p-2 rounded-2xl">
                                     <div class="flex items-center gap-4 pl-3">
-                                        <button
-                                            class="p-1.5 hover:bg-surface-container-low rounded-lg transition-colors"><span
-                                                class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_left</span></button>
-                                        <span class="font-display text-lg font-bold text-primary">Oktober 2024</span>
-                                        <button
-                                            class="p-1.5 hover:bg-surface-container-low rounded-lg transition-colors"><span
-                                                class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span></button>
+                                        <button onclick="navigateBulanan(-1)" class="p-1.5 hover:bg-surface-container-low rounded-lg transition-colors">
+                                            <span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_left</span>
+                                        </button>
+                                        <span id="bulanan-month-title" class="font-display text-lg font-bold text-primary">Oktober 2024</span>
+                                        <button onclick="navigateBulanan(1)" class="p-1.5 hover:bg-surface-container-low rounded-lg transition-colors">
+                                            <span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+                                        </button>
                                     </div>
-                                    <button
-                                        class="flex items-center gap-1.5 text-on-surface font-semibold text-sm px-4 py-2 hover:bg-surface-container-low rounded-lg transition-colors">
-                                        <span class="material-symbols-outlined text-[18px]">calendar_today</span> Hari
-                                        Ini
+                                    <button onclick="jumpToTodayBulanan()" class="flex items-center gap-1.5 text-on-surface font-semibold text-sm px-4 py-2 hover:bg-surface-container-low rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">calendar_today</span> Hari Ini
                                     </button>
                                 </div>
 
-                                <div
-                                    class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
-                                    <div
-                                        class="grid grid-cols-7 border-b border-outline-variant/50 bg-surface-container-low">
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Sen</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Sel</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Rab</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Kam</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Jum</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-error uppercase tracking-wider">
-                                            Sab</div>
-                                        <div
-                                            class="py-3 text-center text-[11px] font-bold text-error uppercase tracking-wider">
-                                            Min</div>
+                                <div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
+                                    <div class="grid grid-cols-7 border-b border-outline-variant/50 bg-surface-container-low">
+                                        <div class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Sen</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Sel</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Rab</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kam</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jum</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-error uppercase tracking-wider">Sab</div>
+                                        <div class="py-3 text-center text-[11px] font-bold text-error uppercase tracking-wider">Min</div>
                                     </div>
-                                    <div class="monthly-calendar-grid bg-outline-variant/30">
-                                        <div
-                                            class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
-                                            30</div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">1</span>
-                                            <div class="mt-auto">
-                                                <div
-                                                    class="text-[9px] font-bold bg-[#adedd3] text-[#0b513d] px-1.5 py-0.5 rounded truncate">
-                                                    Tahfidz Pagi</div>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">2</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">3</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">4</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">5</span></div>
-                                        <div class="bg-error/5 h-28 p-2.5 flex flex-col text-error"><span
-                                                class="text-sm font-semibold">6</span></div>
-
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">7</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">8</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">9</span>
-                                            <div class="mt-auto flex gap-1 justify-center">
-                                                <div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">10</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">11</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">12</span></div>
-                                        <div class="bg-error/5 h-28 p-2.5 flex flex-col text-error"><span
-                                                class="text-sm font-semibold">13</span></div>
-
-                                        <div
-                                            class="bg-primary/5 h-28 p-2.5 flex flex-col border-[1.5px] border-primary relative shadow-sm">
-                                            <span class="text-sm font-bold text-primary">14</span>
-                                            <span
-                                                class="absolute top-2.5 right-2.5 text-[8px] font-bold text-primary px-1.5 py-0.5 bg-primary/10 rounded uppercase tracking-wider">HARI
-                                                INI</span>
-                                            <div class="mt-auto space-y-1">
-                                                <div
-                                                    class="text-[9px] font-bold bg-primary text-white px-1.5 py-0.5 rounded truncate">
-                                                    Makan Siang</div>
-                                                <div
-                                                    class="text-[9px] font-bold border border-primary/30 text-primary px-1.5 py-0.5 rounded truncate bg-white">
-                                                    +4 Agenda</div>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">15</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">16</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors relative">
-                                            <span class="text-sm font-semibold text-on-surface">17</span>
-                                            <div class="mt-auto">
-                                                <div
-                                                    class="text-[9px] bg-secondary text-white px-1.5 py-1 rounded shadow-sm leading-tight font-bold">
-                                                    Pengajian</div>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">18</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">19</span></div>
-                                        <div class="bg-error/5 h-28 p-2.5 flex flex-col text-error">
-                                            <span class="text-sm font-semibold">20</span>
-                                            <div class="mt-auto">
-                                                <div
-                                                    class="text-[9px] bg-[#ba5551] text-white px-1.5 py-1 rounded leading-tight font-bold">
-                                                    Libur</div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Remaining dates simplified -->
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">21</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">22</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">23</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">24</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">25</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">26</span></div>
-                                        <div class="bg-error/5 h-28 p-2.5 flex flex-col text-error"><span
-                                                class="text-sm font-semibold">27</span></div>
-
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">28</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">29</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">30</span></div>
-                                        <div
-                                            class="bg-white h-28 p-2.5 flex flex-col hover:bg-surface-container-lowest cursor-pointer transition-colors">
-                                            <span class="text-sm font-semibold text-on-surface">31</span></div>
-                                        <div
-                                            class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
-                                            1</div>
-                                        <div
-                                            class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
-                                            2</div>
-                                        <div
-                                            class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
-                                            3</div>
+                                    <div id="bulanan-calendar-grid" class="monthly-calendar-grid bg-outline-variant/30">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
-                                <div
-                                    class="bg-surface-container-lowest shadow-soft border border-outline-variant p-6 rounded-2xl flex flex-col gap-5">
-                                    <h3
-                                        class="font-display text-base font-semibold text-primary flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-[20px]">event_note</span> Agenda
-                                        Bulan Ini</h3>
-                                    <div class="space-y-3">
-                                        <div
-                                            class="bg-surface p-3.5 rounded-xl border border-outline-variant/40 hover:border-primary/40 transition-colors flex items-center gap-4 cursor-pointer">
-                                            <div
-                                                class="bg-secondary/10 text-secondary text-center w-12 py-1.5 rounded-lg shrink-0">
-                                                <div class="text-[9px] font-bold uppercase tracking-wider">Okt</div>
-                                                <div class="text-lg font-bold">17</div>
-                                            </div>
-                                            <div>
-                                                <p class="font-semibold text-sm text-on-surface">Pengajian Akbar</p>
-                                                <p class="text-[11px] font-medium text-on-surface-variant mt-0.5">Syekh
-                                                    Muhammad</p>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="bg-surface p-3.5 rounded-xl border border-outline-variant/40 hover:border-primary/40 transition-colors flex items-center gap-4 cursor-pointer">
-                                            <div
-                                                class="bg-[#ba5551]/10 text-[#ba5551] text-center w-12 py-1.5 rounded-lg shrink-0">
-                                                <div class="text-[9px] font-bold uppercase tracking-wider">Okt</div>
-                                                <div class="text-lg font-bold">20</div>
-                                            </div>
-                                            <div>
-                                                <p class="font-semibold text-sm text-on-surface">Libur Kepulangan</p>
-                                                <p class="text-[11px] font-bold text-tertiary mt-0.5">Terjadwal</p>
-                                            </div>
-                                        </div>
+                                <div class="bg-surface-container-lowest shadow-soft border border-outline-variant p-6 rounded-2xl flex flex-col gap-5">
+                                    <h3 class="font-display text-base font-semibold text-primary flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[20px]">event_note</span> Agenda Bulan Ini
+                                    </h3>
+                                    <div id="bulanan-agenda-list" class="space-y-3">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                             </div>
@@ -2692,21 +2273,17 @@
 
                     <!-- ===================== VIEW TAHUNAN ===================== -->
                     <div id="view-tahunan" class="view-section fade-in hidden">
-                        <div
-                            class="flex items-center justify-center gap-6 bg-surface-container-lowest shadow-sm py-4 rounded-2xl border border-outline-variant mb-8">
-                            <button
-                                class="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors"><span
-                                    class="material-symbols-outlined text-[20px]">chevron_left</span></button>
+                        <div class="flex items-center justify-center gap-6 bg-surface-container-lowest shadow-sm py-4 rounded-2xl border border-outline-variant mb-8">
+                            <button onclick="navigateTahunan(-1)" class="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                            </button>
                             <div class="flex flex-col items-center">
-                                <span class="font-display text-xl font-bold text-primary tracking-tight">2024 /
-                                    2025</span>
-                                <span
-                                    class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-0.5">Tahun
-                                    Ajaran</span>
+                                <span id="tahunan-year-title" class="font-display text-xl font-bold text-primary tracking-tight">2024 / 2025</span>
+                                <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-0.5">Tahun Ajaran</span>
                             </div>
-                            <button
-                                class="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors"><span
-                                    class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+                            <button onclick="navigateTahunan(1)" class="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 lg:gap-8">
@@ -2714,91 +2291,39 @@
                                 <!-- Generated by JS -->
                                 <div class="yearly-calendar-grid" id="yearly-calendar-container"></div>
 
-                                <div
-                                    class="mt-8 flex flex-wrap justify-center sm:justify-start gap-6 p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm">
-                                    <div class="flex items-center gap-2.5"><span
-                                            class="w-3 h-3 rounded-full bg-error"></span><span
-                                            class="text-sm font-medium text-on-surface-variant">Libur / Keagamaan</span>
+                                <div class="mt-8 flex flex-wrap justify-center sm:justify-start gap-6 p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-3 h-3 rounded-full bg-[#ba5551]"></span>
+                                        <span class="text-sm font-medium text-on-surface-variant">Libur / Lainnya</span>
                                     </div>
-                                    <div class="flex items-center gap-2.5"><span
-                                            class="w-3 h-3 rounded-full bg-secondary"></span><span
-                                            class="text-sm font-medium text-on-surface-variant">Agenda Utama</span>
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-3 h-3 rounded-full bg-secondary"></span>
+                                        <span class="text-sm font-medium text-on-surface-variant">Agenda Utama / Ekskul</span>
                                     </div>
-                                    <div class="flex items-center gap-2.5"><span
-                                            class="w-3 h-3 rounded-full bg-primary"></span><span
-                                            class="text-sm font-medium text-on-surface-variant">Ujian Akademik</span>
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-3 h-3 rounded-full bg-primary"></span>
+                                        <span class="text-sm font-medium text-on-surface-variant">Kegiatan Rutin</span>
                                     </div>
                                 </div>
                             </div>
 
                             <aside class="flex flex-col gap-6">
-                                <div
-                                    class="bg-surface-container-lowest rounded-2xl p-6 shadow-soft border border-outline-variant">
-                                    <h3 class="font-display text-base font-semibold text-on-surface mb-5">Kalender
-                                        Pendidikan</h3>
-                                    <div class="space-y-4">
-                                        <div class="flex gap-3">
-                                            <div class="w-1.5 bg-primary rounded-full shrink-0"></div>
-                                            <div>
-                                                <p
-                                                    class="text-[10px] font-bold text-primary uppercase tracking-wider mb-0.5">
-                                                    15 Jul 2024</p>
-                                                <p class="text-sm font-semibold text-on-surface leading-tight">Awal
-                                                    Semester Ganjil</p>
-                                            </div>
-                                        </div>
-                                        <div class="flex gap-3">
-                                            <div class="w-1.5 bg-secondary rounded-full shrink-0"></div>
-                                            <div>
-                                                <p
-                                                    class="text-[10px] font-bold text-secondary uppercase tracking-wider mb-0.5">
-                                                    22 Okt 2024</p>
-                                                <p class="text-sm font-semibold text-on-surface leading-tight">Hari
-                                                    Santri Nasional</p>
-                                            </div>
-                                        </div>
-                                        <div class="flex gap-3">
-                                            <div class="w-1.5 bg-tertiary rounded-full shrink-0"></div>
-                                            <div>
-                                                <p
-                                                    class="text-[10px] font-bold text-tertiary uppercase tracking-wider mb-0.5">
-                                                    02 Jan 2025</p>
-                                                <p class="text-sm font-semibold text-on-surface leading-tight">Awal
-                                                    Semester Genap</p>
-                                            </div>
-                                        </div>
+                                <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-soft border border-outline-variant">
+                                    <h3 class="font-display text-base font-semibold text-on-surface mb-5">Kalender Pendidikan</h3>
+                                    <div id="sidebar-yearly-academic-calendar" class="space-y-4">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                                 <div class="bg-primary/5 rounded-2xl p-6 shadow-soft border border-primary/20">
-                                    <h3 class="font-display text-base font-semibold text-on-surface mb-5">Statistik
-                                        Tahunan</h3>
-                                    <div class="space-y-4">
-                                        <div>
-                                            <div class="flex justify-between items-center mb-1.5"><span
-                                                    class="text-xs font-medium text-on-surface-variant">Hari
-                                                    Efektif</span><span class="text-xs font-bold text-primary">242
-                                                    Hari</span></div>
-                                            <div
-                                                class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
-                                                <div class="bg-primary h-full rounded-full" style="width: 82%"></div>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <div class="flex justify-between items-center mb-1.5"><span
-                                                    class="text-xs font-medium text-on-surface-variant">Hari
-                                                    Libur</span><span class="text-xs font-bold text-error">54
-                                                    Hari</span></div>
-                                            <div
-                                                class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
-                                                <div class="bg-error h-full rounded-full" style="width: 18%"></div>
-                                            </div>
-                                        </div>
+                                    <h3 class="font-display text-base font-semibold text-on-surface mb-5">Statistik Tahunan</h3>
+                                    <div id="sidebar-yearly-stats" class="space-y-4">
+                                        <!-- Generated by JS -->
                                     </div>
                                 </div>
                             </aside>
                         </div>
                     </div>
-                </div>
+                </div>            </div>
 
                 <!-- B.5. ABSENSI SANTRI CONTENT -->
                 <div id="absensi-santri-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
@@ -10713,10 +10238,6 @@
 
                 jadwalKegiatanContent.style.display = 'flex';
 
-                if (!document.getElementById('yearly-calendar-container').innerHTML.trim()) {
-                    renderYearlyCalendar();
-                }
-
                 // Tampilkan Tabs di area Action (Pojok Kanan Atas)
                 pageActions.innerHTML = `
                     <div class="flex items-center gap-4">
@@ -10726,14 +10247,15 @@
                             <button onclick="switchTab('bulanan')" id="tab-bulanan" class="tab-btn px-4 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all rounded-md whitespace-nowrap">Bulanan</button>
                             <button onclick="switchTab('tahunan')" id="tab-tahunan" class="tab-btn px-4 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all rounded-md whitespace-nowrap">Tahunan</button>
                         </div>
-                        <button onclick="showToast('Tambah jadwal kegiatan...', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 hidden md:flex shrink-0">
+                        <button onclick="openTambahJadwalModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 hidden md:flex shrink-0">
                             <span class="material-symbols-outlined text-[18px]">add</span> Tambah
                         </button>
                     </div>
                 `;
 
-                // --- BARIS TAMBAHAN: Panggil Tab Harian secara otomatis saat menu dibuka ---
-                switchTab('harian');
+                // --- Muat data jadwal dari backend dan render tab harian ---
+                currentJadwalTab = 'harian';
+                loadJadwalData();
 
             } else if (menuId === 'kesantrian' && sub === 'Absensi Santri') {
                 subtitle.innerHTML = 'Pantau kehadiran santri harian di berbagai lokasi.';
@@ -11356,7 +10878,62 @@
         }
 
         // --- Tab Switching Logic (Jadwal Kegiatan) ---
+        let globalJadwal = [];
+        let currentJadwalTab = 'harian';
+        let currentHarianDate = new Date(2024, 9, 14); // Default to Monday Oct 14 2024
+        let currentBulananMonth = 9; // October (0-indexed = 9)
+        let currentBulananYear = 2024;
+        let currentTahunanYear = 2024;
+
+        const INDO_DAYS = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const INDO_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const INDO_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        function getIndoDateString(date) {
+            return `${INDO_DAYS[date.getDay()]}, ${date.getDate()} ${INDO_MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // Approximate Hijri conversion for premium look
+        function getHijriDateString(date) {
+            const jd = Math.floor(date.getTime() / 86400000) + 2440587.5;
+            const l = Math.floor(jd) - 1948440 + 10638;
+            const n = Math.floor((l - 1) / 10631);
+            const l2 = l - 10631 * n + 354;
+            const j = Math.floor((10985 - l2) / 5316) * Math.floor((50 * l2) / 17719) + Math.floor(l2 / 5670) * Math.floor((43 * l2) / 15238);
+            const l3 = l2 - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+            const m = Math.floor((24 * l3) / 709);
+            const d = l3 - Math.floor((709 * m) / 24);
+            const y = 30 * n + j - 30;
+            
+            const hijriMonths = ["Muharram", "Safar", "Rabi'ul Awwal", "Rabi'ul Akhir", "Jumadil Awwal", "Jumadil Akhir", "Rajab", "Sya'ban", "Ramadhan", "Syawwal", "Dzulqa'dah", "Dzulhijjah"];
+            
+            let adjD = d + 1;
+            let adjM = m;
+            let adjY = y;
+            if (adjD > 30) { adjD -= 30; adjM++; }
+            if (adjM > 12) { adjM -= 12; adjY++; }
+            
+            return `${adjD} ${hijriMonths[adjM - 1]} ${adjY} H`;
+        }
+
+        function getEventsForDate(date) {
+            const dayName = INDO_DAYS[date.getDay()];
+            const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+            
+            return globalJadwal.filter(ev => {
+                if (ev.TIPE === 'Spesial') {
+                    return ev.TANGGAL === dateStr;
+                } else if (ev.TIPE === 'Rutin') {
+                    if (!ev.HARI) return false;
+                    const days = ev.HARI.split(',').map(d => d.trim());
+                    return days.includes(dayName);
+                }
+                return false;
+            }).sort((a, b) => a.WAKTU_MULAI.localeCompare(b.WAKTU_MULAI));
+        }
+
         function switchTab(tabId) {
+            currentJadwalTab = tabId;
             const views = document.querySelectorAll('.view-section');
             views.forEach(view => view.classList.add('hidden'));
 
@@ -11368,43 +10945,825 @@
 
             const activeTab = document.getElementById('tab-' + tabId);
             if (activeTab) activeTab.className = 'tab-btn px-4 py-2 text-sm font-bold text-primary bg-primary/10 shadow-sm rounded-md transition-all whitespace-nowrap';
+
+            renderCurrentJadwalView();
         }
 
-        // --- Render Kalender Tahunan ---
+        function loadJadwalData() {
+            showToast("Memuat jadwal kegiatan...", true);
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        globalJadwal = res.data;
+                        renderCurrentJadwalView();
+                    } else {
+                        showToast("Gagal memuat jadwal: " + res.message, false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Gagal memuat jadwal.", false);
+                    console.error(err);
+                })
+                .getJadwalData();
+        }
+
+        function renderCurrentJadwalView() {
+            if (currentJadwalTab === 'harian') renderHarianView();
+            else if (currentJadwalTab === 'mingguan') renderMingguanView();
+            else if (currentJadwalTab === 'bulanan') renderBulananView();
+            else if (currentJadwalTab === 'tahunan') renderTahunanView();
+        }
+
+        function renderHarianView() {
+            document.getElementById('harian-month-title').innerHTML = `
+                <span class="material-symbols-outlined text-primary">calendar_month</span>
+                ${INDO_MONTHS[currentHarianDate.getMonth()]} ${currentHarianDate.getFullYear()}
+            `;
+            document.getElementById('harian-date-subtitle').innerText = `${getIndoDateString(currentHarianDate)} (${getHijriDateString(currentHarianDate)})`;
+
+            const day = currentHarianDate.getDay();
+            const diff = currentHarianDate.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(currentHarianDate);
+            monday.setDate(diff);
+
+            let stripHtml = '';
+            for (let i = 0; i < 7; i++) {
+                const stripDate = new Date(monday);
+                stripDate.setDate(monday.getDate() + i);
+                
+                const isSelected = stripDate.getDate() === currentHarianDate.getDate() && stripDate.getMonth() === currentHarianDate.getMonth() && stripDate.getFullYear() === currentHarianDate.getFullYear();
+                const isSunday = stripDate.getDay() === 0;
+                
+                let cardClass = '';
+                let labelClass = '';
+                let dateClass = '';
+                
+                if (isSelected) {
+                    cardClass = 'bg-primary/10 border-primary shadow-sm';
+                    labelClass = 'text-primary font-bold';
+                    dateClass = 'text-primary';
+                } else if (isSunday) {
+                    cardClass = 'hover:bg-error/5';
+                    labelClass = 'text-error';
+                    dateClass = 'text-error';
+                } else {
+                    cardClass = 'hover:bg-surface-container group';
+                    labelClass = 'text-outline group-hover:text-on-surface';
+                    dateClass = 'text-on-surface';
+                }
+
+                const dayNameShort = INDO_DAYS[stripDate.getDay()].substring(0, 3);
+                stripHtml += `
+                    <div onclick="selectHarianDate(${stripDate.getTime()})"
+                        class="flex flex-col items-center py-2 px-3 rounded-xl border border-outline-variant transition-all cursor-pointer text-center ${cardClass}">
+                        <span class="text-xs uppercase font-semibold ${labelClass}">${dayNameShort}</span>
+                        <span class="text-xl font-bold ${dateClass}">${stripDate.getDate()}</span>
+                    </div>
+                `;
+            }
+            document.getElementById('harian-days-strip').innerHTML = stripHtml;
+
+            const events = getEventsForDate(currentHarianDate);
+            const listContainer = document.getElementById('harian-events-list');
+            if (events.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-surface-container-lowest border border-outline-variant/60 py-8 px-4 rounded-xl text-center text-on-surface-variant text-sm">
+                        <span class="material-symbols-outlined text-[36px] text-outline mb-2">calendar_today</span>
+                        <p>Tidak ada kegiatan terjadwal hari ini.</p>
+                    </div>
+                `;
+            } else {
+                const now = new Date();
+                const isToday = currentHarianDate.getDate() === now.getDate() && currentHarianDate.getMonth() === now.getMonth() && currentHarianDate.getFullYear() === now.getFullYear();
+                
+                listContainer.innerHTML = events.map(ev => {
+                    let status = 'Mendatang';
+                    let badgeClass = 'bg-surface-container-high text-on-surface-variant border border-outline-variant/30';
+                    
+                    if (isToday) {
+                        const [smH, smM] = ev.WAKTU_MULAI.split(':').map(Number);
+                        const [seH, seM] = ev.WAKTU_SELESAI.split(':').map(Number);
+                        const curH = now.getHours();
+                        const curM = now.getMinutes();
+                        
+                        const startTotal = smH * 60 + smM;
+                        const endTotal = seH * 60 + seM;
+                        const curTotal = curH * 60 + curM;
+                        
+                        if (curTotal > endTotal) {
+                            status = 'Selesai';
+                            badgeClass = 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]';
+                        } else if (curTotal >= startTotal && curTotal <= endTotal) {
+                            status = 'Berlangsung';
+                            badgeClass = 'bg-secondary text-white border border-[#85f8c4]';
+                        }
+                    } else if (currentHarianDate < now) {
+                        status = 'Selesai';
+                        badgeClass = 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]';
+                    }
+                    
+                    let bgTheme = 'bg-surface-container-lowest border-outline-variant';
+                    let textTheme = 'text-primary';
+                    let timeBg = 'bg-surface-container-low border-outline-variant/60';
+                    let timeText = 'text-on-surface';
+
+                    if (ev.KATEGORI === 'Keagamaan') {
+                        bgTheme = 'bg-[#fffbf0] border-[#ffdf99]/60';
+                        textTheme = 'text-[#7a5a00]';
+                        timeBg = 'bg-[#ffdf99]/20 border-[#ffdf99]/30';
+                        timeText = 'text-[#7a5a00]';
+                    } else if (ev.KATEGORI === 'Akademik') {
+                        bgTheme = 'bg-primary/5 border-primary/20';
+                        textTheme = 'text-primary';
+                        timeBg = 'bg-primary/10 border-primary/20';
+                        timeText = 'text-primary';
+                    } else if (ev.KATEGORI === 'Ekstrakurikuler') {
+                        bgTheme = 'bg-secondary-container/30 border-secondary/20';
+                        textTheme = 'text-on-secondary-container';
+                        timeBg = 'bg-secondary-container/50 border-secondary/30';
+                        timeText = 'text-on-secondary-container';
+                    } else if (ev.KATEGORI === 'Libur / Lainnya') {
+                        bgTheme = 'bg-error-container/20 border-error/20';
+                        textTheme = 'text-error';
+                        timeBg = 'bg-error-container/35 border-error/30';
+                        timeText = 'text-error';
+                    }
+
+                    return `
+                        <div onclick="openEditJadwalModal('${ev.ID_JADWAL}')"
+                            class="${bgTheme} border py-3 px-4 rounded-xl shadow-soft hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer group">
+                            <div class="flex gap-4">
+                                <div class="w-16 flex flex-col items-center justify-center ${timeBg} rounded-lg p-1.5 text-center border shrink-0">
+                                    <span class="text-[11px] font-bold ${timeText}">${ev.WAKTU_MULAI}</span>
+                                    <div class="h-px w-full bg-outline-variant/60 my-1"></div>
+                                    <span class="text-[11px] font-bold ${timeText}">${ev.WAKTU_SELESAI}</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-on-surface group-hover:text-primary transition-colors">${ev.NAMA_KEGIATAN}</h4>
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
+                                        ${ev.LOKASI ? `
+                                        <div class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                            <span class="material-symbols-outlined text-[16px]">location_on</span>${ev.LOKASI}
+                                        </div>` : ''}
+                                        ${ev.PJ ? `
+                                        <div class="flex items-center gap-1 text-xs font-medium text-on-surface-variant">
+                                            <span class="material-symbols-outlined text-[16px]">person</span>${ev.PJ}
+                                        </div>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-center ${badgeClass}">${status}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const specials = globalJadwal.filter(ev => ev.TIPE === 'Spesial').sort((a, b) => a.TANGGAL.localeCompare(b.TANGGAL));
+            const specialsContainer = document.getElementById('sidebar-special-events');
+            if (specials.length === 0) {
+                specialsContainer.innerHTML = `
+                    <div class="bg-white/10 p-3 rounded-xl text-center text-xs">Belum ada agenda spesial.</div>
+                `;
+            } else {
+                specialsContainer.innerHTML = specials.slice(0, 2).map(ev => {
+                    const evDate = new Date(ev.TANGGAL);
+                    const formattedDate = `${evDate.getDate()} ${INDO_MONTHS_SHORT[evDate.getMonth()]} ${evDate.getFullYear()}`;
+                    return `
+                        <div class="bg-white/10 p-4 rounded-xl border border-white/20 backdrop-blur-sm">
+                            <p class="text-[11px] font-bold text-[#85f8c4] uppercase tracking-wider">${formattedDate}</p>
+                            <h4 class="font-semibold mt-0.5 text-xs">${ev.NAMA_KEGIATAN}</h4>
+                            <p class="text-[10px] text-white/80 mt-1 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[12px]">schedule</span> ${ev.WAKTU_MULAI} - ${ev.WAKTU_SELESAI}
+                            </p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const statsBars = document.getElementById('harian-stats-bars');
+            const statsLabels = document.getElementById('harian-stats-labels');
+            
+            let barsHtml = '';
+            let labelsHtml = '';
+            
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const evCount = getEventsForDate(d).length;
+                
+                const heightPercent = Math.min(100, Math.max(10, evCount * 20));
+                const barColorClass = (d.getDate() === currentHarianDate.getDate()) ? 'bg-primary shadow-[0_0_8px_rgba(0,105,72,0.3)]' : 'bg-primary/40 hover:bg-primary/60';
+                
+                barsHtml += `
+                    <div onclick="selectHarianDate(${d.getTime()})"
+                        class="flex-1 ${barColorClass} rounded-t-md transition-all cursor-pointer relative group/bar"
+                        style="height: ${heightPercent}%;">
+                        <span class="absolute bottom-full left-1/2 -translate-x-1/2 bg-black/80 text-white text-[9px] px-1 py-0.5 rounded opacity-0 group-hover/bar:opacity-100 transition-opacity mb-1 z-20 pointer-events-none whitespace-nowrap">${evCount} Sesi</span>
+                    </div>
+                `;
+                
+                const label = INDO_DAYS[d.getDay()].substring(0, 3);
+                labelsHtml += `<span>${label}</span>`;
+            }
+            statsBars.innerHTML = barsHtml;
+            statsLabels.innerHTML = labelsHtml;
+        }
+
+        function selectHarianDate(time) {
+            currentHarianDate = new Date(time);
+            renderHarianView();
+        }
+
+        function renderMingguanView() {
+            const day = currentHarianDate.getDay();
+            const diff = currentHarianDate.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(currentHarianDate);
+            monday.setDate(diff);
+
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            document.getElementById('mingguan-range-title').innerText = `${monday.getDate()} ${INDO_MONTHS_SHORT[monday.getMonth()]} - ${sunday.getDate()} ${INDO_MONTHS_SHORT[sunday.getMonth()]} ${sunday.getFullYear()}`;
+
+            let subheaderHtml = '<div class="p-3 border-r border-outline-variant/50"></div>';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const isSelected = d.getDate() === currentHarianDate.getDate() && d.getMonth() === currentHarianDate.getMonth();
+                const textClass = isSelected ? 'text-primary font-bold' : (d.getDay() === 0 ? 'text-error font-bold' : 'text-on-surface-variant');
+                const dateClass = isSelected ? 'text-primary font-bold bg-primary/10 rounded-full w-8 h-8 flex items-center justify-center mx-auto' : (d.getDay() === 0 ? 'text-error' : 'text-on-surface');
+                
+                subheaderHtml += `
+                    <div onclick="selectHarianDate(${d.getTime()}); switchTab('harian')" class="p-3 text-center border-r border-outline-variant/50 hover:bg-surface-container-low/40 transition-colors cursor-pointer">
+                        <p class="text-[10px] uppercase tracking-wider ${textClass}">${INDO_DAYS[d.getDay()]}</p>
+                        <p class="text-xl ${dateClass} mt-1">${d.getDate()}</p>
+                    </div>
+                `;
+            }
+            document.getElementById('mingguan-days-subheader').innerHTML = subheaderHtml;
+
+            let gridHtml = `
+                <div class="flex flex-col border-r border-outline-variant/50 bg-surface-container-low/30">
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">04:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">06:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">08:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">10:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">12:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">14:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">16:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">18:00</div>
+                    <div class="h-16 flex items-center justify-center text-[11px] font-medium text-on-surface-variant">20:00</div>
+                </div>
+            `;
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const dayEvents = getEventsForDate(d);
+                const isSunday = d.getDay() === 0;
+
+                let colHtml = '';
+                dayEvents.forEach(ev => {
+                    const [sh, sm] = ev.WAKTU_MULAI.split(':').map(Number);
+                    const [eh, em] = ev.WAKTU_SELESAI.split(':').map(Number);
+                    
+                    const startMin = (sh * 60 + sm) - (4 * 60);
+                    const endMin = (eh * 60 + em) - (4 * 60);
+                    
+                    const topPx = Math.max(2, Math.floor(startMin * 0.533));
+                    const heightPx = Math.max(30, Math.floor((endMin - startMin) * 0.533));
+                    
+                    let bgTheme = 'bg-surface-container-low border-outline-variant';
+                    let textTheme = 'text-primary';
+                    let borderTheme = 'border-l-4 border-primary';
+
+                    if (ev.KATEGORI === 'Keagamaan') {
+                        bgTheme = 'bg-[#fffbf0]';
+                        borderTheme = 'border-l-4 border-[#ba8a1a]';
+                        textTheme = 'text-[#7a5a00]';
+                    } else if (ev.KATEGORI === 'Akademik') {
+                        bgTheme = 'bg-primary/10';
+                        borderTheme = 'border-l-4 border-primary';
+                        textTheme = 'text-primary';
+                    } else if (ev.KATEGORI === 'Ekstrakurikuler') {
+                        bgTheme = 'bg-secondary-container/50';
+                        borderTheme = 'border-l-4 border-secondary';
+                        textTheme = 'text-on-secondary-container';
+                    } else if (ev.KATEGORI === 'Libur / Lainnya') {
+                        bgTheme = 'bg-error-container/50';
+                        borderTheme = 'border-l-4 border-error';
+                        textTheme = 'text-error';
+                    }
+
+                    colHtml += `
+                        <div onclick="openEditJadwalModal('${ev.ID_JADWAL}')"
+                            class="absolute left-1 right-1 rounded-lg p-2 shadow-sm hover:scale-[1.02] hover:shadow-md transition-all cursor-pointer ${bgTheme} ${borderTheme}"
+                            style="top: ${topPx}px; height: ${heightPx}px;">
+                            <p class="text-[10px] font-bold ${textTheme} leading-tight truncate">${ev.NAMA_KEGIATAN}</p>
+                            <p class="text-[9px] ${textTheme} opacity-85 mt-0.5">${ev.WAKTU_MULAI} - ${ev.WAKTU_SELESAI}</p>
+                        </div>
+                    `;
+                });
+
+                gridHtml += `
+                    <div class="relative p-1 border-r border-outline-variant/30 ${isSunday ? 'bg-error-container/5' : ''}">
+                        ${colHtml}
+                    </div>
+                `;
+            }
+            document.getElementById('mingguan-events-grid').innerHTML = gridHtml;
+
+            const specials = globalJadwal.filter(ev => ev.TIPE === 'Spesial').slice(0, 3);
+            const specialsContainer = document.getElementById('sidebar-weekly-specials');
+            if (specials.length === 0) {
+                specialsContainer.innerHTML = `
+                    <div class="bg-surface-container-low p-3 rounded-xl text-center text-xs">Belum ada agenda spesial.</div>
+                `;
+            } else {
+                specialsContainer.innerHTML = specials.map(ev => {
+                    const evDate = new Date(ev.TANGGAL);
+                    return `
+                        <div class="flex gap-3 items-start p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                            <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-primary text-[18px]">event_note</span>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-on-surface">${ev.NAMA_KEGIATAN}</p>
+                                <p class="text-[10px] font-medium text-on-surface-variant mt-0.5">${INDO_DAYS[evDate.getDay()]}, ${evDate.getDate()} ${INDO_MONTHS_SHORT[evDate.getMonth()]} - ${ev.WAKTU_MULAI}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const categories = ['Keagamaan', 'Akademik', 'Ekstrakurikuler', 'Libur / Lainnya'];
+            const counts = {};
+            categories.forEach(c => counts[c] = 0);
+            
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const dayEvents = getEventsForDate(d);
+                dayEvents.forEach(ev => {
+                    if (counts[ev.KATEGORI] !== undefined) {
+                        counts[ev.KATEGORI]++;
+                    }
+                });
+            }
+            
+            const maxVal = Math.max(...Object.values(counts), 1);
+            const sidebarStats = document.getElementById('sidebar-weekly-session-stats');
+            
+            sidebarStats.innerHTML = categories.map(c => {
+                const count = counts[c];
+                const widthPercent = Math.round((count / maxVal) * 100);
+                let barColor = 'bg-[#ba8a1a]';
+                if (c === 'Akademik') barColor = 'bg-primary';
+                else if (c === 'Ekstrakurikuler') barColor = 'bg-secondary';
+                else if (c === 'Libur / Lainnya') barColor = 'bg-[#ba5551]';
+                
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1.5">
+                            <span class="text-on-surface-variant">${c}</span>
+                            <span class="font-bold text-on-surface">${count} Sesi</span>
+                        </div>
+                        <div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full" style="width: ${widthPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBulananView() {
+            document.getElementById('bulanan-month-title').innerText = `${INDO_MONTHS[currentBulananMonth]} ${currentBulananYear}`;
+
+            const firstDay = new Date(currentBulananYear, currentBulananMonth, 1);
+            let startDayIdx = firstDay.getDay() - 1;
+            if (startDayIdx === -1) startDayIdx = 6;
+
+            const totalDays = new Date(currentBulananYear, currentBulananMonth + 1, 0).getDate();
+            const prevTotalDays = new Date(currentBulananYear, currentBulananMonth, 0).getDate();
+
+            let cellsHtml = '';
+
+            for (let i = startDayIdx - 1; i >= 0; i--) {
+                const dNum = prevTotalDays - i;
+                cellsHtml += `
+                    <div class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
+                        ${dNum}
+                    </div>
+                `;
+            }
+
+            const now = new Date();
+
+            for (let d = 1; d <= totalDays; d++) {
+                const cellDate = new Date(currentBulananYear, currentBulananMonth, d);
+                const isToday = cellDate.getDate() === now.getDate() && cellDate.getMonth() === now.getMonth() && cellDate.getFullYear() === now.getFullYear();
+                const isSunday = cellDate.getDay() === 0;
+
+                const cellEvents = getEventsForDate(cellDate);
+
+                let evPills = '';
+                if (cellEvents.length > 0) {
+                    const limit = 2;
+                    cellEvents.slice(0, limit).forEach(ev => {
+                        let pillColor = 'bg-primary text-white';
+                        if (ev.KATEGORI === 'Keagamaan') pillColor = 'bg-[#ffdf99] text-[#7a5a00]';
+                        else if (ev.KATEGORI === 'Akademik') pillColor = 'bg-primary/20 text-primary';
+                        else if (ev.KATEGORI === 'Ekstrakurikuler') pillColor = 'bg-[#adedd3] text-[#0b513d]';
+                        else if (ev.KATEGORI === 'Libur / Lainnya') pillColor = 'bg-error-container text-error';
+
+                        evPills += `<div class="text-[9px] font-bold ${pillColor} px-1.5 py-0.5 rounded truncate mt-1">${ev.NAMA_KEGIATAN}</div>`;
+                    });
+                    
+                    if (cellEvents.length > limit) {
+                        evPills += `<div class="text-[9px] font-bold border border-primary/30 text-primary px-1.5 py-0.5 rounded truncate bg-white mt-1">+${cellEvents.length - limit} Agenda</div>`;
+                    }
+                }
+
+                let borderClass = 'bg-white border border-outline-variant/30 hover:bg-surface-container-lowest transition-colors';
+                let dateNumClass = 'text-on-surface font-semibold';
+                let todayBadge = '';
+
+                if (isToday) {
+                    borderClass = 'bg-primary/5 border-[1.5px] border-primary relative shadow-sm';
+                    dateNumClass = 'text-primary font-bold';
+                    todayBadge = `<span class="absolute top-2.5 right-2.5 text-[8px] font-bold text-primary px-1.5 py-0.5 bg-primary/10 rounded uppercase tracking-wider">HARI INI</span>`;
+                } else if (isSunday) {
+                    borderClass = 'bg-error/5 text-error hover:bg-error-container/10 transition-colors';
+                    dateNumClass = 'font-semibold';
+                }
+
+                cellsHtml += `
+                    <div onclick="selectBulananDate(${cellDate.getTime()})" class="h-28 p-2.5 flex flex-col cursor-pointer ${borderClass}">
+                        <span class="text-sm ${dateNumClass}">${d}</span>
+                        ${todayBadge}
+                        <div class="mt-auto overflow-hidden">${evPills}</div>
+                    </div>
+                `;
+            }
+
+            const totalCellsSoFar = startDayIdx + totalDays;
+            const remainder = totalCellsSoFar % 7;
+            if (remainder > 0) {
+                const nextDaysNeeded = 7 - remainder;
+                for (let i = 1; i <= nextDaysNeeded; i++) {
+                    cellsHtml += `
+                        <div class="bg-surface-container-low/50 h-28 p-2.5 text-on-surface-variant/40 font-semibold text-sm">
+                            ${i}
+                        </div>
+                    `;
+                }
+            }
+
+            document.getElementById('bulanan-calendar-grid').innerHTML = cellsHtml;
+
+            const monthEvents = globalJadwal.filter(ev => {
+                if (ev.TIPE === 'Spesial') {
+                    const evDate = new Date(ev.TANGGAL);
+                    return evDate.getMonth() === currentBulananMonth && evDate.getFullYear() === currentBulananYear;
+                }
+                return false;
+            }).sort((a, b) => a.TANGGAL.localeCompare(b.TANGGAL));
+
+            const agendaList = document.getElementById('bulanan-agenda-list');
+            if (monthEvents.length === 0) {
+                agendaList.innerHTML = `
+                    <div class="bg-surface p-4 rounded-xl border border-outline-variant/40 text-center text-xs text-on-surface-variant">
+                        Tidak ada agenda spesial di bulan ini.
+                    </div>
+                `;
+            } else {
+                agendaList.innerHTML = monthEvents.map(ev => {
+                    const evDate = new Date(ev.TANGGAL);
+                    let badgeColor = 'bg-primary/10 text-primary';
+                    if (ev.KATEGORI === 'Keagamaan') badgeColor = 'bg-[#ffdf99]/30 text-[#ba8a1a]';
+                    else if (ev.KATEGORI === 'Libur / Lainnya') badgeColor = 'bg-error-container/30 text-error';
+
+                    return `
+                        <div onclick="openEditJadwalModal('${ev.ID_JADWAL}')"
+                            class="bg-surface p-3.5 rounded-xl border border-outline-variant/40 hover:border-primary/40 hover:shadow-soft transition-all flex items-center gap-4 cursor-pointer">
+                            <div class="${badgeColor} text-center w-12 py-1.5 rounded-lg shrink-0">
+                                <div class="text-[9px] font-bold uppercase tracking-wider">${INDO_MONTHS_SHORT[evDate.getMonth()]}</div>
+                                <div class="text-lg font-bold">${evDate.getDate()}</div>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-sm text-on-surface">${ev.NAMA_KEGIATAN}</p>
+                                <p class="text-[11px] font-medium text-on-surface-variant mt-0.5">${ev.LOKASI || 'Pesantren'}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function selectBulananDate(time) {
+            currentHarianDate = new Date(time);
+            switchTab('harian');
+        }
+
         function renderYearlyCalendar() {
+            renderTahunanView();
+        }
+
+        function renderTahunanView() {
+            document.getElementById('tahunan-year-title').innerText = `${currentTahunanYear} / ${currentTahunanYear + 1}`;
+
             const container = document.getElementById('yearly-calendar-container');
             if (!container) return;
 
-            const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-            const events = { 1: [2, 22], 2: [10, 24], 3: [5, 12, 13], 4: [1, 2, 10, 11], 5: [25], 6: [17, 29], 7: [7, 21], 8: [17, 22], 9: [16, 28], 10: [22], 11: [10], 12: [15, 25] };
+            const monthsOrder = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
             const daysHeadings = ['S', 'S', 'R', 'K', 'J', 'S', 'M'].map(d => `<div class="text-center text-[9px] font-bold text-on-surface-variant/50 mb-1">${d}</div>`).join('');
 
             let fullHtml = '';
-            months.forEach((month, idx) => {
-                const monthIdx = idx + 1;
+            monthsOrder.forEach(mIdx => {
+                const year = (mIdx >= 6) ? currentTahunanYear : currentTahunanYear + 1;
+                const monthName = INDO_MONTHS[mIdx];
+                
+                const firstDay = new Date(year, mIdx, 1);
+                let startDayIdx = firstDay.getDay() - 1;
+                if (startDayIdx === -1) startDayIdx = 6;
+                
+                const totalDays = new Date(year, mIdx + 1, 0).getDate();
+                
                 let daysHtml = '';
-                for (let i = 1; i <= 30; i++) {
-                    const hasEvent = events[monthIdx] && events[monthIdx].includes(i);
-                    let dotColor = 'bg-primary';
-                    if (monthIdx === 10 && i === 22) dotColor = 'bg-primary';
-                    else if (monthIdx === 4 && i <= 2) dotColor = 'bg-secondary';
-                    else if (hasEvent && i % 4 === 0) dotColor = 'bg-error';
+                for (let i = 0; i < startDayIdx; i++) {
+                    daysHtml += `<div class="mini-date-cell"></div>`;
+                }
 
+                for (let d = 1; d <= totalDays; d++) {
+                    const dayDate = new Date(year, mIdx, d);
+                    const dayEvents = getEventsForDate(dayDate);
+                    const hasEvent = dayEvents.length > 0;
+                    
+                    let dotHtml = '';
+                    if (hasEvent) {
+                        let dotColor = 'bg-primary';
+                        const firstEv = dayEvents[0];
+                        if (firstEv.KATEGORI === 'Keagamaan') dotColor = 'bg-[#ba8a1a]';
+                        else if (firstEv.KATEGORI === 'Ekstrakurikuler') dotColor = 'bg-secondary';
+                        else if (firstEv.KATEGORI === 'Libur / Lainnya') dotColor = 'bg-[#ba5551]';
+                        
+                        dotHtml = `<span class="event-dot ${dotColor}"></span>`;
+                    }
+                    
                     daysHtml += `
-                        <div class="mini-date-cell ${hasEvent ? 'font-bold text-on-surface bg-surface-container-low rounded-md' : 'text-on-surface-variant/60 font-medium'}">
-                            ${i} ${hasEvent ? `<span class="event-dot ${dotColor}"></span>` : ''}
+                        <div onclick="selectBulananDate(${dayDate.getTime()})"
+                            class="mini-date-cell cursor-pointer hover:bg-surface-container rounded-md ${hasEvent ? 'font-bold text-on-surface' : 'text-on-surface-variant/60 font-medium'}">
+                            ${d} ${dotHtml}
                         </div>`;
                 }
+
                 fullHtml += `
                     <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
                         <div class="flex justify-between items-center mb-3">
-                            <h3 class="font-semibold text-sm text-on-surface">${month}</h3>
+                            <h3 class="font-semibold text-sm text-on-surface">${monthName} ${year}</h3>
                             <span class="material-symbols-outlined text-[16px] text-on-surface-variant/40">calendar_month</span>
                         </div>
                         <div class="grid grid-cols-7 gap-y-1">${daysHeadings}${daysHtml}</div>
                     </div>`;
             });
+            
             container.innerHTML = fullHtml;
+
+            const milestoneContainer = document.getElementById('sidebar-yearly-academic-calendar');
+            milestoneContainer.innerHTML = `
+                <div class="flex gap-3">
+                    <div class="w-1.5 bg-primary rounded-full shrink-0"></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-primary uppercase tracking-wider mb-0.5">15 Jul ${currentTahunanYear}</p>
+                        <p class="text-sm font-semibold text-on-surface leading-tight">Awal Semester Ganjil</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-1.5 bg-secondary rounded-full shrink-0"></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-secondary uppercase tracking-wider mb-0.5">22 Okt ${currentTahunanYear}</p>
+                        <p class="text-sm font-semibold text-on-surface leading-tight">Hari Santri Nasional</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div class="w-1.5 bg-tertiary rounded-full shrink-0"></div>
+                    <div>
+                        <p class="text-[10px] font-bold text-tertiary uppercase tracking-wider mb-0.5">02 Jan ${currentTahunanYear + 1}</p>
+                        <p class="text-sm font-semibold text-on-surface leading-tight">Awal Semester Genap</p>
+                    </div>
+                </div>
+            `;
+
+            let totalActiveDays = 242;
+            let totalHolidayDays = 54;
+
+            const holidayEvents = globalJadwal.filter(ev => ev.KATEGORI === 'Libur / Lainnya' && ev.TIPE === 'Spesial');
+            if (holidayEvents.length > 0) {
+                totalHolidayDays = 40 + holidayEvents.length;
+                totalActiveDays = 296 - totalHolidayDays;
+            }
+
+            const activePercent = Math.round((totalActiveDays / (totalActiveDays + totalHolidayDays)) * 100);
+            const holidayPercent = 100 - activePercent;
+
+            const yearlyStatsContainer = document.getElementById('sidebar-yearly-stats');
+            yearlyStatsContainer.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-medium text-on-surface-variant">Hari Efektif</span>
+                        <span class="text-xs font-bold text-primary">${totalActiveDays} Hari</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-primary h-full rounded-full" style="width: ${activePercent}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-medium text-on-surface-variant">Hari Libur</span>
+                        <span class="text-xs font-bold text-error">${totalHolidayDays} Hari</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-error h-full rounded-full" style="width: ${holidayPercent}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function navigateHarian(days) {
+            currentHarianDate.setDate(currentHarianDate.getDate() + days);
+            renderHarianView();
+        }
+
+        function navigateMingguan(days) {
+            currentHarianDate.setDate(currentHarianDate.getDate() + days);
+            renderMingguanView();
+        }
+
+        function navigateBulanan(months) {
+            currentBulananMonth += months;
+            if (currentBulananMonth > 11) {
+                currentBulananMonth = 0;
+                currentBulananYear++;
+            } else if (currentBulananMonth < 0) {
+                currentBulananMonth = 11;
+                currentBulananYear--;
+            }
+            renderBulananView();
+        }
+
+        function jumpToTodayBulanan() {
+            const today = new Date();
+            currentBulananMonth = today.getMonth();
+            currentBulananYear = today.getFullYear();
+            currentHarianDate = today;
+            renderBulananView();
+        }
+
+        function navigateTahunan(years) {
+            currentTahunanYear += years;
+            renderTahunanView();
+        }
+
+        function openTambahJadwalModal() {
+            document.getElementById('form-tambah-jadwal').reset();
+            document.getElementById('input-jadwal-id').value = '';
+            document.getElementById('modal-jadwal-title').innerText = 'Tambah Jadwal Kegiatan';
+            document.getElementById('input-jadwal-tipe').value = 'Rutin';
+            document.getElementById('btn-delete-jadwal').classList.add('hidden');
+            
+            const dayName = INDO_DAYS[currentHarianDate.getDay()];
+            const dayCheckboxes = document.querySelectorAll('#div-jadwal-rutin input[type="checkbox"]');
+            dayCheckboxes.forEach(cb => {
+                if (cb.value === dayName) cb.checked = true;
+            });
+
+            const dateStr = currentHarianDate.getFullYear() + '-' + String(currentHarianDate.getMonth() + 1).padStart(2, '0') + '-' + String(currentHarianDate.getDate()).padStart(2, '0');
+            document.querySelector('#div-jadwal-spesial input[name="TANGGAL"]').value = dateStr;
+
+            toggleJadwalTipe();
+            document.getElementById('modal-tambah-jadwal').classList.remove('hidden');
+        }
+
+        function toggleJadwalTipe() {
+            const tipe = document.getElementById('input-jadwal-tipe').value;
+            if (tipe === 'Rutin') {
+                document.getElementById('div-jadwal-rutin').classList.remove('hidden');
+                document.getElementById('div-jadwal-spesial').classList.add('hidden');
+            } else {
+                document.getElementById('div-jadwal-rutin').classList.add('hidden');
+                document.getElementById('div-jadwal-spesial').classList.remove('hidden');
+            }
+        }
+
+        function openEditJadwalModal(id) {
+            const ev = globalJadwal.find(x => x.ID_JADWAL === id);
+            if (!ev) return;
+
+            document.getElementById('input-jadwal-id').value = ev.ID_JADWAL;
+            document.getElementById('modal-jadwal-title').innerText = 'Ubah Jadwal Kegiatan';
+            
+            const form = document.getElementById('form-tambah-jadwal');
+            form.NAMA_KEGIATAN.value = ev.NAMA_KEGIATAN || '';
+            form.TIPE.value = ev.TIPE || 'Rutin';
+            form.KATEGORI.value = ev.KATEGORI || 'Keagamaan';
+            form.WAKTU_MULAI.value = ev.WAKTU_MULAI || '';
+            form.WAKTU_SELESAI.value = ev.WAKTU_SELESAI || '';
+            form.LOKASI.value = ev.LOKASI || '';
+            form.PJ.value = ev.PJ || '';
+            form.DESKRIPSI.value = ev.DESKRIPSI || '';
+
+            const dayCheckboxes = document.querySelectorAll('#div-jadwal-rutin input[type="checkbox"]');
+            dayCheckboxes.forEach(cb => cb.checked = false);
+            if (ev.HARI) {
+                const days = ev.HARI.split(',').map(d => d.trim());
+                dayCheckboxes.forEach(cb => {
+                    if (days.includes(cb.value)) cb.checked = true;
+                });
+            }
+
+            form.TANGGAL.value = ev.TANGGAL || '';
+
+            toggleJadwalTipe();
+            document.getElementById('btn-delete-jadwal').classList.remove('hidden');
+            document.getElementById('modal-tambah-jadwal').classList.remove('hidden');
+        }
+
+        function submitTambahJadwal(e) {
+            e.preventDefault();
+            const form = e.target;
+            const id = document.getElementById('input-jadwal-id').value;
+
+            const dayCheckboxes = document.querySelectorAll('#div-jadwal-rutin input[type="checkbox"]:checked');
+            const selectedDays = Array.from(dayCheckboxes).map(cb => cb.value).join(',');
+
+            if (form.TIPE.value === 'Rutin' && selectedDays.length === 0) {
+                showToast("Pilih minimal satu hari untuk jadwal rutin.", false);
+                return;
+            }
+
+            const eventData = {
+                TIPE: form.TIPE.value,
+                NAMA_KEGIATAN: form.NAMA_KEGIATAN.value,
+                KATEGORI: form.KATEGORI.value,
+                WAKTU_MULAI: form.WAKTU_MULAI.value,
+                WAKTU_SELESAI: form.WAKTU_SELESAI.value,
+                LOKASI: form.LOKASI.value,
+                PJ: form.PJ.value,
+                DESKRIPSI: form.DESKRIPSI.value,
+                HARI: form.TIPE.value === 'Rutin' ? selectedDays : '',
+                TANGGAL: form.TIPE.value === 'Spesial' ? form.TANGGAL.value : ''
+            };
+
+            showToast("Menyimpan jadwal kegiatan...", true);
+
+            if (id) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            showToast(res.message, true);
+                            closeModal('modal-tambah-jadwal');
+                            loadJadwalData();
+                        } else {
+                            showToast("Gagal memperbarui: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => showToast("Gagal menyimpan perubahan.", false))
+                    .updateJadwal(id, eventData);
+            } else {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            showToast(res.message, true);
+                            closeModal('modal-tambah-jadwal');
+                            loadJadwalData();
+                        } else {
+                            showToast("Gagal menyimpan: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => showToast("Gagal menyimpan jadwal baru.", false))
+                    .addJadwal(eventData);
+            }
+        }
+
+        function deleteJadwalEvent() {
+            const id = document.getElementById('input-jadwal-id').value;
+            if (!id) return;
+
+            if (confirm("Apakah Anda yakin ingin menghapus jadwal kegiatan ini?")) {
+                showToast("Menghapus jadwal...", true);
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            showToast(res.message, true);
+                            closeModal('modal-tambah-jadwal');
+                            loadJadwalData();
+                        } else {
+                            showToast("Gagal menghapus: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => showToast("Gagal menghapus jadwal.", false))
+                    .deleteJadwal(id);
+            }
         }
 
         // --- Render Data Santri Table ---
