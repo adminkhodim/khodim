@@ -1036,6 +1036,127 @@
                             </div>
                         </div>
                     </aside>
+                    <!-- Modal Pop-up: Catat Setoran Tahfidz -->
+                    <aside id="catat-tahfidz-panel"
+                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
+                        style="display: none;">
+                        <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up">
+                            
+                            <!-- Header -->
+                            <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                                <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">menu_book</span> Catat Setoran Tahfidz
+                                </h3>
+                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').style.display='none'"
+                                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">close</span>
+                                </button>
+                            </div>
+
+                            <!-- Body / Form -->
+                            <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+                                <form id="form-catat-tahfidz" class="space-y-6" onsubmit="submitCatatTahfidz(event)">
+                                    
+                                    <!-- Santri Select -->
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilih Santri <span class="text-error">*</span></label>
+                                        <select id="tahfidz-select-santri" name="nis" required
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="">Memuat data santri...</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Juz, Surah, Ayat -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Juz <span class="text-error">*</span></label>
+                                            <select id="tahfidz-input-juz" name="juz" required
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                                <option value="1">Juz 1</option><option value="2">Juz 2</option><option value="3">Juz 3</option><option value="4">Juz 4</option><option value="5">Juz 5</option>
+                                                <option value="6">Juz 6</option><option value="7">Juz 7</option><option value="8">Juz 8</option><option value="9">Juz 9</option><option value="10">Juz 10</option>
+                                                <option value="11">Juz 11</option><option value="12">Juz 12</option><option value="13">Juz 13</option><option value="14">Juz 14</option><option value="15">Juz 15</option>
+                                                <option value="16">Juz 16</option><option value="17">Juz 17</option><option value="18">Juz 18</option><option value="19">Juz 19</option><option value="20">Juz 20</option>
+                                                <option value="21">Juz 21</option><option value="22">Juz 22</option><option value="23">Juz 23</option><option value="24">Juz 24</option><option value="25">Juz 25</option>
+                                                <option value="26">Juz 26</option><option value="27">Juz 27</option><option value="28">Juz 28</option><option value="29">Juz 29</option><option value="30">Juz 30</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Surah <span class="text-error">*</span></label>
+                                            <input type="text" id="tahfidz-input-surah" name="surah" required placeholder="Contoh: Al-Baqarah"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                    </div>
+
+                                    <!-- Ayat / Halaman -->
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Rentang Ayat / Halaman <span class="text-error">*</span></label>
+                                        <input type="text" id="tahfidz-input-ayat" name="ayatHalaman" required placeholder="Contoh: 1-10 atau Hal 108"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+
+                                    <!-- Tipe & Status -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Setoran <span class="text-error">*</span></label>
+                                            <div class="flex gap-4 mt-1">
+                                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                                                    <input type="radio" name="tipeSetoran" value="Ziyadah" checked class="text-primary focus:ring-primary"> Ziyadah (Baru)
+                                                </label>
+                                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                                                    <input type="radio" name="tipeSetoran" value="Murajaah" class="text-primary focus:ring-primary"> Muraja'ah
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Penilaian Kelancaran <span class="text-error">*</span></label>
+                                            <div class="flex gap-4 mt-1">
+                                                <label class="flex items-center gap-2 text-sm text-[#006948] cursor-pointer">
+                                                    <input type="radio" name="statusKelancaran" value="Lancar" checked class="text-primary focus:ring-primary"> Lancar
+                                                </label>
+                                                <label class="flex items-center gap-2 text-sm text-[#7a5a00] cursor-pointer">
+                                                    <input type="radio" name="statusKelancaran" value="Ulang" class="text-primary focus:ring-primary"> Ulang
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Muhafiz Select -->
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Muhafiz Penerima <span class="text-error">*</span></label>
+                                        <select id="tahfidz-select-muhafiz" name="muhafiz" required
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="Ustadz Ahmad Fauzan">Ustadz Ahmad Fauzan</option>
+                                            <option value="Ustadz Hamzah Fansuri">Ustadz Hamzah Fansuri</option>
+                                            <option value="Ustadz Abdul Somad">Ustadz Abdul Somad</option>
+                                            <option value="Ustadz Adi Hidayat">Ustadz Adi Hidayat</option>
+                                            <option value="Ustadz Salim A. Fillah">Ustadz Salim A. Fillah</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Catatan -->
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan Tambahan (Opsional)</label>
+                                        <textarea id="tahfidz-input-catatan" name="catatan" rows="3" placeholder="Misal: Perbaiki panjang pendek mad..."
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                                    </div>
+
+                                    <button type="submit" id="hidden-submit-tahfidz" class="hidden"></button>
+                                </form>
+                            </div>
+
+                            <!-- Footer / Actions -->
+                            <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').style.display='none'"
+                                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                                    Batal
+                                </button>
+                                <button type="button" onclick="document.getElementById('hidden-submit-tahfidz').click()"
+                                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Catatan
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
                     <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
                     <aside id="santri-detail-panel"
                         class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
@@ -5308,7 +5429,7 @@
                             <div class="relative flex-1 min-w-[200px] max-w-sm">
                                 <span
                                     class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                                <input
+                                <input oninput="filterTahfidzTable()"
                                     class="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant/60 rounded-lg text-sm focus:ring-1 focus:ring-primary outline-none transition-colors"
                                     placeholder="Cari santri..." type="text">
                             </div>
@@ -10363,9 +10484,10 @@
             } else if (menuId === 'akademik' && sub === 'Tahfidz') {
                 subtitle.innerHTML = "Pencatatan dan pemantauan perkembangan hafalan Al-Qur'an santri.";
                 tahfidzContent.style.display = 'flex';
+                loadTahfidzData();
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Buka formulir catatan hafalan', false)" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="document.getElementById('catat-tahfidz-panel').style.display='flex'" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">add</span> Catat Setoran
                     </button>
                 `;
@@ -13075,6 +13197,293 @@
                 placeholder.classList.remove('hidden');
                 hiddenBase64.value = '';
             }
+        }
+
+        // ================= TAHFIDZ MODULE =================
+        let allTahfidzRecords = [];
+        let allSantriList = [];
+
+        function loadTahfidzData() {
+            // Load list santri untuk dropdown
+            google.script.run.withSuccessHandler(function(response) {
+                if (response.success && response.data) {
+                    allSantriList = response.data;
+                    populateTahfidzSantriDropdown(response.data);
+                }
+            }).withFailureHandler(function(err) {
+                showToast("Gagal memuat data santri untuk setoran: " + err, true);
+            }).getDataSantri();
+
+            // Load data setoran tahfidz
+            google.script.run.withSuccessHandler(function(response) {
+                if (response.success && response.data) {
+                    allTahfidzRecords = response.data;
+                    renderTahfidzData(response.data);
+                } else {
+                    showToast("Gagal memuat data setoran: " + (response.message || "Unknown error"), true);
+                }
+            }).withFailureHandler(function(err) {
+                showToast("Gagal memuat data setoran: " + err, true);
+            }).getTahfidzData();
+        }
+
+        function populateTahfidzSantriDropdown(santriList) {
+            const selectEl = document.getElementById('tahfidz-select-santri');
+            if (!selectEl) return;
+            
+            selectEl.innerHTML = '<option value="">-- Pilih Santri --</option>';
+            
+            // Urutkan santri berdasarkan nama
+            const sorted = [...santriList].sort((a, b) => a['Nama Lengkap'].localeCompare(b['Nama Lengkap']));
+            sorted.forEach(function(s) {
+                const opt = document.createElement('option');
+                opt.value = s['NIS'];
+                opt.textContent = `${s['Nama Lengkap']} (NIS: ${s['NIS']} - ${s['Asrama/Kamar'] || 'Tanpa Kamar'})`;
+                opt.dataset.kelas = s['Tingkatan Formal'] || '';
+                opt.dataset.nama = s['Nama Lengkap'];
+                selectEl.appendChild(opt);
+            });
+        }
+
+        function renderTahfidzData(records) {
+            // 1. Hitung stats
+            const santriMap = {};
+            records.forEach(r => {
+                const nis = r.NIS;
+                const juz = parseInt(r.JUZ) || 0;
+                if (!santriMap[nis]) {
+                    santriMap[nis] = { maxJuz: 0, name: r.NAMA_SANTRI, class: r.KELAS, lastRecord: r };
+                }
+                if (juz > santriMap[nis].maxJuz) {
+                    santriMap[nis].maxJuz = juz;
+                }
+                if (new Date(r.TANGGAL) > new Date(santriMap[nis].lastRecord.TANGGAL)) {
+                    santriMap[nis].lastRecord = r;
+                }
+            });
+
+            const uniqueSantriList = Object.values(santriMap);
+            const totalJuz = uniqueSantriList.reduce((acc, curr) => acc + curr.maxJuz, 0);
+            const khatamCount = uniqueSantriList.filter(s => s.maxJuz === 30).length;
+
+            // Update stats card
+            const statsCards = document.querySelectorAll('#tahfidz-content .grid > div');
+            if (statsCards.length >= 3) {
+                const khatamVal = statsCards[0].querySelector('.font-display');
+                if (khatamVal) khatamVal.innerHTML = `${khatamCount || 0} <span class="text-sm font-medium text-on-surface-variant">Santri</span>`;
+                
+                const totalJuzVal = statsCards[2].querySelector('.font-display');
+                if (totalJuzVal) totalJuzVal.textContent = totalJuz;
+            }
+
+            // 2. Render baris tabel
+            const tbody = document.querySelector('#tahfidz-content tbody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (uniqueSantriList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-on-surface-variant">
+                            Belum ada data setoran tahfidz.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            uniqueSantriList.sort((a, b) => new Date(b.lastRecord.TANGGAL) - new Date(a.lastRecord.TANGGAL));
+
+            uniqueSantriList.forEach(function(s) {
+                const rec = s.lastRecord;
+                const progressPercent = (s.maxJuz / 30) * 100;
+                const initials = s.name.substring(0, 2).toUpperCase();
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-lowest transition-colors group cursor-pointer';
+                tr.setAttribute('onclick', `showTahfidzDetail('${rec.NIS}', '${s.name}')`);
+                
+                const badgeColorClass = rec.TIPE_SETORAN === 'Ziyadah' 
+                    ? 'bg-[#f5fff7] text-[#006948] border-[#85f8c4]' 
+                    : 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">${initials}</div>
+                            <div>
+                                <p class="font-semibold text-on-surface">${s.name}</p>
+                                <p class="text-[11px] text-on-surface-variant mt-0.5">NIS: ${rec.NIS}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="font-semibold text-on-surface">Juz ${rec.JUZ}</p>
+                        <p class="text-[11px] text-on-surface-variant mt-0.5">${rec.SURAH}, ${rec.AYAT_HALAMAN}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border ${badgeColorClass}">${rec.TIPE_SETORAN}</span>
+                    </td>
+                    <td class="px-6 py-4 pr-8">
+                        <div class="flex justify-end mb-1.5"><span class="text-[10px] font-bold text-on-surface-variant">${s.maxJuz}/30</span></div>
+                        <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full rounded-full" style="width: ${progressPercent}%"></div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const footerText = document.querySelector('#tahfidz-content .border-t span');
+            if (footerText) {
+                footerText.textContent = `Menampilkan ${uniqueSantriList.length} dari ${uniqueSantriList.length} santri aktif`;
+            }
+        }
+
+        function showTahfidzDetail(nis, name) {
+            const history = allTahfidzRecords.filter(r => r.NIS == nis)
+                .sort((a, b) => new Date(b.TANGGAL) - new Date(a.TANGGAL));
+
+            if (history.length === 0) return;
+
+            let timelineHtml = '';
+            history.forEach(r => {
+                const badgeTypeClass = r.TIPE_SETORAN === 'Ziyadah'
+                    ? 'bg-primary-container/20 text-primary border-primary/20'
+                    : 'bg-secondary-container/20 text-on-secondary-container border-secondary-container/30';
+                
+                const badgeStatusClass = r.STATUS_KELANCARAN === 'Lancar'
+                    ? 'bg-[#f5fff7] text-[#006948] border-[#85f8c4]'
+                    : 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
+
+                const notesHtml = r.CATATAN 
+                    ? `<p class="text-xs text-on-surface-variant bg-surface-container-low p-2 rounded-lg mt-2 border-l-2 border-primary italic">"${r.CATATAN}"</p>` 
+                    : '';
+
+                timelineHtml += `
+                    <div class="relative pl-6 pb-6 border-l border-outline-variant/50 ml-2">
+                        <span class="absolute -left-[9px] top-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-background border border-outline-variant">
+                            <span class="h-2 w-2 rounded-full bg-primary"></span>
+                        </span>
+                        <div>
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+                                <p class="text-xs text-on-surface-variant font-medium">${r.TANGGAL}</p>
+                                <div class="flex gap-1">
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badgeTypeClass}">${r.TIPE_SETORAN}</span>
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badgeStatusClass}">${r.STATUS_KELANCARAN}</span>
+                                </div>
+                            </div>
+                            <p class="text-sm font-semibold text-on-surface">Juz ${r.JUZ} &bull; ${r.SURAH} (${r.AYAT_HALAMAN})</p>
+                            <p class="text-xs text-on-surface-variant mt-0.5">Muhafiz: ${r.MUHAFIZ}</p>
+                            ${notesHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const inisialText = document.getElementById('detail-inisial-text');
+            const detailName = document.getElementById('detail-nama-lengkap');
+            const detailNis = document.getElementById('detail-nis');
+            
+            if (detailName) detailName.textContent = name;
+            if (detailNis) detailNis.textContent = `NIS: ${nis}`;
+            if (inisialText) inisialText.textContent = name.substring(0, 2).toUpperCase();
+
+            const inisialContainer = document.getElementById('detail-inisial-container');
+            if (inisialContainer) {
+                inisialContainer.className = 'w-24 h-24 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-3xl mb-4 shadow-sm border border-primary/20 shrink-0';
+            }
+
+            const detailContent = document.querySelector('#santri-detail-panel .grid');
+            if (detailContent) {
+                detailContent.outerHTML = `
+                    <div id="tahfidz-detail-history-container" class="mt-6 max-h-[50vh] overflow-y-auto custom-scrollbar">
+                        <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant pb-1">
+                            Riwayat Setoran Tahfidz
+                        </h4>
+                        <div class="mt-2">
+                            ${timelineHtml}
+                        </div>
+                    </div>
+                `;
+            } else {
+                const prevContainer = document.getElementById('tahfidz-detail-history-container');
+                if (prevContainer) {
+                    prevContainer.outerHTML = `
+                        <div id="tahfidz-detail-history-container" class="mt-6 max-h-[50vh] overflow-y-auto custom-scrollbar">
+                            <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant pb-1">
+                                Riwayat Setoran Tahfidz
+                            </h4>
+                            <div class="mt-2">
+                                ${timelineHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            const footerActions = document.querySelector('#santri-detail-panel button[class*="bg-primary"]');
+            if (footerActions) footerActions.parentElement.style.display = 'none';
+
+            document.getElementById('santri-detail-panel').style.display = 'flex';
+        }
+
+        function filterTahfidzTable() {
+            const searchVal = document.querySelector('#tahfidz-content input[placeholder*="Cari santri"]').value.toLowerCase();
+            const filtered = allTahfidzRecords.filter(r => {
+                const matchSearch = r.NAMA_SANTRI.toLowerCase().includes(searchVal) || r.NIS.toString().includes(searchVal);
+                return matchSearch;
+            });
+            renderTahfidzData(filtered);
+        }
+
+        function submitCatatTahfidz(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            const selectSantri = document.getElementById('tahfidz-select-santri');
+            const selectedOpt = selectSantri.options[selectSantri.selectedIndex];
+            if (!selectedOpt.value) {
+                showToast("Pilih santri terlebih dahulu", true);
+                return;
+            }
+            
+            const record = {
+                nis: form.nis.value,
+                namaSantri: selectedOpt.dataset.nama,
+                kelas: selectedOpt.dataset.kelas || '',
+                juz: form.juz.value,
+                surah: form.surah.value,
+                ayatHalaman: form.ayatHalaman.value,
+                tipeSetoran: form.querySelector('input[name="tipeSetoran"]:checked').value,
+                statusKelancaran: form.querySelector('input[name="statusKelancaran"]:checked').value,
+                muhafiz: form.muhafiz.value,
+                catatan: form.catatan.value
+            };
+
+            const submitBtn = document.querySelector('#catat-tahfidz-panel button[class*="bg-primary"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...';
+            submitBtn.disabled = true;
+
+            google.script.run.withSuccessHandler(function(response) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                
+                if (response.success) {
+                    showToast(response.message, false);
+                    document.getElementById('catat-tahfidz-panel').style.display = 'none';
+                    form.reset();
+                    loadTahfidzData();
+                } else {
+                    showToast("Gagal menyimpan setoran: " + response.message, true);
+                }
+            }).withFailureHandler(function(err) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                showToast("Gagal menyimpan setoran: " + err, true);
+            }).addTahfidzRecord(record);
         }
 
         function submitTambahSantri(event) {

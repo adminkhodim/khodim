@@ -35,6 +35,8 @@ function doGet(e) {
     
     if (e.parameter.action === 'getDataSantri') {
       result = getDataSantri();
+    } else if (e.parameter.action === 'getTahfidzData') {
+      result = getTahfidzData();
     }
     
     // Kembalikan JSON (Mendukung CORS secara otomatis dari Apps Script)
@@ -1677,4 +1679,129 @@ function deleteAbsensi(id) {
     return { success: false, message: error.toString() };
   }
 }
+
+/**
+ * Menyiapkan sheet DB_Tahfidz
+ */
+function setupTahfidzSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Tahfidz');
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Tahfidz');
+    }
+    const headers = ['ID_RECORD', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KELAS', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'MUHAFIZ', 'CATATAN'];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    
+    // Tambah data mock default jika sheet kosong
+    if (sheet.getLastRow() <= 1) {
+      const mockData = [
+        ['TF-001', '2026-08-27', '10293', 'Ahmad Fauzi', 'Kelas 10 IPA', '5', 'Al-Ma\'idah', 'Hal 108', 'Ziyadah', 'Lancar', 'Ustadz Ahmad Fauzan', 'Makhraj huruf jim dan qaf sudah bagus.'],
+        ['TF-002', '2026-08-26', '10294', 'Budi Santoso', 'Kelas 11 IPS', '29', 'Al-Mulk', 'Hal 562', 'Murajaah', 'Lancar', 'Ustadz Hamzah Fansuri', 'Hafalan lancar, terus pertahankan.']
+      ];
+      sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
+    }
+    
+    sheet.autoResizeColumns(1, headers.length);
+    return { success: true, message: 'Tab DB_Tahfidz berhasil disiapkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data setoran tahfidz dari DB_Tahfidz
+ */
+function getTahfidzData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Tahfidz');
+    if (!sheet) {
+      setupTahfidzSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz');
+    }
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (headers[j] === 'TANGGAL' && val instanceof Date) {
+          const year = val.getFullYear();
+          const month = String(val.getMonth() + 1).padStart(2, '0');
+          const day = String(val.getDate()).padStart(2, '0');
+          val = `${year}-${month}-${day}`;
+        }
+        obj[headers[j]] = val;
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambahkan catatan setoran tahfidz baru
+ */
+function addTahfidzRecord(record) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Tahfidz');
+    if (!sheet) {
+      setupTahfidzSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz');
+    }
+    
+    // Generate ID
+    const lastRow = sheet.getLastRow();
+    let nextIdNum = 1;
+    if (lastRow > 1) {
+      const lastId = sheet.getRange(lastRow, 1).getValue().toString();
+      const match = lastId.match(/TF-(\d+)/);
+      if (match) {
+        nextIdNum = parseInt(match[1]) + 1;
+      }
+    }
+    const idRecord = 'TF-' + String(nextIdNum).padStart(3, '0');
+    
+    // Format tanggal hari ini
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+    
+    const newRow = [
+      idRecord,
+      dateStr,
+      record.nis,
+      record.namaSantri,
+      record.kelas || '',
+      record.juz,
+      record.surah,
+      record.ayatHalaman,
+      record.tipeSetoran,
+      record.statusKelancaran,
+      record.muhafiz,
+      record.catatan || ''
+    ];
+    
+    sheet.appendRow(newRow);
+    sheet.autoResizeColumns(1, newRow.length);
+    
+    return { success: true, message: 'Catatan setoran berhasil ditambahkan.', data: { id: idRecord } };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
 
