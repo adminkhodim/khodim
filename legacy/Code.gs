@@ -1375,6 +1375,8 @@ function getJadwalData() {
           const month = String(val.getMonth() + 1).padStart(2, '0');
           const day = String(val.getDate()).padStart(2, '0');
           val = `${year}-${month}-${day}`;
+        } else if ((headers[j] === 'WAKTU_MULAI' || headers[j] === 'WAKTU_SELESAI') && val instanceof Date) {
+          val = Utilities.formatDate(val, ss.getSpreadsheetTimeZone(), "HH:mm");
         }
         obj[headers[j]] = val;
       }

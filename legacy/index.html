@@ -10916,6 +10916,28 @@
             return `${adjD} ${hijriMonths[adjM - 1]} ${adjY} H`;
         }
 
+        function formatTimeStr(timeStr) {
+            if (!timeStr) return "00:00";
+            timeStr = String(timeStr).trim();
+            if (timeStr.includes('T')) {
+                try {
+                    const date = new Date(timeStr);
+                    if (!isNaN(date.getTime())) {
+                        const hours = String(date.getHours()).padStart(2, '0');
+                        const minutes = String(date.getMinutes()).padStart(2, '0');
+                        return `${hours}:${minutes}`;
+                    }
+                } catch (e) {
+                    console.error("Error parsing timeStr ISO:", e);
+                }
+            }
+            const match = timeStr.match(/(\d{1,2}):(\d{2})/);
+            if (match) {
+                return `${match[1].padStart(2, '0')}:${match[2]}`;
+            }
+            return timeStr;
+        }
+
         function getEventsForDate(date) {
             const dayName = INDO_DAYS[date.getDay()];
             const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -10954,7 +10976,11 @@
             google.script.run
                 .withSuccessHandler(res => {
                     if (res.success) {
-                        globalJadwal = res.data;
+                        globalJadwal = res.data.map(ev => ({
+                            ...ev,
+                            WAKTU_MULAI: formatTimeStr(ev.WAKTU_MULAI),
+                            WAKTU_SELESAI: formatTimeStr(ev.WAKTU_SELESAI)
+                        }));
                         renderCurrentJadwalView();
                     } else {
                         showToast("Gagal memuat jadwal: " + res.message, false);
