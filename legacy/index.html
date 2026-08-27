@@ -1036,316 +1036,7 @@
                             </div>
                         </div>
                     </aside>
-                    <!-- Modal Pop-up: Catat Setoran Tahfidz -->
-                    <aside id="catat-tahfidz-panel"
-                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
-                        <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up">
-                            
-                            <!-- Header -->
-                            <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
-                                <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-primary">menu_book</span> Catat Setoran Tahfidz
-                                </h3>
-                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
-                                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
-                                    <span class="material-symbols-outlined text-[20px]">close</span>
-                                </button>
-                            </div>
 
-                            <!-- Body / Form -->
-                            <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
-                                <form id="form-catat-tahfidz" class="space-y-6" onsubmit="submitCatatTahfidz(event)">
-                                    
-                                    <!-- Santri Select -->
-                                    <div>
-                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilih Santri <span class="text-error">*</span></label>
-                                        <select id="tahfidz-select-santri" name="nis" required
-                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                            <option value="">Memuat data santri...</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Juz, Surah, Ayat -->
-                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <div>
-                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Juz <span class="text-error">*</span></label>
-                                            <select id="tahfidz-input-juz" name="juz" required
-                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                                <option value="1">Juz 1</option><option value="2">Juz 2</option><option value="3">Juz 3</option><option value="4">Juz 4</option><option value="5">Juz 5</option>
-                                                <option value="6">Juz 6</option><option value="7">Juz 7</option><option value="8">Juz 8</option><option value="9">Juz 9</option><option value="10">Juz 10</option>
-                                                <option value="11">Juz 11</option><option value="12">Juz 12</option><option value="13">Juz 13</option><option value="14">Juz 14</option><option value="15">Juz 15</option>
-                                                <option value="16">Juz 16</option><option value="17">Juz 17</option><option value="18">Juz 18</option><option value="19">Juz 19</option><option value="20">Juz 20</option>
-                                                <option value="21">Juz 21</option><option value="22">Juz 22</option><option value="23">Juz 23</option><option value="24">Juz 24</option><option value="25">Juz 25</option>
-                                                <option value="26">Juz 26</option><option value="27">Juz 27</option><option value="28">Juz 28</option><option value="29">Juz 29</option><option value="30">Juz 30</option>
-                                            </select>
-                                        </div>
-                                        <div class="md:col-span-2">
-                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Surah <span class="text-error">*</span></label>
-                                            <input type="text" id="tahfidz-input-surah" name="surah" required placeholder="Contoh: Al-Baqarah"
-                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
-                                        </div>
-                                    </div>
-
-                                    <!-- Ayat / Halaman -->
-                                    <div>
-                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Rentang Ayat / Halaman <span class="text-error">*</span></label>
-                                        <input type="text" id="tahfidz-input-ayat" name="ayatHalaman" required placeholder="Contoh: 1-10 atau Hal 108"
-                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
-                                    </div>
-
-                                    <!-- Tipe & Status -->
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div>
-                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Setoran <span class="text-error">*</span></label>
-                                            <div class="flex gap-4 mt-1">
-                                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
-                                                    <input type="radio" name="tipeSetoran" value="Ziyadah" checked class="text-primary focus:ring-primary"> Ziyadah (Baru)
-                                                </label>
-                                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
-                                                    <input type="radio" name="tipeSetoran" value="Murajaah" class="text-primary focus:ring-primary"> Muraja'ah
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Penilaian Kelancaran <span class="text-error">*</span></label>
-                                            <div class="flex gap-4 mt-1">
-                                                <label class="flex items-center gap-2 text-sm text-[#006948] cursor-pointer">
-                                                    <input type="radio" name="statusKelancaran" value="Lancar" checked class="text-primary focus:ring-primary"> Lancar
-                                                </label>
-                                                <label class="flex items-center gap-2 text-sm text-[#7a5a00] cursor-pointer">
-                                                    <input type="radio" name="statusKelancaran" value="Ulang" class="text-primary focus:ring-primary"> Ulang
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Muhafiz Select -->
-                                    <div>
-                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Muhafiz Penerima <span class="text-error">*</span></label>
-                                        <select id="tahfidz-select-muhafiz" name="muhafiz" required
-                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                            <option value="Ustadz Ahmad Fauzan">Ustadz Ahmad Fauzan</option>
-                                            <option value="Ustadz Hamzah Fansuri">Ustadz Hamzah Fansuri</option>
-                                            <option value="Ustadz Abdul Somad">Ustadz Abdul Somad</option>
-                                            <option value="Ustadz Adi Hidayat">Ustadz Adi Hidayat</option>
-                                            <option value="Ustadz Salim A. Fillah">Ustadz Salim A. Fillah</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Catatan -->
-                                    <div>
-                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan Tambahan (Opsional)</label>
-                                        <textarea id="tahfidz-input-catatan" name="catatan" rows="3" placeholder="Misal: Perbaiki panjang pendek mad..."
-                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
-                                    </div>
-
-                                    <button type="submit" id="hidden-submit-tahfidz" class="hidden"></button>
-                                </form>
-                            </div>
-
-                            <!-- Footer / Actions -->
-                            <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
-                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
-                                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
-                                    Batal
-                                </button>
-                                <button type="button" onclick="document.getElementById('hidden-submit-tahfidz').click()"
-                                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
-                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Catatan
-                                </button>
-                            </div>
-                        </div>
-                    </aside>
-                    <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
-                    <aside id="santri-detail-panel"
-                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
-                        onclick="this.style.display='none'">
-                        <div class="w-full max-w-[500px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl p-6 md:p-8 flex flex-col shadow-2xl max-h-[95vh] overflow-y-auto custom-scrollbar relative animate-scale-up"
-                            onclick="event.stopPropagation()">
-                            <!-- Close action -->
-                            <div class="absolute top-4 right-4 z-10">
-                                <button onclick="document.getElementById('santri-detail-panel').style.display='none'"
-                                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors shadow-sm bg-surface-container-lowest/80 backdrop-blur border border-outline-variant/40">
-                                    <span class="material-symbols-outlined text-[20px]">close</span>
-                                </button>
-                            </div>
-
-                            <!-- Profile Header -->
-                            <div class="flex flex-col items-center text-center mb-8">
-                                <div id="detail-inisial-container"
-                                    class="w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center text-[36px] font-bold mb-4 shadow-sm relative border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/30">
-                                    <span id="detail-inisial">MF</span>
-                                    <div class="absolute bottom-1 right-1 w-5 h-5 bg-primary/20 border-2 border-surface-container-lowest rounded-full flex items-center justify-center backdrop-blur-sm"
-                                        title="Status: Aktif">
-                                        <span class="w-2 h-2 bg-primary rounded-full"></span>
-                                    </div>
-                                </div>
-                                <h3 id="detail-nama" class="text-[22px] font-bold text-on-surface mb-1 tracking-tight">Muhammad Fatih
-                                </h3>
-                                <p id="detail-nis"
-                                    class="text-[13px] font-medium text-on-surface-variant bg-surface-container-low px-4 py-1.5 rounded-full inline-block border border-outline-variant/40 shadow-sm mt-1">
-                                    NIS: 202301045</p>
-
-                                <div class="flex gap-2 mt-6 w-full">
-                                    <button
-                                        class="flex-1 bg-primary border border-primary hover:bg-primary-container hover:text-white hover:border-primary-container text-white py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex justify-center items-center gap-2">
-                                        <span class="material-symbols-outlined text-[18px]">edit_document</span> Edit
-                                        Profil
-                                    </button>
-                                    <button
-                                        class="p-2.5 border border-outline-variant/60 hover:border-primary text-on-surface hover:text-primary hover:bg-primary/5 rounded-xl transition-all shadow-sm flex items-center justify-center bg-surface-container-lowest">
-                                        <span class="material-symbols-outlined text-[20px]">print</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Detail Bento Cards -->
-                            <div class="space-y-4">
-                                <!-- Info Akademik -->
-                                <div
-                                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
-                                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <span class="material-symbols-outlined text-[18px]">school</span>
-                                        </div>
-                                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">
-                                            Akademik</h4>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-y-5 gap-x-3">
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Kategori</p>
-                                            <p id="detail-kategori" class="text-[14px] font-semibold text-on-surface">-</p>
-                                        </div>
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Tahun Masuk</p>
-                                            <p id="detail-tahun-masuk" class="text-[14px] font-semibold text-on-surface">-</p>
-                                        </div>
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Tingkatan Formal</p>
-                                            <p id="detail-kelas" class="text-[14px] font-semibold text-on-surface">-</p>
-                                        </div>
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Tingkatan Diniyah</p>
-                                            <p id="detail-diniyah" class="text-[14px] font-semibold text-on-surface">-</p>
-                                        </div>
-                                        <div class="col-span-2">
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Tingkatan Al-Qur'an</p>
-                                            <p id="detail-quran" class="text-[14px] font-semibold text-on-surface">-</p>
-                                        </div>
-                                        <div class="col-span-2">
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-2">
-                                                Penempatan Asrama</p>
-                                            <div
-                                                class="flex items-center gap-3 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
-                                                <div
-                                                    class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex items-center justify-center text-on-surface-variant">
-                                                    <span class="material-symbols-outlined text-[18px]">bed</span>
-                                                </div>
-                                                <p id="detail-asrama" class="text-[13px] font-semibold text-on-surface">Abu Bakar <span
-                                                        class="text-on-surface-variant font-normal mx-1">•</span> Kamar
-                                                    102</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Info Pribadi -->
-                                <div
-                                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
-                                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <span class="material-symbols-outlined text-[18px]">badge</span>
-                                        </div>
-                                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">Data
-                                            Pribadi</h4>
-                                    </div>
-                                    <div class="space-y-4">
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Tempat, Tanggal Lahir</p>
-                                            <p id="detail-ttl" class="text-[14px] font-medium text-on-surface">Jakarta, 15 Agustus 2008
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p
-                                                class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">
-                                                Alamat Asal</p>
-                                            <p id="detail-alamat" class="text-[14px] font-medium text-on-surface leading-snug">Jl. Sudirman
-                                                No. 45, Kebayoran Baru, Jakarta Selatan, DKI Jakarta</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Info Wali -->
-                                <div
-                                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
-                                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <span class="material-symbols-outlined text-[18px]">family_restroom</span>
-                                        </div>
-                                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">
-                                            Kontak Wali</h4>
-                                    </div>
-                                    <div
-                                        class="flex justify-between items-center bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
-                                        <div>
-                                            <p id="detail-wali-nama" class="text-[14px] font-bold text-on-surface">Bpk. Ahmad Subarjo</p>
-                                            <p id="detail-wali-kontak" class="text-[12px] text-on-surface-variant mt-1 font-medium">Ayah Kandung
-                                                &bull; 0812-3456-7890</p>
-                                        </div>
-                                        <button
-                                            class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all shadow-sm shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]"
-                                                style="font-variation-settings: 'FILL' 1;">call</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- Quick Stats -->
-                                <div class="grid grid-cols-2 gap-4 pt-2">
-                                    <div
-                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-primary/5 hover:border-primary/30 hover:shadow-sm transition-all group">
-                                        <div
-                                            class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
-                                            <span class="material-symbols-outlined text-[20px]">history_edu</span>
-                                        </div>
-                                        <p
-                                            class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
-                                            Riwayat Izin</p>
-                                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">2 <span
-                                                class="text-[12px] font-semibold text-on-surface-variant tracking-normal">Kali</span>
-                                        </p>
-                                    </div>
-                                    <div
-                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-error/5 hover:border-error/30 hover:shadow-sm transition-all group">
-                                        <div
-                                            class="w-10 h-10 rounded-full bg-error/10 text-error flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
-                                            <span class="material-symbols-outlined text-[20px]">gavel</span>
-                                        </div>
-                                        <p
-                                            class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
-                                            Pelanggaran</p>
-                                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">0</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </aside>
                 </div>
 
                 <!-- B.2. PENERIMAAN SANTRI BARU CONTENT -->
@@ -9967,6 +9658,284 @@
             </div>
         </div>
     </main>
+
+    <!-- ================= GLOBAL MODALS ================= -->
+    <!-- Modal Pop-up: Catat Setoran Tahfidz -->
+    <aside id="catat-tahfidz-panel"
+        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">menu_book</span> Catat Setoran Tahfidz
+                </h3>
+                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Body / Form -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+                <form id="form-catat-tahfidz" class="space-y-6" onsubmit="submitCatatTahfidz(event)">
+                    
+                    <!-- Santri Select -->
+                    <div>
+                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilih Santri <span class="text-error">*</span></label>
+                        <select id="tahfidz-select-santri" name="nis" required
+                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                            <option value="">Memuat data santri...</option>
+                        </select>
+                    </div>
+
+                    <!-- Juz, Surah, Ayat -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Juz <span class="text-error">*</span></label>
+                            <select id="tahfidz-input-juz" name="juz" required
+                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="1">Juz 1</option><option value="2">Juz 2</option><option value="3">Juz 3</option><option value="4">Juz 4</option><option value="5">Juz 5</option>
+                                <option value="6">Juz 6</option><option value="7">Juz 7</option><option value="8">Juz 8</option><option value="9">Juz 9</option><option value="10">Juz 10</option>
+                                <option value="11">Juz 11</option><option value="12">Juz 12</option><option value="13">Juz 13</option><option value="14">Juz 14</option><option value="15">Juz 15</option>
+                                <option value="16">Juz 16</option><option value="17">Juz 17</option><option value="18">Juz 18</option><option value="19">Juz 19</option><option value="20">Juz 20</option>
+                                <option value="21">Juz 21</option><option value="22">Juz 22</option><option value="23">Juz 23</option><option value="24">Juz 24</option><option value="25">Juz 25</option>
+                                <option value="26">Juz 26</option><option value="27">Juz 27</option><option value="28">Juz 28</option><option value="29">Juz 29</option><option value="30">Juz 30</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Surah <span class="text-error">*</span></label>
+                            <input type="text" id="tahfidz-input-surah" name="surah" required placeholder="Contoh: Al-Baqarah"
+                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Ayat / Halaman -->
+                    <div>
+                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Rentang Ayat / Halaman <span class="text-error">*</span></label>
+                        <input type="text" id="tahfidz-input-ayat" name="ayatHalaman" required placeholder="Contoh: 1-10 atau Hal 108"
+                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                    </div>
+
+                    <!-- Tipe & Status -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Setoran <span class="text-error">*</span></label>
+                            <div class="flex gap-4 mt-1">
+                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                                    <input type="radio" name="tipeSetoran" value="Ziyadah" checked class="text-primary focus:ring-primary"> Ziyadah (Baru)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+                                    <input type="radio" name="tipeSetoran" value="Murajaah" class="text-primary focus:ring-primary"> Muraja'ah
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Penilaian Kelancaran <span class="text-error">*</span></label>
+                            <div class="flex gap-4 mt-1">
+                                <label class="flex items-center gap-2 text-sm text-[#006948] cursor-pointer">
+                                    <input type="radio" name="statusKelancaran" value="Lancar" checked class="text-primary focus:ring-primary"> Lancar
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-[#7a5a00] cursor-pointer">
+                                    <input type="radio" name="statusKelancaran" value="Ulang" class="text-primary focus:ring-primary"> Ulang
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Muhafiz Select -->
+                    <div>
+                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Muhafiz Penerima <span class="text-error">*</span></label>
+                        <select id="tahfidz-select-muhafiz" name="muhafiz" required
+                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                            <option value="Ustadz Ahmad Fauzan">Ustadz Ahmad Fauzan</option>
+                            <option value="Ustadz Hamzah Fansuri">Ustadz Hamzah Fansuri</option>
+                            <option value="Ustadz Abdul Somad">Ustadz Abdul Somad</option>
+                            <option value="Ustadz Adi Hidayat">Ustadz Adi Hidayat</option>
+                            <option value="Ustadz Salim A. Fillah">Ustadz Salim A. Fillah</option>
+                        </select>
+                    </div>
+
+                    <!-- Catatan -->
+                    <div>
+                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan Tambahan (Opsional)</label>
+                        <textarea id="tahfidz-input-catatan" name="catatan" rows="3" placeholder="Misal: Perbaiki panjang pendek mad..."
+                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="hidden-submit-tahfidz" class="hidden"></button>
+                </form>
+            </div>
+
+            <!-- Footer / Actions -->
+            <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
+                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                    Batal
+                </button>
+                <button type="button" onclick="document.getElementById('hidden-submit-tahfidz').click()"
+                    class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Catatan
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
+    <aside id="santri-detail-panel"
+        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
+        onclick="this.classList.add('hidden')">
+        <div class="w-full max-w-[500px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl p-6 md:p-8 flex flex-col shadow-2xl max-h-[95vh] overflow-y-auto custom-scrollbar relative animate-scale-up"
+            onclick="event.stopPropagation()">
+            <!-- Close action -->
+            <div class="absolute top-4 right-4 z-10">
+                <button onclick="document.getElementById('santri-detail-panel').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors shadow-sm bg-surface-container-lowest/80 backdrop-blur border border-outline-variant/40">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Profile Header -->
+            <div class="flex flex-col items-center text-center mb-8">
+                <div id="detail-inisial-container"
+                    class="w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center text-[36px] font-bold mb-4 shadow-sm relative border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/30">
+                    <span id="detail-inisial">MF</span>
+                    <div class="absolute bottom-1 right-1 w-5 h-5 bg-primary/20 border-2 border-surface-container-lowest rounded-full flex items-center justify-center backdrop-blur-sm"
+                        title="Status: Aktif">
+                        <span class="w-2 h-2 bg-primary rounded-full"></span>
+                    </div>
+                </div>
+                <h3 id="detail-nama" class="text-[22px] font-bold text-on-surface mb-1 tracking-tight">Muhammad Fatih</h3>
+                <p id="detail-nis"
+                    class="text-[13px] font-medium text-on-surface-variant bg-surface-container-low px-4 py-1.5 rounded-full inline-block border border-outline-variant/40 shadow-sm mt-1">
+                    NIS: 202301045</p>
+
+                <div class="flex gap-2 mt-6 w-full">
+                    <button
+                        class="flex-1 bg-primary border border-primary hover:bg-primary-container hover:text-white hover:border-primary-container text-white py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex justify-center items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">edit_document</span> Edit Profil
+                    </button>
+                    <button
+                        class="p-2.5 border border-outline-variant/60 hover:border-primary text-on-surface hover:text-primary hover:bg-primary/5 rounded-xl transition-all shadow-sm flex items-center justify-center bg-surface-container-lowest">
+                        <span class="material-symbols-outlined text-[20px]">print</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detail Bento Cards -->
+            <div id="detail-bento-cards" class="space-y-4">
+                <!-- Info Akademik -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
+                        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[18px]">school</span>
+                        </div>
+                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">Akademik</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-y-5 gap-x-3">
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Kategori</p>
+                            <p id="detail-kategori" class="text-[14px] font-semibold text-on-surface">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Tahun Masuk</p>
+                            <p id="detail-tahun-masuk" class="text-[14px] font-semibold text-on-surface">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Tingkatan Formal</p>
+                            <p id="detail-kelas" class="text-[14px] font-semibold text-on-surface">-</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Tingkatan Diniyah</p>
+                            <p id="detail-diniyah" class="text-[14px] font-semibold text-on-surface">-</p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Tingkatan Al-Qur'an</p>
+                            <p id="detail-quran" class="text-[14px] font-semibold text-on-surface">-</p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-2">Penempatan Asrama</p>
+                            <div class="flex items-center gap-3 bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
+                                <div class="w-8 h-8 rounded-lg bg-surface-container-lowest border border-outline-variant/50 flex items-center justify-center text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[18px]">bed</span>
+                                </div>
+                                <p id="detail-asrama" class="text-[13px] font-semibold text-on-surface">Abu Bakar <span class="text-on-surface-variant font-normal mx-1">•</span> Kamar 102</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Pribadi -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
+                        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[18px]">badge</span>
+                        </div>
+                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">Data Pribadi</h4>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Tempat, Tanggal Lahir</p>
+                            <p id="detail-ttl" class="text-[14px] font-medium text-on-surface">Jakarta, 15 Agustus 2008</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wide mb-1">Alamat Asal</p>
+                            <p id="detail-alamat" class="text-[14px] font-medium text-on-surface leading-snug">Jl. Sudirman No. 45, Kebayoran Baru, Jakarta Selatan, DKI Jakarta</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Wali -->
+                <div
+                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-5 shadow-sm hover:shadow hover:border-primary/30 transition-all">
+                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-outline-variant/40">
+                        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[18px]">family_restroom</span>
+                        </div>
+                        <h4 class="text-[12px] font-bold text-on-surface uppercase tracking-widest">Kontak Wali</h4>
+                    </div>
+                    <div class="flex justify-between items-center bg-surface-container-low p-3 rounded-xl border border-outline-variant/40">
+                        <div>
+                            <p id="detail-wali-nama" class="text-[14px] font-bold text-on-surface">Bpk. Ahmad Subarjo</p>
+                            <p id="detail-wali-kontak" class="text-[12px] text-on-surface-variant mt-1 font-medium">Ayah Kandung &bull; 0812-3456-7890</p>
+                        </div>
+                        <button class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all shadow-sm shrink-0">
+                            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">call</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-primary/5 hover:border-primary/30 hover:shadow-sm transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">history_edu</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Riwayat Izin</p>
+                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">2 <span class="text-[12px] font-semibold text-on-surface-variant tracking-normal">Kali</span></p>
+                    </div>
+                    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-error/5 hover:border-error/30 hover:shadow-sm transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-error/10 text-error flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-[20px]">gavel</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Pelanggaran</p>
+                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tahfidz Timeline (Riwayat Setoran) -->
+            <div id="detail-tahfidz-timeline" class="hidden mt-6 max-h-[50vh] overflow-y-auto custom-scrollbar">
+                <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant pb-1">
+                    Riwayat Setoran Tahfidz
+                </h4>
+                <div class="timeline-content mt-2"></div>
+            </div>
+        </div>
+    </aside>
+    </main>
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Toast Notification -->
@@ -10276,12 +10245,12 @@
 
                 // Tambahkan tombol Aksi "Tambah Santri"
                 pageActions.innerHTML = `
-                    <button onclick="document.getElementById('tambah-santri-panel').style.display='flex'" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                    <button onclick="document.getElementById('tambah-santri-panel').classList.remove('hidden')" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Santri
                     </button>
                 `;
                 // Pastikan panel selalu tertutup saat berpindah halaman agar lebih rapi (opsional)
-                document.getElementById('santri-detail-panel').style.display = 'none';
+                document.getElementById('santri-detail-panel').classList.add('hidden');
 
                 // Fetch Data Santri from backend
                 const tbody = document.getElementById('data-santri-tbody');
@@ -12790,7 +12759,17 @@
             document.getElementById('detail-wali-nama').textContent = santri['Nama Wali'] || '-';
             document.getElementById('detail-wali-kontak').textContent = santri['Nomor WA Wali'] || '-';
 
-            document.getElementById('santri-detail-panel').style.display = 'flex';
+            // Reset UI toggles to show bento profile and hide tahfidz timeline
+            const bentoCards = document.getElementById('detail-bento-cards');
+            if (bentoCards) bentoCards.classList.remove('hidden');
+
+            const timelineContainer = document.getElementById('detail-tahfidz-timeline');
+            if (timelineContainer) timelineContainer.classList.add('hidden');
+
+            const headerActions = document.querySelector('#santri-detail-panel .flex.gap-2.mt-6');
+            if (headerActions) headerActions.classList.remove('hidden');
+
+            document.getElementById('santri-detail-panel').classList.remove('hidden');
         }
 
         // =========================================================
@@ -13381,51 +13360,29 @@
                 `;
             });
 
-            const inisialText = document.getElementById('detail-inisial-text');
-            const detailName = document.getElementById('detail-nama-lengkap');
+            const inisialText = document.getElementById('detail-inisial');
+            const detailName = document.getElementById('detail-nama');
             const detailNis = document.getElementById('detail-nis');
             
             if (detailName) detailName.textContent = name;
             if (detailNis) detailNis.textContent = `NIS: ${nis}`;
             if (inisialText) inisialText.textContent = name.substring(0, 2).toUpperCase();
 
-            const inisialContainer = document.getElementById('detail-inisial-container');
-            if (inisialContainer) {
-                inisialContainer.className = 'w-24 h-24 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-3xl mb-4 shadow-sm border border-primary/20 shrink-0';
+            // Set UI toggles
+            const bentoCards = document.getElementById('detail-bento-cards');
+            if (bentoCards) bentoCards.classList.add('hidden');
+
+            const timelineContainer = document.getElementById('detail-tahfidz-timeline');
+            if (timelineContainer) {
+                timelineContainer.classList.remove('hidden');
+                timelineContainer.querySelector('.timeline-content').innerHTML = timelineHtml;
             }
 
-            const detailContent = document.querySelector('#santri-detail-panel .grid');
-            if (detailContent) {
-                detailContent.outerHTML = `
-                    <div id="tahfidz-detail-history-container" class="mt-6 max-h-[50vh] overflow-y-auto custom-scrollbar">
-                        <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant pb-1">
-                            Riwayat Setoran Tahfidz
-                        </h4>
-                        <div class="mt-2">
-                            ${timelineHtml}
-                        </div>
-                    </div>
-                `;
-            } else {
-                const prevContainer = document.getElementById('tahfidz-detail-history-container');
-                if (prevContainer) {
-                    prevContainer.outerHTML = `
-                        <div id="tahfidz-detail-history-container" class="mt-6 max-h-[50vh] overflow-y-auto custom-scrollbar">
-                            <h4 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant pb-1">
-                                Riwayat Setoran Tahfidz
-                            </h4>
-                            <div class="mt-2">
-                                ${timelineHtml}
-                            </div>
-                        </div>
-                    `;
-                }
-            }
+            // Hide edit/print buttons container
+            const headerActions = document.querySelector('#santri-detail-panel .flex.gap-2.mt-6');
+            if (headerActions) headerActions.classList.add('hidden');
 
-            const footerActions = document.querySelector('#santri-detail-panel button[class*="bg-primary"]');
-            if (footerActions) footerActions.parentElement.style.display = 'none';
-
-            document.getElementById('santri-detail-panel').style.display = 'flex';
+            document.getElementById('santri-detail-panel').classList.remove('hidden');
         }
 
         function filterTahfidzTable() {
@@ -13520,7 +13477,7 @@
                 
                 if (response.success) {
                     showToast(response.message, true);
-                    document.getElementById('tambah-santri-panel').style.display = 'none';
+                    document.getElementById('tambah-santri-panel').classList.add('hidden');
                     resetForm();
                     
                     // Tambahkan ke array lokal agar langsung terlihat
@@ -13563,7 +13520,7 @@
                                         btn.innerHTML = originalBtnHtml;
                                         btn.disabled = false;
                                         showToast('Data tersimpan, tapi foto gagal diupload.', true);
-                                        document.getElementById('tambah-santri-panel').style.display = 'none';
+                                        document.getElementById('tambah-santri-panel').classList.add('hidden');
                                         resetForm();
                                         globalDataSantri.push(santriData);
                                         applySantriFilter();
@@ -13580,7 +13537,7 @@
                                         btn.innerHTML = originalBtnHtml;
                                         btn.disabled = false;
                                         showToast('Data tersimpan, tapi foto gagal diproses.', true);
-                                        document.getElementById('tambah-santri-panel').style.display = 'none';
+                                        document.getElementById('tambah-santri-panel').classList.add('hidden');
                                         resetForm();
                                         globalDataSantri.push(santriData);
                                         applySantriFilter();
