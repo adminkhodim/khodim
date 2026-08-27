@@ -1038,8 +1038,7 @@
                     </aside>
                     <!-- Modal Pop-up: Catat Setoran Tahfidz -->
                     <aside id="catat-tahfidz-panel"
-                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
-                        style="display: none;">
+                        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
                         <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative animate-scale-up">
                             
                             <!-- Header -->
@@ -1047,7 +1046,7 @@
                                 <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
                                     <span class="material-symbols-outlined text-primary">menu_book</span> Catat Setoran Tahfidz
                                 </h3>
-                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').style.display='none'"
+                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
                                     class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
                                     <span class="material-symbols-outlined text-[20px]">close</span>
                                 </button>
@@ -1146,7 +1145,7 @@
 
                             <!-- Footer / Actions -->
                             <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
-                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').style.display='none'"
+                                <button type="button" onclick="document.getElementById('catat-tahfidz-panel').classList.add('hidden')"
                                     class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
                                     Batal
                                 </button>
@@ -10487,7 +10486,7 @@
                 loadTahfidzData();
 
                 pageActions.innerHTML = `
-                    <button onclick="document.getElementById('catat-tahfidz-panel').style.display='flex'" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="document.getElementById('catat-tahfidz-panel').classList.remove('hidden')" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">add</span> Catat Setoran
                     </button>
                 `;
@@ -13473,7 +13472,7 @@
                 
                 if (response.success) {
                     showToast(response.message, false);
-                    document.getElementById('catat-tahfidz-panel').style.display = 'none';
+                    document.getElementById('catat-tahfidz-panel').classList.add('hidden');
                     form.reset();
                     loadTahfidzData();
                 } else {
