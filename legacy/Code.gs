@@ -1486,3 +1486,195 @@ function deleteJadwal(id) {
   }
 }
 
+/**
+ * ==========================================
+ * FITUR ABSENSI SANTRI BACKEND SYSTEM
+ * ==========================================
+ */
+
+/**
+ * Inisialisasi lembar kerja Absensi
+ */
+function setupAbsensiSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Absensi');
+    if (!sheet) {
+      sheet = ss.insertSheet('Absensi');
+    }
+    const headers = ['ID', 'Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas', 'Lokasi', 'Status', 'Keterangan'];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    sheet.autoResizeColumns(1, headers.length);
+    return { success: true, message: 'Tab Absensi berhasil disiapkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data absensi dari sheet Absensi
+ */
+function getAbsensiData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Absensi');
+    if (!sheet) {
+      setupAbsensiSheet();
+      sheet = ss.getSheetByName('Absensi');
+    }
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (headers[j] === 'Tanggal' && val instanceof Date) {
+          const year = val.getFullYear();
+          const month = String(val.getMonth() + 1).padStart(2, '0');
+          const day = String(val.getDate()).padStart(2, '0');
+          val = `${year}-${month}-${day}`;
+        }
+        obj[headers[j]] = val;
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menyimpan data absensi secara massal (bulk)
+ * Mendukung update jika kombinasi Tanggal, NIS, Lokasi sudah ada
+ */
+function saveBulkAbsensi(absensiRecords) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Absensi');
+    if (!sheet) {
+      setupAbsensiSheet();
+      sheet = ss.getSheetByName('Absensi');
+    }
+    
+    const dataRange = sheet.getDataRange();
+    const data = dataRange.getValues();
+    const headers = data[0];
+    
+    const idIdx = headers.indexOf('ID');
+    const dateIdx = headers.indexOf('Tanggal');
+    const timeIdx = headers.indexOf('Waktu');
+    const nisIdx = headers.indexOf('NIS');
+    const nameIdx = headers.indexOf('Nama');
+    const classIdx = headers.indexOf('Kelas');
+    const locIdx = headers.indexOf('Lokasi');
+    const statusIdx = headers.indexOf('Status');
+    const descIdx = headers.indexOf('Keterangan');
+    
+    const now = new Date();
+    const defaultTimeStr = Utilities.formatDate(now, ss.getSpreadsheetTimeZone(), "HH:mm");
+    const defaultDateStr = Utilities.formatDate(now, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+    
+    let addedCount = 0;
+    let updatedCount = 0;
+    
+    for (var i = 0; i < absensiRecords.length; i++) {
+      const rec = absensiRecords[i];
+      const recNis = String(rec.NIS || '').trim();
+      const recDate = String(rec.Tanggal || defaultDateStr).trim();
+      const recLoc = String(rec.Lokasi || '').trim();
+      const recStatus = rec.Status || 'Hadir';
+      const recTime = rec.Waktu || defaultTimeStr;
+      const recDesc = rec.Keterangan || '';
+      
+      // Cari apakah baris data ini sudah ada sebelumnya (NIS + Tanggal + Lokasi sama)
+      let foundRowIdx = -1;
+      for (var r = 1; r < data.length; r++) {
+        let rowDate = data[r][dateIdx];
+        if (rowDate instanceof Date) {
+          rowDate = Utilities.formatDate(rowDate, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+        } else {
+          rowDate = String(rowDate).trim();
+        }
+        
+        if (String(data[r][nisIdx]).trim() === recNis && 
+            rowDate === recDate && 
+            String(data[r][locIdx]).trim() === recLoc) {
+          foundRowIdx = r + 1; // 1-based index
+          break;
+        }
+      }
+      
+      if (foundRowIdx !== -1) {
+        // Update baris yang sudah ada
+        if (statusIdx !== -1) sheet.getRange(foundRowIdx, statusIdx + 1).setValue(recStatus);
+        if (timeIdx !== -1) sheet.getRange(foundRowIdx, timeIdx + 1).setValue(recTime);
+        if (descIdx !== -1) sheet.getRange(foundRowIdx, descIdx + 1).setValue(recDesc);
+        updatedCount++;
+      } else {
+        // Tambahkan baris baru
+        const nextRow = sheet.getLastRow() + 1;
+        const newId = 'AB-' + String(nextRow - 1).padStart(5, '0');
+        
+        const newRow = [];
+        for (var h = 0; h < headers.length; h++) {
+          const header = headers[h];
+          if (header === 'ID') newRow.push(newId);
+          else if (header === 'Tanggal') newRow.push(recDate);
+          else if (header === 'Waktu') newRow.push(recTime);
+          else if (header === 'NIS') newRow.push(recNis);
+          else if (header === 'Nama') newRow.push(rec.Nama || '');
+          else if (header === 'Kelas') newRow.push(rec.Kelas || '');
+          else if (header === 'Lokasi') newRow.push(recLoc);
+          else if (header === 'Status') newRow.push(recStatus);
+          else if (header === 'Keterangan') newRow.push(recDesc);
+          else newRow.push('');
+        }
+        sheet.appendRow(newRow);
+        addedCount++;
+      }
+    }
+    
+    return { 
+      success: true, 
+      message: 'Berhasil menyimpan absensi: ' + addedCount + ' data baru ditambahkan, ' + updatedCount + ' data diperbarui.' 
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menghapus data absensi berdasarkan ID
+ */
+function deleteAbsensi(id) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Absensi');
+    if (!sheet) return { success: false, message: 'Tab Absensi tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0] === id) {
+        rowIdx = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIdx === -1) return { success: false, message: 'Data absensi dengan ID ' + id + ' tidak ditemukan.' };
+    
+    sheet.deleteRow(rowIdx);
+    return { success: true, message: 'Absensi berhasil dihapus.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+

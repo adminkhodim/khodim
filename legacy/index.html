@@ -17,6 +17,7 @@
 
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
 
     <!-- Custom Tailwind Configuration from DESIGN.md -->
     <script id="tailwind-config">
@@ -1955,7 +1956,8 @@
                                 <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Daftar Santri
                             </button>
                         </div>
-                          </aside>
+                    </div>
+                </aside>
 
                 <!-- MODAL TAMBAH JADWAL KEGIATAN -->
                 <aside id="modal-tambah-jadwal"
@@ -2084,6 +2086,141 @@
                                     <span class="material-symbols-outlined text-[18px]">save</span> Simpan
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL INPUT ABSENSI (BULK & SCANNER) -->
+                <aside id="modal-input-absensi"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[640px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative"
+                        onclick="event.stopPropagation()">
+                        
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">edit_calendar</span> <span>Input Presensi Santri</span>
+                            </h3>
+                            <button type="button" onclick="closeInputAbsensiModal()"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Tabs -->
+                        <div class="px-6 pt-4 border-b border-outline-variant/30 flex gap-4 bg-surface-bright/50">
+                            <button onclick="switchAbsensiInputTab('manual')" id="absensi-input-tab-manual" 
+                                class="pb-3 text-sm font-bold text-primary border-b-2 border-primary transition-all">
+                                Input Masal (Kelas)
+                            </button>
+                            <button onclick="switchAbsensiInputTab('qr')" id="absensi-input-tab-qr" 
+                                class="pb-3 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-all">
+                                Pindai QR Code
+                            </button>
+                        </div>
+                        
+                        <!-- Scrollable Form Container -->
+                        <div class="p-6 overflow-y-auto max-h-[60vh] custom-scrollbar space-y-4">
+                            <!-- Global Inputs: Tanggal & Lokasi -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tanggal Presensi <span class="text-error">*</span></label>
+                                    <input type="date" id="absensi-input-date" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Lokasi Presensi <span class="text-error">*</span></label>
+                                    <select id="absensi-input-lokasi" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        <option value="Masjid Jami'">Masjid Jami'</option>
+                                        <option value="Madrasah">Madrasah</option>
+                                        <option value="Asrama">Asrama</option>
+                                        <option value="Aula Utama">Aula Utama</option>
+                                        <option value="Lapangan">Lapangan</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- TAB 1: INPUT MASAL -->
+                            <div id="absensi-input-sec-manual" class="space-y-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilih Kelas <span class="text-error">*</span></label>
+                                    <div class="flex gap-2">
+                                        <select id="absensi-input-kelas"
+                                            class="flex-1 bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            <option value="">-- Pilih Kelas --</option>
+                                        </select>
+                                        <button type="button" onclick="renderBulkInputSantriList()"
+                                            class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95">
+                                            Tampilkan
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Student List for Bulk -->
+                                <div id="absensi-bulk-list-container" class="hidden space-y-3">
+                                    <div class="flex justify-between items-center py-2 border-b border-outline-variant/30">
+                                        <h4 class="text-xs font-bold text-on-surface">Daftar Santri (<span id="absensi-bulk-count">0</span>)</h4>
+                                        <button type="button" onclick="setAllBulkStatus('Hadir')"
+                                            class="text-primary hover:underline text-[11px] font-bold">Set Semua Hadir</button>
+                                    </div>
+                                    <div id="absensi-bulk-students" class="space-y-2.5 max-h-[30vh] overflow-y-auto pr-1">
+                                        <!-- Dynamic rows of students with status radios -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- TAB 2: QR CODE SCANNER -->
+                            <div id="absensi-input-sec-qr" class="hidden space-y-4">
+                                <!-- QR Reader Window -->
+                                <div class="flex flex-col items-center justify-center bg-surface-container-low rounded-2xl p-4 border border-outline-variant/50 relative">
+                                    <div id="absensi-qr-reader" class="w-full max-w-[320px] aspect-square overflow-hidden rounded-xl bg-black"></div>
+                                    <div class="mt-3 flex gap-3">
+                                        <button type="button" onclick="toggleQrCamera()" id="btn-toggle-qr-cam"
+                                            class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
+                                            <span class="material-symbols-outlined text-[16px]">videocam</span> <span>Mulai Kamera</span>
+                                        </button>
+                                    </div>
+                                    <!-- Toast/Log Notification inside Scanner -->
+                                    <div id="absensi-qr-feedback" class="hidden absolute bottom-20 px-4 py-2 bg-on-surface text-white text-xs font-bold rounded-lg shadow-lg"></div>
+                                </div>
+                                
+                                <!-- Scanned Students List -->
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center py-2 border-b border-outline-variant/30">
+                                        <h4 class="text-xs font-bold text-on-surface">Santri Terpindai (<span id="absensi-qr-count">0</span>)</h4>
+                                        <button type="button" onclick="clearQrScannedList()"
+                                            class="text-error hover:underline text-[11px] font-bold">Hapus Semua</button>
+                                    </div>
+                                    <div class="overflow-x-auto max-h-[25vh]">
+                                        <table class="w-full text-left text-xs border-collapse">
+                                            <thead>
+                                                <tr class="bg-surface-container-low border-b border-outline-variant">
+                                                    <th class="p-2 font-semibold">Santri</th>
+                                                    <th class="p-2 font-semibold">Kelas</th>
+                                                    <th class="p-2 font-semibold">Waktu</th>
+                                                    <th class="p-2 font-semibold">Status</th>
+                                                    <th class="p-2 font-semibold text-right">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="absensi-qr-scanned-tbody" class="divide-y divide-outline-variant/40">
+                                                <tr id="absensi-qr-empty-row">
+                                                    <td colspan="5" class="p-6 text-center text-on-surface-variant">Belum ada santri yang terpindai. Silakan scan kartu santri.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Footer -->
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeInputAbsensiModal()" class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" onclick="saveAbsensiInput()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan Presensi
+                            </button>
                         </div>
                     </div>
                 </aside>
@@ -2322,8 +2459,7 @@
                                 </div>
                             </aside>
                         </div>
-                    </div>
-                </div>            </div>
+                </div></div>
 
                 <!-- B.5. ABSENSI SANTRI CONTENT -->
                 <div id="absensi-santri-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
@@ -2333,16 +2469,13 @@
                         <div
                             class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total
-                                    Kehadiran</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total Kehadiran</p>
                                 <span
                                     class="material-symbols-outlined text-primary bg-primary/10 p-1.5 rounded-lg text-[18px]">how_to_reg</span>
                             </div>
                             <div class="flex items-end gap-2">
-                                <h3 class="font-display text-3xl font-bold text-on-surface leading-none">94<span
+                                <h3 id="absensi-stat-hadir-pct" class="font-display text-3xl font-bold text-on-surface leading-none">0<span
                                         class="text-xl">%</span></h3>
-                                <span class="text-[11px] font-semibold text-primary mb-1 flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_up</span> +2%</span>
                             </div>
                             <p class="text-xs text-on-surface-variant mt-2">Hari ini</p>
                         </div>
@@ -2350,15 +2483,12 @@
                         <div
                             class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Alpa
-                                    (Tanpa Ket.)</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Alpa (Tanpa Ket.)</p>
                                 <span
                                     class="material-symbols-outlined text-error bg-error/10 p-1.5 rounded-lg text-[18px]">person_off</span>
                             </div>
                             <div class="flex items-end gap-2">
-                                <h3 class="font-display text-3xl font-bold text-on-surface leading-none">12</h3>
-                                <span class="text-[11px] font-semibold text-error mb-1 flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_up</span> +3</span>
+                                <h3 id="absensi-stat-alpa" class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
                             </div>
                             <p class="text-xs text-on-surface-variant mt-2">Santri</p>
                         </div>
@@ -2366,14 +2496,12 @@
                         <div
                             class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Izin /
-                                    Sakit</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Izin / Sakit</p>
                                 <span
                                     class="material-symbols-outlined text-[#306d58] bg-[#adedd3]/50 p-1.5 rounded-lg text-[18px]">local_hospital</span>
                             </div>
                             <div class="flex items-end gap-2">
-                                <h3 class="font-display text-3xl font-bold text-on-surface leading-none">45</h3>
-                                <span class="text-[11px] font-medium text-on-surface-variant mb-1">Santri</span>
+                                <h3 id="absensi-stat-izin" class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
                             </div>
                             <p class="text-xs text-on-surface-variant mt-2">Sedang masa izin</p>
                         </div>
@@ -2381,17 +2509,14 @@
                         <div
                             class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                    Keterlambatan</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Keterlambatan</p>
                                 <span
                                     class="material-symbols-outlined text-tertiary bg-tertiary/10 p-1.5 rounded-lg text-[18px]">schedule</span>
                             </div>
                             <div class="flex items-end gap-2">
-                                <h3 class="font-display text-3xl font-bold text-on-surface leading-none">8</h3>
-                                <span class="text-[11px] font-semibold text-tertiary mb-1 flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_down</span> -2</span>
+                                <h3 id="absensi-stat-terlambat" class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
                             </div>
-                            <p class="text-xs text-on-surface-variant mt-2">Subuh Jamaah</p>
+                            <p class="text-xs text-on-surface-variant mt-2">Hari ini</p>
                         </div>
                     </div>
 
@@ -2408,39 +2533,33 @@
                                         class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
-                                        <select
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option>Hari Ini (14 Okt)</option>
-                                            <option>Kemarin</option>
-                                            <option>7 Hari Terakhir</option>
-                                        </select>
+                                        <input type="date" id="absensi-filter-date" onchange="applyAbsensiFilters()"
+                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 cursor-pointer outline-none">
                                     </div>
                                     <div
                                         class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">location_city</span>
-                                        <select
+                                        <select id="absensi-filter-lokasi" onchange="applyAbsensiFilters()"
                                             class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option>Semua Lokasi</option>
-                                            <option>Masjid Jami'</option>
-                                            <option>Madrasah Aliyah</option>
-                                            <option>Asrama Putra 1</option>
+                                            <option value="">Semua Lokasi</option>
+                                            <option value="Masjid Jami'">Masjid Jami'</option>
+                                            <option value="Madrasah">Madrasah</option>
+                                            <option value="Asrama">Asrama</option>
+                                            <option value="Aula Utama">Aula Utama</option>
+                                            <option value="Lapangan">Lapangan</option>
                                         </select>
                                     </div>
                                     <div
                                         class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">class</span>
-                                        <select
+                                        <select id="absensi-filter-kelas" onchange="applyAbsensiFilters()"
                                             class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option>Semua Kelas</option>
-                                            <option>Kelas 10</option>
-                                            <option>Kelas 11</option>
-                                            <option>Kelas 12</option>
+                                            <option value="">Semua Kelas</option>
                                         </select>
                                     </div>
-                                    <button class="ml-auto text-primary font-semibold text-xs hover:underline">Clear
-                                        Filters</button>
+                                    <button onclick="clearAbsensiFilters()" class="ml-auto text-primary font-semibold text-xs hover:underline">Clear Filters</button>
                                 </div>
                                 <!-- Table -->
                                 <div class="overflow-x-auto flex-1">
@@ -2467,145 +2586,19 @@
                                                     Aksi</th>
                                             </tr>
                                         </thead>
-                                        <tbody class="divide-y divide-outline-variant/50 text-sm">
-                                            <!-- Ahmad Fadhil -->
-                                            <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                                <td class="p-4 py-3">
-                                                    <div class="flex items-center gap-3">
-                                                        <div
-                                                            class="w-8 h-8 rounded-full bg-[#adedd3] flex items-center justify-center text-[#306d58] font-bold text-xs shrink-0">
-                                                            A</div>
-                                                        <div>
-                                                            <p class="font-semibold text-on-surface leading-tight">Ahmad
-                                                                Fadhil</p>
-                                                            <p class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                                2023001</p>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="p-4 py-3">
-                                                    <p class="text-on-surface font-medium leading-tight">11 IPA 1</p>
-                                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Asrama B2</p>
-                                                </td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">04:15 AM</td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">Masjid Jami'</td>
-                                                <td class="p-4 py-3">
-                                                    <span
-                                                        class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#adedd3]/50 text-[#306d58] border border-[#85f8c4] font-semibold text-[11px]">Hadir</span>
-                                                </td>
-                                                <td class="p-4 py-3 text-right">
-                                                    <button
-                                                        class="text-on-surface-variant hover:text-primary p-1.5 rounded-md hover:bg-surface-container transition-colors opacity-0 group-hover:opacity-100"><span
-                                                            class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                                </td>
-                                            </tr>
-                                            <!-- Budi Santoso -->
-                                            <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                                <td class="p-4 py-3">
-                                                    <div class="flex items-center gap-3">
-                                                        <div
-                                                            class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface font-bold text-xs shrink-0">
-                                                            B</div>
-                                                        <div>
-                                                            <p class="font-semibold text-on-surface leading-tight">Budi
-                                                                Santoso</p>
-                                                            <p class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                                2023045</p>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="p-4 py-3">
-                                                    <p class="text-on-surface font-medium leading-tight">10 IPS 2</p>
-                                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Asrama A1</p>
-                                                </td>
-                                                <td class="p-4 py-3 font-medium text-on-surface-variant">-</td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">Madrasah</td>
-                                                <td class="p-4 py-3">
-                                                    <span
-                                                        class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#ffdad6] text-[#93000a] font-semibold text-[11px]">Alpa</span>
-                                                </td>
-                                                <td class="p-4 py-3 text-right">
-                                                    <button
-                                                        class="text-on-surface-variant hover:text-primary p-1.5 rounded-md hover:bg-surface-container transition-colors opacity-0 group-hover:opacity-100"><span
-                                                            class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                                </td>
-                                            </tr>
-                                            <!-- Zainal Abidin -->
-                                            <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                                <td class="p-4 py-3">
-                                                    <div class="flex items-center gap-3">
-                                                        <div
-                                                            class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary font-bold text-xs shrink-0">
-                                                            Z</div>
-                                                        <div>
-                                                            <p class="font-semibold text-on-surface leading-tight">
-                                                                Zainal Abidin</p>
-                                                            <p class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                                2022089</p>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="p-4 py-3">
-                                                    <p class="text-on-surface font-medium leading-tight">12 Agama</p>
-                                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Asrama C3</p>
-                                                </td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">07:00 AM</td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">Madrasah</td>
-                                                <td class="p-4 py-3">
-                                                    <span
-                                                        class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#fffbf0] text-[#7a5a00] font-semibold text-[11px]">Sakit</span>
-                                                </td>
-                                                <td class="p-4 py-3 text-right">
-                                                    <button
-                                                        class="text-on-surface-variant hover:text-primary p-1.5 rounded-md hover:bg-surface-container transition-colors opacity-0 group-hover:opacity-100"><span
-                                                            class="material-symbols-outlined text-[18px]">more_vert</span></button>
-                                                </td>
-                                            </tr>
-                                            <!-- Rizky Maulana -->
-                                            <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                                <td class="p-4 py-3">
-                                                    <div class="flex items-center gap-3">
-                                                        <div
-                                                            class="w-8 h-8 rounded-full bg-[#b0f0d6]/50 flex items-center justify-center text-[#0b513d] font-bold text-xs shrink-0">
-                                                            R</div>
-                                                        <div>
-                                                            <p class="font-semibold text-on-surface leading-tight">Rizky
-                                                                Maulana</p>
-                                                            <p class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                                2024102</p>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td class="p-4 py-3">
-                                                    <p class="text-on-surface font-medium leading-tight">10 IPA 3</p>
-                                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Asrama A2</p>
-                                                </td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">04:30 AM</td>
-                                                <td class="p-4 py-3 font-medium text-on-surface">Masjid Jami'</td>
-                                                <td class="p-4 py-3">
-                                                    <span
-                                                        class="inline-flex items-center px-2.5 py-1 rounded-md bg-tertiary-container/20 text-tertiary border border-tertiary/20 font-semibold text-[11px]">Terlambat</span>
-                                                </td>
-                                                <td class="p-4 py-3 text-right">
-                                                    <button
-                                                        class="text-on-surface-variant hover:text-primary p-1.5 rounded-md hover:bg-surface-container transition-colors opacity-0 group-hover:opacity-100"><span
-                                                            class="material-symbols-outlined text-[18px]">more_vert</span></button>
+                                        <tbody id="absensi-tbody" class="divide-y divide-outline-variant/50 text-sm">
+                                            <tr>
+                                                <td colspan="6" class="p-8 text-center text-on-surface-variant animate-pulse">
+                                                    Sedang memuat data absensi...
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
-                                <!-- Pagination -->
+                                <!-- Summary Info -->
                                 <div
                                     class="p-4 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant">
-                                    <span>Menampilkan 1-4 dari 1,204 santri</span>
-                                    <div class="flex gap-2">
-                                        <button
-                                            class="px-3 py-1.5 border border-outline-variant rounded hover:bg-surface-container-low transition-colors disabled:opacity-50"
-                                            disabled>Pre<span class="sr-only">v</span></button>
-                                        <button
-                                            class="px-3 py-1.5 border border-outline-variant rounded hover:bg-surface-container-low transition-colors text-on-surface font-medium">Next</button>
-                                    </div>
+                                    <span id="absensi-pagination-label">Menampilkan 0 data absensi</span>
                                 </div>
                             </div>
                         </div>
@@ -10262,13 +10255,15 @@
                 absensiSantriContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Mengekspor laporan presensi...', true)" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportAbsensiReport()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">download</span> Export Report
                     </button>
-                    <button onclick="showToast('Buka modul pengisian presensi', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="openInputAbsensiModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">edit_calendar</span> Input Attendance
                     </button>
                 `;
+
+                loadAbsensiData();
 
             } else if (menuId === 'kesantrian' && sub === 'Kesehatan Santri') {
                 subtitle.innerHTML = 'Pantau kondisi kesehatan santri, riwayat medis, dan fasilitas klinik/UKS.';
@@ -10875,6 +10870,644 @@
                 overlay.classList.add('opacity-0');
                 setTimeout(() => overlay.classList.add('hidden'), 300);
             }
+        }
+
+        // --- State Variables (Absensi Santri) ---
+        let globalAbsensi = [];
+        let currentAbsensiInputTab = 'manual';
+        let html5QrScanner = null;
+        let qrScannedList = []; // Daftar santri hasil scan QR
+
+        function loadAbsensiData() {
+            // Set default date filter ke hari ini jika kosong
+            const filterDateInput = document.getElementById('absensi-filter-date');
+            if (filterDateInput && !filterDateInput.value) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                filterDateInput.value = todayStr;
+            }
+
+            showToast("Memuat data absensi...", true);
+
+            // Pastikan data master santri sudah ada
+            if (!globalDataSantri || globalDataSantri.length === 0) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            globalDataSantri = res.data || [];
+                            populateAbsensiFilters();
+                            fetchAbsensiFromBackend();
+                        } else {
+                            showToast("Gagal memuat data master santri: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        showToast("Gagal memuat data master santri.", false);
+                        console.error(err);
+                    })
+                    .getDataSantri();
+            } else {
+                populateAbsensiFilters();
+                fetchAbsensiFromBackend();
+            }
+        }
+
+        function fetchAbsensiFromBackend() {
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        globalAbsensi = res.data || [];
+                        applyAbsensiFilters();
+                    } else {
+                        showToast("Gagal memuat data absensi: " + res.message, false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Gagal memuat data absensi dari server.", false);
+                    console.error(err);
+                })
+                .getAbsensiData();
+        }
+
+        function populateAbsensiFilters() {
+            const filterKelasSelect = document.getElementById('absensi-filter-kelas');
+            const inputKelasSelect = document.getElementById('absensi-input-kelas');
+            
+            if (!filterKelasSelect || !inputKelasSelect) return;
+            
+            // Ambil kelas unik dari globalDataSantri
+            const classes = [...new Set(globalDataSantri.map(s => s['Tingkatan Formal']))]
+                .filter(Boolean)
+                .sort();
+                
+            filterKelasSelect.innerHTML = '<option value="">Semua Kelas</option>';
+            inputKelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+            
+            classes.forEach(c => {
+                const optFilter = document.createElement('option');
+                optFilter.value = c;
+                optFilter.textContent = c;
+                filterKelasSelect.appendChild(optFilter);
+                
+                const optInput = document.createElement('option');
+                optInput.value = c;
+                optInput.textContent = c;
+                inputKelasSelect.appendChild(optInput);
+            });
+        }
+
+        function applyAbsensiFilters() {
+            const filterDate = document.getElementById('absensi-filter-date').value;
+            const filterLokasi = document.getElementById('absensi-filter-lokasi').value;
+            const filterKelas = document.getElementById('absensi-filter-kelas').value;
+            
+            const filtered = globalAbsensi.filter(row => {
+                const dateMatch = !filterDate || row.Tanggal === filterDate;
+                const lokasiMatch = !filterLokasi || row.Lokasi === filterLokasi;
+                const kelasMatch = !filterKelas || row.Kelas === filterKelas;
+                return dateMatch && lokasiMatch && kelasMatch;
+            });
+            
+            renderAbsensiTable(filtered);
+            updateAbsensiStats(filterDate);
+        }
+
+        function renderAbsensiTable(data) {
+            const tbody = document.getElementById('absensi-tbody');
+            const label = document.getElementById('absensi-pagination-label');
+            if (!tbody) return;
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-on-surface-variant">
+                            Tidak ada data absensi yang sesuai filter.
+                        </td>
+                    </tr>
+                `;
+                if (label) label.textContent = 'Menampilkan 0 data absensi';
+                return;
+            }
+            
+            let html = '';
+            data.forEach(row => {
+                let badgeClass = '';
+                if (row.Status === 'Hadir') {
+                    badgeClass = 'bg-[#adedd3]/50 text-[#306d58] border border-[#85f8c4]';
+                } else if (row.Status === 'Alpa') {
+                    badgeClass = 'bg-[#ffdad6] text-[#93000a] border border-[#ffb4ab]';
+                } else if (row.Status === 'Terlambat') {
+                    badgeClass = 'bg-tertiary-container/20 text-tertiary border border-tertiary/20';
+                } else {
+                    badgeClass = 'bg-[#fffbf0] text-[#7a5a00] border border-[#ffe082]';
+                }
+                
+                let initial = '';
+                if (row.Nama) {
+                    const w = row.Nama.trim().split(' ');
+                    initial = w[0][0];
+                    if (w.length > 1) initial += w[1][0];
+                } else {
+                    initial = '-';
+                }
+                initial = initial.toUpperCase();
+                
+                html += `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="p-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0">
+                                    ${initial}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-on-surface leading-tight">${row.Nama || '-'}</p>
+                                    <p class="text-[11px] text-on-surface-variant mt-0.5">NIS: ${row.NIS || '-'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 py-3">
+                            <p class="text-on-surface font-medium leading-tight">${row.Kelas || '-'}</p>
+                        </td>
+                        <td class="p-4 py-3 font-medium text-on-surface">${row.Waktu || '-'}</td>
+                        <td class="p-4 py-3 font-medium text-on-surface">${row.Lokasi || '-'}</td>
+                        <td class="p-4 py-3">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold text-[11px] ${badgeClass}">
+                                ${row.Status}
+                            </span>
+                            ${row.Keterangan ? `<p class="text-[10px] text-outline mt-0.5">${row.Keterangan}</p>` : ''}
+                        </td>
+                        <td class="p-4 py-3 text-right">
+                            <button onclick="deleteAbsensiRecord('${row.ID}')"
+                                class="text-on-surface-variant hover:text-error p-1.5 rounded-md hover:bg-error/5 transition-colors opacity-0 group-hover:opacity-100">
+                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+            if (label) label.textContent = `Menampilkan ${data.length} data absensi`;
+        }
+
+        function deleteAbsensiRecord(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data absensi ini?")) {
+                showToast("Menghapus data absensi...", true);
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            showToast("Absensi berhasil dihapus.", true);
+                            fetchAbsensiFromBackend(); // Refresh table
+                        } else {
+                            showToast("Gagal menghapus: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        showToast("Gagal menghapus data di server.", false);
+                        console.error(err);
+                    })
+                    .deleteAbsensi(id);
+            }
+        }
+
+        function updateAbsensiStats(filterDate) {
+            const dailyData = globalAbsensi.filter(row => !filterDate || row.Tanggal === filterDate);
+            const total = dailyData.length;
+            
+            const countHadir = dailyData.filter(r => r.Status === 'Hadir').length;
+            const countTerlambat = dailyData.filter(r => r.Status === 'Terlambat').length;
+            const countAlpa = dailyData.filter(r => r.Status === 'Alpa').length;
+            const countIzinSakit = dailyData.filter(r => r.Status === 'Izin' || r.Status === 'Sakit').length;
+            
+            const hadirPct = total > 0 ? Math.round(((countHadir + countTerlambat) / total) * 100) : 0;
+            
+            document.getElementById('absensi-stat-hadir-pct').innerHTML = `${hadirPct}<span class="text-xl">%</span>`;
+            document.getElementById('absensi-stat-alpa').textContent = countAlpa;
+            document.getElementById('absensi-stat-izin').textContent = countIzinSakit;
+            document.getElementById('absensi-stat-terlambat').textContent = countTerlambat;
+        }
+
+        function clearAbsensiFilters() {
+            document.getElementById('absensi-filter-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('absensi-filter-lokasi').value = '';
+            document.getElementById('absensi-filter-kelas').value = '';
+            applyAbsensiFilters();
+        }
+
+        function openInputAbsensiModal() {
+            document.getElementById('modal-input-absensi').classList.remove('hidden');
+            
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('absensi-input-date').value = todayStr;
+            document.getElementById('absensi-input-lokasi').value = "Masjid Jami'";
+            document.getElementById('absensi-input-kelas').value = "";
+            
+            document.getElementById('absensi-bulk-list-container').classList.add('hidden');
+            document.getElementById('absensi-bulk-students').innerHTML = "";
+            
+            clearQrScannedList();
+            switchAbsensiInputTab('manual');
+        }
+        
+        function closeInputAbsensiModal() {
+            document.getElementById('modal-input-absensi').classList.add('hidden');
+            stopQrScanner();
+        }
+
+        function switchAbsensiInputTab(tab) {
+            currentAbsensiInputTab = tab;
+            
+            const btnManual = document.getElementById('absensi-input-tab-manual');
+            const btnQr = document.getElementById('absensi-input-tab-qr');
+            const secManual = document.getElementById('absensi-input-sec-manual');
+            const secQr = document.getElementById('absensi-input-sec-qr');
+            
+            if (tab === 'manual') {
+                btnManual.className = "pb-3 text-sm font-bold text-primary border-b-2 border-primary transition-all";
+                btnQr.className = "pb-3 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-all";
+                secManual.classList.remove('hidden');
+                secQr.classList.add('hidden');
+                stopQrScanner();
+            } else {
+                btnQr.className = "pb-3 text-sm font-bold text-primary border-b-2 border-primary transition-all";
+                btnManual.className = "pb-3 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-all";
+                secQr.classList.remove('hidden');
+                secManual.classList.add('hidden');
+            }
+        }
+
+        function renderBulkInputSantriList() {
+            const selectKelas = document.getElementById('absensi-input-kelas');
+            const kelasVal = selectKelas.value;
+            
+            if (!kelasVal) {
+                showToast("Pilih kelas terlebih dahulu!", false);
+                return;
+            }
+            
+            const students = globalDataSantri.filter(s => s['Tingkatan Formal'] === kelasVal);
+            const container = document.getElementById('absensi-bulk-list-container');
+            const listDiv = document.getElementById('absensi-bulk-students');
+            const countSpan = document.getElementById('absensi-bulk-count');
+            
+            if (students.length === 0) {
+                listDiv.innerHTML = `<div class="p-4 text-center text-xs text-on-surface-variant">Tidak ada santri di kelas ini.</div>`;
+                countSpan.textContent = "0";
+                container.classList.remove('hidden');
+                return;
+            }
+            
+            countSpan.textContent = students.length;
+            
+            let html = '';
+            students.forEach((s, idx) => {
+                const nis = s['NIS'];
+                const nama = s['Nama Lengkap'] || '-';
+                
+                html += `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-2">
+                        <div class="flex flex-col">
+                            <span class="text-[13px] font-semibold text-on-surface">${nama}</span>
+                            <span class="text-[10px] text-on-surface-variant">NIS: ${nis}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex bg-surface border border-outline-variant/40 rounded-lg p-0.5 text-xs">
+                                <label class="cursor-pointer px-2.5 py-1 rounded-md font-bold transition-all"><input type="radio" name="status-${nis}" value="Hadir" checked class="hidden">Hadir</label>
+                                <label class="cursor-pointer px-2.5 py-1 rounded-md font-medium text-on-surface-variant transition-all"><input type="radio" name="status-${nis}" value="Sakit" class="hidden">Sakit</label>
+                                <label class="cursor-pointer px-2.5 py-1 rounded-md font-medium text-on-surface-variant transition-all"><input type="radio" name="status-${nis}" value="Izin" class="hidden">Izin</label>
+                                <label class="cursor-pointer px-2.5 py-1 rounded-md font-medium text-on-surface-variant transition-all"><input type="radio" name="status-${nis}" value="Alpa" class="hidden">Alpa</label>
+                                <label class="cursor-pointer px-2.5 py-1 rounded-md font-medium text-on-surface-variant transition-all"><input type="radio" name="status-${nis}" value="Terlambat" class="hidden">Terlambat</label>
+                            </div>
+                            <input type="text" id="desc-${nis}" placeholder="Ket. opsional"
+                                class="bg-surface border border-outline-variant/60 rounded-lg px-2 py-1 text-[11px] w-24 focus:border-primary outline-none">
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listDiv.innerHTML = html;
+            container.classList.remove('hidden');
+            setupRadioButtonsInteractivity();
+        }
+        
+        function setupRadioButtonsInteractivity() {
+            const listDiv = document.getElementById('absensi-bulk-students');
+            const labels = listDiv.querySelectorAll('label');
+            
+            labels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input.checked) {
+                    applyRadioActiveStyle(label, input.value);
+                }
+                
+                label.onclick = function() {
+                    const name = input.name;
+                    const siblings = listDiv.querySelectorAll(`input[name="${name}"]`);
+                    siblings.forEach(sib => {
+                        sib.checked = false;
+                        sib.parentElement.className = "cursor-pointer px-2.5 py-1 rounded-md font-medium text-on-surface-variant transition-all";
+                    });
+                    
+                    input.checked = true;
+                    applyRadioActiveStyle(label, input.value);
+                };
+            });
+        }
+        
+        function applyRadioActiveStyle(label, value) {
+            if (value === 'Hadir') {
+                label.className = "cursor-pointer px-2.5 py-1 rounded-md font-bold bg-[#adedd3]/50 text-[#306d58] transition-all";
+            } else if (value === 'Alpa') {
+                label.className = "cursor-pointer px-2.5 py-1 rounded-md font-bold bg-[#ffdad6] text-[#93000a] transition-all";
+            } else if (value === 'Terlambat') {
+                label.className = "cursor-pointer px-2.5 py-1 rounded-md font-bold bg-tertiary-container/30 text-tertiary transition-all";
+            } else {
+                label.className = "cursor-pointer px-2.5 py-1 rounded-md font-bold bg-[#fffbf0] text-[#7a5a00] transition-all";
+            }
+        }
+        
+        function setAllBulkStatus(status) {
+            const listDiv = document.getElementById('absensi-bulk-students');
+            if (!listDiv) return;
+            const inputs = listDiv.querySelectorAll(`input[value="${status}"]`);
+            inputs.forEach(input => input.click());
+        }
+
+        function toggleQrCamera() {
+            const btn = document.getElementById('btn-toggle-qr-cam');
+            if (!html5QrScanner) {
+                startQrScanner();
+                btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">videocam_off</span> <span>Matikan Kamera</span>`;
+                btn.classList.replace('bg-primary', 'bg-error');
+            } else {
+                stopQrScanner();
+                btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">videocam</span> <span>Mulai Kamera</span>`;
+                btn.classList.replace('bg-error', 'bg-primary');
+            }
+        }
+
+        function startQrScanner() {
+            const readerDiv = document.getElementById('absensi-qr-reader');
+            if (!readerDiv) return;
+            
+            html5QrScanner = new Html5Qrcode("absensi-qr-reader");
+            const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+                handleQrScanned(decodedText);
+            };
+            const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+            
+            html5QrScanner.start({ facingMode: "environment" }, config, qrCodeSuccessCallback)
+                .catch(err => {
+                    showToast("Gagal mengakses kamera: " + err, false);
+                    console.error("Camera access failed", err);
+                    html5QrScanner = null;
+                    const btn = document.getElementById('btn-toggle-qr-cam');
+                    btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">videocam</span> <span>Mulai Kamera</span>`;
+                    btn.classList.replace('bg-error', 'bg-primary');
+                });
+        }
+        
+        function stopQrScanner() {
+            if (html5QrScanner) {
+                html5QrScanner.stop().then(() => {
+                    html5QrScanner = null;
+                }).catch(err => {
+                    console.error("Failed to stop scanner", err);
+                    html5QrScanner = null;
+                });
+            }
+        }
+        
+        function handleQrScanned(nis) {
+            nis = String(nis).trim();
+            const santri = globalDataSantri.find(s => String(s['NIS']).trim() === nis);
+            
+            if (!santri) {
+                showQrFeedback("NIS " + nis + " tidak terdaftar!", false);
+                return;
+            }
+            
+            const exists = qrScannedList.some(item => String(item.NIS).trim() === nis);
+            if (exists) {
+                showQrFeedback(santri['Nama Lengkap'] + " sudah dipindai.", false);
+                return;
+            }
+            
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+            
+            const record = {
+                NIS: nis,
+                Nama: santri['Nama Lengkap'],
+                Kelas: santri['Tingkatan Formal'] || '-',
+                Waktu: timeStr,
+                Status: 'Hadir',
+                Keterangan: 'Scan QR'
+            };
+            
+            qrScannedList.unshift(record);
+            showQrFeedback("✔ " + santri['Nama Lengkap'] + " berhasil dipindai!", true);
+            renderQrScannedList();
+        }
+        
+        function showQrFeedback(msg, isSuccess) {
+            const div = document.getElementById('absensi-qr-feedback');
+            div.textContent = msg;
+            div.className = `absolute bottom-20 px-4 py-2 text-xs font-bold rounded-lg shadow-lg ${isSuccess ? 'bg-[#006948] text-white' : 'bg-[#ba1a1a] text-white animate-shake'}`;
+            div.classList.remove('hidden');
+            
+            if (window.qrFeedbackTimeout) clearTimeout(window.qrFeedbackTimeout);
+            window.qrFeedbackTimeout = setTimeout(() => {
+                div.classList.add('hidden');
+            }, 2000);
+        }
+        
+        function renderQrScannedList() {
+            const tbody = document.getElementById('absensi-qr-scanned-tbody');
+            const countSpan = document.getElementById('absensi-qr-count');
+            
+            countSpan.textContent = qrScannedList.length;
+            
+            if (qrScannedList.length === 0) {
+                tbody.innerHTML = `
+                    <tr id="absensi-qr-empty-row">
+                        <td colspan="5" class="p-6 text-center text-on-surface-variant">Belum ada santri yang terpindai. Silakan scan kartu santri.</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            qrScannedList.forEach((item, idx) => {
+                html += `
+                    <tr class="hover:bg-surface-container-lowest">
+                        <td class="p-2 py-1.5 font-semibold text-on-surface">${item.Nama}</td>
+                        <td class="p-2 py-1.5">${item.Kelas}</td>
+                        <td class="p-2 py-1.5">${item.Waktu}</td>
+                        <td class="p-2 py-1.5">
+                            <select onchange="updateQrItemStatus(${idx}, this.value)"
+                                class="bg-surface border border-outline-variant/60 rounded px-1.5 py-0.5 text-xs outline-none">
+                                <option value="Hadir" ${item.Status === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                                <option value="Terlambat" ${item.Status === 'Terlambat' ? 'selected' : ''}>Terlambat</option>
+                                <option value="Izin" ${item.Status === 'Izin' ? 'selected' : ''}>Izin</option>
+                                <option value="Sakit" ${item.Status === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                            </select>
+                        </td>
+                        <td class="p-2 py-1.5 text-right">
+                            <button type="button" onclick="removeQrItem(${idx})" class="text-error hover:bg-error/10 p-1 rounded-md">
+                                <span class="material-symbols-outlined text-[16px]">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+        
+        function updateQrItemStatus(idx, status) {
+            if (qrScannedList[idx]) {
+                qrScannedList[idx].Status = status;
+            }
+        }
+        
+        function removeQrItem(idx) {
+            qrScannedList.splice(idx, 1);
+            renderQrScannedList();
+        }
+        
+        function clearQrScannedList() {
+            qrScannedList = [];
+            renderQrScannedList();
+        }
+
+        function saveAbsensiInput() {
+            const tanggalVal = document.getElementById('absensi-input-date').value;
+            const lokasiVal = document.getElementById('absensi-input-lokasi').value;
+            
+            if (!tanggalVal || !lokasiVal) {
+                showToast("Pilih Tanggal dan Lokasi terlebih dahulu!", false);
+                return;
+            }
+            
+            let records = [];
+            
+            if (currentAbsensiInputTab === 'manual') {
+                const listDiv = document.getElementById('absensi-bulk-students');
+                const divs = listDiv.querySelectorAll('.flex');
+                
+                if (divs.length === 0) {
+                    showToast("Tampilkan daftar santri kelas terlebih dahulu!", false);
+                    return;
+                }
+                
+                const selectKelas = document.getElementById('absensi-input-kelas');
+                const kelasVal = selectKelas.value;
+                const studentsOfClass = globalDataSantri.filter(s => s['Tingkatan Formal'] === kelasVal);
+                
+                studentsOfClass.forEach(s => {
+                    const nis = s['NIS'];
+                    const radioChecked = listDiv.querySelector(`input[name="status-${nis}"]:checked`);
+                    const descInput = document.getElementById(`desc-${nis}`);
+                    
+                    if (radioChecked) {
+                        records.push({
+                            Tanggal: tanggalVal,
+                            Waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                            NIS: nis,
+                            Nama: s['Nama Lengkap'],
+                            Kelas: kelasVal,
+                            Lokasi: lokasiVal,
+                            Status: radioChecked.value,
+                            Keterangan: descInput ? descInput.value.trim() : ''
+                        });
+                    }
+                });
+            } else {
+                if (qrScannedList.length === 0) {
+                    showToast("Belum ada santri terpindai!", false);
+                    return;
+                }
+                records = qrScannedList.map(item => ({
+                    ...item,
+                    Tanggal: tanggalVal,
+                    Lokasi: lokasiVal
+                }));
+            }
+            
+            if (records.length === 0) {
+                showToast("Tidak ada data presensi yang siap disimpan.", false);
+                return;
+            }
+            
+            showToast("Menyimpan data presensi...", true);
+            
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.success) {
+                        showToast(res.message, true);
+                        closeInputAbsensiModal();
+                        fetchAbsensiFromBackend();
+                    } else {
+                        showToast("Gagal menyimpan: " + res.message, false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Gagal menyimpan data ke server.", false);
+                    console.error(err);
+                })
+                .saveBulkAbsensi(records);
+        }
+
+        function exportAbsensiReport() {
+            const filterDate = document.getElementById('absensi-filter-date').value;
+            const filterLokasi = document.getElementById('absensi-filter-lokasi').value;
+            const filterKelas = document.getElementById('absensi-filter-kelas').value;
+            
+            const filtered = globalAbsensi.filter(row => {
+                const dateMatch = !filterDate || row.Tanggal === filterDate;
+                const lokasiMatch = !filterLokasi || row.Lokasi === filterLokasi;
+                const kelasMatch = !filterKelas || row.Kelas === filterKelas;
+                return dateMatch && lokasiMatch && kelasMatch;
+            });
+            
+            if (filtered.length === 0) {
+                showToast("Tidak ada data untuk diekspor.", false);
+                return;
+            }
+            
+            let csvContent = "\uFEFF";
+            csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas,Lokasi,Status,Keterangan\n";
+            
+            filtered.forEach(row => {
+                const csvRow = [
+                    row.ID || '',
+                    row.Tanggal || '',
+                    row.Waktu || '',
+                    `"${row.NIS || ''}"`,
+                    `"${(row.Nama || '').replace(/"/g, '""')}"`,
+                    `"${row.Kelas || ''}"`,
+                    `"${row.Lokasi || ''}"`,
+                    row.Status || '',
+                    `"${(row.Keterangan || '').replace(/"/g, '""')}"`
+                ].join(',');
+                csvContent += csvRow + "\n";
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            
+            let filename = "Laporan_Presensi";
+            if (filterDate) filename += "_" + filterDate;
+            if (filterKelas) filename += "_" + filterKelas.replace(/[^a-zA-Z0-9]/g, "_");
+            filename += ".csv";
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("Laporan berhasil diekspor!", true);
         }
 
         // --- Tab Switching Logic (Jadwal Kegiatan) ---
