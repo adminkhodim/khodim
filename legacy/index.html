@@ -14878,13 +14878,26 @@
 
             // Helper to get form data easily
             const formData = new FormData(form);
-            const data = {};
-            for (let [key, val] of formData.entries()) {
-                data[key] = val;
-            }
-            // For now, FOTO_PROFIL is ignored (optional) or handled later if implemented with base64 chunking.
-            // Since user requested "boleh dikosongkan (di-upload belakangan)", we just send empty.
-            data['FOTO_PROFIL'] = '';
+            const data = {
+                'Gelombang': formData.get('GELOMBANG') || '',
+                'Kategori': formData.get('KATEGORI') || '',
+                'Tahun Masuk': formData.get('TAHUN_MASUK') || '',
+                'Nama Lengkap': formData.get('NAMA_LENGKAP') || '',
+                'Tempat Lahir': formData.get('TEMPAT_LAHIR') || '',
+                'Tanggal Lahir': formData.get('TANGGAL_LAHIR') || '',
+                'Jenis(L/P)': formData.get('JENIS_KELAMIN') || '',
+                'Foto Profil': '',
+                'Asal Sekolah': formData.get('ASAL_SEKOLAH') || '',
+                'Asal Pesantren': formData.get('ASAL_PESANTREN') || '',
+                'Tingkatan Formal': formData.get('TINGKATAN_FORMAL') || '',
+                'Nama Wali': formData.get('NAMA_WALI') || '',
+                'Nomor WA Wali': formData.get('WA_WALI') || '',
+                'Jalan RT/RW': formData.get('JALAN') || '',
+                'Provinsi': formData.get('PROVINSI') || '',
+                'Kab/Kota': formData.get('KABUPATEN') || '',
+                'Kecamatan': formData.get('KECAMATAN') || '',
+                'Desa/Kelurahan': formData.get('DESA') || ''
+            };
 
             showToast("Mendaftarkan santri...", true);
             closeModal('modal-psb-pendaftar');
