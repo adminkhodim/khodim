@@ -14834,12 +14834,7 @@
             }
 
             // Load kategori from data santri
-            google.script.run.withSuccessHandler(res => {
-                if (res.success) {
-                    const list = document.getElementById('list-psb-kategori');
-                    list.innerHTML = res.data.map(k => `<option value="${k}">`).join('');
-                }
-            }).getKategoriSantri();
+            populateReferensiDropdowns();
 
             document.getElementById('modal-psb-gelombang').classList.remove('hidden');
         }
@@ -14848,14 +14843,7 @@
             document.getElementById('form-psb-pendaftar').reset();
 
             // Load kategori from data santri
-            google.script.run.withSuccessHandler(res => {
-                if (res.success) {
-                    const selectKategori = document.getElementById('input-kategori-pendaftar');
-                    if (selectKategori) {
-                        selectKategori.innerHTML = '<option value="">Pilih Kategori...</option>' + res.data.map(k => `<option value="${k}">${k}</option>`).join('');
-                    }
-                }
-            }).getKategoriSantri();
+            populateReferensiDropdowns();
 
             document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
         }
