@@ -1909,8 +1909,10 @@
                                         <label
                                             class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tingkatan
                                             Formal (Yang Dituju)</label>
-                                        <input type="text" name="TINGKATAN_FORMAL" placeholder="Contoh: SMA Kelas X"
-                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                        <select name="TINGKATAN_FORMAL" id="input-formal-pendaftar"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                            <option value="">Pilih Tingkatan Formal...</option>
+                                        </select>
                                     </div>
                                 </div>
 
@@ -15136,13 +15138,20 @@
                     { id: 'select-kategori-form', key: 'REF_KATEGORI', default: 'Pilih Kategori' },
                     { id: 'select-formal-form', key: 'REF_FORMAL', default: 'Pilih Tingkatan Formal' },
                     { id: 'select-diniyah-form', key: 'REF_DINIYAH', default: 'Pilih Tingkatan Diniyah' },
-                    { id: 'select-alquran-form', key: 'REF_ALQURAN', default: "Pilih Tingkatan Al-Qur'an" }
+                    { id: 'select-alquran-form', key: 'REF_ALQURAN', default: "Pilih Tingkatan Al-Qur'an" },
+                    { id: 'list-psb-kategori', key: 'REF_KATEGORI', isDatalist: true },
+                    { id: 'input-kategori-pendaftar', key: 'REF_KATEGORI', default: 'Pilih Kategori...' },
+                    { id: 'input-formal-pendaftar', key: 'REF_FORMAL', default: 'Pilih Tingkatan Formal...' }
                 ];
                 
                 maps.forEach(m => {
                     const sel = document.getElementById(m.id);
                     if(sel) {
-                        sel.innerHTML = '<option value="">' + m.default + '</option>';
+                        if (!m.isDatalist) {
+                            sel.innerHTML = '<option value="">' + m.default + '</option>';
+                        } else {
+                            sel.innerHTML = ''; // clear datalist
+                        }
                         const val = globalPengaturan[m.key];
                         if(val) {
                             val.split(',').forEach(item => {
@@ -15150,7 +15159,9 @@
                                 if(txt) {
                                     let opt = document.createElement('option');
                                     opt.value = txt;
-                                    opt.textContent = txt;
+                                    if (!m.isDatalist) {
+                                        opt.textContent = txt;
+                                    }
                                     sel.appendChild(opt);
                                 }
                             });
