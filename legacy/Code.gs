@@ -1890,3 +1890,233 @@ function savePengaturan(dataObj) {
     return { success: false, message: err.toString() };
   }
 }
+
+// ==========================================
+// 10. KESEHATAN SANTRI BACKEND FUNCTIONS
+// ==========================================
+
+function setupKesehatanSheets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Kesehatan_Santri');
+      const headers = [
+        'ID Periksa', 'Tanggal Periksa', 'Waktu', 'NIS', 'Nama Santri', 
+        'Kelas / Kamar', 'Keluhan', 'Diagnosa', 'Tindakan', 
+        'Obat / Terapi', 'Petugas / Dokter', 'Catatan Medis', 'Status Perawatan'
+      ];
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e8f5e9');
+    }
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function getKesehatanData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupKesehatanSheets();
+    const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    if (!sheet) return { success: true, data: [] };
+    
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0]) continue;
+      let obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        if (headers[j] === 'Tanggal Periksa' && data[i][j] instanceof Date) {
+          let d = data[i][j];
+          obj[headers[j]] = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+        } else {
+          obj[headers[j]] = data[i][j];
+        }
+      }
+      rows.push(obj);
+    }
+    // Return newest first
+    rows.reverse();
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function getKesehatanStats() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupKesehatanSheets();
+    const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    
+    const tz = ss.getSpreadsheetTimeZone();
+    const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+    
+    let stats = {
+      santriSakitHariIni: 0,
+      rawatInapUKS: 0,
+      istirahatAsrama: 0,
+      totalKasus: 0
+    };
+    
+    if (sheet) {
+      const data = sheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (!data[i][0]) continue;
+        stats.totalKasus++;
+        
+        let tgl = data[i][1];
+        if (tgl instanceof Date) {
+          tgl = Utilities.formatDate(tgl, tz, "yyyy-MM-dd");
+        } else {
+          tgl = String(tgl).split('T')[0];
+        }
+        
+        const tindakan = String(data[i][8] || '').trim();
+        const status = String(data[i][12] || '').trim();
+        
+        // Cek jika periksa hari ini atau masih dalam perawatan
+        if (tgl === today || status === 'Dalam Rawat' || status === 'Menunggu') {
+          if (tindakan !== 'Selesai / Sembuh' && status !== 'Selesai') {
+            stats.santriSakitHariIni++;
+          }
+        }
+        
+        if (tindakan === 'Rawat Inap UKS' && status !== 'Selesai') {
+          stats.rawatInapUKS++;
+        } else if (tindakan === 'Izin Istirahat Asrama' && status !== 'Selesai') {
+          stats.istirahatAsrama++;
+        }
+      }
+    }
+    
+    return { success: true, data: stats };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function savePemeriksaanKesehatan(data) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupKesehatanSheets();
+    const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    
+    const tz = ss.getSpreadsheetTimeZone();
+    const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+    const nowTime = Utilities.formatDate(new Date(), tz, "HH:mm");
+    
+    const tglPeriksa = data['Tanggal Periksa'] || today;
+    const waktuPeriksa = data['Waktu'] || nowTime;
+    
+    let statusPerawatan = data['Status Perawatan'] || 'Menunggu';
+    const tindakan = data['Tindakan'] || 'Menunggu Diperiksa';
+    if (tindakan === 'Rawat Inap UKS' || tindakan === 'Izin Istirahat Asrama' || tindakan === 'Rujuk Rumah Sakit') {
+      statusPerawatan = 'Dalam Rawat';
+    } else if (tindakan === 'Selesai / Sembuh' || tindakan === 'Diberi Obat (Kembali ke Asrama)') {
+      statusPerawatan = 'Selesai';
+    }
+    
+    if (data['ID Periksa']) {
+      // Update existing record
+      const sheetData = sheet.getDataRange().getValues();
+      for (let i = 1; i < sheetData.length; i++) {
+        if (String(sheetData[i][0]).trim() === String(data['ID Periksa']).trim()) {
+          sheet.getRange(i + 1, 2, 1, 12).setValues([[
+            tglPeriksa,
+            waktuPeriksa,
+            data['NIS'] || '',
+            data['Nama Santri'] || '',
+            data['Kelas / Kamar'] || '',
+            data['Keluhan'] || '',
+            data['Diagnosa'] || '',
+            tindakan,
+            data['Obat / Terapi'] || '',
+            data['Petugas / Dokter'] || '',
+            data['Catatan Medis'] || '',
+            statusPerawatan
+          ]]);
+          return { success: true, message: 'Data pemeriksaan berhasil diperbarui.' };
+        }
+      }
+      return { success: false, message: 'ID Pemeriksaan tidak ditemukan.' };
+    } else {
+      // Generate new ID: MED-YY-XXXX
+      const year = new Date().getFullYear().toString().slice(-2);
+      const lastRow = sheet.getLastRow();
+      const newId = 'MED-' + year + '-' + String(lastRow).padStart(4, '0');
+      
+      const newRow = [
+        newId,
+        tglPeriksa,
+        waktuPeriksa,
+        data['NIS'] || '',
+        data['Nama Santri'] || '',
+        data['Kelas / Kamar'] || '',
+        data['Keluhan'] || '',
+        data['Diagnosa'] || '',
+        tindakan,
+        data['Obat / Terapi'] || '',
+        data['Petugas / Dokter'] || '',
+        data['Catatan Medis'] || '',
+        statusPerawatan
+      ];
+      sheet.appendRow(newRow);
+      return { success: true, message: 'Pemeriksaan kesehatan berhasil dicatat.' };
+    }
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function updateTindakanKesehatan(idPeriksa, tindakan) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupKesehatanSheets();
+    const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    const data = sheet.getDataRange().getValues();
+    
+    let statusPerawatan = 'Dalam Rawat';
+    if (tindakan === 'Selesai / Sembuh' || tindakan === 'Diberi Obat (Kembali ke Asrama)') {
+      statusPerawatan = 'Selesai';
+    } else if (tindakan === 'Menunggu Diperiksa') {
+      statusPerawatan = 'Menunggu';
+    }
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idPeriksa).trim()) {
+        sheet.getRange(i + 1, 9).setValue(tindakan); // Col 9 = Tindakan
+        sheet.getRange(i + 1, 13).setValue(statusPerawatan); // Col 13 = Status Perawatan
+        return { success: true, message: 'Tindakan berhasil diubah menjadi ' + tindakan };
+      }
+    }
+    return { success: false, message: 'Data pemeriksaan tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deletePemeriksaanKesehatan(idPeriksa) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
+    if (!sheet) return { success: false, message: 'Sheet tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idPeriksa).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Data pemeriksaan berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Data tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+

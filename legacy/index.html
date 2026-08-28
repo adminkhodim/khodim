@@ -2006,6 +2006,127 @@
                     </div>
                 </aside>
 
+                <!-- MODAL CATAT / EDIT PEMERIKSAAN KESEHATAN -->
+                <aside id="modal-catat-pemeriksaan"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[650px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div
+                            class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">medical_services</span> <span
+                                    id="modal-kesehatan-title">Catat Pemeriksaan Kesehatan</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-catat-pemeriksaan')"
+                                class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto">
+                            <form id="form-catat-pemeriksaan" onsubmit="submitPemeriksaanKesehatan(event)" class="space-y-4">
+                                <input type="hidden" name="ID_PERIKSA" id="kesehatan-id-periksa">
+
+                                <!-- Pilih Santri -->
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Pilih Santri <span class="text-error">*</span></label>
+                                    <div class="relative">
+                                        <input type="text" id="kesehatan-santri-input" list="list-santri-kesehatan" required
+                                            placeholder="Ketik NIS atau Nama Santri..."
+                                            onchange="onSelectSantriKesehatan(this.value)"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                        <datalist id="list-santri-kesehatan"></datalist>
+                                    </div>
+                                    <input type="hidden" name="NIS" id="kesehatan-nis">
+                                    <input type="hidden" name="NAMA_SANTRI" id="kesehatan-nama-santri">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Kelas / Kamar / Asrama</label>
+                                        <input type="text" name="KELAS_KAMAR" id="kesehatan-kelas-kamar"
+                                            placeholder="Otomatis terisi dari data santri"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tanggal & Jam Periksa <span class="text-error">*</span></label>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <input type="date" name="TANGGAL_PERIKSA" id="kesehatan-tanggal" required
+                                                class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <input type="time" name="WAKTU" id="kesehatan-waktu" required
+                                                class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Keluhan & Diagnosa -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Keluhan / Gejala Utama <span class="text-error">*</span></label>
+                                        <textarea name="KELUHAN" id="kesehatan-keluhan" required rows="2"
+                                            placeholder="Contoh: Demam, pusing, mual sejak semalam..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Diagnosa Medis / Hasil Periksa</label>
+                                        <textarea name="DIAGNOSA" id="kesehatan-diagnosa" rows="2"
+                                            placeholder="Contoh: Gejala Tipes, Dispepsia, ISPA ringan..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Tindakan & Status -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tindakan / Penanganan <span class="text-error">*</span></label>
+                                        <select name="TINDAKAN" id="kesehatan-tindakan" required
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                            <option value="Menunggu Diperiksa">Menunggu Diperiksa</option>
+                                            <option value="Diberi Obat (Kembali ke Asrama)">Diberi Obat (Kembali ke Asrama)</option>
+                                            <option value="Izin Istirahat Asrama">Izin Istirahat Asrama</option>
+                                            <option value="Rawat Inap UKS">Rawat Inap UKS</option>
+                                            <option value="Rujuk Rumah Sakit">Rujuk Rumah Sakit</option>
+                                            <option value="Selesai / Sembuh">Selesai / Sembuh</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Petugas / Dokter Pemeriksa</label>
+                                        <input type="text" name="PETUGAS_DOKTER" id="kesehatan-petugas"
+                                            placeholder="Contoh: dr. Hasanuddin / Siti Aminah, Amd.Kep"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+
+                                <!-- Obat / Resep & Catatan Medis -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Obat / Resep / Terapi</label>
+                                        <textarea name="OBAT_TERAPI" id="kesehatan-obat" rows="2"
+                                            placeholder="Contoh: Paracetamol 500mg 3x1, Antasida 3x1..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Catatan Tambahan Medis</label>
+                                        <textarea name="CATATAN_MEDIS" id="kesehatan-catatan" rows="2"
+                                            placeholder="Pantau suhu tiap 4 jam, anjurkan minum air hangat..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="hidden" id="btn-submit-kesehatan-hidden"></button>
+                            </form>
+                        </div>
+                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-catat-pemeriksaan')"
+                                class="px-5 py-2 text-sm font-medium text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">Batal</button>
+                            <button type="button"
+                                onclick="document.getElementById('btn-submit-kesehatan-hidden').click()"
+                                class="px-6 py-2.5 rounded-xl text-[14px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan Rekam Medis
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL TAMBAH JADWAL KEGIATAN -->
                 <aside id="modal-tambah-jadwal"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -2876,9 +2997,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- B.6. KESEHATAN SANTRI CONTENT -->
+                          <!-- B.6. KESEHATAN SANTRI CONTENT -->
                 <div id="kesehatan-santri-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
                         <div
@@ -2896,10 +3015,10 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface">12</h3>
-                                <span class="text-xs font-semibold text-error flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_up</span> +3 dr
-                                    kemarin</span>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-santri-sakit-count">0</h3>
+                                <span class="text-xs font-semibold text-error flex items-center" id="stat-santri-sakit-sub">
+                                    <span class="material-symbols-outlined text-[14px]">medical_services</span> Kasus Aktif
+                                </span>
                             </div>
                         </div>
                         <div
@@ -2917,7 +3036,7 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface">4</h3>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-rawat-inap-count">0</h3>
                                 <span
                                     class="text-[10px] font-bold text-[#ba8a1a] bg-[#fffbf0] border border-[#ffdf99] px-2 py-0.5 rounded-full">Kapasitas
                                     10 Kasur</span>
@@ -2938,7 +3057,7 @@
                                 </div>
                             </div>
                             <div class="relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface">8</h3>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-istirahat-asrama-count">0</h3>
                                 <p class="text-[11px] text-on-surface-variant mt-1 font-medium">Dalam pemantauan
                                     pengurus</p>
                             </div>
@@ -2957,9 +3076,9 @@
                                 <div class="relative min-w-[200px]">
                                     <span
                                         class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                                    <input
+                                    <input id="search-kesehatan" oninput="filterKesehatanTable(this.value)"
                                         class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-sm focus:ring-1 focus:ring-primary outline-none transition-colors"
-                                        placeholder="Cari santri..." type="text">
+                                        placeholder="Cari santri, NIS, keluhan..." type="text">
                                 </div>
                             </div>
                             <div class="overflow-x-auto flex-1">
@@ -2974,78 +3093,22 @@
                                                 Nama Santri</th>
                                             <th
                                                 class="py-3 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Keluhan</th>
+                                                Keluhan & Diagnosa</th>
                                             <th
                                                 class="py-3 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Tindakan/Status</th>
+                                                Tindakan / Status</th>
                                             <th
                                                 class="py-3 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
                                                 Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <tr class="bg-primary/5 hover:bg-primary/10 transition-colors group relative">
-                                            <td class="py-4 px-5">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="relative flex h-2.5 w-2.5"><span
-                                                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span
-                                                            class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span></span>
-                                                    <span class="font-bold text-primary">09:15</span>
+                                    <tbody id="table-kesehatan-body" class="divide-y divide-outline-variant/30 text-sm">
+                                        <tr>
+                                            <td colspan="5" class="py-8 text-center text-on-surface-variant">
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                                                    <span>Memuat data kesehatan santri...</span>
                                                 </div>
-                                            </td>
-                                            <td class="py-4 px-5">
-                                                <div class="font-semibold text-on-surface">Zaidan Salman</div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Kelas 10-B</div>
-                                            </td>
-                                            <td class="py-4 px-5 font-medium text-on-surface-variant">Demam, pusing
-                                                sejak semalam</td>
-                                            <td class="py-4 px-5">
-                                                <span
-                                                    class="px-2.5 py-1 bg-surface-container-highest text-on-surface-variant rounded-md text-[10px] font-bold uppercase border border-outline-variant/50">Menunggu
-                                                    Diperiksa</span>
-                                            </td>
-                                            <td class="py-4 px-5 text-right"><button
-                                                    class="bg-primary text-white px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-primary-container transition-colors shadow-sm">Periksa</button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="py-4 px-5 text-on-surface-variant font-medium">08:30</td>
-                                            <td class="py-4 px-5">
-                                                <div class="font-semibold text-on-surface">Ahmad Rifai</div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Kelas 12-A</div>
-                                            </td>
-                                            <td class="py-4 px-5 font-medium text-on-surface-variant">Sakit perut, mual
-                                            </td>
-                                            <td class="py-4 px-5">
-                                                <select
-                                                    class="bg-surface border border-outline-variant/60 rounded-md py-1 px-2 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                                    <option selected>Diberi Obat (Kembali ke Asrama)</option>
-                                                    <option>Rawat Inap UKS</option>
-                                                    <option>Rujuk Rumah Sakit</option>
-                                                </select>
-                                            </td>
-                                            <td class="py-4 px-5 text-right"><button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary rounded-md hover:bg-surface-container-low transition-colors"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                            </td>
-                                        </tr>
-                                        <tr class="bg-tertiary/5 hover:bg-tertiary/10 transition-colors group">
-                                            <td class="py-4 px-5 text-on-surface-variant font-medium">Kemarin, 20:00
-                                            </td>
-                                            <td class="py-4 px-5">
-                                                <div class="font-semibold text-on-surface">Budi Santoso</div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Kelas 11-IPS
-                                                </div>
-                                            </td>
-                                            <td class="py-4 px-5 font-medium text-on-surface-variant">Gejala Tipes</td>
-                                            <td class="py-4 px-5">
-                                                <span
-                                                    class="px-2.5 py-1 bg-[#fffbf0] text-[#ba8a1a] rounded-md text-[10px] font-bold uppercase border border-[#ffdf99]">Rawat
-                                                    Inap UKS</span>
-                                            </td>
-                                            <td class="py-4 px-5 text-right"><button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary rounded-md hover:bg-surface-container-low transition-colors"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -10892,10 +10955,12 @@
                 kesehatanSantriContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Membuka formulir rekam medis...', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="openModalCatatPemeriksaan()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">medical_services</span> Catat Pemeriksaan
                     </button>
                 `;
+
+                loadKesehatanData();
 
             } else if (menuId === 'kesantrian' && sub === 'Izin Keluar / Perpulangan') {
                 subtitle.innerHTML = 'Kelola perizinan santri untuk keluar lingkungan pesantren atau perpulangan.';
@@ -15375,6 +15440,313 @@
                     }
                 }
             }
+        }
+
+        // ==========================================
+        // KESEHATAN SANTRI LOGIC
+        // ==========================================
+        let globalKesehatanData = [];
+
+        function loadKesehatanData() {
+            const tbody = document.getElementById('table-kesehatan-body');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-on-surface-variant">
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                                <span>Memuat data kesehatan santri...</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            // Fetch Stats
+            google.script.run.withSuccessHandler(res => {
+                if (res && res.success && res.data) {
+                    const elSakit = document.getElementById('stat-santri-sakit-count');
+                    const elRawat = document.getElementById('stat-rawat-inap-count');
+                    const elIstirahat = document.getElementById('stat-istirahat-asrama-count');
+                    if (elSakit) elSakit.innerText = res.data.santriSakitHariIni || 0;
+                    if (elRawat) elRawat.innerText = res.data.rawatInapUKS || 0;
+                    if (elIstirahat) elIstirahat.innerText = res.data.istirahatAsrama || 0;
+                }
+            }).getKesehatanStats();
+
+            // Fetch Data Table
+            google.script.run.withSuccessHandler(res => {
+                if (res && res.success) {
+                    globalKesehatanData = res.data || [];
+                    renderKesehatanTable(globalKesehatanData);
+                } else {
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-error">Gagal memuat data: ${res ? res.message : 'Unknown error'}</td></tr>`;
+                    }
+                }
+            }).withFailureHandler(err => {
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-error">Terjadi kesalahan jaringan: ${err}</td></tr>`;
+                }
+            }).getKesehatanData();
+        }
+
+        function renderKesehatanTable(dataList) {
+            const tbody = document.getElementById('table-kesehatan-body');
+            if (!tbody) return;
+
+            if (!dataList || dataList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-on-surface-variant font-medium">
+                            Belum ada riwayat pemeriksaan kesehatan santri.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = dataList.map(item => {
+                const tindakan = item['Tindakan'] || 'Menunggu Diperiksa';
+                const idPeriksa = item['ID Periksa'];
+                const nama = item['Nama Santri'] || '-';
+                const kelasKamar = item['Kelas / Kamar'] || (item['NIS'] ? `NIS: ${item['NIS']}` : '-');
+                const keluhan = item['Keluhan'] || '-';
+                const waktu = item['Waktu'] || '';
+                const tgl = item['Tanggal Periksa'] || '';
+
+                let isWaiting = tindakan === 'Menunggu Diperiksa';
+
+                return `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group ${isWaiting ? 'bg-primary/5' : ''}">
+                        <td class="py-4 px-5">
+                            <div class="flex items-center gap-2">
+                                ${isWaiting ? `
+                                    <span class="relative flex h-2.5 w-2.5">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+                                    </span>
+                                ` : ''}
+                                <div>
+                                    <span class="font-bold text-on-surface">${waktu || '-'}</span>
+                                    <div class="text-[10px] text-on-surface-variant">${tgl}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-5">
+                            <div class="font-semibold text-on-surface">${nama}</div>
+                            <div class="text-[11px] text-on-surface-variant mt-0.5">${kelasKamar}</div>
+                        </td>
+                        <td class="py-4 px-5">
+                            <div class="font-medium text-on-surface-variant">${keluhan}</div>
+                            ${item['Diagnosa'] ? `<div class="text-[11px] text-primary mt-0.5 font-medium">Diagnosa: ${item['Diagnosa']}</div>` : ''}
+                            ${item['Obat / Terapi'] ? `<div class="text-[11px] text-secondary mt-0.5">Obat: ${item['Obat / Terapi']}</div>` : ''}
+                        </td>
+                        <td class="py-4 px-5">
+                            <select onchange="quickUpdateTindakan('${idPeriksa}', this.value)"
+                                class="bg-surface border border-outline-variant/60 rounded-md py-1 px-2 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                <option value="Menunggu Diperiksa" ${tindakan === 'Menunggu Diperiksa' ? 'selected' : ''}>Menunggu Diperiksa</option>
+                                <option value="Diberi Obat (Kembali ke Asrama)" ${tindakan === 'Diberi Obat (Kembali ke Asrama)' ? 'selected' : ''}>Diberi Obat (Kembali ke Asrama)</option>
+                                <option value="Izin Istirahat Asrama" ${tindakan === 'Izin Istirahat Asrama' ? 'selected' : ''}>Izin Istirahat Asrama</option>
+                                <option value="Rawat Inap UKS" ${tindakan === 'Rawat Inap UKS' ? 'selected' : ''}>Rawat Inap UKS</option>
+                                <option value="Rujuk Rumah Sakit" ${tindakan === 'Rujuk Rumah Sakit' ? 'selected' : ''}>Rujuk Rumah Sakit</option>
+                                <option value="Selesai / Sembuh" ${tindakan === 'Selesai / Sembuh' ? 'selected' : ''}>Selesai / Sembuh</option>
+                            </select>
+                        </td>
+                        <td class="py-4 px-5 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" onclick="openModalCatatPemeriksaan('${idPeriksa}')"
+                                    title="Edit / Periksa Detail"
+                                    class="p-1.5 text-on-surface-variant hover:text-primary rounded-md hover:bg-surface-container-low transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+                                <button type="button" onclick="deletePemeriksaan('${idPeriksa}')"
+                                    title="Hapus Rekam Medis"
+                                    class="p-1.5 text-on-surface-variant hover:text-error rounded-md hover:bg-error/10 transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterKesehatanTable(keyword) {
+            if (!keyword) {
+                renderKesehatanTable(globalKesehatanData);
+                return;
+            }
+            const query = keyword.toLowerCase().trim();
+            const filtered = globalKesehatanData.filter(item => {
+                return (item['Nama Santri'] && item['Nama Santri'].toLowerCase().includes(query)) ||
+                       (item['NIS'] && String(item['NIS']).toLowerCase().includes(query)) ||
+                       (item['Keluhan'] && item['Keluhan'].toLowerCase().includes(query)) ||
+                       (item['Diagnosa'] && item['Diagnosa'].toLowerCase().includes(query)) ||
+                       (item['Tindakan'] && item['Tindakan'].toLowerCase().includes(query));
+            });
+            renderKesehatanTable(filtered);
+        }
+
+        function populateSantriKesehatanDropdown() {
+            const datalist = document.getElementById('list-santri-kesehatan');
+            if (!datalist) return;
+            if (window.globalDataSantri && window.globalDataSantri.length > 0) {
+                datalist.innerHTML = window.globalDataSantri.map(s => {
+                    const nis = s.NIS || '';
+                    const nama = s['Nama Lengkap'] || s.Nama || '';
+                    const kelas = s['Tingkatan Formal'] || s.Tingkatan || '';
+                    const kamar = s['Asrama/Kamar'] || s.Asrama || '';
+                    return `<option value="${nama} (NIS: ${nis})">${kelas} - ${kamar}</option>`;
+                }).join('');
+            }
+        }
+
+        function onSelectSantriKesehatan(val) {
+            if (!val) return;
+            let nisMatch = val.match(/\(NIS:\s*([^)]+)\)/i);
+            let targetNis = nisMatch ? nisMatch[1].trim() : '';
+            
+            let santri = null;
+            if (window.globalDataSantri && window.globalDataSantri.length > 0) {
+                if (targetNis) {
+                    santri = window.globalDataSantri.find(s => String(s.NIS).trim() === targetNis);
+                } else {
+                    santri = window.globalDataSantri.find(s => {
+                        const name = (s['Nama Lengkap'] || s.Nama || '').toLowerCase();
+                        return name === val.toLowerCase().trim() || String(s.NIS).trim() === val.trim();
+                    });
+                }
+            }
+
+            if (santri) {
+                document.getElementById('kesehatan-nis').value = santri.NIS || '';
+                document.getElementById('kesehatan-nama-santri').value = santri['Nama Lengkap'] || santri.Nama || '';
+                const kelas = santri['Tingkatan Formal'] || santri.Tingkatan || '';
+                const kamar = santri['Asrama/Kamar'] || santri.Asrama || '';
+                document.getElementById('kesehatan-kelas-kamar').value = [kelas, kamar].filter(Boolean).join(' / ');
+            } else {
+                document.getElementById('kesehatan-nama-santri').value = val;
+            }
+        }
+
+        function openModalCatatPemeriksaan(idPeriksa = null) {
+            const form = document.getElementById('form-catat-pemeriksaan');
+            if (!form) return;
+            form.reset();
+            populateSantriKesehatanDropdown();
+
+            const titleEl = document.getElementById('modal-kesehatan-title');
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+            if (idPeriksa) {
+                if (titleEl) titleEl.innerText = 'Edit Rekam Medis Santri';
+                const record = globalKesehatanData.find(item => item['ID Periksa'] === idPeriksa);
+                if (record) {
+                    document.getElementById('kesehatan-id-periksa').value = record['ID Periksa'] || '';
+                    document.getElementById('kesehatan-santri-input').value = record['Nama Santri'] ? `${record['Nama Santri']} (NIS: ${record['NIS'] || ''})` : '';
+                    document.getElementById('kesehatan-nis').value = record['NIS'] || '';
+                    document.getElementById('kesehatan-nama-santri').value = record['Nama Santri'] || '';
+                    document.getElementById('kesehatan-kelas-kamar').value = record['Kelas / Kamar'] || '';
+                    document.getElementById('kesehatan-tanggal').value = record['Tanggal Periksa'] || todayStr;
+                    document.getElementById('kesehatan-waktu').value = record['Waktu'] || timeStr;
+                    document.getElementById('kesehatan-keluhan').value = record['Keluhan'] || '';
+                    document.getElementById('kesehatan-diagnosa').value = record['Diagnosa'] || '';
+                    document.getElementById('kesehatan-tindakan').value = record['Tindakan'] || 'Menunggu Diperiksa';
+                    document.getElementById('kesehatan-petugas').value = record['Petugas / Dokter'] || '';
+                    document.getElementById('kesehatan-obat').value = record['Obat / Terapi'] || '';
+                    document.getElementById('kesehatan-catatan').value = record['Catatan Medis'] || '';
+                }
+            } else {
+                if (titleEl) titleEl.innerText = 'Catat Pemeriksaan Kesehatan';
+                document.getElementById('kesehatan-id-periksa').value = '';
+                document.getElementById('kesehatan-santri-input').value = '';
+                document.getElementById('kesehatan-nis').value = '';
+                document.getElementById('kesehatan-nama-santri').value = '';
+                document.getElementById('kesehatan-kelas-kamar').value = '';
+                document.getElementById('kesehatan-tanggal').value = todayStr;
+                document.getElementById('kesehatan-waktu').value = timeStr;
+                document.getElementById('kesehatan-tindakan').value = 'Menunggu Diperiksa';
+                document.getElementById('kesehatan-petugas').value = '';
+                document.getElementById('kesehatan-obat').value = '';
+                document.getElementById('kesehatan-catatan').value = '';
+            }
+
+            document.getElementById('modal-catat-pemeriksaan').classList.remove('hidden');
+        }
+
+        function submitPemeriksaanKesehatan(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const data = {
+                'ID Periksa': formData.get('ID_PERIKSA') || '',
+                'NIS': formData.get('NIS') || '',
+                'Nama Santri': formData.get('NAMA_SANTRI') || formData.get('kesehatan-santri-input') || '',
+                'Kelas / Kamar': formData.get('KELAS_KAMAR') || '',
+                'Tanggal Periksa': formData.get('TANGGAL_PERIKSA') || '',
+                'Waktu': formData.get('WAKTU') || '',
+                'Keluhan': formData.get('KELUHAN') || '',
+                'Diagnosa': formData.get('DIAGNOSA') || '',
+                'Tindakan': formData.get('TINDAKAN') || 'Menunggu Diperiksa',
+                'Petugas / Dokter': formData.get('PETUGAS_DOKTER') || '',
+                'Obat / Terapi': formData.get('OBAT_TERAPI') || '',
+                'Catatan Medis': formData.get('CATATAN_MEDIS') || ''
+            };
+
+            showToast("Menyimpan rekam medis...", true);
+            closeModal('modal-catat-pemeriksaan');
+
+            google.script.run.withSuccessHandler(res => {
+                showToast(res.message, res.success);
+                if (res.success) {
+                    loadKesehatanData();
+                }
+            }).withFailureHandler(err => {
+                showToast("Gagal menyimpan: " + err, false);
+            }).savePemeriksaanKesehatan(data);
+        }
+
+        function quickUpdateTindakan(idPeriksa, tindakan) {
+            showToast("Memperbarui status tindakan...", true);
+            google.script.run.withSuccessHandler(res => {
+                showToast(res.message, res.success);
+                if (res.success) {
+                    const item = globalKesehatanData.find(x => x['ID Periksa'] === idPeriksa);
+                    if (item) item['Tindakan'] = tindakan;
+                    renderKesehatanTable(globalKesehatanData);
+                    
+                    // Refresh stats
+                    google.script.run.withSuccessHandler(resStats => {
+                        if (resStats && resStats.success && resStats.data) {
+                            const elSakit = document.getElementById('stat-santri-sakit-count');
+                            const elRawat = document.getElementById('stat-rawat-inap-count');
+                            const elIstirahat = document.getElementById('stat-istirahat-asrama-count');
+                            if (elSakit) elSakit.innerText = resStats.data.santriSakitHariIni || 0;
+                            if (elRawat) elRawat.innerText = resStats.data.rawatInapUKS || 0;
+                            if (elIstirahat) elIstirahat.innerText = resStats.data.istirahatAsrama || 0;
+                        }
+                    }).getKesehatanStats();
+                }
+            }).withFailureHandler(err => {
+                showToast("Gagal memperbarui: " + err, false);
+            }).updateTindakanKesehatan(idPeriksa, tindakan);
+        }
+
+        function deletePemeriksaan(idPeriksa) {
+            if (!confirm(`Hapus rekam medis pemeriksaan dengan ID ${idPeriksa}?`)) return;
+            showToast("Menghapus data...", true);
+            google.script.run.withSuccessHandler(res => {
+                showToast(res.message, res.success);
+                if (res.success) {
+                    loadKesehatanData();
+                }
+            }).withFailureHandler(err => {
+                showToast("Gagal menghapus: " + err, false);
+            }).deletePemeriksaanKesehatan(idPeriksa);
         }
     </script>
 </body>
