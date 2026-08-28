@@ -1810,7 +1810,7 @@ function addTahfidzRecord(record) {
 function getPengaturan() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName('DB_Pengaturan');
+    const sheet = ss.getSheetByName('DB_Data_Pesantren');
     
     if (!sheet) {
       return { success: true, data: {} };
@@ -1836,10 +1836,10 @@ function getPengaturan() {
 function savePengaturan(dataObj) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName('DB_Pengaturan');
+    let sheet = ss.getSheetByName('DB_Data_Pesantren');
     
     if (!sheet) {
-      sheet = ss.insertSheet('DB_Pengaturan');
+      sheet = ss.insertSheet('DB_Data_Pesantren');
       sheet.appendRow(['Kunci', 'Nilai']);
       sheet.getRange("A1:B1").setFontWeight("bold");
     }

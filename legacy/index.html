@@ -9183,13 +9183,41 @@
                             <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2 mb-2 border-b border-outline-variant/50 pb-3">
                                 <span class="material-symbols-outlined text-primary">checklist</span> Referensi Form Santri
                             </h3>
-                            <p class="text-xs text-on-surface-variant mb-5">Pisahkan setiap opsi dengan tanda koma (contoh: Reguler, Beasiswa)</p>
+                            <p class="text-xs text-on-surface-variant mb-5">Ketik satu per satu lalu tekan <strong>Enter</strong> atau <strong>Koma (,)</strong>.</p>
                             
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Daftar Kategori</label><textarea id="pengaturan-ref-kategori" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
-                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Formal</label><textarea id="pengaturan-ref-formal" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
-                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Diniyah</label><textarea id="pengaturan-ref-diniyah" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
-                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Al-Qur'an</label><textarea id="pengaturan-ref-alquran" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <!-- Kategori -->
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Daftar Kategori</label>
+                                    <div class="tag-input-container w-full bg-surface border border-outline-variant/60 rounded-lg p-2 min-h-[46px] flex flex-wrap gap-2 items-center focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all cursor-text">
+                                        <div id="tags-kategori" class="flex flex-wrap gap-1.5 w-full"></div>
+                                        <input type="text" id="pengaturan-ref-kategori-input" class="tag-input-field flex-1 min-w-[120px] outline-none bg-transparent text-sm font-semibold py-1 px-2" placeholder="Ketik lalu tekan Enter..." data-target="tags-kategori">
+                                    </div>
+                                </div>
+                                <!-- Formal -->
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Formal</label>
+                                    <div class="tag-input-container w-full bg-surface border border-outline-variant/60 rounded-lg p-2 min-h-[46px] flex flex-wrap gap-2 items-center focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all cursor-text">
+                                        <div id="tags-formal" class="flex flex-wrap gap-1.5 w-full"></div>
+                                        <input type="text" id="pengaturan-ref-formal-input" class="tag-input-field flex-1 min-w-[120px] outline-none bg-transparent text-sm font-semibold py-1 px-2" placeholder="Ketik lalu tekan Enter..." data-target="tags-formal">
+                                    </div>
+                                </div>
+                                <!-- Diniyah -->
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Diniyah</label>
+                                    <div class="tag-input-container w-full bg-surface border border-outline-variant/60 rounded-lg p-2 min-h-[46px] flex flex-wrap gap-2 items-center focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all cursor-text">
+                                        <div id="tags-diniyah" class="flex flex-wrap gap-1.5 w-full"></div>
+                                        <input type="text" id="pengaturan-ref-diniyah-input" class="tag-input-field flex-1 min-w-[120px] outline-none bg-transparent text-sm font-semibold py-1 px-2" placeholder="Ketik lalu tekan Enter..." data-target="tags-diniyah">
+                                    </div>
+                                </div>
+                                <!-- Al-Qur'an -->
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Al-Qur'an</label>
+                                    <div class="tag-input-container w-full bg-surface border border-outline-variant/60 rounded-lg p-2 min-h-[46px] flex flex-wrap gap-2 items-center focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all cursor-text">
+                                        <div id="tags-alquran" class="flex flex-wrap gap-1.5 w-full"></div>
+                                        <input type="text" id="pengaturan-ref-alquran-input" class="tag-input-field flex-1 min-w-[120px] outline-none bg-transparent text-sm font-semibold py-1 px-2" placeholder="Ketik lalu tekan Enter..." data-target="tags-alquran">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -15032,10 +15060,24 @@
                     document.getElementById('pengaturan-alamat').value = res.data['ALAMAT_LENGKAP'] || 'Jl. Pendidikan No. 42, Kel. Sukamaju, Kota Jakarta';
                     document.getElementById('pengaturan-email').value = res.data['EMAIL_INSTITUSI'] || 'info@alhikmah.sch.id';
                     document.getElementById('pengaturan-telepon').value = res.data['TELEPON'] || '+62 812-3456-7890';
-                    document.getElementById('pengaturan-ref-kategori').value = res.data['REF_KATEGORI'] || '';
-                    document.getElementById('pengaturan-ref-formal').value = res.data['REF_FORMAL'] || '';
-                    document.getElementById('pengaturan-ref-diniyah').value = res.data['REF_DINIYAH'] || '';
-                    document.getElementById('pengaturan-ref-alquran').value = res.data['REF_ALQURAN'] || '';
+                    
+                    ['tags-kategori', 'tags-formal', 'tags-diniyah', 'tags-alquran'].forEach(id => {
+                        const c = document.getElementById(id);
+                        if(c) c.innerHTML = '';
+                    });
+
+                    const renderTags = (val, containerId) => {
+                        if(val) {
+                            val.split(',').forEach(item => {
+                                if(item.trim()) addTag(item.trim(), document.getElementById(containerId));
+                            });
+                        }
+                    };
+                    
+                    renderTags(res.data['REF_KATEGORI'], 'tags-kategori');
+                    renderTags(res.data['REF_FORMAL'], 'tags-formal');
+                    renderTags(res.data['REF_DINIYAH'], 'tags-diniyah');
+                    renderTags(res.data['REF_ALQURAN'], 'tags-alquran');
                 }
             }).getPengaturan();
         }
@@ -15053,10 +15095,10 @@
                 'ALAMAT_LENGKAP': document.getElementById('pengaturan-alamat').value,
                 'EMAIL_INSTITUSI': document.getElementById('pengaturan-email').value,
                 'TELEPON': document.getElementById('pengaturan-telepon').value,
-                'REF_KATEGORI': document.getElementById('pengaturan-ref-kategori').value,
-                'REF_FORMAL': document.getElementById('pengaturan-ref-formal').value,
-                'REF_DINIYAH': document.getElementById('pengaturan-ref-diniyah').value,
-                'REF_ALQURAN': document.getElementById('pengaturan-ref-alquran').value
+                'REF_KATEGORI': getTagsValue('tags-kategori'),
+                'REF_FORMAL': getTagsValue('tags-formal'),
+                'REF_DINIYAH': getTagsValue('tags-diniyah'),
+                'REF_ALQURAN': getTagsValue('tags-alquran')
             };
 
             google.script.run.withSuccessHandler(res => {
@@ -15118,6 +15160,53 @@
             }
         }
 
+    </script>
+    <script>
+        // --- TAG INPUT LOGIC ---
+        function initTagInput(inputId, containerId) {
+            const input = document.getElementById(inputId);
+            const container = document.getElementById(containerId);
+            if(!input || !container) return;
+
+            input.addEventListener('keydown', function(e) {
+                if(e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    let val = this.value.trim();
+                    if(val) {
+                        addTag(val, container);
+                        this.value = '';
+                    }
+                }
+            });
+            // Focus the input when clicking anywhere in the container
+            input.parentElement.addEventListener('click', () => input.focus());
+        }
+
+        function addTag(text, container) {
+            const tag = document.createElement('div');
+            tag.className = 'bg-primary/10 text-primary px-2.5 py-1 rounded-md text-[13px] font-semibold flex items-center gap-1.5 border border-primary/20 animate-fade-in tag-item';
+            tag.innerHTML = `
+                <span>${text}</span>
+                <span class="material-symbols-outlined text-[14px] cursor-pointer hover:text-red-500 transition-colors" onclick="this.parentElement.remove()">close</span>
+            `;
+            container.appendChild(tag);
+        }
+
+        function getTagsValue(containerId) {
+            const container = document.getElementById(containerId);
+            if(!container) return '';
+            const items = container.querySelectorAll('.tag-item span:first-child');
+            const vals = [];
+            items.forEach(el => vals.push(el.textContent.trim()));
+            return vals.join(', ');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTagInput('pengaturan-ref-kategori-input', 'tags-kategori');
+            initTagInput('pengaturan-ref-formal-input', 'tags-formal');
+            initTagInput('pengaturan-ref-diniyah-input', 'tags-diniyah');
+            initTagInput('pengaturan-ref-alquran-input', 'tags-alquran');
+        });
     </script>
 </body>
 
