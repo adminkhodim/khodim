@@ -1807,6 +1807,27 @@ function addTahfidzRecord(record) {
 // PENGATURAN (SETTINGS) & REFERENSI
 // ==========================================
 
+function setupDataPesantrenSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Data_Pesantren');
+    
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Data_Pesantren');
+      const headers = ['Kunci', 'Nilai'];
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheet.getRange(1, 1, 1, headers.length)
+        .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      sheet.setFrozenRows(1);
+      sheet.autoResizeColumns(1, headers.length);
+      return { success: true, message: 'Tab DB_Data_Pesantren berhasil dibuat.' };
+    }
+    return { success: true, message: 'Tab DB_Data_Pesantren sudah ada.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
 function getPengaturan() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
