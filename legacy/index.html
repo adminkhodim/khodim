@@ -1037,26 +1037,34 @@
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Desa/Kelurahan</label>
-                                                <input type="text" name="Desa/Kelurahan"
-                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <select name="Desa/Kelurahan" id="santri-desa" disabled
+                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none appearance-none">
+                                                    <option value="">Pilih Desa/Kelurahan...</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kecamatan</label>
-                                                <input type="text" name="Kecamatan"
-                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <select name="Kecamatan" id="santri-kecamatan" disabled
+                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none appearance-none">
+                                                    <option value="">Pilih Kecamatan...</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kab/Kota</label>
-                                                <input type="text" name="Kab/Kota"
-                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <select name="Kab/Kota" id="santri-kabupaten" disabled
+                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none appearance-none">
+                                                    <option value="">Pilih Kab/Kota...</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Provinsi</label>
-                                                <input type="text" name="Provinsi"
-                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <select name="Provinsi" id="santri-provinsi"
+                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none appearance-none">
+                                                    <option value="">Memuat Provinsi...</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -1954,17 +1962,29 @@
                                                 class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
                                         </div>
                                         <div class="grid grid-cols-2 gap-3">
-                                            <div><input type="text" name="DESA" placeholder="Desa/Kelurahan"
-                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <div>
+                                                <select name="PROVINSI" id="psb-provinsi"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                                    <option value="">Memuat Provinsi...</option>
+                                                </select>
                                             </div>
-                                            <div><input type="text" name="KECAMATAN" placeholder="Kecamatan"
-                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <div>
+                                                <select name="KABUPATEN" id="psb-kabupaten" disabled
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                                    <option value="">Pilih Kab/Kota...</option>
+                                                </select>
                                             </div>
-                                            <div><input type="text" name="KABUPATEN" placeholder="Kab/Kota"
-                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <div>
+                                                <select name="KECAMATAN" id="psb-kecamatan" disabled
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                                    <option value="">Pilih Kecamatan...</option>
+                                                </select>
                                             </div>
-                                            <div><input type="text" name="PROVINSI" placeholder="Provinsi"
-                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <div>
+                                                <select name="DESA" id="psb-desa" disabled
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary appearance-none">
+                                                    <option value="">Pilih Desa/Kelurahan...</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -14976,8 +14996,21 @@
                                  }
                             } else {
                                 form.elements[key].value = santri[key];
+                                // ADD TEMPORARY OPTION FOR ALL SELECTS IF NOT FOUND
+                                if (form.elements[key].tagName === 'SELECT' && form.elements[key].value !== santri[key]) {
+                                    const opt = document.createElement('option');
+                                    opt.value = santri[key];
+                                    opt.textContent = santri[key];
+                                    form.elements[key].appendChild(opt);
+                                    form.elements[key].value = santri[key];
+                                }
                             }
                         }
+                    }
+                    
+                    // Trigger address cascading load for edit mode
+                    if(santri['Provinsi'] && santri['Kab/Kota']) {
+                        loadAddressCascading('santri-', santri['Provinsi'], santri['Kab/Kota'], santri['Kecamatan'], santri['Desa/Kelurahan']);
                     }
                     
                     if(santri['Asrama/Kamar'] && form.elements['Asrama/Kamar']) {
@@ -15217,7 +15250,131 @@
             initTagInput('pengaturan-ref-formal-input', 'tags-formal');
             initTagInput('pengaturan-ref-diniyah-input', 'tags-diniyah');
             initTagInput('pengaturan-ref-alquran-input', 'tags-alquran');
+            
+            // Inisialisasi API Wilayah
+            initAddressAPI('santri-');
+            initAddressAPI('psb-');
         });
+    </script>
+
+    <script>
+        // --- EMSIFA API LOGIC FOR WILAYAH ---
+        async function fetchWilayah(url) {
+            try {
+                const res = await fetch(url);
+                return await res.json();
+            } catch (err) {
+                console.error("Error fetching wilayah:", err);
+                return [];
+            }
+        }
+
+        function populateSelect(selectEl, data, defaultText) {
+            if(!selectEl) return;
+            selectEl.innerHTML = `<option value="">${defaultText}</option>`;
+            data.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.name;
+                opt.textContent = item.name;
+                opt.dataset.id = item.id;
+                selectEl.appendChild(opt);
+            });
+            selectEl.disabled = false;
+        }
+
+        async function initAddressAPI(prefix) {
+            const selProv = document.getElementById(`${prefix}provinsi`);
+            const selKab = document.getElementById(`${prefix}kabupaten`);
+            const selKec = document.getElementById(`${prefix}kecamatan`);
+            const selDesa = document.getElementById(`${prefix}desa`);
+
+            if(!selProv) return;
+
+            // Fetch Provinces on load
+            const provinces = await fetchWilayah('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+            populateSelect(selProv, provinces, 'Pilih Provinsi...');
+            
+            // Cache provinces globally to allow reverse lookup during edit
+            window[`${prefix}provinces`] = provinces;
+
+            selProv.addEventListener('change', async function() {
+                // Reset child
+                if(selKab) { selKab.innerHTML = '<option value="">Pilih Kab/Kota...</option>'; selKab.disabled = true; }
+                if(selKec) { selKec.innerHTML = '<option value="">Pilih Kecamatan...</option>'; selKec.disabled = true; }
+                if(selDesa) { selDesa.innerHTML = '<option value="">Pilih Desa/Kelurahan...</option>'; selDesa.disabled = true; }
+
+                const selectedOption = this.options[this.selectedIndex];
+                const id = selectedOption?.dataset?.id;
+                if(id) {
+                    if(selKab) selKab.innerHTML = '<option value="">Memuat...</option>';
+                    const kabs = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${id}.json`);
+                    populateSelect(selKab, kabs, 'Pilih Kab/Kota...');
+                    window[`${prefix}kabs`] = kabs; // cache
+                }
+            });
+
+            if(selKab) {
+                selKab.addEventListener('change', async function() {
+                    if(selKec) { selKec.innerHTML = '<option value="">Pilih Kecamatan...</option>'; selKec.disabled = true; }
+                    if(selDesa) { selDesa.innerHTML = '<option value="">Pilih Desa/Kelurahan...</option>'; selDesa.disabled = true; }
+
+                    const id = this.options[this.selectedIndex]?.dataset?.id;
+                    if(id) {
+                        if(selKec) selKec.innerHTML = '<option value="">Memuat...</option>';
+                        const kecs = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${id}.json`);
+                        populateSelect(selKec, kecs, 'Pilih Kecamatan...');
+                        window[`${prefix}kecs`] = kecs; // cache
+                    }
+                });
+            }
+
+            if(selKec) {
+                selKec.addEventListener('change', async function() {
+                    if(selDesa) { selDesa.innerHTML = '<option value="">Pilih Desa/Kelurahan...</option>'; selDesa.disabled = true; }
+
+                    const id = this.options[this.selectedIndex]?.dataset?.id;
+                    if(id) {
+                        if(selDesa) selDesa.innerHTML = '<option value="">Memuat...</option>';
+                        const desas = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${id}.json`);
+                        populateSelect(selDesa, desas, 'Pilih Desa/Kelurahan...');
+                    }
+                });
+            }
+        }
+        
+        async function loadAddressCascading(prefix, provName, kabName, kecName, desaName) {
+            const selProv = document.getElementById(`${prefix}provinsi`);
+            const selKab = document.getElementById(`${prefix}kabupaten`);
+            const selKec = document.getElementById(`${prefix}kecamatan`);
+            const selDesa = document.getElementById(`${prefix}desa`);
+            
+            // Cari ID Provinsi
+            const provinces = window[`${prefix}provinces`] || [];
+            const provObj = provinces.find(p => p.name === provName);
+            if(provObj && selKab) {
+                const kabs = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provObj.id}.json`);
+                populateSelect(selKab, kabs, 'Pilih Kab/Kota...');
+                selKab.value = kabName;
+                window[`${prefix}kabs`] = kabs;
+                
+                // Cari ID Kabupaten
+                const kabObj = kabs.find(k => k.name === kabName);
+                if(kabObj && selKec) {
+                    const kecs = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${kabObj.id}.json`);
+                    populateSelect(selKec, kecs, 'Pilih Kecamatan...');
+                    selKec.value = kecName;
+                    window[`${prefix}kecs`] = kecs;
+                    
+                    // Cari ID Kecamatan
+                    const kecObj = kecs.find(k => k.name === kecName);
+                    if(kecObj && selDesa) {
+                        const desas = await fetchWilayah(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${kecObj.id}.json`);
+                        populateSelect(selDesa, desas, 'Pilih Desa/Kelurahan...');
+                        selDesa.value = desaName;
+                    }
+                }
+            }
+        }
     </script>
 </body>
 
