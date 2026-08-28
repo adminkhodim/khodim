@@ -1803,5 +1803,69 @@ function addTahfidzRecord(record) {
     return { success: false, message: error.toString() };
   }
 }
+// ==========================================
+// PENGATURAN (SETTINGS) & REFERENSI
+// ==========================================
 
+function getPengaturan() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Pengaturan');
+    
+    if (!sheet) {
+      return { success: true, data: {} };
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    const pengaturan = {};
+    
+    for (var i = 1; i < data.length; i++) {
+      var key = data[i][0];
+      var value = data[i][1];
+      if (key) {
+        pengaturan[key.toString().trim()] = value;
+      }
+    }
+    
+    return { success: true, data: pengaturan };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
 
+function savePengaturan(dataObj) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Pengaturan');
+    
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Pengaturan');
+      sheet.appendRow(['Kunci', 'Nilai']);
+      sheet.getRange("A1:B1").setFontWeight("bold");
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    
+    // Convert to map of row indexes
+    const keyMap = {};
+    for (var i = 1; i < data.length; i++) {
+      if (data[i][0]) {
+        keyMap[data[i][0].toString().trim()] = i + 1; // row is 1-indexed
+      }
+    }
+    
+    // Update or Insert
+    for (var key in dataObj) {
+      if (keyMap[key]) {
+        sheet.getRange(keyMap[key], 2).setValue(dataObj[key]);
+      } else {
+        sheet.appendRow([key, dataObj[key]]);
+        keyMap[key] = sheet.getLastRow();
+      }
+    }
+    
+    return { success: true, message: 'Pengaturan berhasil disimpan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}

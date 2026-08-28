@@ -969,8 +969,10 @@
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kategori</label>
-                                                <input type="text" name="Kategori"
+                                                <select name="Kategori" id="select-kategori-form"
                                                     class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="">Pilih Kategori</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
@@ -991,22 +993,28 @@
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan
                                                     Formal</label>
-                                                <input type="text" name="Tingkatan Formal"
+                                                <select name="Tingkatan Formal" id="select-formal-form"
                                                     class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="">Pilih Tingkatan Formal</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan
                                                     Diniyah</label>
-                                                <input type="text" name="Tingkatan Diniyah"
+                                                <select name="Tingkatan Diniyah" id="select-diniyah-form"
                                                     class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="">Pilih Tingkatan Diniyah</option>
+                                                </select>
                                             </div>
                                             <div>
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tingkatan
                                                     Al-Qur'an</label>
-                                                <input type="text" name="Tingkatan Al-Qur'an"
+                                                <select name="Tingkatan Al-Qur'an" id="select-alquran-form"
                                                     class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                    <option value="">Pilih Tingkatan Al-Qur'an</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -9123,17 +9131,17 @@
                                 <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div class="sm:col-span-2"><label
                                             class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Nama
-                                            Pesantren</label><input
+                                            Pesantren</label><input id="pengaturan-nama"
                                             class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none"
                                             type="text" value="Pesantren Modern Al-Hikmah" /></div>
                                     <div><label
                                             class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">No.
-                                            Statistik (NSPI)</label><input
+                                            Statistik (NSPI)</label><input id="pengaturan-nspi"
                                             class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none"
                                             type="text" value="121232120005" /></div>
                                     <div><label
                                             class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Nama
-                                            Pimpinan / Pengasuh</label><input
+                                            Pimpinan / Pengasuh</label><input id="pengaturan-pimpinan"
                                             class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none"
                                             type="text" value="K.H. Ahmad Dahlan, Lc" /></div>
                                 </div>
@@ -9148,14 +9156,14 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="sm:col-span-2"><label
                                         class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Alamat
-                                        Lengkap</label><textarea
+                                        Lengkap</label><textarea id="pengaturan-alamat"
                                         class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none"
                                         rows="2">Jl. Pendidikan No. 42, Kel. Sukamaju, Kota Jakarta</textarea></div>
                                 <div><label
                                         class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Email
                                         Institusi</label>
                                     <div class="relative"><span
-                                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">mail</span><input
+                                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">mail</span><input id="pengaturan-email"
                                             class="w-full pl-9 pr-4 py-2.5 bg-surface border border-outline-variant/60 rounded-lg text-sm font-semibold focus:ring-1 focus:ring-primary outline-none"
                                             type="email" value="info@alhikmah.sch.id" /></div>
                                 </div>
@@ -9163,12 +9171,28 @@
                                         class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Telepon
                                         / WhatsApp</label>
                                     <div class="relative"><span
-                                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">call</span><input
+                                            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">call</span><input id="pengaturan-telepon"
                                             class="w-full pl-9 pr-4 py-2.5 bg-surface border border-outline-variant/60 rounded-lg text-sm font-semibold focus:ring-1 focus:ring-primary outline-none"
                                             type="text" value="+62 812-3456-7890" /></div>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Card Baru: Referensi Form Santri -->
+                        <div class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-6">
+                            <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2 mb-2 border-b border-outline-variant/50 pb-3">
+                                <span class="material-symbols-outlined text-primary">checklist</span> Referensi Form Santri
+                            </h3>
+                            <p class="text-xs text-on-surface-variant mb-5">Pisahkan setiap opsi dengan tanda koma (contoh: Reguler, Beasiswa)</p>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Daftar Kategori</label><textarea id="pengaturan-ref-kategori" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
+                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Formal</label><textarea id="pengaturan-ref-formal" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
+                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Diniyah</label><textarea id="pengaturan-ref-diniyah" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
+                                <div><label class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tingkatan Al-Qur'an</label><textarea id="pengaturan-ref-alquran" class="w-full bg-surface border border-outline-variant/60 rounded-lg px-4 py-2.5 text-sm font-semibold focus:ring-1 focus:ring-primary outline-none resize-none" rows="2"></textarea></div>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="w-full lg:w-[400px] shrink-0 flex flex-col gap-6 lg:gap-8">
                         <div class="bg-primary rounded-2xl shadow-md overflow-hidden text-white relative">
@@ -11148,9 +11172,11 @@
             } else if (menuId === 'pengaturan' && sub === 'Data Pesantren') {
                 subtitle.innerHTML = 'Kelola profil, identitas, dan informasi kontak resmi institusi pesantren.';
                 dataPesantrenContent.style.display = 'flex';
+                loadDataPesantren();
+
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Menyimpan perubahan data profil pesantren...', true)" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button id="btn-save-pesantren" onclick="saveDataPesantren()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">save</span> Simpan Perubahan
                     </button>
                 `;
@@ -14891,7 +14917,9 @@
             }
             
             populateAsramaDropdown(() => {
-                document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                populateReferensiDropdowns(() => {
+                    document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                });
             });
         }
 
@@ -14908,57 +14936,186 @@
             form.setAttribute('data-mode', 'edit');
             
             populateAsramaDropdown(() => {
-                for(let key in santri) {
-                    if(form.elements[key]) {
-                        if (form.elements[key].type === 'date' && santri[key]) {
-                             let d = new Date(santri[key]);
-                             if(!isNaN(d)) {
-                                form.elements[key].value = d.toISOString().split('T')[0];
-                             }
-                        } else {
-                            form.elements[key].value = santri[key];
+                populateReferensiDropdowns(() => {
+                    for(let key in santri) {
+                        if(form.elements[key]) {
+                            if (form.elements[key].type === 'date' && santri[key]) {
+                                 let d = new Date(santri[key]);
+                                 if(!isNaN(d)) {
+                                    form.elements[key].value = d.toISOString().split('T')[0];
+                                 }
+                            } else {
+                                form.elements[key].value = santri[key];
+                            }
                         }
                     }
-                }
-                
-                if(santri['Asrama/Kamar'] && form.elements['Asrama/Kamar']) {
-                    const select = form.elements['Asrama/Kamar'];
-                    let found = false;
-                    for(let i=0; i<select.options.length; i++) {
-                        if(select.options[i].value === santri['Asrama/Kamar']) {
-                            select.selectedIndex = i;
-                            found = true;
-                            break;
+                    
+                    if(santri['Asrama/Kamar'] && form.elements['Asrama/Kamar']) {
+                        const select = form.elements['Asrama/Kamar'];
+                        let found = false;
+                        for(let i=0; i<select.options.length; i++) {
+                            if(select.options[i].value === santri['Asrama/Kamar']) {
+                                select.selectedIndex = i;
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) {
+                             const opt = document.createElement('option');
+                             opt.value = santri['Asrama/Kamar'];
+                             opt.textContent = santri['Asrama/Kamar'];
+                             opt.selected = true;
+                             select.appendChild(opt);
                         }
                     }
-                    if (!found) {
-                         const opt = document.createElement('option');
-                         opt.value = santri['Asrama/Kamar'];
-                         opt.textContent = santri['Asrama/Kamar'];
-                         opt.selected = true;
-                         select.appendChild(opt);
+
+                    const refFields = [
+                        { name: 'Kategori', id: 'select-kategori-form' },
+                        { name: 'Tingkatan Formal', id: 'select-formal-form' },
+                        { name: 'Tingkatan Diniyah', id: 'select-diniyah-form' },
+                        { name: "Tingkatan Al-Qur'an", id: 'select-alquran-form' }
+                    ];
+                    
+                    refFields.forEach(f => {
+                        const val = santri[f.name];
+                        if(val && form.elements[f.name]) {
+                            const sel = form.elements[f.name];
+                            let found = false;
+                            for(let i=0; i<sel.options.length; i++) {
+                                if(sel.options[i].value === val) {
+                                    sel.selectedIndex = i;
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if(!found) {
+                                const opt = document.createElement('option');
+                                opt.value = val;
+                                opt.textContent = val;
+                                opt.selected = true;
+                                sel.appendChild(opt);
+                            }
+                        }
+                    });
+                    
+                    const preview = document.getElementById('preview-foto-tambah');
+                    const placeholder = document.getElementById('placeholder-foto-tambah');
+                    if(santri['Foto Profil'] && santri['Foto Profil'].toString().startsWith('http')) {
+                        preview.src = santri['Foto Profil'];
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                    } else {
+                        preview.src = '';
+                        preview.classList.add('hidden');
+                        placeholder.classList.remove('hidden');
                     }
-                }
-                
-                const preview = document.getElementById('preview-foto-tambah');
-                const placeholder = document.getElementById('placeholder-foto-tambah');
-                if(santri['Foto Profil'] && santri['Foto Profil'].toString().startsWith('http')) {
-                    preview.src = santri['Foto Profil'];
-                    preview.classList.remove('hidden');
-                    placeholder.classList.add('hidden');
-                } else {
-                    preview.src = '';
-                    preview.classList.add('hidden');
-                    placeholder.classList.remove('hidden');
-                }
-                
-                document.getElementById('santri-detail-panel').classList.add('hidden');
-                document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                    
+                    document.getElementById('santri-detail-panel').classList.add('hidden');
+                    document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                });
             });
         }
         
         function closeTambahSantri() {
             document.getElementById('tambah-santri-panel').classList.add('hidden');
+        }
+
+        let globalPengaturan = {};
+
+        function loadDataPesantren() {
+            google.script.run.withSuccessHandler(res => {
+                if(res.success && res.data) {
+                    globalPengaturan = res.data;
+                    document.getElementById('pengaturan-nama').value = res.data['NAMA_PESANTREN'] || 'Pesantren Modern Al-Hikmah';
+                    document.getElementById('pengaturan-nspi').value = res.data['NO_STATISTIK'] || '121232120005';
+                    document.getElementById('pengaturan-pimpinan').value = res.data['NAMA_PIMPINAN'] || 'K.H. Ahmad Dahlan, Lc';
+                    document.getElementById('pengaturan-alamat').value = res.data['ALAMAT_LENGKAP'] || 'Jl. Pendidikan No. 42, Kel. Sukamaju, Kota Jakarta';
+                    document.getElementById('pengaturan-email').value = res.data['EMAIL_INSTITUSI'] || 'info@alhikmah.sch.id';
+                    document.getElementById('pengaturan-telepon').value = res.data['TELEPON'] || '+62 812-3456-7890';
+                    document.getElementById('pengaturan-ref-kategori').value = res.data['REF_KATEGORI'] || '';
+                    document.getElementById('pengaturan-ref-formal').value = res.data['REF_FORMAL'] || '';
+                    document.getElementById('pengaturan-ref-diniyah').value = res.data['REF_DINIYAH'] || '';
+                    document.getElementById('pengaturan-ref-alquran').value = res.data['REF_ALQURAN'] || '';
+                }
+            }).getPengaturan();
+        }
+
+        function saveDataPesantren() {
+            const btn = document.getElementById('btn-save-pesantren');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...';
+            btn.disabled = true;
+
+            const data = {
+                'NAMA_PESANTREN': document.getElementById('pengaturan-nama').value,
+                'NO_STATISTIK': document.getElementById('pengaturan-nspi').value,
+                'NAMA_PIMPINAN': document.getElementById('pengaturan-pimpinan').value,
+                'ALAMAT_LENGKAP': document.getElementById('pengaturan-alamat').value,
+                'EMAIL_INSTITUSI': document.getElementById('pengaturan-email').value,
+                'TELEPON': document.getElementById('pengaturan-telepon').value,
+                'REF_KATEGORI': document.getElementById('pengaturan-ref-kategori').value,
+                'REF_FORMAL': document.getElementById('pengaturan-ref-formal').value,
+                'REF_DINIYAH': document.getElementById('pengaturan-ref-diniyah').value,
+                'REF_ALQURAN': document.getElementById('pengaturan-ref-alquran').value
+            };
+
+            google.script.run.withSuccessHandler(res => {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                if(res.success) {
+                    showToast(res.message, true);
+                    globalPengaturan = Object.assign({}, globalPengaturan, data);
+                } else {
+                    showToast('Gagal: ' + res.message, false);
+                }
+            }).withFailureHandler(err => {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                showToast('Error: ' + err, false);
+            }).savePengaturan(data);
+        }
+
+        function populateReferensiDropdowns(callback) {
+            if(Object.keys(globalPengaturan).length === 0) {
+                google.script.run.withSuccessHandler(res => {
+                    if(res.success && res.data) {
+                        globalPengaturan = res.data;
+                        _fillSelects();
+                    }
+                    if(callback) callback();
+                }).getPengaturan();
+            } else {
+                _fillSelects();
+                if(callback) callback();
+            }
+
+            function _fillSelects() {
+                const maps = [
+                    { id: 'select-kategori-form', key: 'REF_KATEGORI', default: 'Pilih Kategori' },
+                    { id: 'select-formal-form', key: 'REF_FORMAL', default: 'Pilih Tingkatan Formal' },
+                    { id: 'select-diniyah-form', key: 'REF_DINIYAH', default: 'Pilih Tingkatan Diniyah' },
+                    { id: 'select-alquran-form', key: 'REF_ALQURAN', default: "Pilih Tingkatan Al-Qur'an" }
+                ];
+                
+                maps.forEach(m => {
+                    const sel = document.getElementById(m.id);
+                    if(sel) {
+                        sel.innerHTML = '<option value="">' + m.default + '</option>';
+                        const val = globalPengaturan[m.key];
+                        if(val) {
+                            val.split(',').forEach(item => {
+                                let txt = item.trim();
+                                if(txt) {
+                                    let opt = document.createElement('option');
+                                    opt.value = txt;
+                                    opt.textContent = txt;
+                                    sel.appendChild(opt);
+                                }
+                            });
+                        }
+                    }
+                });
+            }
         }
 
     </script>
