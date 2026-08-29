@@ -254,7 +254,7 @@
 
 <body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary/20 select-none">
 
-    <div id="login-view" style="display: none !important;" class="hidden fixed inset-0 z-[999] bg-surface items-center justify-center p-4 overflow-y-auto">
+    <div id="login-view" class="fixed inset-0 z-[999] bg-surface flex items-center justify-center p-4 overflow-y-auto transition-all duration-500">
         <div
             class="absolute top-[-10%] right-[-10%] w-[50%] h-[40%] bg-primary/5 rounded-full blur-[120px] pointer-events-none">
         </div>
@@ -12190,37 +12190,85 @@
         document.addEventListener('DOMContentLoaded', function () {
             renderNav();
 
+            const savedSession = localStorage.getItem('khodim_edu_session');
             const loginView = document.getElementById('login-view');
             const setupView = document.getElementById('setup-view');
 
-            // --- DEV BYPASS: Matikan Total Layar Login & Setup ---
-            if (loginView) {
-                loginView.style.display = 'none';
-                loginView.classList.add('hidden');
-            }
-            if (setupView) {
-                setupView.style.display = 'none';
-                setupView.classList.add('hidden');
-            }
+            if (savedSession) {
+                // Sembunyikan layar login saat verifikasi sesi berjalan
+                if (loginView) {
+                    loginView.style.display = 'none';
+                    loginView.classList.add('hidden');
+                }
+                
+                showToast('Memulihkan sesi login...', true);
+                
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run
+                        .withSuccessHandler(function (res) {
+                            if (res && res.is_logged_in) {
+                                const brandTitle = document.querySelector('#sidebar h1, .brand-title');
+                                if (brandTitle && res.nama_lembaga) brandTitle.innerText = res.nama_lembaga;
 
-            // Ambil data dashboard operasional langsung
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run
-                    .withSuccessHandler(populateDashboard)
-                    .withFailureHandler(err => console.warn("Dashboard load warning:", err))
-                    .getDashboardData();
+                                // Muat dashboard utama
+                                google.script.run
+                                    .withSuccessHandler(populateDashboard)
+                                    .withFailureHandler(err => console.warn("Dashboard warning:", err))
+                                    .getDashboardData();
+                            } else {
+                                // Sesi kadaluarsa / tidak valid
+                                localStorage.removeItem('khodim_edu_session');
+                                if (loginView) {
+                                    loginView.style.display = 'flex';
+                                    loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                                }
+                            }
+                        })
+                        .withFailureHandler(function (err) {
+                            console.warn("Session check fallback:", err);
+                            // Fallback tetap buka dashboard jika terjadi network glitch
+                            google.script.run
+                                .withSuccessHandler(populateDashboard)
+                                .getDashboardData();
+                        })
+                        .checkUserSession(savedSession);
+                } else {
+                    populateDashboard({
+                        stats: { totalSantri: 42, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
+                        approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
+                    });
+                }
             } else {
-                const dummyData = {
-                    stats: { totalSantri: 42, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
-                    approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
-                };
-                populateDashboard(dummyData);
+                // Belum login, tampilkan layar login
+                if (loginView) {
+                    loginView.style.display = 'flex';
+                    loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                }
             }
         });
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
-            showToast('Mode login dinonaktifkan.', true);
+            localStorage.removeItem('khodim_edu_session');
+            const loginView = document.getElementById('login-view');
+            const emailInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
+            if (emailInput) emailInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+
+            const submitBtn = document.querySelector('#login-view button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">login</span> Masuk ke Aplikasi`;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+
+            showToast('Anda berhasil keluar dari sistem.', true);
+
+            if (loginView) {
+                loginView.style.display = 'flex';
+                loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+            }
         }
 
         function populateDashboard(data) {
