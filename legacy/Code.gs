@@ -1497,19 +1497,87 @@ function deleteJadwal(id) {
 /**
  * Inisialisasi lembar kerja Absensi
  */
+/**
+ * Memastikan struktur header Sheet Absensi sesuai standar baru (Nama Kegiatan & Kegiatan)
+ * Serta memigrasi otomatis data lama yang masih tergabung di kolom Lokasi
+ */
+function ensureAbsensiSheetStructure(sheet) {
+  if (!sheet) return;
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  
+  const locIdx = headers.indexOf('Lokasi');
+  const namaKegiatanIdx = headers.indexOf('Nama Kegiatan');
+  const kegiatanIdx = headers.indexOf('Kegiatan');
+  
+  if (namaKegiatanIdx === -1 && locIdx !== -1) {
+    const colNum = locIdx + 1; // 1-based column
+    sheet.insertColumnAfter(colNum);
+    sheet.getRange(1, colNum).setValue('Nama Kegiatan');
+    sheet.getRange(1, colNum + 1).setValue('Kegiatan');
+    
+    // Migrasi data yang ada di baris
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const oldVals = sheet.getRange(2, colNum, lastRow - 1, 1).getValues();
+      const newNamaKegiatan = [];
+      const newKegiatan = [];
+      for (let i = 0; i < oldVals.length; i++) {
+        const val = String(oldVals[i][0] || '').trim();
+        if (val.includes(' - ')) {
+          const parts = val.split(' - ');
+          newNamaKegiatan.push([parts[0].trim()]);
+          newKegiatan.push([parts.slice(1).join(' - ').trim()]);
+        } else {
+          newNamaKegiatan.push([val]);
+          newKegiatan.push(['-']);
+        }
+      }
+      sheet.getRange(2, colNum, lastRow - 1, 1).setValues(newNamaKegiatan);
+      sheet.getRange(2, colNum + 1, lastRow - 1, 1).setValues(newKegiatan);
+    }
+  } else if (namaKegiatanIdx !== -1 && kegiatanIdx === -1) {
+    const colNum = namaKegiatanIdx + 1;
+    sheet.insertColumnAfter(colNum);
+    sheet.getRange(1, colNum + 1).setValue('Kegiatan');
+  }
+
+  // Cek jika ada baris yang kolom 'Nama Kegiatan'-nya masih format gabungan "Kategori - Sesi"
+  const currentHeaders = sheet.getDataRange().getValues()[0];
+  const curNamaKegIdx = currentHeaders.indexOf('Nama Kegiatan');
+  const curKegIdx = currentHeaders.indexOf('Kegiatan');
+  const lastRow = sheet.getLastRow();
+  if (curNamaKegIdx !== -1 && curKegIdx !== -1 && lastRow > 1) {
+    const dataRange = sheet.getRange(2, 1, lastRow - 1, currentHeaders.length).getValues();
+    let needUpdate = false;
+    for (let r = 0; r < dataRange.length; r++) {
+      const namaKegVal = String(dataRange[r][curNamaKegIdx] || '').trim();
+      const kegVal = String(dataRange[r][curKegIdx] || '').trim();
+      if (namaKegVal.includes(' - ') && (!kegVal || kegVal === '-' || kegVal === '')) {
+        const parts = namaKegVal.split(' - ');
+        sheet.getRange(r + 2, curNamaKegIdx + 1).setValue(parts[0].trim());
+        sheet.getRange(r + 2, curKegIdx + 1).setValue(parts.slice(1).join(' - ').trim());
+        needUpdate = true;
+      }
+    }
+  }
+}
+
 function setupAbsensiSheet() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     let sheet = ss.getSheetByName('Absensi');
     if (!sheet) {
       sheet = ss.insertSheet('Absensi');
+      const headers = ['ID', 'Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas', 'Nama Kegiatan', 'Kegiatan', 'Status', 'Keterangan'];
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheet.getRange(1, 1, 1, headers.length)
+        .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      sheet.setFrozenRows(1);
+      sheet.autoResizeColumns(1, headers.length);
+    } else {
+      ensureAbsensiSheetStructure(sheet);
     }
-    const headers = ['ID', 'Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas', 'Nama Kegiatan', 'Kegiatan', 'Status', 'Keterangan'];
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length)
-      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, headers.length);
     return { success: true, message: 'Tab Absensi berhasil disiapkan.' };
   } catch (error) {
     return { success: false, message: error.toString() };
@@ -1526,6 +1594,8 @@ function getAbsensiData() {
     if (!sheet) {
       setupAbsensiSheet();
       sheet = ss.getSheetByName('Absensi');
+    } else {
+      ensureAbsensiSheetStructure(sheet);
     }
     const data = sheet.getDataRange().getValues();
     if (data.length <= 1) return { success: true, data: [] };
@@ -1545,6 +1615,18 @@ function getAbsensiData() {
         }
         obj[headers[j]] = val;
       }
+
+      // Normalisasi jika masih ada sisa format gabungan
+      let namaKeg = String(obj['Nama Kegiatan'] || obj['Kategori'] || obj['Lokasi'] || '').trim();
+      let keg = String(obj['Kegiatan'] || obj['Nama Sesi'] || '').trim();
+      if (namaKeg.includes(' - ') && (!keg || keg === '-')) {
+        const parts = namaKeg.split(' - ');
+        namaKeg = parts[0].trim();
+        keg = parts.slice(1).join(' - ').trim();
+      }
+      obj['Nama Kegiatan'] = namaKeg;
+      obj['Kegiatan'] = keg || '-';
+
       rows.push(obj);
     }
     return { success: true, data: rows };
@@ -1564,20 +1646,13 @@ function saveBulkAbsensi(absensiRecords) {
     if (!sheet) {
       setupAbsensiSheet();
       sheet = ss.getSheetByName('Absensi');
+    } else {
+      ensureAbsensiSheetStructure(sheet);
     }
     
     const dataRange = sheet.getDataRange();
     const data = dataRange.getValues();
-    let headers = data[0];
-
-    // Cek jika header masih format lama 'Lokasi' tanpa 'Nama Kegiatan' / 'Kegiatan'
-    if (headers.indexOf('Nama Kegiatan') === -1 && headers.indexOf('Kegiatan') === -1 && headers.indexOf('Lokasi') !== -1) {
-      const locIndex = headers.indexOf('Lokasi');
-      sheet.insertColumnAfter(locIndex + 1);
-      sheet.getRange(1, locIndex + 1).setValue('Nama Kegiatan');
-      sheet.getRange(1, locIndex + 2).setValue('Kegiatan');
-      headers = sheet.getDataRange().getValues()[0];
-    }
+    const headers = data[0];
     
     const idIdx = headers.indexOf('ID');
     const dateIdx = headers.indexOf('Tanggal');
@@ -1585,9 +1660,8 @@ function saveBulkAbsensi(absensiRecords) {
     const nisIdx = headers.indexOf('NIS');
     const nameIdx = headers.indexOf('Nama');
     const classIdx = headers.indexOf('Kelas');
-    const namaKegiatanIdx = headers.indexOf('Nama Kegiatan') !== -1 ? headers.indexOf('Nama Kegiatan') : headers.indexOf('Kategori');
-    const kegiatanIdx = headers.indexOf('Kegiatan') !== -1 ? headers.indexOf('Kegiatan') : headers.indexOf('Nama Sesi');
-    const locIdx = headers.indexOf('Lokasi');
+    const namaKegiatanIdx = headers.indexOf('Nama Kegiatan');
+    const kegiatanIdx = headers.indexOf('Kegiatan');
     const statusIdx = headers.indexOf('Status');
     const descIdx = headers.indexOf('Keterangan');
     
@@ -1604,12 +1678,11 @@ function saveBulkAbsensi(absensiRecords) {
       const recDate = String(rec.Tanggal || defaultDateStr).trim();
       const recNamaKegiatan = String(rec['Nama Kegiatan'] || rec.Kategori || '').trim();
       const recKegiatan = String(rec.Kegiatan || rec['Nama Sesi'] || rec.NamaSesi || '').trim();
-      const recLoc = String(rec.Lokasi || (recNamaKegiatan + (recKegiatan ? ' - ' + recKegiatan : ''))).trim();
       const recStatus = rec.Status || 'Hadir';
       const recTime = rec.Waktu || defaultTimeStr;
       const recDesc = rec.Keterangan || '';
       
-      // Cari apakah baris data ini sudah ada sebelumnya (NIS + Tanggal + Kegiatan/Sesi/Lokasi sama)
+      // Cari apakah baris data ini sudah ada sebelumnya (NIS + Tanggal + Kegiatan sama)
       let foundRowIdx = -1;
       for (var r = 1; r < data.length; r++) {
         let rowDate = data[r][dateIdx];
@@ -1625,8 +1698,6 @@ function saveBulkAbsensi(absensiRecords) {
           if (kegiatanIdx !== -1 && String(data[r][kegiatanIdx]).trim() === recKegiatan) {
             matchEvent = true;
           } else if (namaKegiatanIdx !== -1 && String(data[r][namaKegiatanIdx]).trim() === recNamaKegiatan && (!recKegiatan || String(data[r][kegiatanIdx] || '').trim() === recKegiatan)) {
-            matchEvent = true;
-          } else if (locIdx !== -1 && String(data[r][locIdx]).trim() === recLoc) {
             matchEvent = true;
           }
 
@@ -1644,7 +1715,6 @@ function saveBulkAbsensi(absensiRecords) {
         if (descIdx !== -1) sheet.getRange(foundRowIdx, descIdx + 1).setValue(recDesc);
         if (namaKegiatanIdx !== -1 && recNamaKegiatan) sheet.getRange(foundRowIdx, namaKegiatanIdx + 1).setValue(recNamaKegiatan);
         if (kegiatanIdx !== -1 && recKegiatan) sheet.getRange(foundRowIdx, kegiatanIdx + 1).setValue(recKegiatan);
-        if (locIdx !== -1 && recLoc) sheet.getRange(foundRowIdx, locIdx + 1).setValue(recLoc);
         updatedCount++;
       } else {
         // Tambahkan baris baru
@@ -1660,9 +1730,8 @@ function saveBulkAbsensi(absensiRecords) {
           else if (header === 'NIS') newRow.push(recNis);
           else if (header === 'Nama') newRow.push(rec.Nama || '');
           else if (header === 'Kelas') newRow.push(rec.Kelas || '');
-          else if (header === 'Nama Kegiatan' || header === 'Kategori') newRow.push(recNamaKegiatan);
-          else if (header === 'Kegiatan' || header === 'Nama Sesi') newRow.push(recKegiatan);
-          else if (header === 'Lokasi') newRow.push(recLoc);
+          else if (header === 'Nama Kegiatan') newRow.push(recNamaKegiatan);
+          else if (header === 'Kegiatan') newRow.push(recKegiatan);
           else if (header === 'Status') newRow.push(recStatus);
           else if (header === 'Keterangan') newRow.push(recDesc);
           else newRow.push('');

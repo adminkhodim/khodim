@@ -12442,11 +12442,24 @@
 
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
-                const rowKategori = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
-                const rowSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
                 
-                const kategoriMatch = !filterKategori || rowKategori === filterKategori || rowKategori.includes(filterKategori);
-                const sesiMatch = !filterSesi || rowSesi === filterSesi || rowSesi.includes(filterSesi);
+                let rowKategori = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let rowSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
+                const rowLokasi = String(row.Lokasi || '').trim();
+
+                if ((!rowKategori || rowKategori.includes(' - ')) && (!rowSesi || rowSesi === '-')) {
+                    const src = rowKategori.includes(' - ') ? rowKategori : rowLokasi;
+                    if (src && src.includes(' - ')) {
+                        const parts = src.split(' - ');
+                        rowKategori = parts[0].trim();
+                        rowSesi = parts.slice(1).join(' - ').trim();
+                    } else if (src) {
+                        rowKategori = src;
+                    }
+                }
+
+                const kategoriMatch = !filterKategori || rowKategori === filterKategori;
+                const sesiMatch = !filterSesi || rowSesi === filterSesi;
                 const kelasMatch = !filterKelas || row.Kelas === filterKelas;
                 return dateMatch && kategoriMatch && sesiMatch && kelasMatch;
             });
@@ -12495,8 +12508,23 @@
                 }
                 initial = initial.toUpperCase();
 
-                const namaKegiatan = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '-';
-                const namaSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '-';
+                let namaKegiatan = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let namaSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
+                const lokasi = String(row.Lokasi || '').trim();
+
+                if ((!namaKegiatan || namaKegiatan.includes(' - ')) && (!namaSesi || namaSesi === '-')) {
+                    const src = namaKegiatan.includes(' - ') ? namaKegiatan : lokasi;
+                    if (src && src.includes(' - ')) {
+                        const parts = src.split(' - ');
+                        namaKegiatan = parts[0].trim();
+                        namaSesi = parts.slice(1).join(' - ').trim();
+                    } else if (src) {
+                        namaKegiatan = src;
+                    }
+                }
+
+                if (!namaKegiatan) namaKegiatan = '-';
+                if (!namaSesi) namaSesi = '-';
 
                 html += `
                     <tr class="hover:bg-surface-container-lowest transition-colors group">
