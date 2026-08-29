@@ -2155,6 +2155,230 @@
                     </div>
                 </aside>
 
+                <!-- MODAL SUKSES VERIFIKASI DENGAN AJAKAN UJIAN TINGKATAN -->
+                <aside id="modal-psb-verifikasi-success"
+                    class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[480px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl p-6 flex flex-col items-center text-center shadow-2xl relative animate-in fade-in zoom-in duration-200"
+                        onclick="event.stopPropagation()">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4 border border-emerald-500/20 shadow-inner">
+                            <span class="material-symbols-outlined text-[36px]">verified</span>
+                        </div>
+                        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-700 text-[11px] font-bold uppercase tracking-wider rounded-full mb-2">Data Terverifikasi</span>
+                        <h3 class="text-xl font-bold text-on-surface mb-2">Verifikasi Berkas Berhasil!</h3>
+                        <p class="text-sm text-on-surface-variant mb-6 leading-relaxed">
+                            Data calon santri <strong id="modal-verif-santri-nama" class="text-on-surface">-</strong> telah dinyatakan valid. Silakan lanjut ke tahapan <strong>Ujian Penentuan Tingkatan</strong> untuk menentukan kelas Al-Qur'an, Diniyah, serta alokasi asrama/kamar santri.
+                        </p>
+                        <div class="w-full space-y-2.5">
+                            <button type="button" id="btn-lanjut-ujian-psb"
+                                class="w-full py-3 px-5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all text-sm">
+                                <span class="material-symbols-outlined text-[20px]">quiz</span> Lanjut Ikuti Ujian Penentuan Tingkatan
+                            </button>
+                            <button type="button" onclick="closeModal('modal-psb-verifikasi-success')"
+                                class="w-full py-2.5 px-4 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-xl transition-colors">
+                                Nanti Saja / Tutup
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL UJIAN PENENTUAN TINGKATAN (PLACEMENT TEST) -->
+                <aside id="modal-psb-ujian"
+                    class="hidden fixed inset-0 z-[105] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[720px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div>
+                                <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-emerald-600">psychology_alt</span>
+                                    <span>Ujian Penentuan Tingkatan (Placement Test)</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Penetapan Tingkatan Al-Qur'an, Madrasah Diniyah, & Penempatan Kamar</p>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-psb-ujian')"
+                                class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Form Content -->
+                        <div class="p-6 overflow-y-auto space-y-6 custom-scrollbar">
+                            <!-- Card Ringkasan Calon Santri -->
+                            <div class="flex items-center gap-4 bg-emerald-500/5 p-4 rounded-2xl border border-emerald-500/20">
+                                <div id="ujian-psb-avatar" class="w-14 h-14 rounded-2xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center font-bold text-lg overflow-hidden border border-emerald-500/20 shrink-0">
+                                    CS
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 id="ujian-psb-nama" class="text-base font-bold text-on-surface truncate">-</h4>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-on-surface-variant">
+                                        <span id="ujian-psb-id" class="font-mono font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface">-</span>
+                                        <span>&bull;</span>
+                                        <span id="ujian-psb-gelombang">-</span>
+                                        <span>&bull;</span>
+                                        <span id="ujian-psb-kategori">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="form-psb-ujian" onsubmit="submitHasilUjianPSB(event)" class="space-y-6">
+                                <input type="hidden" name="ID_REGISTRASI" id="ujian-id-registrasi" value="">
+
+                                <!-- BAGIAN A: UJIAN AL-QUR'AN -->
+                                <div class="space-y-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/50">
+                                    <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                                        <span>Bagian A: Ujian Kemampuan Al-Qur'an (Tahsin / Tahfidz)</span>
+                                    </h4>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Fashahah & Kelancaran</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_QURAN_1" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Makhraj & Tajwid</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_QURAN_2" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Hafalan Surat Pendek</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_QURAN_3" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface mb-1 ml-1">
+                                            Rekomendasi / Penetapan Tingkat Al-Qur'an <span class="text-error">*</span>
+                                        </label>
+                                        <select name="TINGKATAN_QURAN" id="select-tingkatan-quran-ujian" required
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                            <option value="">-- Pilih Tingkatan Al-Qur'an --</option>
+                                            <option value="Jilid 1">Jilid 1 (Pengenalan Huruf & Makhorijul Huruf)</option>
+                                            <option value="Jilid 2">Jilid 2 (Sambung Huruf & Harokat Panjang)</option>
+                                            <option value="Jilid 3">Jilid 3 (Sukun, Tasydid, Tanwin)</option>
+                                            <option value="Jilid 4">Jilid 4 (Ghunnah, Ikhfa, Idgham)</option>
+                                            <option value="Jilid 5">Jilid 5 (Waqof & Ibtida', Mad Far'i)</option>
+                                            <option value="Jilid 6">Jilid 6 (Ghorib & Tajwid Lanjutan)</option>
+                                            <option value="Al-Qur'an Bin-Nadhar">Al-Qur'an Bin-Nadhar (Lancar 30 Juz)</option>
+                                            <option value="Tahfidz Juz 1 - 5">Tahfidz Juz 1 - 5</option>
+                                            <option value="Tahfidz Juz 6 - 15">Tahfidz Juz 6 - 15</option>
+                                            <option value="Tahfidz Lanjutan (Juz 16 - 30)">Tahfidz Lanjutan (Juz 16 - 30)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- BAGIAN B: UJIAN DINIYAH & KARAKTER -->
+                                <div class="space-y-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/50">
+                                    <h4 class="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">auto_stories</span>
+                                        <span>Bagian B: Ujian Kemampuan Madrasah Diniyah</span>
+                                    </h4>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tulis Arab Pegon / Imla'</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_DINIYAH_1" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Fiqih & Ibadah Praktis</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_DINIYAH_2" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Dasar Nahwu / Shorof / Kitab</label>
+                                            <div class="relative">
+                                                <input type="number" name="NILAI_DINIYAH_3" min="0" max="100" placeholder="0 - 100"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-on-surface-variant/60 font-medium">/100</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface mb-1 ml-1">
+                                            Rekomendasi / Penetapan Tingkat Diniyah <span class="text-error">*</span>
+                                        </label>
+                                        <select name="TINGKATAN_DINIYAH" id="select-tingkatan-diniyah-ujian" required
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                            <option value="">-- Pilih Tingkat Kelas Diniyah --</option>
+                                            <option value="I'dadiyah (Persiapan)">I'dadiyah (Kelas Persiapan Dasar)</option>
+                                            <option value="Awaliyah 1">Awaliyah 1</option>
+                                            <option value="Awaliyah 2">Awaliyah 2</option>
+                                            <option value="Wustho 1">Wustho 1</option>
+                                            <option value="Wustho 2">Wustho 2</option>
+                                            <option value="Ulya">Ulya (Tingkat Tinggi)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- BAGIAN C: PENEMPATAN KAMAR & KEPUTUSAN HASIL -->
+                                <div class="space-y-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/50">
+                                    <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">meeting_room</span>
+                                        <span>Bagian C: Alokasi Asrama/Kamar & Keputusan Seleksi</span>
+                                    </h4>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Pilih Asrama & Kamar</label>
+                                            <select name="ASRAMA_KAMAR" id="select-kamar-ujian"
+                                                class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                                <option value="">-- Tentukan Kamar Santri --</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Keputusan Status Seleksi <span class="text-error">*</span></label>
+                                            <select name="STATUS_SELEKSI" id="select-status-ujian" required
+                                                class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm font-bold text-emerald-700 focus:outline-none focus:border-primary">
+                                                <option value="Lulus">LULUS (Diterima)</option>
+                                                <option value="Lulus Bersyarat">LULUS BERSYARAT</option>
+                                                <option value="Cadangan">CADANGAN</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Catatan / Rekomendasi Penguji (Opsional)</label>
+                                        <textarea name="CATATAN_PENGUJI" rows="2" placeholder="Tuliskan catatan khusus terkait minat, bakat, atau kebutuhan santri..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-xs text-on-surface focus:outline-none focus:border-primary"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Footer Form -->
+                                <div class="flex items-center justify-end gap-3 pt-2">
+                                    <button type="button" onclick="closeModal('modal-psb-ujian')"
+                                        class="px-5 py-2.5 text-sm font-semibold text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">
+                                        Batal
+                                    </button>
+                                    <button type="submit" id="btn-submit-ujian-psb"
+                                        class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow-sm transition-all">
+                                        <span class="material-symbols-outlined text-[18px]">save</span>
+                                        <span>Simpan Hasil & Tetapkan Kelulusan</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL CATAT / EDIT PEMERIKSAAN KESEHATAN -->
                 <aside id="modal-catat-pemeriksaan"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -16419,6 +16643,20 @@
                         <td class="px-4 py-3">${statusBadge}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="flex items-center justify-end gap-1">
+                                ${st === 'Terverifikasi' ? `
+                                    <button onclick="openModalUjianPSB('${p['ID Registrasi']}')"
+                                        class="w-8 h-8 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 flex items-center justify-center text-emerald-700 transition-colors"
+                                        title="Input Ujian Penentuan Tingkatan">
+                                        <span class="material-symbols-outlined text-[18px]">quiz</span>
+                                    </button>
+                                ` : ''}
+                                ${st === 'Lulus' ? `
+                                    <button onclick="migrateToDataSantri('${p['ID Registrasi']}')"
+                                        class="w-8 h-8 rounded-lg bg-primary/10 hover:bg-primary/20 flex items-center justify-center text-primary transition-colors"
+                                        title="Migrasi ke Buku Induk">
+                                        <span class="material-symbols-outlined text-[18px]">archive</span>
+                                    </button>
+                                ` : ''}
                                 <button onclick="openPreviewCalonSantri('${p['ID Registrasi']}')"
                                     class="w-8 h-8 rounded-lg hover:bg-primary/10 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
                                     title="Lihat Detail / Verifikasi">
@@ -16551,20 +16789,24 @@
             if (actContainer) {
                 if (st === 'Pending') {
                     actContainer.innerHTML = `
-                        <button onclick="closeModal('modal-preview-calon-santri'); updateStatusPendaftar('${id}', 'Terverifikasi');"
-                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
+                        <button onclick="verifikasiPendaftarAction('${id}')"
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow-sm transition-all">
                             <span class="material-symbols-outlined text-[18px]">verified</span> Verifikasi Pendaftar
                         </button>
                     `;
                 } else if (st === 'Terverifikasi') {
                     actContainer.innerHTML = `
-                        <button onclick="closeModal('modal-preview-calon-santri'); updateStatusPendaftar('${id}', 'Lulus');"
+                        <button onclick="closeModal('modal-preview-calon-santri'); openModalUjianPSB('${id}');"
                             class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow-sm transition-all">
-                            <span class="material-symbols-outlined text-[18px]">check_circle</span> Luluskan Seleksi
+                            <span class="material-symbols-outlined text-[18px]">quiz</span> Lanjut Ikuti Ujian Penentuan Tingkatan
                         </button>
                     `;
                 } else if (st === 'Lulus') {
                     actContainer.innerHTML = `
+                        <button onclick="closeModal('modal-preview-calon-santri'); openModalUjianPSB('${id}');"
+                            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center gap-1.5 transition-all">
+                            <span class="material-symbols-outlined text-[16px]">edit_note</span> Edit Ujian
+                        </button>
                         <button onclick="closeModal('modal-preview-calon-santri'); migrateToDataSantri('${id}');"
                             class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
                             <span class="material-symbols-outlined text-[18px]">archive</span> Migrasi ke Buku Induk
@@ -16580,6 +16822,159 @@
             }
 
             document.getElementById('modal-preview-calon-santri').classList.remove('hidden');
+        }
+
+        function verifikasiPendaftarAction(id) {
+            const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
+            const nama = p ? p['Nama Lengkap'] : id;
+
+            showToast("Memverifikasi pendaftar...", true);
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success) {
+                        showToast("Data Terverifikasi!", true);
+                        if (p) p['Status Seleksi'] = 'Terverifikasi';
+                        renderPSBTable();
+                        loadPSBData();
+
+                        // Tutup modal preview dan tampilkan dialog ajakan ujian tingkatan
+                        closeModal('modal-preview-calon-santri');
+                        const namaEl = document.getElementById('modal-verif-santri-nama');
+                        if (namaEl) namaEl.textContent = nama;
+
+                        const btnLanjut = document.getElementById('btn-lanjut-ujian-psb');
+                        if (btnLanjut) {
+                            btnLanjut.onclick = () => {
+                                closeModal('modal-psb-verifikasi-success');
+                                openModalUjianPSB(id);
+                            };
+                        }
+                        document.getElementById('modal-psb-verifikasi-success').classList.remove('hidden');
+                    } else {
+                        showToast("Gagal verifikasi: " + (res ? res.message : "Terjadi kesalahan"), false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Terjadi kesalahan: " + err, false);
+                })
+                .updateStatusPendaftar(id, 'Terverifikasi');
+        }
+
+        function openModalUjianPSB(id) {
+            const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
+            if (!p) {
+                showToast("Data pendaftar tidak ditemukan.", false);
+                return;
+            }
+
+            // Close other modals
+            closeModal('modal-preview-calon-santri');
+            closeModal('modal-psb-verifikasi-success');
+
+            const form = document.getElementById('form-psb-ujian');
+            form.reset();
+
+            document.getElementById('ujian-id-registrasi').value = id;
+            document.getElementById('ujian-psb-nama').textContent = p['Nama Lengkap'] || '-';
+            document.getElementById('ujian-psb-id').textContent = id;
+            document.getElementById('ujian-psb-gelombang').textContent = p['Gelombang'] || 'Reguler';
+            document.getElementById('ujian-psb-kategori').textContent = p['Kategori'] || 'Santri Baru';
+
+            const avatarEl = document.getElementById('ujian-psb-avatar');
+            if (p['Foto Profil'] && p['Foto Profil'].toString().startsWith('http')) {
+                avatarEl.innerHTML = `<img src="${p['Foto Profil']}" class="w-full h-full object-cover">`;
+            } else {
+                let inisial = 'CS';
+                if (p['Nama Lengkap']) {
+                    const parts = p['Nama Lengkap'].trim().split(' ');
+                    inisial = parts[0][0];
+                    if (parts.length > 1) inisial += parts[1][0];
+                }
+                avatarEl.innerHTML = `<span>${inisial.toUpperCase()}</span>`;
+            }
+
+            // Pre-fill existing selections if any
+            if (p['Tingkatan Al-Qur\'an']) {
+                document.getElementById('select-tingkatan-quran-ujian').value = p['Tingkatan Al-Qur\'an'];
+            }
+            if (p['Tingkatan Diniyah']) {
+                document.getElementById('select-tingkatan-diniyah-ujian').value = p['Tingkatan Diniyah'];
+            }
+
+            // Populate Kamar Dropdown
+            const selectKamar = document.getElementById('select-kamar-ujian');
+            selectKamar.innerHTML = '<option value="">Memuat data kamar...</option>';
+            google.script.run
+                .withSuccessHandler(res => {
+                    selectKamar.innerHTML = '<option value="">-- Tentukan Kamar Santri --</option>';
+                    if (res && res.success && res.data) {
+                        res.data.forEach(k => {
+                            const val = k['ID_GEDUNG'] + ' - ' + k['NAMA_KAMAR'];
+                            const opt = document.createElement('option');
+                            opt.value = val;
+                            opt.textContent = `${val} (Kapasitas: ${k['KAPASITAS'] || '-'})`;
+                            if (p['Asrama/Kamar'] && p['Asrama/Kamar'] === val) opt.selected = true;
+                            selectKamar.appendChild(opt);
+                        });
+                    }
+                })
+                .getDataKamar();
+
+            document.getElementById('modal-psb-ujian').classList.remove('hidden');
+        }
+
+        function submitHasilUjianPSB(e) {
+            e.preventDefault();
+            const form = e.target;
+            const idReg = document.getElementById('ujian-id-registrasi').value;
+            const btn = document.getElementById('btn-submit-ujian-psb');
+            const originalBtnHtml = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[18px]">refresh</span> Menyimpan...`;
+
+            const formData = new FormData(form);
+            const dataUjian = {
+                idRegistrasi: idReg,
+                tingkatQuran: formData.get('TINGKATAN_QURAN') || '',
+                tingkatDiniyah: formData.get('TINGKATAN_DINIYAH') || '',
+                asramaKamar: formData.get('ASRAMA_KAMAR') || '',
+                statusSeleksi: formData.get('STATUS_SELEKSI') || 'Lulus',
+                catatanPenguji: formData.get('CATATAN_PENGUJI') || ''
+            };
+
+            showToast("Menyimpan hasil ujian & penetapan tingkatan...", true);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+
+                    if (res && res.success) {
+                        showToast(res.message || "Hasil ujian berhasil disimpan. Status santri: Lulus.", true);
+                        closeModal('modal-psb-ujian');
+                        
+                        // Update local array & refresh UI
+                        const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(idReg).trim());
+                        if (p) {
+                            p['Tingkatan Al-Qur\'an'] = dataUjian.tingkatQuran;
+                            p['Tingkatan Diniyah'] = dataUjian.tingkatDiniyah;
+                            p['Asrama/Kamar'] = dataUjian.asramaKamar;
+                            p['Status Seleksi'] = dataUjian.statusSeleksi;
+                        }
+                        renderPSBTable();
+                        loadPSBData();
+                    } else {
+                        showToast("Gagal: " + (res ? res.message : "Terjadi kesalahan"), false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    showToast("Terjadi kesalahan: " + err, false);
+                    console.error("Error saveHasilUjianPSB:", err);
+                })
+                .saveHasilUjianPSB(dataUjian);
         }
 
         function previewPSBFoto(input) {

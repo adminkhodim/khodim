@@ -1664,12 +1664,50 @@ function updateStatusPendaftar(idRegistrasi, status) {
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     const data = sheet.getDataRange().getValues();
     for (let i = 1; i < data.length; i++) {
-      if (data[i][0] === idRegistrasi) {
+      if (String(data[i][0]).trim() === String(idRegistrasi).trim()) {
         sheet.getRange(i + 1, 24).setValue(status); // Kolom ke-24 adalah Status Seleksi
         return { success: true, message: 'Status berhasil diubah menjadi ' + status };
       }
     }
     return { success: false, message: 'ID Registrasi tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function saveHasilUjianPSB(data) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    const sheetData = sheet.getDataRange().getValues();
+    const idReg = String(data.idRegistrasi || data['ID Registrasi']).trim();
+    
+    let targetRow = -1;
+    for (let i = 1; i < sheetData.length; i++) {
+      if (String(sheetData[i][0]).trim() === idReg) {
+        targetRow = i + 1;
+        break;
+      }
+    }
+    
+    if (targetRow === -1) {
+      return { success: false, message: 'Data pendaftar ' + idReg + ' tidak ditemukan.' };
+    }
+    
+    // Update Kolom 8 (H: Asrama/Kamar), 9 (I: Tingkatan Al-Qur'an), 10 (J: Tingkatan Diniyah), 11 (K: Tingkatan Formal), 24 (X: Status Seleksi)
+    if (data.asramaKamar !== undefined) sheet.getRange(targetRow, 8).setValue(data.asramaKamar);
+    if (data.tingkatQuran !== undefined) sheet.getRange(targetRow, 9).setValue(data.tingkatQuran);
+    if (data.tingkatDiniyah !== undefined) sheet.getRange(targetRow, 10).setValue(data.tingkatDiniyah);
+    if (data.tingkatFormal !== undefined) sheet.getRange(targetRow, 11).setValue(data.tingkatFormal);
+    
+    const statusHasil = data.statusSeleksi || 'Lulus';
+    sheet.getRange(targetRow, 24).setValue(statusHasil);
+    
+    return { 
+      success: true, 
+      message: 'Hasil ujian berhasil disimpan. Tingkatan & Kamar telah ditetapkan (Status: ' + statusHasil + ').' 
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
@@ -1687,7 +1725,7 @@ function migrateToDataSantri(idRegistrasi) {
     let rowData = null;
     let rowIndex = -1;
     for (let i = 1; i < dataPSB.length; i++) {
-      if (dataPSB[i][0] === idRegistrasi) {
+      if (String(dataPSB[i][0]).trim() === String(idRegistrasi).trim()) {
         rowData = dataPSB[i];
         rowIndex = i + 1;
         break;
