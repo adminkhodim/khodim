@@ -16909,11 +16909,13 @@
                     selectKamar.innerHTML = '<option value="">-- Tentukan Kamar Santri --</option>';
                     if (res && res.success && res.data) {
                         res.data.forEach(k => {
-                            const val = k['ID_GEDUNG'] + ' - ' + k['NAMA_KAMAR'];
+                            const namaGedung = k['NAMA_GEDUNG'] || k['ID_GEDUNG'] || 'Asrama';
+                            const namaKamar = k['NAMA_KAMAR'] || '';
+                            const val = `${namaGedung} - ${namaKamar}`;
                             const opt = document.createElement('option');
                             opt.value = val;
                             opt.textContent = `${val} (Kapasitas: ${k['KAPASITAS'] || '-'})`;
-                            if (p['Asrama/Kamar'] && p['Asrama/Kamar'] === val) opt.selected = true;
+                            if (p['Asrama/Kamar'] && (p['Asrama/Kamar'] === val || p['Asrama/Kamar'] === (k['ID_GEDUNG'] + ' - ' + namaKamar))) opt.selected = true;
                             selectKamar.appendChild(opt);
                         });
                     }
@@ -17263,7 +17265,9 @@
                 if(res.success && res.data) {
                     res.data.forEach(kamar => {
                         const opt = document.createElement('option');
-                        opt.textContent = kamar['ID_GEDUNG'] + ' - ' + kamar['NAMA_KAMAR'];
+                        const namaGedung = kamar['NAMA_GEDUNG'] || kamar['ID_GEDUNG'] || 'Asrama';
+                        const namaKamar = kamar['NAMA_KAMAR'] || '';
+                        opt.textContent = `${namaGedung} - ${namaKamar}`;
                         opt.value = opt.textContent; 
                         select.appendChild(opt);
                     });

@@ -932,6 +932,25 @@ function getDataKamar(idGedung) {
     const sheet = ss.getSheetByName('DB_Kamar');
     if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
     
+    // Mapping ID_GEDUNG ke NAMA_GEDUNG
+    var gedungSheet = ss.getSheetByName('DB_Gedung');
+    var gedungMap = {};
+    if (gedungSheet) {
+      var gData = gedungSheet.getDataRange().getValues();
+      if (gData.length > 1) {
+        var gHeaders = gData[0];
+        var idGIdx = gHeaders.indexOf('ID_GEDUNG');
+        var namaGIdx = gHeaders.indexOf('NAMA_GEDUNG');
+        if (idGIdx !== -1 && namaGIdx !== -1) {
+          for (var g = 1; g < gData.length; g++) {
+            var idG = gData[g][idGIdx] ? gData[g][idGIdx].toString().trim() : '';
+            var namaG = gData[g][namaGIdx] ? gData[g][namaGIdx].toString().trim() : '';
+            if (idG) gedungMap[idG] = namaG;
+          }
+        }
+      }
+    }
+
     const data = sheet.getDataRange().getValues();
     if (data.length <= 1) return { success: true, data: [] };
     
@@ -943,6 +962,7 @@ function getDataKamar(idGedung) {
       for (var j = 0; j < headers.length; j++) {
         obj[headers[j]] = data[i][j];
       }
+      obj.NAMA_GEDUNG = gedungMap[obj.ID_GEDUNG] || obj.ID_GEDUNG || '';
       // Filter per gedung jika parameter diberikan
       if (idGedung && obj.ID_GEDUNG !== idGedung) continue;
       rows.push(obj);
