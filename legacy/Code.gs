@@ -6,15 +6,24 @@
 // 1A. Fungsi doPost() untuk menerima API Call dari Vercel via Fetch
 function doPost(e) {
   try {
-    // Apps Script requires requests using text/plain to avoid CORS preflight,
-    // so we parse the raw POST data contents
+    if (!e || !e.postData || !e.postData.contents) {
+      return ContentService.createTextOutput(JSON.stringify({ error: 'No post data received' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     var payload = JSON.parse(e.postData.contents);
     var action = payload.action;
     var args = payload.args || [];
     
-    // Keamanan: Cek apakah fungsi yang diminta benar-benar ada di global scope file ini
-    if (typeof this[action] === 'function') {
-      var result = this[action].apply(this, args);
+    // Cari fungsi di globalThis / this scope
+    var fn = null;
+    if (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') {
+      fn = globalThis[action];
+    } else if (typeof this[action] === 'function') {
+      fn = this[action];
+    }
+    
+    if (fn) {
+      var result = fn.apply(null, args);
       return ContentService.createTextOutput(JSON.stringify({ result: result }))
         .setMimeType(ContentService.MimeType.JSON);
     } else {
