@@ -189,96 +189,89 @@ function saveTenantSetup(setupData) {
 /**
  * Memeriksa / Membuat Sheet DB_USERS jika belum ada
  */
-function setupUsersSheetIfNotExists() {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheetUsers = ss.getSheetByName("DB_USERS");
-    
-    if (!sheetUsers) {
-      sheetUsers = ss.insertSheet("DB_USERS");
-      const headers = [
-        'ID', 'TIMESTAMP', 'NAMA_PENGGUNA', 'EMAIL', 'ROLE', 'PASSWORD', 
-        'NO_HP', 'STATUS', 'TERAKHIR_LOGIN', 'LEMBAGA_ID', 'NAMA_LEMBAGA', 
-        'SUBDOMAIN_SLUGA', 'ALAMAT_PONDOK'
-      ];
-      sheetUsers.getRange(1, 1, 1, headers.length).setValues([headers])
-        .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
-      sheetUsers.setFrozenRows(1);
-      
-      // Tambahkan default admin akun
-      const defaultAdmin = [
-        'USR-001',
-        new Date(),
-        'Izzat Atabik',
-        'admin@khodim.id',
-        'Super Admin',
-        'admin123',
-        '081234567890',
-        'Aktif',
-        new Date(),
-        'KH-1001',
-        'Al Anwar',
-        'alanwar',
-        'Sarang, Rembang, Jawa Tengah'
-      ];
-      sheetUsers.appendRow(defaultAdmin);
+/**
+ * Helper untuk menemukan indeks kolom secara fleksibel berdasarkan alias header
+ */
+function findColIdx(headers, aliases) {
+  for (let i = 0; i < headers.length; i++) {
+    const h = String(headers[i] || '').toUpperCase().trim().replace(/[^A-Z0-9_]/g, '');
+    for (let a of aliases) {
+      if (h === a.toUpperCase().trim().replace(/[^A-Z0-9_]/g, '')) {
+        return i;
+      }
     }
-    return sheetUsers;
-  } catch (e) {
-    Logger.log('Error setupUsersSheetIfNotExists: ' + e.toString());
-    return null;
   }
+  return -1;
 }
 
 /**
  * Memeriksa status session email saat page di-refresh (F5)
- * Membaca kecocokan data dari DB_USERS
+ * Membaca langsung data dari Tab DB_USERS
  */
 function checkUserSession(email) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheetUsers = setupUsersSheetIfNotExists();
-    if (!sheetUsers) {
-      sheetUsers = ss.getSheetByName("DB_USERS");
-    }
-    
     const inputEmail = String(email || '').toLowerCase().trim();
     if (!inputEmail) {
       return { is_logged_in: false };
     }
 
-    if (inputEmail === 'admin@khodim.id') {
-      return {
-        is_logged_in: true,
-        has_lembaga: true,
-        id_lembaga: "KH-1001",
-        nama_lembaga: "Al Anwar",
-        nama_pengguna: "Izzat Atabik"
-      };
-    }
-
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetUsers = ss.getSheetByName("DB_USERS");
+    
     if (!sheetUsers) {
-      return { is_logged_in: false, message: "Tab DB_USERS tidak ditemukan." };
+      return { is_logged_in: false, message: "Tab DB_USERS tidak ditemukan di Spreadsheet." };
     }
 
     const dataUsers = sheetUsers.getDataRange().getValues();
+    if (dataUsers.length <= 1) {
+      return { is_logged_in: false };
+    }
+
     const headers = dataUsers[0];
-    let emailColIdx = headers.indexOf('EMAIL') !== -1 ? headers.indexOf('EMAIL') : 3;
-    let idLembagaColIdx = headers.indexOf('LEMBAGA_ID') !== -1 ? headers.indexOf('LEMBAGA_ID') : 9;
-    let namaLembagaColIdx = headers.indexOf('NAMA_LEMBAGA') !== -1 ? headers.indexOf('NAMA_LEMBAGA') : 10;
-    let namaUserColIdx = headers.indexOf('NAMA_PENGGUNA') !== -1 ? headers.indexOf('NAMA_PENGGUNA') : 2;
+    const userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
+    const namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+    const jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
+    const emailCol = findColIdx(headers, ['EMAIL']);
+    const noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
+    const roleCol = findColIdx(headers, ['ROLE']);
+    const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
+    const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
+    const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
+    const subdomainCol = findColIdx(headers, ['SUBDOMAIN', 'SUBDOMAIN_SLUGA']);
+
+    const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
 
     for (let i = 1; i < dataUsers.length; i++) {
-      if (String(dataUsers[i][emailColIdx] || '').toLowerCase().trim() === inputEmail) {
-        let idLembagaFound = String(dataUsers[i][idLembagaColIdx] || '').trim();
-        let namaLembaga = String(dataUsers[i][namaLembagaColIdx] || '').trim() || 'Al Anwar';
-        let namaPengguna = String(dataUsers[i][namaUserColIdx] || '').trim();
+      const row = dataUsers[i];
+      const dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
+      
+      if (dbEmail === inputEmail) {
+        const statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
+        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED') {
+          return { is_logged_in: false, message: "Akun berstatus " + statusAkun };
+        }
+
+        const namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
+        const jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : '';
+        const role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'SUPER_ADMIN';
+        const lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : '';
+        const namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : '';
+        const subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
+        const userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : '';
+        const noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
+
         return {
           is_logged_in: true,
-          has_lembaga: true,
-          id_lembaga: idLembagaFound || "KH-1001",
-          nama_lembaga: namaLembaga,
-          nama_pengguna: namaPengguna
+          has_lembaga: Boolean(namaLembaga || lembagaId),
+          user_id: userId,
+          nama_pengguna: namaLengkap,
+          jabatan: jabatan || role || 'Pengurus',
+          email: dbEmail,
+          no_wa: noWa,
+          role: role,
+          id_lembaga: lembagaId,
+          nama_lembaga: namaLembaga || 'Pesantren',
+          subdomain: subdomain
         };
       }
     }
@@ -290,32 +283,10 @@ function checkUserSession(email) {
 }
 
 /**
- * TAHAP 2 & 3: Memverifikasi kombinasi email dan password dari form login
- * Mencocokkan data pada Tab DB_USERS
+ * Memverifikasi kombinasi email dan password secara riil dari sheet DB_USERS
  */
 function verifyLogin(email, password) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheetUsers = setupUsersSheetIfNotExists();
-    if (!sheetUsers) {
-      sheetUsers = ss.getSheetByName("DB_USERS");
-    }
-    
-    if (!sheetUsers) {
-      return { success: false, message: "Database utama (DB_USERS) tidak ditemukan." };
-    }
-
-    const dataUsers = sheetUsers.getDataRange().getValues();
-    const headers = dataUsers[0];
-    
-    let emailColIdx = headers.indexOf('EMAIL') !== -1 ? headers.indexOf('EMAIL') : 3;
-    let passwordColIdx = headers.indexOf('PASSWORD') !== -1 ? headers.indexOf('PASSWORD') : 5;
-    let idLembagaColIdx = headers.indexOf('LEMBAGA_ID') !== -1 ? headers.indexOf('LEMBAGA_ID') : 9;
-    let namaLembagaColIdx = headers.indexOf('NAMA_LEMBAGA') !== -1 ? headers.indexOf('NAMA_LEMBAGA') : 10;
-    let namaUserColIdx = headers.indexOf('NAMA_PENGGUNA') !== -1 ? headers.indexOf('NAMA_PENGGUNA') : 2;
-    let roleColIdx = headers.indexOf('ROLE') !== -1 ? headers.indexOf('ROLE') : 4;
-    let lastLoginColIdx = headers.indexOf('TERAKHIR_LOGIN') !== -1 ? headers.indexOf('TERAKHIR_LOGIN') : 8;
-    
     const inputEmail = String(email || '').toLowerCase().trim();
     const inputPass = String(password || '').trim();
 
@@ -323,51 +294,108 @@ function verifyLogin(email, password) {
       return { success: false, message: "Email dan kata sandi wajib diisi." };
     }
 
-    // Default admin shortcut login (bisa menggunakan password 'admin' atau 'admin123')
-    if (inputEmail === 'admin@khodim.id' && (inputPass === 'admin' || inputPass === 'admin123')) {
-      return {
-        success: true,
-        has_lembaga: true,
-        id_lembaga: "KH-1001",
-        nama_lembaga: "Al Anwar",
-        nama_pengguna: "Izzat Atabik",
-        role: "Super Admin",
-        message: "Autentikasi berhasil."
-      };
-    }
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetUsers = ss.getSheetByName("DB_USERS");
     
-    // Looping periksa baris di database (mulai dari baris ke-2)
+    if (!sheetUsers) {
+      return { success: false, message: "Tab database 'DB_USERS' tidak ditemukan di Spreadsheet." };
+    }
+
+    const dataUsers = sheetUsers.getDataRange().getValues();
+    if (dataUsers.length <= 1) {
+      return { success: false, message: "Sheet DB_USERS masih kosong." };
+    }
+
+    const headers = dataUsers[0];
+    const userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
+    const namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+    const jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
+    const emailCol = findColIdx(headers, ['EMAIL']);
+    const noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
+    const passCol = findColIdx(headers, ['PASSWORD', 'KATA_SANDI', 'PASS']);
+    const roleCol = findColIdx(headers, ['ROLE']);
+    const paketCol = findColIdx(headers, ['PAKET_PILIHAN', 'PAKET']);
+    const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
+    const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
+    const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
+    const subdomainCol = findColIdx(headers, ['SUBDOMAIN', 'SUBDOMAIN_SLUGA']);
+    const alamatCol = findColIdx(headers, ['ALAMAT_PONDOK', 'ALAMAT']);
+    const kotaKabCol = findColIdx(headers, ['KOTA_KAB', 'KOTA']);
+    const lastLoginCol = findColIdx(headers, ['TERAKHIR_LOGIN', 'LAST_LOGIN']);
+
+    const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
+    const targetPassIdx = passCol !== -1 ? passCol : 5;
+
+    // Hitung juga hash SHA-256 untuk input kata sandi jika di sheet tersimpan dalam format hash
+    let inputSha256 = '';
+    try {
+      inputSha256 = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, inputPass)
+        .map(function(b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); })
+        .join('');
+    } catch(e) {}
+
+    // Cari user di DB_USERS
     for (let i = 1; i < dataUsers.length; i++) {
-      let dbEmail = String(dataUsers[i][emailColIdx] || '').toLowerCase().trim();
-      let dbPassword = String(dataUsers[i][passwordColIdx] || '').trim();
+      const row = dataUsers[i];
+      const dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
       
       if (dbEmail === inputEmail) {
-        if (dbPassword === inputPass) {
-          let idLembaga = String(dataUsers[i][idLembagaColIdx] || '').trim();
-          let namaLembaga = String(dataUsers[i][namaLembagaColIdx] || '').trim() || 'Al Anwar';
-          let namaPengguna = String(dataUsers[i][namaUserColIdx] || '').trim() || 'Pengguna';
-          let role = String(dataUsers[i][roleColIdx] || '').trim() || 'Admin';
-          
-          try {
-            sheetUsers.getRange(i + 1, lastLoginColIdx + 1).setValue(new Date());
-          } catch(e) {}
-          
-          return {
-            success: true,
-            has_lembaga: true,
-            id_lembaga: idLembaga || "KH-1001",
-            nama_lembaga: namaLembaga,
-            nama_pengguna: namaPengguna,
-            role: role,
-            message: "Autentikasi berhasil."
-          };
-        } else {
+        const dbPass = String(row[targetPassIdx] || '').trim();
+        
+        // Verifikasi password: cocok langsung (plaintext) ATAU cocok hash SHA-256
+        const isPassMatch = (dbPass === inputPass) || (inputSha256 && dbPass.toLowerCase() === inputSha256.toLowerCase());
+        
+        if (!isPassMatch) {
           return { success: false, message: "Kata sandi yang Anda masukkan salah." };
         }
+
+        // Cek status akun
+        const statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
+        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED') {
+          return { success: false, message: "Akun Anda berstatus nonaktif (" + statusAkun + "). Silakan hubungi Administrator." };
+        }
+
+        const namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
+        const jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : 'Pengurus';
+        const role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'SUPER_ADMIN';
+        const lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : '';
+        const namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : '';
+        const subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
+        const userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : '';
+        const noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
+        const paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : '';
+        const alamat = alamatCol !== -1 ? String(row[alamatCol] || '').trim() : '';
+        const kotaKab = kotaKabCol !== -1 ? String(row[kotaKabCol] || '').trim() : '';
+
+        // Catat timestamp login terakhir jika ada kolomnya
+        if (lastLoginCol !== -1) {
+          try {
+            sheetUsers.getRange(i + 1, lastLoginCol + 1).setValue(new Date());
+          } catch(e) {}
+        }
+
+        return {
+          success: true,
+          has_lembaga: Boolean(namaLembaga || lembagaId),
+          user_id: userId,
+          nama_pengguna: namaLengkap,
+          jabatan: jabatan || role,
+          email: dbEmail,
+          no_wa: noWa,
+          role: role,
+          paket_pilihan: paket,
+          status_akun: statusAkun,
+          id_lembaga: lembagaId,
+          nama_lembaga: namaLembaga || 'Pesantren',
+          subdomain: subdomain,
+          alamat_pondok: alamat,
+          kota_kab: kotaKab,
+          message: "Autentikasi berhasil. Selamat datang, " + namaLengkap + "!"
+        };
       }
     }
 
-    return { success: false, message: "Email '" + email + "' tidak terdaftar di sistem Khodim." };
+    return { success: false, message: "Email '" + email + "' tidak terdaftar di tab DB_USERS." };
 
   } catch (error) {
     return { success: false, message: "Error Server: " + error.toString() };

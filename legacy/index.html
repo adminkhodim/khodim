@@ -504,12 +504,12 @@
                 <div
                     class="flex items-center gap-3 cursor-pointer hover:bg-surface-container-low p-1.5 pr-3 rounded-full transition-colors border border-transparent hover:border-outline-variant/30">
                     <div class="text-right hidden sm:block">
-                        <p
+                        <p id="header-user-role"
                             class="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-bold uppercase tracking-widest inline-block mb-0.5">
                             Super Admin</p>
-                        <p class="text-sm text-on-surface font-bold leading-tight">Izzat Atabik</p>
+                        <p id="header-user-name" class="text-sm text-on-surface font-bold leading-tight">Izzat Atabik</p>
                     </div>
-                    <img src="https://ui-avatars.com/api/?name=Admin&background=006948&color=fff" alt="Admin"
+                    <img id="header-user-avatar" src="https://ui-avatars.com/api/?name=Admin&background=006948&color=fff" alt="Admin"
                         class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" />
                 </div>
             </div>
@@ -12184,6 +12184,28 @@
             renderRoleMatrix();
         }
 
+        // Inisialisasi Profil Pengguna Dinamis
+        function applyUserProfile(user) {
+            if (!user) return;
+            const nameEl = document.getElementById('header-user-name');
+            const roleEl = document.getElementById('header-user-role');
+            const avatarEl = document.getElementById('header-user-avatar');
+            const brandTitle = document.querySelector('#sidebar h1, .brand-title');
+
+            const displayName = user.nama_pengguna || user.nama_lengkap || 'Pengguna';
+            const displayRole = user.jabatan || user.role || 'Super Admin';
+            const displayLembaga = user.nama_lembaga || '';
+
+            if (nameEl) nameEl.innerText = displayName;
+            if (roleEl) roleEl.innerText = displayRole;
+            if (avatarEl) {
+                avatarEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=006948&color=fff`;
+            }
+            if (brandTitle && displayLembaga) {
+                brandTitle.innerText = displayLembaga;
+            }
+        }
+
         // 4. Inisialisasi Google Apps Script Dummy Data & Session Hook
         let currentApprovalId = "";
 
@@ -12207,8 +12229,7 @@
                     google.script.run
                         .withSuccessHandler(function (res) {
                             if (res && res.is_logged_in) {
-                                const brandTitle = document.querySelector('#sidebar h1, .brand-title');
-                                if (brandTitle && res.nama_lembaga) brandTitle.innerText = res.nama_lembaga;
+                                applyUserProfile(res);
 
                                 // Muat dashboard utama
                                 google.script.run
@@ -14773,9 +14794,8 @@
                             }
 
                             if (response.has_lembaga) {
-                                showToast('Selamat datang kembali! Membuka dasbor...', true);
-                                const brandTitle = document.querySelector('#sidebar h1, .brand-title');
-                                if (brandTitle && response.nama_lembaga) brandTitle.innerText = response.nama_lembaga;
+                                showToast('Selamat datang kembali, ' + (response.nama_pengguna || 'Pengguna') + '! Membuka dasbor...', true);
+                                applyUserProfile(response);
 
                                 setTimeout(() => {
                                     loginView.classList.add('opacity-0', 'scale-95');
