@@ -1796,7 +1796,7 @@
                             class="px-6 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
                             <h3 class="font-display font-semibold text-on-surface flex items-center gap-2">
                                 <span class="material-symbols-outlined text-primary text-[20px]">person_add</span>
-                                Tambah Pendaftar Baru
+                                <span id="modal-psb-pendaftar-title">Tambah Pendaftar Baru</span>
                             </h3>
                             <button type="button" onclick="closeModal('modal-psb-pendaftar')"
                                 class="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant transition-colors">
@@ -1806,6 +1806,8 @@
                         <div class="p-6 overflow-y-auto">
                             <form id="form-psb-pendaftar" onsubmit="submitPendaftar(event)"
                                 class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <input type="hidden" name="ID_REGISTRASI" id="psb-edit-id-registrasi" value="">
+                                <input type="hidden" name="STATUS_SELEKSI" id="psb-edit-status" value="">
                                 <!-- Data Pendaftaran -->
                                 <div class="col-span-full md:col-span-2">
                                     <h4
@@ -1925,8 +1927,7 @@
                                 </div>
 
                                 <!-- Data Wali & Alamat -->
-                                <div
-                                    class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-outline-variant/50">
+                                <div class="col-span-full md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div class="space-y-4">
                                         <h4
                                             class="text-xs font-bold text-primary uppercase tracking-wider mb-2 flex items-center gap-1.5">
@@ -1999,9 +2000,139 @@
                                 class="px-5 py-2 text-sm font-medium text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">Batal</button>
                             <button type="button"
                                 onclick="document.getElementById('btn-submit-pendaftar-hidden').click()"
+                                id="btn-submit-psb-label"
                                 class="px-6 py-2.5 rounded-xl text-[14px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
-                                <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Daftar Santri
+                                <span class="material-symbols-outlined text-[18px]">how_to_reg</span> <span id="text-btn-submit-psb">Daftar Santri</span>
                             </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL PREVIEW CALON SANTRI (PSB) -->
+                <aside id="modal-preview-calon-santri"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm hidden transition-opacity">
+                    <div
+                        class="bg-surface-container-lowest rounded-3xl w-full max-w-2xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col max-h-[92vh]">
+                        <!-- Header Modal -->
+                        <div class="px-6 py-4 border-b border-outline-variant/60 flex justify-between items-center bg-surface-container-low/40">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary text-[24px]">account_box</span>
+                                <div>
+                                    <h3 class="font-display font-bold text-on-surface text-base">Detail Calon Santri</h3>
+                                    <p class="text-xs text-on-surface-variant font-mono" id="preview-psb-id">-</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="preview-psb-status-badge" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full">Pending</span>
+                                <button type="button" onclick="closeModal('modal-preview-calon-santri')"
+                                    class="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">close</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Body Detail -->
+                        <div class="p-6 overflow-y-auto space-y-6 custom-scrollbar">
+                            <!-- Hero Profile -->
+                            <div class="flex items-center gap-4 bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/40">
+                                <div id="preview-psb-avatar-container" class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xl overflow-hidden border border-primary/20 shrink-0">
+                                    <span id="preview-psb-inisial">CS</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 id="preview-psb-nama" class="text-lg font-bold text-on-surface truncate">-</h4>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        <span id="preview-psb-gelombang" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-primary/10 text-primary">-</span>
+                                        <span id="preview-psb-kategori" class="text-xs font-medium text-on-surface-variant">-</span>
+                                        <span class="text-on-surface-variant/40">&bull;</span>
+                                        <span id="preview-psb-tgl-daftar" class="text-xs text-on-surface-variant">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Pribadi Grid -->
+                            <div>
+                                <h5 class="text-xs font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">person</span> Data Pribadi & Domisili
+                                </h5>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Jenis Kelamin</span>
+                                        <span id="preview-psb-jk" class="font-semibold text-on-surface text-sm">-</span>
+                                    </div>
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Tempat, Tanggal Lahir</span>
+                                        <span id="preview-psb-ttl" class="font-semibold text-on-surface text-sm">-</span>
+                                    </div>
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40 sm:col-span-2">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Alamat Asal</span>
+                                        <span id="preview-psb-alamat" class="font-medium text-on-surface text-sm">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Riwayat Pendidikan Grid -->
+                            <div>
+                                <h5 class="text-xs font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">school</span> Pendidikan & Pilihan Tingkatan
+                                </h5>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Asal Sekolah</span>
+                                        <span id="preview-psb-asal-sekolah" class="font-semibold text-on-surface text-sm">-</span>
+                                    </div>
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Asal Pesantren</span>
+                                        <span id="preview-psb-asal-pesantren" class="font-semibold text-on-surface text-sm">-</span>
+                                    </div>
+                                    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/40">
+                                        <span class="text-on-surface-variant block font-medium mb-0.5">Tingkatan Formal</span>
+                                        <span id="preview-psb-tingkatan" class="font-semibold text-primary text-sm">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kontak Wali & Aksi Cepat -->
+                            <div>
+                                <h5 class="text-xs font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">family_restroom</span> Kontak Orang Tua / Wali
+                                </h5>
+                                <div class="flex justify-between items-center bg-surface-container-low p-3.5 rounded-2xl border border-outline-variant/40">
+                                    <div>
+                                        <p id="preview-psb-wali-nama" class="text-sm font-bold text-on-surface">-</p>
+                                        <p id="preview-psb-wali-wa" class="text-xs text-on-surface-variant mt-0.5 font-medium">-</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button id="btn-preview-psb-wa"
+                                            title="Kirim Pesan WhatsApp ke Wali"
+                                            class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition-all shadow-sm shrink-0">
+                                            <span class="material-symbols-outlined text-[20px]">chat</span>
+                                        </button>
+                                        <a id="btn-preview-psb-tel" href="#"
+                                            title="Panggil Nomor Telepon"
+                                            class="w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white flex items-center justify-center transition-all shadow-sm shrink-0">
+                                            <span class="material-symbols-outlined text-[20px]"
+                                                style="font-variation-settings: 'FILL' 1;">call</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Modal: Aksi Status Seleksi -->
+                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-preview-psb-edit"
+                                    class="px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 rounded-xl transition-colors flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span> Edit Data
+                                </button>
+                                <button type="button" id="btn-preview-psb-delete"
+                                    class="px-4 py-2 text-sm font-semibold text-error hover:bg-error/10 rounded-xl transition-colors flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span> Hapus
+                                </button>
+                            </div>
+                            <div id="preview-psb-action-container" class="flex items-center gap-2">
+                                <!-- Tombol Verifikasi / Luluskan / Migrasi dinamis di sini -->
+                            </div>
                         </div>
                     </div>
                 </aside>
@@ -16064,42 +16195,68 @@
             const tbody = document.querySelector('#penerimaan-santri-content table tbody');
             if (!tbody) return;
 
-            if (globalPSBPendaftar.length === 0) {
+            if (!globalPSBPendaftar || globalPSBPendaftar.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-on-surface-variant">Belum ada data pendaftar.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = globalPSBPendaftar.map(p => {
                 let statusBadge = '';
-                let actBtn = '';
-                const st = p['Status Seleksi'];
+                const st = p['Status Seleksi'] || 'Pending';
                 if (st === 'Pending') {
                     statusBadge = '<span class="px-2.5 py-1 bg-error-container text-on-error-container text-[10px] font-bold uppercase tracking-wider rounded-md">Pending</span>';
-                    actBtn = `<button onclick="updateStatusPendaftar('${p['ID Registrasi']}', 'Terverifikasi')" class="text-primary hover:underline font-medium text-xs">Verifikasi</button>`;
                 } else if (st === 'Terverifikasi') {
                     statusBadge = '<span class="px-2.5 py-1 bg-surface-container-high text-on-surface text-[10px] font-bold uppercase tracking-wider rounded-md">Terverifikasi</span>';
-                    actBtn = `<button onclick="updateStatusPendaftar('${p['ID Registrasi']}', 'Lulus')" class="text-primary hover:underline font-medium text-xs">Luluskan</button>`;
                 } else if (st === 'Lulus') {
                     statusBadge = '<span class="px-2.5 py-1 bg-[#adedd3] text-[#006948] text-[10px] font-bold uppercase tracking-wider rounded-md">Lulus</span>';
-                    actBtn = `<button onclick="migrateToDataSantri('${p['ID Registrasi']}')" class="text-primary hover:underline font-medium text-xs flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">archive</span> Migrasi ke Induk</button>`;
                 } else if (st === 'Diterima & Terdaftar') {
                     statusBadge = '<span class="px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded-md">Selesai Migrasi</span>';
-                    actBtn = `<span class="text-xs text-on-surface-variant">Tuntas</span>`;
                 } else {
                     statusBadge = `<span class="px-2.5 py-1 bg-error text-white text-[10px] font-bold uppercase tracking-wider rounded-md">${st}</span>`;
                 }
 
+                // Inisial foto
+                let inisial = 'CS';
+                if (p['Nama Lengkap']) {
+                    const parts = p['Nama Lengkap'].trim().split(' ');
+                    inisial = parts[0][0];
+                    if (parts.length > 1) inisial += parts[1][0];
+                }
+
+                const fotoHtml = (p['Foto Profil'] && p['Foto Profil'].toString().startsWith('http'))
+                    ? `<img src="${p['Foto Profil']}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-outline-variant/60">`
+                    : `<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 border border-primary/20">${inisial.toUpperCase()}</div>`;
+
                 return `
-                    <tr class="hover:bg-surface-container-lowest transition-colors">
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
                         <td class="px-4 py-3">
-                            <div class="font-medium text-on-surface">${p['Nama Lengkap']}</div>
-                            <div class="text-xs text-on-surface-variant mt-0.5">${p['ID Registrasi']} &bull; ${p['Jenis(L/P)'] === 'L' ? 'Laki-laki' : 'Perempuan'}</div>
+                            <div class="flex items-center gap-3">
+                                ${fotoHtml}
+                                <div>
+                                    <div class="font-semibold text-on-surface text-[13px] hover:text-primary transition-colors cursor-pointer" onclick="openPreviewCalonSantri('${p['ID Registrasi']}')">${p['Nama Lengkap'] || '-'}</div>
+                                    <div class="text-xs text-on-surface-variant/80 mt-0.5">${p['ID Registrasi']} &bull; ${p['Jenis(L/P)'] === 'L' ? 'Laki-laki' : 'Perempuan'} ${p['Gelombang'] ? `&bull; ${p['Gelombang']}` : ''}</div>
+                                </div>
+                            </div>
                         </td>
-                        <td class="px-4 py-3 text-on-surface-variant">${formatDateID(p['Tanggal Daftar'])}</td>
+                        <td class="px-4 py-3 text-on-surface-variant text-xs">${formatDateIndo(p['Tanggal Daftar'])}</td>
                         <td class="px-4 py-3">${statusBadge}</td>
                         <td class="px-4 py-3 text-right">
-                            <div class="flex items-center justify-end gap-3">
-                                ${actBtn}
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openPreviewCalonSantri('${p['ID Registrasi']}')"
+                                    class="w-8 h-8 rounded-lg hover:bg-primary/10 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+                                    title="Lihat Detail / Verifikasi">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                                <button onclick="openEditPendaftar('${p['ID Registrasi']}')"
+                                    class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+                                    title="Edit Data">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+                                <button onclick="deletePendaftarAction('${p['ID Registrasi']}')"
+                                    class="w-8 h-8 rounded-lg hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error transition-colors"
+                                    title="Hapus Pendaftar">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -16120,7 +16277,218 @@
             };
         }
 
-        // ================== MODAL TRIGGERS ==================
+        // ================== MODAL TRIGGERS & ACTIONS ==================
+
+        function openPreviewCalonSantri(id) {
+            const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
+            if (!p) {
+                showToast("Data pendaftar tidak ditemukan.", false);
+                return;
+            }
+
+            document.getElementById('preview-psb-id').textContent = p['ID Registrasi'] || '-';
+            document.getElementById('preview-psb-nama').textContent = p['Nama Lengkap'] || '-';
+            document.getElementById('preview-psb-gelombang').textContent = p['Gelombang'] || 'Reguler';
+            document.getElementById('preview-psb-kategori').textContent = p['Kategori'] || 'Santri Baru';
+            document.getElementById('preview-psb-tgl-daftar').textContent = 'Daftar: ' + formatDateIndo(p['Tanggal Daftar']);
+
+            // Inisial / Foto Profil
+            const avatarContainer = document.getElementById('preview-psb-avatar-container');
+            let inisial = 'CS';
+            if (p['Nama Lengkap']) {
+                const parts = p['Nama Lengkap'].trim().split(' ');
+                inisial = parts[0][0];
+                if (parts.length > 1) inisial += parts[1][0];
+            }
+            if (p['Foto Profil'] && p['Foto Profil'].toString().startsWith('http')) {
+                avatarContainer.innerHTML = `<img src="${p['Foto Profil']}" class="w-full h-full object-cover">`;
+            } else {
+                avatarContainer.innerHTML = `<span id="preview-psb-inisial">${inisial.toUpperCase()}</span>`;
+            }
+
+            // Status Badge
+            const st = p['Status Seleksi'] || 'Pending';
+            const badgeEl = document.getElementById('preview-psb-status-badge');
+            if (badgeEl) {
+                badgeEl.textContent = st;
+                if (st === 'Pending') {
+                    badgeEl.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-error-container text-on-error-container';
+                } else if (st === 'Terverifikasi') {
+                    badgeEl.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-surface-container-high text-on-surface';
+                } else if (st === 'Lulus') {
+                    badgeEl.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-[#adedd3] text-[#006948]';
+                } else if (st === 'Diterima & Terdaftar') {
+                    badgeEl.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-primary text-white';
+                } else {
+                    badgeEl.className = 'px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-error text-white';
+                }
+            }
+
+            // Data Pribadi
+            document.getElementById('preview-psb-jk').textContent = p['Jenis(L/P)'] === 'L' ? 'Laki-laki' : (p['Jenis(L/P)'] === 'P' ? 'Perempuan' : (p['JENIS_KELAMIN'] === 'L' ? 'Laki-laki' : 'Perempuan'));
+            const tglLahirIndo = formatDateIndo(p['Tanggal Lahir']);
+            document.getElementById('preview-psb-ttl').textContent = (p['Tempat Lahir'] || '-') + ', ' + tglLahirIndo;
+
+            const alamatParts = [p['Jalan RT/RW'] || p['Jalan'], p['Desa/Kelurahan'] || p['Desa'], p['Kecamatan'], p['Kab/Kota'] || p['Kabupaten'], p['Provinsi']].filter(Boolean);
+            document.getElementById('preview-psb-alamat').textContent = alamatParts.join(', ') || '-';
+
+            // Riwayat Pendidikan
+            document.getElementById('preview-psb-asal-sekolah').textContent = p['Asal Sekolah'] || '-';
+            document.getElementById('preview-psb-asal-pesantren').textContent = p['Asal Pesantren'] || '-';
+            document.getElementById('preview-psb-tingkatan').textContent = p['Tingkatan Formal'] || '-';
+
+            // Kontak Wali & WA
+            const namaWali = p['Nama Wali'] || '-';
+            const waWali = p['Nomor WA Wali'] || p['WA Wali'] || '-';
+            document.getElementById('preview-psb-wali-nama').textContent = namaWali;
+            document.getElementById('preview-psb-wali-wa').textContent = waWali;
+
+            const btnWA = document.getElementById('btn-preview-psb-wa');
+            const btnTel = document.getElementById('btn-preview-psb-tel');
+            if (btnWA) {
+                btnWA.onclick = () => actionHubungiWali(waWali, p['Nama Lengkap'], namaWali);
+            }
+            if (btnTel) {
+                const cleanTel = String(waWali).replace(/[^0-9]/g, '');
+                btnTel.href = cleanTel ? `tel:${cleanTel}` : '#';
+            }
+
+            // Button Edit & Delete from Preview
+            const btnEdit = document.getElementById('btn-preview-psb-edit');
+            if (btnEdit) {
+                btnEdit.onclick = () => {
+                    closeModal('modal-preview-calon-santri');
+                    openEditPendaftar(id);
+                };
+            }
+            const btnDel = document.getElementById('btn-preview-psb-delete');
+            if (btnDel) {
+                btnDel.onclick = () => {
+                    closeModal('modal-preview-calon-santri');
+                    deletePendaftarAction(id);
+                };
+            }
+
+            // Quick Status Actions in Footer
+            const actContainer = document.getElementById('preview-psb-action-container');
+            if (actContainer) {
+                if (st === 'Pending') {
+                    actContainer.innerHTML = `
+                        <button onclick="closeModal('modal-preview-calon-santri'); updateStatusPendaftar('${id}', 'Terverifikasi');"
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[18px]">verified</span> Verifikasi Pendaftar
+                        </button>
+                    `;
+                } else if (st === 'Terverifikasi') {
+                    actContainer.innerHTML = `
+                        <button onclick="closeModal('modal-preview-calon-santri'); updateStatusPendaftar('${id}', 'Lulus');"
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[18px]">check_circle</span> Luluskan Seleksi
+                        </button>
+                    `;
+                } else if (st === 'Lulus') {
+                    actContainer.innerHTML = `
+                        <button onclick="closeModal('modal-preview-calon-santri'); migrateToDataSantri('${id}');"
+                            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[18px]">archive</span> Migrasi ke Buku Induk
+                        </button>
+                    `;
+                } else {
+                    actContainer.innerHTML = `
+                        <span class="text-xs text-on-surface-variant font-medium flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-600">task_alt</span> Pendaftaran Selesai
+                        </span>
+                    `;
+                }
+            }
+
+            document.getElementById('modal-preview-calon-santri').classList.remove('hidden');
+        }
+
+        function openEditPendaftar(id) {
+            const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
+            if (!p) {
+                showToast("Data pendaftar tidak ditemukan.", false);
+                return;
+            }
+
+            const form = document.getElementById('form-psb-pendaftar');
+            form.reset();
+
+            document.getElementById('psb-edit-id-registrasi').value = id;
+            document.getElementById('psb-edit-status').value = p['Status Seleksi'] || 'Pending';
+
+            const titleEl = document.getElementById('modal-psb-pendaftar-title');
+            if (titleEl) titleEl.textContent = `Edit Data Calon Santri (${id})`;
+
+            const labelBtn = document.getElementById('text-btn-submit-psb');
+            if (labelBtn) labelBtn.textContent = 'Simpan Perubahan';
+
+            populateGelombangDropdowns();
+            populateReferensiDropdowns(() => {
+                // Populate Form Fields
+                if (form.elements['GELOMBANG']) form.elements['GELOMBANG'].value = p['Gelombang'] || '';
+                if (form.elements['KATEGORI']) form.elements['KATEGORI'].value = p['Kategori'] || '';
+                if (form.elements['TAHUN_MASUK']) form.elements['TAHUN_MASUK'].value = p['Tahun Masuk'] || new Date().getFullYear();
+                if (form.elements['NAMA_LENGKAP']) form.elements['NAMA_LENGKAP'].value = p['Nama Lengkap'] || '';
+                if (form.elements['TEMPAT_LAHIR']) form.elements['TEMPAT_LAHIR'].value = p['Tempat Lahir'] || '';
+                
+                if (form.elements['TANGGAL_LAHIR'] && p['Tanggal Lahir']) {
+                    let d = new Date(p['Tanggal Lahir']);
+                    if (!isNaN(d.getTime())) {
+                        form.elements['TANGGAL_LAHIR'].value = d.toISOString().split('T')[0];
+                    } else {
+                        form.elements['TANGGAL_LAHIR'].value = String(p['Tanggal Lahir']).split('T')[0];
+                    }
+                }
+
+                const jk = p['Jenis(L/P)'] || p['JENIS_KELAMIN'] || 'L';
+                const radios = form.elements['JENIS_KELAMIN'];
+                if (radios) {
+                    for (let r of radios) {
+                        if (r.value === jk) r.checked = true;
+                    }
+                }
+
+                if (form.elements['ASAL_SEKOLAH']) form.elements['ASAL_SEKOLAH'].value = p['Asal Sekolah'] || '';
+                if (form.elements['ASAL_PESANTREN']) form.elements['ASAL_PESANTREN'].value = p['Asal Pesantren'] || '';
+                if (form.elements['TINGKATAN_FORMAL']) form.elements['TINGKATAN_FORMAL'].value = p['Tingkatan Formal'] || '';
+
+                if (form.elements['NAMA_WALI']) form.elements['NAMA_WALI'].value = p['Nama Wali'] || '';
+                if (form.elements['WA_WALI']) form.elements['WA_WALI'].value = p['Nomor WA Wali'] || p['WA Wali'] || '';
+                if (form.elements['JALAN']) form.elements['JALAN'].value = p['Jalan RT/RW'] || p['Jalan'] || '';
+
+                // Cascading Address
+                if (p['Provinsi'] && p['Kab/Kota']) {
+                    loadAddressCascading('psb-', p['Provinsi'], p['Kab/Kota'], p['Kecamatan'], p['Desa/Kelurahan']);
+                }
+
+                document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
+            });
+        }
+
+        function deletePendaftarAction(id) {
+            const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
+            const nama = p ? p['Nama Lengkap'] : id;
+            if (!confirm(`Apakah Anda yakin ingin menghapus data calon santri ${nama} (${id})?`)) return;
+
+            showToast("Menghapus data pendaftar...", true);
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success) {
+                        showToast(res.message || "Pendaftar berhasil dihapus.", true);
+                        globalPSBPendaftar = globalPSBPendaftar.filter(x => String(x['ID Registrasi']).trim() !== String(id).trim());
+                        renderPSBTable();
+                        loadPSBData();
+                    } else {
+                        showToast("Gagal menghapus: " + (res ? res.message : "Terjadi kesalahan"), false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Terjadi kesalahan: " + err, false);
+                })
+                .deletePendaftar(id);
+        }
 
         function openModalPSBGelombang(id = null) {
             const form = document.getElementById('form-psb-gelombang');
@@ -16147,12 +16515,22 @@
         }
 
         function openModalPSBPendaftar() {
-            document.getElementById('form-psb-pendaftar').reset();
+            const form = document.getElementById('form-psb-pendaftar');
+            form.reset();
 
-            // Load kategori from data santri
-            populateReferensiDropdowns();
+            document.getElementById('psb-edit-id-registrasi').value = '';
+            document.getElementById('psb-edit-status').value = '';
 
-            document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
+            const titleEl = document.getElementById('modal-psb-pendaftar-title');
+            if (titleEl) titleEl.textContent = 'Tambah Pendaftar Baru';
+
+            const labelBtn = document.getElementById('text-btn-submit-psb');
+            if (labelBtn) labelBtn.textContent = 'Daftar Santri';
+
+            populateGelombangDropdowns();
+            populateReferensiDropdowns(() => {
+                document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
+            });
         }
 
         // ================== SUBMIT HANDLERS ==================
@@ -16182,6 +16560,8 @@
         function submitPendaftar(e) {
             e.preventDefault();
             const form = e.target;
+            const idReg = document.getElementById('psb-edit-id-registrasi').value;
+            const statusPrev = document.getElementById('psb-edit-status').value;
 
             // Helper to get form data easily
             const formData = new FormData(form);
@@ -16206,7 +16586,12 @@
                 'Desa/Kelurahan': formData.get('DESA') || ''
             };
 
-            showToast("Mendaftarkan santri...", true);
+            if (idReg) {
+                data['ID Registrasi'] = idReg;
+                if (statusPrev) data['Status Seleksi'] = statusPrev;
+            }
+
+            showToast(idReg ? "Menyimpan perubahan pendaftar..." : "Mendaftarkan santri baru...", true);
             closeModal('modal-psb-pendaftar');
 
             google.script.run.withSuccessHandler(res => {

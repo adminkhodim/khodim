@@ -1343,19 +1343,125 @@ function savePendaftar(data) {
     const tz = ss.getSpreadsheetTimeZone();
     const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
     
-    // Generate ID Registrasi: PSB-[Tahun]-[Sequence]
+    // Check if Update Mode
+    if (data['ID Registrasi']) {
+      const idReg = String(data['ID Registrasi']).trim();
+      const sheetData = sheet.getDataRange().getValues();
+      
+      let targetRow = -1;
+      for (let i = 1; i < sheetData.length; i++) {
+        if (String(sheetData[i][0]).trim() === idReg) {
+          targetRow = i + 1;
+          break;
+        }
+      }
+      
+      if (targetRow === -1) {
+        return { success: false, message: 'Data pendaftar dengan ID ' + idReg + ' tidak ditemukan.' };
+      }
+      
+      // Upload foto jika ada base64
+      let fotoUrl = data['Foto Profil'] || sheetData[targetRow - 1][5] || '';
+      if (data.fotoBase64) {
+        const uploadRes = uploadFotoToDriveInternal(idReg, data.fotoBase64);
+        if (uploadRes.success) {
+          fotoUrl = uploadRes.url;
+        }
+      }
+      
+      const tglLahir = data['Tanggal Lahir'] ? (data['Tanggal Lahir'] instanceof Date ? Utilities.formatDate(data['Tanggal Lahir'], tz, "yyyy-MM-dd") : String(data['Tanggal Lahir']).split('T')[0]) : sheetData[targetRow - 1][13];
+      
+      sheet.getRange(targetRow, 1, 1, 24).setValues([[
+        idReg,
+        sheetData[targetRow - 1][1] || today,
+        data['Gelombang'] || sheetData[targetRow - 1][2] || '',
+        data['Nama Lengkap'] || sheetData[targetRow - 1][3] || '',
+        data['Jenis(L/P)'] || data['JENIS_KELAMIN'] || sheetData[targetRow - 1][4] || 'L',
+        fotoUrl,
+        data['Kategori'] || sheetData[targetRow - 1][6] || '',
+        data['Asrama/Kamar'] || sheetData[targetRow - 1][7] || '',
+        data['Tingkatan Al-Qur\'an'] || sheetData[targetRow - 1][8] || '',
+        data['Tingkatan Diniyah'] || sheetData[targetRow - 1][9] || '',
+        data['Tingkatan Formal'] || sheetData[targetRow - 1][10] || '',
+        data['Tahun Masuk'] || sheetData[targetRow - 1][11] || new Date().getFullYear(),
+        data['Tempat Lahir'] || sheetData[targetRow - 1][12] || '',
+        tglLahir,
+        data['Jalan RT/RW'] || sheetData[targetRow - 1][14] || '',
+        data['Desa/Kelurahan'] || sheetData[targetRow - 1][15] || '',
+        data['Kecamatan'] || sheetData[targetRow - 1][16] || '',
+        data['Kab/Kota'] || sheetData[targetRow - 1][17] || '',
+        data['Provinsi'] || sheetData[targetRow - 1][18] || '',
+        data['Nama Wali'] || sheetData[targetRow - 1][19] || '',
+        data['Nomor WA Wali'] || sheetData[targetRow - 1][20] || '',
+        data['Asal Sekolah'] || sheetData[targetRow - 1][21] || '',
+        data['Asal Pesantren'] || sheetData[targetRow - 1][22] || '',
+        data['Status Seleksi'] || sheetData[targetRow - 1][23] || 'Pending'
+      ]]);
+      
+      return { success: true, message: 'Data pendaftar berhasil diperbarui.', fotoUrl: fotoUrl };
+    }
+    
+    // Create New
     const year = new Date().getFullYear().toString().slice(-2);
     const lastRow = sheet.getLastRow();
     const newId = 'PSB-' + year + '-' + String(lastRow).padStart(4, '0');
     
+    let fotoUrl = data['Foto Profil'] || '';
+    if (data.fotoBase64) {
+      const uploadRes = uploadFotoToDriveInternal(newId, data.fotoBase64);
+      if (uploadRes.success) {
+        fotoUrl = uploadRes.url;
+      }
+    }
+    
+    const tglLahir = data['Tanggal Lahir'] ? (data['Tanggal Lahir'] instanceof Date ? Utilities.formatDate(data['Tanggal Lahir'], tz, "yyyy-MM-dd") : String(data['Tanggal Lahir']).split('T')[0]) : '';
+    
     const newRow = [
-      newId, today, data['Gelombang'], data['Nama Lengkap'], data['Jenis(L/P)'], data['Foto Profil'] || '',
-      data['Kategori'], '', '', '', '', 
-      data['Tahun Masuk'], data['Tempat Lahir'], data['Tanggal Lahir'], data['Jalan RT/RW'], data['Desa/Kelurahan'], data['Kecamatan'],
-      data['Kab/Kota'], data['Provinsi'], data['Nama Wali'], data['Nomor WA Wali'], data['Asal Sekolah'], data['Asal Pesantren'], 'Pending'
+      newId, 
+      today, 
+      data['Gelombang'] || '', 
+      data['Nama Lengkap'] || '', 
+      data['Jenis(L/P)'] || data['JENIS_KELAMIN'] || 'L', 
+      fotoUrl,
+      data['Kategori'] || '', 
+      data['Asrama/Kamar'] || '', 
+      data['Tingkatan Al-Qur\'an'] || '', 
+      data['Tingkatan Diniyah'] || '', 
+      data['Tingkatan Formal'] || '', 
+      data['Tahun Masuk'] || new Date().getFullYear(), 
+      data['Tempat Lahir'] || '', 
+      tglLahir, 
+      data['Jalan RT/RW'] || '', 
+      data['Desa/Kelurahan'] || '', 
+      data['Kecamatan'] || '',
+      data['Kab/Kota'] || '', 
+      data['Provinsi'] || '', 
+      data['Nama Wali'] || '', 
+      data['Nomor WA Wali'] || '', 
+      data['Asal Sekolah'] || '', 
+      data['Asal Pesantren'] || '', 
+      'Pending'
     ];
     sheet.appendRow(newRow);
-    return { success: true, message: 'Pendaftar berhasil ditambahkan.' };
+    return { success: true, message: 'Pendaftar berhasil ditambahkan dengan ID: ' + newId, idRegistrasi: newId, fotoUrl: fotoUrl };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deletePendaftar(idRegistrasi) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupPSBSheets();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idRegistrasi).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Data pendaftar ' + idRegistrasi + ' berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Data pendaftar tidak ditemukan.' };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
