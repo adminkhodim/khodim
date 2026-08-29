@@ -302,7 +302,7 @@
 
                 <div class="flex items-center justify-between pt-1">
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox"
+                        <input type="checkbox" id="login-remember"
                             class="rounded border-outline-variant/80 text-primary focus:ring-primary w-4 h-4 cursor-pointer transition-all">
                         <span class="text-xs font-medium text-on-surface-variant">Ingat saya di perangkat ini</span>
                     </label>
@@ -12190,12 +12190,12 @@
         document.addEventListener('DOMContentLoaded', function () {
             renderNav();
 
-            const savedSession = localStorage.getItem('khodim_edu_session');
+            // Sesi aktif dibaca dari sessionStorage (per tab) atau localStorage jika dicentang "Ingat saya"
+            const savedSession = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
             const loginView = document.getElementById('login-view');
             const setupView = document.getElementById('setup-view');
 
             if (savedSession) {
-                // Sembunyikan layar login saat verifikasi sesi berjalan
                 if (loginView) {
                     loginView.style.display = 'none';
                     loginView.classList.add('hidden');
@@ -12216,7 +12216,8 @@
                                     .withFailureHandler(err => console.warn("Dashboard warning:", err))
                                     .getDashboardData();
                             } else {
-                                // Sesi kadaluarsa / tidak valid
+                                // Sesi tidak valid, bersihkan dan tampilkan login
+                                sessionStorage.removeItem('khodim_edu_session');
                                 localStorage.removeItem('khodim_edu_session');
                                 if (loginView) {
                                     loginView.style.display = 'flex';
@@ -12226,10 +12227,12 @@
                         })
                         .withFailureHandler(function (err) {
                             console.warn("Session check fallback:", err);
-                            // Fallback tetap buka dashboard jika terjadi network glitch
-                            google.script.run
-                                .withSuccessHandler(populateDashboard)
-                                .getDashboardData();
+                            sessionStorage.removeItem('khodim_edu_session');
+                            localStorage.removeItem('khodim_edu_session');
+                            if (loginView) {
+                                loginView.style.display = 'flex';
+                                loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                            }
                         })
                         .checkUserSession(savedSession);
                 } else {
@@ -12249,6 +12252,7 @@
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
+            sessionStorage.removeItem('khodim_edu_session');
             localStorage.removeItem('khodim_edu_session');
             const loginView = document.getElementById('login-view');
             const emailInput = document.getElementById('login-email');
@@ -14759,8 +14763,14 @@
                 // Jalankan verifikasi ke database Google Sheets
                 google.script.run
                     .withSuccessHandler(function (response) {
-                        if (response.success) {
-                            localStorage.setItem('khodim_edu_session', email);
+                        if (response && response.success) {
+                            const isRemember = document.getElementById('login-remember')?.checked;
+                            sessionStorage.setItem('khodim_edu_session', email);
+                            if (isRemember) {
+                                localStorage.setItem('khodim_edu_session', email);
+                            } else {
+                                localStorage.removeItem('khodim_edu_session');
+                            }
 
                             if (response.has_lembaga) {
                                 showToast('Selamat datang kembali! Membuka dasbor...', true);
@@ -14769,15 +14779,30 @@
 
                                 setTimeout(() => {
                                     loginView.classList.add('opacity-0', 'scale-95');
-                                    setTimeout(() => { loginView.style.display = 'none'; }, 500);
+                                    setTimeout(() => { 
+                                        loginView.style.display = 'none'; 
+                                        loginView.classList.add('hidden');
+                                        submitBtn.disabled = false;
+                                        submitBtn.innerHTML = originalBtnHtml;
+                                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                                    }, 500);
                                 }, 600);
+
+                                google.script.run
+                                    .withSuccessHandler(populateDashboard)
+                                    .withFailureHandler(err => console.warn(err))
+                                    .getDashboardData();
                             } else {
                                 showToast('Login Sukses! Silakan lengkapi profil institusi Anda...', true);
                                 setTimeout(() => {
                                     loginView.classList.add('opacity-0', 'scale-95');
                                     setTimeout(() => {
                                         loginView.style.display = 'none';
+                                        loginView.classList.add('hidden');
                                         setupView.style.display = 'flex';
+                                        submitBtn.disabled = false;
+                                        submitBtn.innerHTML = originalBtnHtml;
+                                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
                                         setTimeout(() => {
                                             setupView.classList.remove('opacity-0', 'scale-95');
                                             setupView.classList.add('opacity-100', 'scale-100');
@@ -14787,7 +14812,7 @@
                             }
                         } else {
                             // Gagal Login: Kembalikan tombol ke keadaan normal semula
-                            showToast(response.message, false);
+                            showToast(response ? response.message : "Email atau kata sandi salah.", false);
                             submitBtn.disabled = false;
                             submitBtn.innerHTML = originalBtnHtml;
                             submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
@@ -14795,7 +14820,7 @@
                     })
                     .withFailureHandler(function (err) {
                         // Error Koneksi Server: Kembalikan tombol ke keadaan normal semula
-                        showToast('Koneksi Gagal: ' + err.message, false);
+                        showToast('Koneksi Gagal: ' + (err.message || err), false);
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = originalBtnHtml;
                         submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
@@ -14804,9 +14829,10 @@
             } else {
                 // Fallback Offline Mode untuk Testing lokal
                 console.warn("Berjalan offline. Menggunakan sistem bypass demo.");
-                localStorage.setItem('khodim_edu_session', email);
+                sessionStorage.setItem('khodim_edu_session', email);
                 setTimeout(() => {
                     loginView.style.display = 'none';
+                    loginView.classList.add('hidden');
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHtml;
                     submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
