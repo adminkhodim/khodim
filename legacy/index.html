@@ -11326,10 +11326,54 @@
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
-        // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL ---
+        // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + FETCH ENGINE) ---
         window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
 
         if (typeof google === 'undefined') {
+            function callAppsScriptJSONP(action, args, successHandler, failureHandler) {
+                const callbackName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                let isFinished = false;
+
+                const timer = setTimeout(() => {
+                    if (isFinished) return;
+                    isFinished = true;
+                    cleanup();
+                    if (failureHandler) failureHandler('Koneksi ke Apps Script timeout.');
+                }, 30000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+                }
+
+                window[callbackName] = function (data) {
+                    if (isFinished) return;
+                    isFinished = true;
+                    cleanup();
+                    if (data && data.error) {
+                        if (failureHandler) failureHandler(data.error);
+                        else console.error("Apps Script Error:", data.error);
+                    } else if (data && data.hasOwnProperty('result')) {
+                        if (successHandler) successHandler(data.result);
+                    } else {
+                        if (successHandler) successHandler(data);
+                    }
+                };
+
+                script.onerror = function () {
+                    if (isFinished) return;
+                    isFinished = true;
+                    cleanup();
+                    if (failureHandler) failureHandler('Gagal memuat respons dari Google Apps Script.');
+                };
+
+                const argsJson = JSON.stringify(args || []);
+                script.src = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(action) + '&args=' + encodeURIComponent(argsJson) + '&callback=' + callbackName;
+                document.body.appendChild(script);
+            }
+
             const createRunner = (successHandler, failureHandler) => {
                 return new Proxy({}, {
                     get: function (target, prop) {
@@ -11337,45 +11381,14 @@
                         if (prop === 'withFailureHandler') return (handler) => createRunner(successHandler, handler);
 
                         return (...args) => {
-                            const payload = { action: prop, args: args };
-                            const argsJson = JSON.stringify(args);
+                            const argsJson = JSON.stringify(args || []);
                             
-                            // Jika data kecil (< 1500 chars), gunakan GET request yang 100% bebas hambatan CORS di Google Apps Script
-                            if (argsJson.length < 1500) {
-                                const getUrl = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(prop) + '&args=' + encodeURIComponent(argsJson);
-                                fetch(getUrl, {
-                                    method: 'GET',
-                                    mode: 'cors',
-                                    redirect: 'follow'
-                                })
-                                    .then(res => res.json())
-                                    .then(data => {
-                                        if (data.error && failureHandler) failureHandler(data.error);
-                                        else if (data.error) console.error("Apps Script Error:", data.error);
-                                        else if (successHandler) successHandler(data.result);
-                                    })
-                                    .catch(err => {
-                                        // Fallback ke POST jika GET gagal
-                                        fetch(window.APPS_SCRIPT_WEB_APP_URL, {
-                                            method: 'POST',
-                                            mode: 'cors',
-                                            redirect: 'follow',
-                                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                            body: JSON.stringify(payload)
-                                        })
-                                            .then(res => res.json())
-                                            .then(data => {
-                                                if (data.error && failureHandler) failureHandler(data.error);
-                                                else if (data.error) console.error("Apps Script Error:", data.error);
-                                                else if (successHandler) successHandler(data.result);
-                                            })
-                                            .catch(errPost => {
-                                                if (failureHandler) failureHandler(errPost);
-                                                else console.error('Fetch error:', errPost);
-                                            });
-                                    });
+                            // Gunakan JSONP untuk operasi standar (100% bebas hambatan CORS)
+                            if (argsJson.length < 2500) {
+                                callAppsScriptJSONP(prop, args, successHandler, failureHandler);
                             } else {
-                                // Data besar (misal upload foto profil base64), gunakan POST
+                                // Untuk data berukuran sangat besar (misal foto Base64), gunakan POST
+                                const payload = { action: prop, args: args };
                                 fetch(window.APPS_SCRIPT_WEB_APP_URL, {
                                     method: 'POST',
                                     mode: 'cors',
@@ -11399,7 +11412,7 @@
                 });
             };
             window.google = { script: { run: createRunner(null, null) } };
-            console.log("Berjalan di mode Vercel. Polyfill google.script.run (Dual GET/POST) diaktifkan.");
+            console.log("Berjalan di mode Vercel. Polyfill google.script.run (JSONP + Fetch) diaktifkan.");
         }
         // --- END POLYFILL ---
         // 1. Data Struktur Menu Sidebar Lengkap & Modular

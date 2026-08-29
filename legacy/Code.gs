@@ -38,7 +38,7 @@ function doPost(e) {
 
 // 1B. Fungsi doGet() dieksekusi saat URL Web App diakses
 function doGet(e) {
-  // Jika ada parameter action, bertindak sebagai REST API (Mendukung CORS 100% untuk Vercel)
+  // Jika ada parameter action, bertindak sebagai API (Mendukung CORS & JSONP 100% untuk Vercel)
   if (e && e.parameter && e.parameter.action) {
     try {
       var action = e.parameter.action;
@@ -52,17 +52,32 @@ function doGet(e) {
       }
       
       var fn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
+      var resultPayload = {};
       
       if (fn) {
         var result = fn.apply(null, args);
-        return ContentService.createTextOutput(JSON.stringify({ result: result }))
-          .setMimeType(ContentService.MimeType.JSON);
+        resultPayload = { result: result };
       } else {
-        return ContentService.createTextOutput(JSON.stringify({ error: 'Function not found: ' + action }))
-          .setMimeType(ContentService.MimeType.JSON);
+        resultPayload = { error: 'Function not found: ' + action };
       }
+      
+      // Jika request meminta JSONP (via callback), kembalikan script JavaScript
+      if (e.parameter.callback) {
+        var callbackName = e.parameter.callback;
+        var jsonString = JSON.stringify(resultPayload);
+        return ContentService.createTextOutput(callbackName + '(' + jsonString + ');')
+          .setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      
+      return ContentService.createTextOutput(JSON.stringify(resultPayload))
+        .setMimeType(ContentService.MimeType.JSON);
     } catch (err) {
-      return ContentService.createTextOutput(JSON.stringify({ error: err.toString() }))
+      var errPayload = { error: err.toString() };
+      if (e.parameter && e.parameter.callback) {
+        return ContentService.createTextOutput(e.parameter.callback + '(' + JSON.stringify(errPayload) + ');')
+          .setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      return ContentService.createTextOutput(JSON.stringify(errPayload))
         .setMimeType(ContentService.MimeType.JSON);
     }
   }
