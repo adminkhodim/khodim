@@ -3,35 +3,72 @@
  * File: Code.gs
  */
 
-// 1A. Fungsi doPost() untuk menerima API Call dari Vercel via Fetch
+// 1A. Fungsi doPost() untuk menerima API Call dari Vercel via Fetch atau Iframe Form Post (Bypass CORS)
 function doPost(e) {
+  var payload = {};
+  var isIframe = false;
+  var requestId = '';
+
   try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return ContentService.createTextOutput(JSON.stringify({ error: 'No post data received' }))
-        .setMimeType(ContentService.MimeType.JSON);
+    if (e && e.parameter && e.parameter.payload) {
+      isIframe = true;
+      try {
+        payload = JSON.parse(e.parameter.payload);
+      } catch (eParse) {
+        payload = {};
+      }
+    } else if (e && e.postData && e.postData.contents) {
+      try {
+        payload = JSON.parse(e.postData.contents);
+      } catch (eParse2) {
+        payload = {};
+      }
+    } else if (e && e.parameter) {
+      payload = e.parameter;
+      if (payload.args && typeof payload.args === 'string') {
+        try { payload.args = JSON.parse(payload.args); } catch(ex){}
+      }
     }
-    var payload = JSON.parse(e.postData.contents);
+
     var action = payload.action;
     var args = payload.args || [];
-    
+    requestId = payload.requestId || '';
+    if (payload.isIframe) isIframe = true;
+
     // Cari fungsi di globalThis / this scope
-    var fn = null;
-    if (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') {
-      fn = globalThis[action];
-    } else if (typeof this[action] === 'function') {
-      fn = this[action];
-    }
+    var fn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
     
+    var resultPayload = {};
     if (fn) {
       var result = fn.apply(null, args);
-      return ContentService.createTextOutput(JSON.stringify({ result: result }))
-        .setMimeType(ContentService.MimeType.JSON);
+      resultPayload = { success: true, result: result, requestId: requestId };
     } else {
-      return ContentService.createTextOutput(JSON.stringify({ error: 'Function not found: ' + action }))
-        .setMimeType(ContentService.MimeType.JSON);
+      resultPayload = { success: false, error: 'Function not found: ' + action, requestId: requestId };
     }
+
+    // Jika dipanggil via Hidden IFrame Form (Bypass CORS 100% untuk Vercel)
+    if (isIframe) {
+      var html = '<script>try{window.parent.postMessage(' + JSON.stringify({
+        type: 'GAS_RESPONSE',
+        requestId: requestId,
+        data: resultPayload
+      }) + ', "*");}catch(e){}</script>';
+      return HtmlService.createHtmlOutput(html);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify(resultPayload))
+      .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
-    return ContentService.createTextOutput(JSON.stringify({ error: error.toString() }))
+    var errPayload = { success: false, error: error.toString(), requestId: requestId };
+    if (isIframe) {
+      var errHtml = '<script>try{window.parent.postMessage(' + JSON.stringify({
+        type: 'GAS_RESPONSE',
+        requestId: requestId,
+        data: errPayload
+      }) + ', "*");}catch(e){}</script>';
+      return HtmlService.createHtmlOutput(errHtml);
+    }
+    return ContentService.createTextOutput(JSON.stringify(errPayload))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }

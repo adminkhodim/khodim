@@ -11337,7 +11337,7 @@
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
-        // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + FETCH ENGINE) ---
+        // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + IFRAME POST ENGINE) ---
         window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
 
         if (typeof google === 'undefined') {
@@ -11351,7 +11351,7 @@
                     isFinished = true;
                     cleanup();
                     if (failureHandler) failureHandler('Koneksi ke Apps Script timeout.');
-                }, 30000);
+                }, 35000);
 
                 function cleanup() {
                     clearTimeout(timer);
@@ -11385,6 +11385,69 @@
                 document.body.appendChild(script);
             }
 
+            function callAppsScriptPostIframe(action, args, successHandler, failureHandler) {
+                const requestId = 'gas_req_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const iframeName = 'gas_iframe_' + requestId;
+                
+                const iframe = document.createElement('iframe');
+                iframe.name = iframeName;
+                iframe.id = iframeName;
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = window.APPS_SCRIPT_WEB_APP_URL;
+                form.target = iframeName;
+                form.style.display = 'none';
+
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'payload';
+                input.value = JSON.stringify({
+                    action: action,
+                    args: args,
+                    requestId: requestId,
+                    isIframe: true
+                });
+                form.appendChild(input);
+                document.body.appendChild(form);
+
+                let isFinished = false;
+                const timer = setTimeout(() => {
+                    if (isFinished) return;
+                    isFinished = true;
+                    cleanup();
+                    if (failureHandler) failureHandler('Proses unggah timeout (45 detik). Periksa koneksi internet.');
+                }, 45000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    window.removeEventListener('message', onMessage);
+                    if (form.parentNode) form.parentNode.removeChild(form);
+                    if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+                }
+
+                function onMessage(event) {
+                    if (event.data && event.data.type === 'GAS_RESPONSE' && event.data.requestId === requestId) {
+                        if (isFinished) return;
+                        isFinished = true;
+                        cleanup();
+                        const resp = event.data.data;
+                        if (resp && resp.error && failureHandler) {
+                            failureHandler(resp.error);
+                        } else if (resp && resp.hasOwnProperty('result')) {
+                            if (successHandler) successHandler(resp.result);
+                        } else {
+                            if (successHandler) successHandler(resp);
+                        }
+                    }
+                }
+
+                window.addEventListener('message', onMessage);
+                form.submit();
+            }
+
             const createRunner = (successHandler, failureHandler) => {
                 return new Proxy({}, {
                     get: function (target, prop) {
@@ -11394,36 +11457,19 @@
                         return (...args) => {
                             const argsJson = JSON.stringify(args || []);
                             
-                            // Gunakan JSONP untuk operasi standar (100% bebas hambatan CORS)
+                            // Gunakan JSONP untuk operasi normal (< 2500 chars)
                             if (argsJson.length < 2500) {
                                 callAppsScriptJSONP(prop, args, successHandler, failureHandler);
                             } else {
-                                // Untuk data berukuran sangat besar (misal foto Base64), gunakan POST
-                                const payload = { action: prop, args: args };
-                                fetch(window.APPS_SCRIPT_WEB_APP_URL, {
-                                    method: 'POST',
-                                    mode: 'cors',
-                                    redirect: 'follow',
-                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                    body: JSON.stringify(payload)
-                                })
-                                    .then(res => res.json())
-                                    .then(data => {
-                                        if (data.error && failureHandler) failureHandler(data.error);
-                                        else if (data.error) console.error("Apps Script Error:", data.error);
-                                        else if (successHandler) successHandler(data.result);
-                                    })
-                                    .catch(err => {
-                                        if (failureHandler) failureHandler(err);
-                                        else console.error('Fetch error:', err);
-                                    });
+                                // Gunakan IFrame Post untuk data besar (upload foto base64) bebas hambatan CORS
+                                callAppsScriptPostIframe(prop, args, successHandler, failureHandler);
                             }
                         };
                     }
                 });
             };
             window.google = { script: { run: createRunner(null, null) } };
-            console.log("Berjalan di mode Vercel. Polyfill google.script.run (JSONP + Fetch) diaktifkan.");
+            console.log("Berjalan di mode Vercel. Polyfill google.script.run (JSONP + IFrame POST) diaktifkan.");
         }
         // --- END POLYFILL ---
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
