@@ -15247,8 +15247,27 @@
         // TAMBAH & EDIT SANTRI LOGIC (DENGAN KOMPRESI & GOOGLE DRIVE)
         // =========================================================
         function compressImageFile(file, maxWidth, maxHeight, quality, callback) {
+            // Support parameter overload fleksibel
+            if (typeof maxWidth === 'function') {
+                callback = maxWidth;
+                maxWidth = 800;
+                maxHeight = 800;
+                quality = 0.8;
+            } else if (typeof maxHeight === 'function') {
+                callback = maxHeight;
+                maxHeight = maxWidth || 800;
+                quality = 0.8;
+            } else if (typeof quality === 'function') {
+                callback = quality;
+                quality = 0.8;
+                maxHeight = maxWidth || 800;
+            }
+            maxWidth = maxWidth || 800;
+            maxHeight = maxHeight || 800;
+            quality = quality || 0.8;
+
             if (!file) {
-                callback('');
+                if (callback) callback('');
                 return;
             }
             const reader = new FileReader();
@@ -15276,11 +15295,11 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', quality || 0.8);
-                    callback(compressedBase64);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+                    if (callback) callback(compressedBase64);
                 };
                 img.onerror = function() {
-                    callback(e.target.result);
+                    if (callback) callback(e.target.result);
                 };
                 img.src = e.target.result;
             };
@@ -16520,7 +16539,7 @@
         function previewPSBFoto(input) {
             if (input.files && input.files[0]) {
                 const file = input.files[0];
-                compressImageFile(file, 800, 0.8, function (compressedBase64) {
+                compressImageFile(file, 800, 800, 0.8, function (compressedBase64) {
                     document.getElementById('psb-hidden-foto-base64').value = compressedBase64;
                     const img = document.getElementById('psb-foto-preview-img');
                     const icon = document.getElementById('psb-foto-preview-icon');
