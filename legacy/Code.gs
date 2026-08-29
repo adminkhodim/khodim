@@ -246,7 +246,7 @@ function checkUserSession(email) {
     const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
     const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
     const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
-    const subdomainCol = findColIdx(headers, ['SUBDOMAIN', 'SUBDOMAIN_SLUGA']);
+    const subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
 
     const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
 
@@ -327,9 +327,9 @@ function verifyLogin(email, password) {
     const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
     const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
     const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
-    const subdomainCol = findColIdx(headers, ['SUBDOMAIN', 'SUBDOMAIN_SLUGA']);
+    const subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
     const alamatCol = findColIdx(headers, ['ALAMAT_PONDOK', 'ALAMAT']);
-    const kotaKabCol = findColIdx(headers, ['KOTA_KAB', 'KOTA']);
+    const kotaKabCol = findColIdx(headers, ['KOTA_KABUPATEN', 'KOTA_KAB', 'KOTA', 'KABUPATEN']);
     const lastLoginCol = findColIdx(headers, ['TERAKHIR_LOGIN', 'LAST_LOGIN']);
 
     const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
