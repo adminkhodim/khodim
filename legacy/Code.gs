@@ -2020,17 +2020,23 @@ function getKesehatanData() {
     if (data.length <= 1) return { success: true, data: [] };
     
     const headers = data[0];
-    const rows = [];
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     for (let i = 1; i < data.length; i++) {
       if (!data[i][0]) continue;
       let obj = {};
       for (let j = 0; j < headers.length; j++) {
-        if (headers[j] === 'Tanggal Periksa' && data[i][j] instanceof Date) {
-          let d = data[i][j];
-          obj[headers[j]] = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
-        } else {
-          obj[headers[j]] = data[i][j];
+        let val = data[i][j];
+        if (val instanceof Date) {
+          const col = String(headers[j] || '').toLowerCase();
+          if (col.includes('tanggal') || col.includes('tgl')) {
+            val = Utilities.formatDate(val, tz, "yyyy-MM-dd");
+          } else if (col === 'waktu' || col.includes('jam')) {
+            val = Utilities.formatDate(val, tz, "HH:mm");
+          } else {
+            val = Utilities.formatDate(val, tz, "yyyy-MM-dd HH:mm");
+          }
         }
+        obj[headers[j]] = val;
       }
       rows.push(obj);
     }
@@ -2281,14 +2287,20 @@ function getIzinKeluarData() {
     const headers = data[0];
     const rows = [];
     
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     for (let i = 1; i < data.length; i++) {
       if (!data[i][0] || String(data[i][0]).trim() === '') continue;
       let item = {};
       for (let j = 0; j < headers.length; j++) {
         let val = data[i][j];
         if (val instanceof Date) {
-          if (headers[j].toLowerCase().includes('tgl') || headers[j].toLowerCase().includes('pada')) {
-            val = Utilities.formatDate(val, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd');
+          const col = String(headers[j] || '').toLowerCase();
+          if (col.includes('tgl') || col.includes('tanggal')) {
+            val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+          } else if (col.includes('jam')) {
+            val = Utilities.formatDate(val, tz, 'HH:mm');
+          } else {
+            val = Utilities.formatDate(val, tz, 'yyyy-MM-dd HH:mm');
           }
         }
         item[headers[j]] = val;

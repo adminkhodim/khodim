@@ -13244,9 +13244,10 @@
         }
 
         function formatTimeStr(timeStr) {
-            if (!timeStr) return "00:00";
+            if (!timeStr) return "-";
             timeStr = String(timeStr).trim();
-            if (timeStr.includes('T')) {
+            if (!timeStr || timeStr === '-' || timeStr === 'undefined' || timeStr === 'null') return "-";
+            if (timeStr.includes('T') || timeStr.includes('1899-12-30') || timeStr.includes('Z')) {
                 try {
                     const date = new Date(timeStr);
                     if (!isNaN(date.getTime())) {
@@ -13263,6 +13264,36 @@
                 return `${match[1].padStart(2, '0')}:${match[2]}`;
             }
             return timeStr;
+        }
+
+        function formatDateStr(dateStr) {
+            if (!dateStr) return "-";
+            dateStr = String(dateStr).trim();
+            if (!dateStr || dateStr === '-' || dateStr === 'undefined' || dateStr === 'null') return "-";
+            if (dateStr.includes('T')) {
+                return dateStr.split('T')[0];
+            }
+            return dateStr;
+        }
+
+        function formatDateTimeStr(dtStr) {
+            if (!dtStr) return "-";
+            dtStr = String(dtStr).trim();
+            if (!dtStr || dtStr === '-' || dtStr === 'undefined' || dtStr === 'null') return "-";
+            if (dtStr.includes('T') || dtStr.includes('Z')) {
+                try {
+                    const date = new Date(dtStr);
+                    if (!isNaN(date.getTime())) {
+                        const yyyy = date.getFullYear();
+                        const mm = String(date.getMonth() + 1).padStart(2, '0');
+                        const dd = String(date.getDate()).padStart(2, '0');
+                        const hh = String(date.getHours()).padStart(2, '0');
+                        const min = String(date.getMinutes()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                    }
+                } catch (e) {}
+            }
+            return dtStr;
         }
 
         function getEventsForDate(date) {
@@ -16556,8 +16587,8 @@
                 const nama = item['Nama Santri'] || '-';
                 const kelasKamar = item['Kelas / Kamar'] || (item['NIS'] ? `NIS: ${item['NIS']}` : '-');
                 const keluhan = item['Keluhan'] || '-';
-                const waktu = item['Waktu'] || '';
-                const tgl = item['Tanggal Periksa'] || '';
+                const waktu = formatTimeStr(item['Waktu'] || '');
+                const tgl = formatDateStr(item['Tanggal Periksa'] || '');
 
                 let isWaiting = tindakan === 'Menunggu Diperiksa';
 
@@ -16572,7 +16603,7 @@
                                     </span>
                                 ` : ''}
                                 <div>
-                                    <span class="font-bold text-on-surface">${waktu || '-'}</span>
+                                    <span class="font-bold text-on-surface">${waktu !== '-' ? waktu + ' WIB' : '-'}</span>
                                     <div class="text-[10px] text-on-surface-variant">${tgl}</div>
                                 </div>
                             </div>
@@ -16807,8 +16838,8 @@
                     document.getElementById('kesehatan-nis').value = record['NIS'] || '';
                     document.getElementById('kesehatan-nama-santri').value = record['Nama Santri'] || '';
                     document.getElementById('kesehatan-kelas-kamar').value = record['Kelas / Kamar'] || '';
-                    document.getElementById('kesehatan-tanggal').value = record['Tanggal Periksa'] || todayStr;
-                    document.getElementById('kesehatan-waktu').value = record['Waktu'] || timeStr;
+                    document.getElementById('kesehatan-tanggal').value = formatDateStr(record['Tanggal Periksa']) || todayStr;
+                    document.getElementById('kesehatan-waktu').value = formatTimeStr(record['Waktu']) || timeStr;
                     document.getElementById('kesehatan-keluhan').value = record['Keluhan'] || '';
                     document.getElementById('kesehatan-diagnosa').value = record['Diagnosa'] || '';
                     document.getElementById('kesehatan-tindakan').value = record['Tindakan'] || 'Menunggu Diperiksa';
@@ -17147,10 +17178,10 @@
                 const kelasAsrama = item['Kelas / Asrama'] || '-';
                 const tipe = item['Tipe Izin'] || 'Izin Singkat';
                 const durasi = item['Durasi'] || '-';
-                const tglMulai = item['Tgl Mulai'] || '';
-                const jamMulai = item['Jam Mulai'] || '';
-                const tglSelesai = item['Tgl Selesai'] || '';
-                const jamSelesai = item['Jam Selesai'] || '';
+                const tglMulai = formatDateStr(item['Tgl Mulai'] || '');
+                const jamMulai = formatTimeStr(item['Jam Mulai'] || '');
+                const tglSelesai = formatDateStr(item['Tgl Selesai'] || '');
+                const jamSelesai = formatTimeStr(item['Jam Selesai'] || '');
                 const alasan = item['Alasan Izin'] || '-';
                 const wali = item['Penjemput / Kontak Wali'] || '-';
                 const status = item['Status'] || 'Menunggu Pengurus';
@@ -17195,6 +17226,13 @@
                     `;
                 }
 
+                let jadwalText = '';
+                if (tglMulai === tglSelesai || !tglSelesai || tglSelesai === '-') {
+                    jadwalText = `${tglMulai} ${jamMulai !== '-' ? `(${jamMulai}${jamSelesai !== '-' ? ' - ' + jamSelesai : ''})` : ''}`;
+                } else {
+                    jadwalText = `${tglMulai} ${jamMulai !== '-' ? `(${jamMulai})` : ''} - ${tglSelesai} ${jamSelesai !== '-' ? `(${jamSelesai})` : ''}`;
+                }
+
                 return `
                     <tr class="hover:bg-surface-container-lowest transition-colors group">
                         <td class="px-5 py-3.5">
@@ -17212,7 +17250,7 @@
                             <span class="px-2.5 py-1 rounded-md text-[11px] ${tipeBg}">${tipe}</span>
                         </td>
                         <td class="px-5 py-3.5">
-                            <div class="font-medium text-on-surface text-xs">${tglMulai} ${jamMulai ? `(${jamMulai})` : ''} - ${tglSelesai}</div>
+                            <div class="font-medium text-on-surface text-xs leading-snug">${jadwalText}</div>
                             <div class="text-[11px] text-primary font-bold mt-0.5">Durasi: ${durasi}</div>
                         </td>
                         <td class="px-5 py-3.5 max-w-[160px]">
@@ -17232,7 +17270,7 @@
                                 </button>
                                 <button onclick="actionDeleteIzin('${idIzin}')"
                                     class="w-8 h-8 rounded-full hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
-                                    title="Hapus Izin">
+                                    title="Hapus Pengajuan">
                                     <span class="material-symbols-outlined text-[18px]">delete</span>
                                 </button>
                             </div>
@@ -17255,12 +17293,12 @@
             container.innerHTML = recentItems.map((item, idx) => {
                 let dotColor = 'bg-primary';
                 let activityDesc = `${item['Nama Santri']} mengajukan izin ${item['Tipe Izin']}`;
-                let timeStr = item['Dibuat Pada'] || item['Tgl Mulai'] || 'Baru saja';
+                let timeStr = formatDateTimeStr(item['Dibuat Pada']) || formatDateStr(item['Tgl Mulai']) || 'Baru saja';
 
                 if (item['Status'] === 'Sedang Keluar') {
                     dotColor = 'bg-blue-600';
                     activityDesc = `${item['Nama Santri']} berangkat (Check-out)`;
-                    timeStr = item['Waktu Checkout'] || timeStr;
+                    timeStr = formatDateTimeStr(item['Waktu Checkout']) || timeStr;
                 } else if (item['Status'] === 'Disetujui') {
                     dotColor = 'bg-emerald-600';
                     activityDesc = `Izin ${item['Nama Santri']} disetujui Pengasuh`;
@@ -17600,7 +17638,18 @@
             document.getElementById('detail-izin-nama').innerText = record['Nama Santri'] || '-';
             document.getElementById('detail-izin-sub').innerText = `NIS: ${record['NIS'] || '-'} • ${record['Kelas / Asrama'] || '-'}`;
             document.getElementById('detail-izin-tipe').innerText = record['Tipe Izin'] || 'Izin';
-            document.getElementById('detail-izin-jadwal').innerText = `${record['Tgl Mulai']} ${record['Jam Mulai'] || ''} s/d ${record['Tgl Selesai']} ${record['Jam Selesai'] || ''}`;
+
+            const dtMulai = formatDateStr(record['Tgl Mulai']);
+            const jmMulai = formatTimeStr(record['Jam Mulai']);
+            const dtSelesai = formatDateStr(record['Tgl Selesai']);
+            const jmSelesai = formatTimeStr(record['Jam Selesai']);
+            let jadwalFull = '';
+            if (dtMulai === dtSelesai || !dtSelesai || dtSelesai === '-') {
+                jadwalFull = `${dtMulai} ${jmMulai !== '-' ? `(${jmMulai}${jmSelesai !== '-' ? ' - ' + jmSelesai : ''})` : ''}`;
+            } else {
+                jadwalFull = `${dtMulai} ${jmMulai !== '-' ? `(${jmMulai})` : ''} s/d ${dtSelesai} ${jmSelesai !== '-' ? `(${jmSelesai})` : ''}`;
+            }
+            document.getElementById('detail-izin-jadwal').innerText = jadwalFull;
             document.getElementById('detail-izin-durasi').innerText = `Durasi: ${record['Durasi'] || '-'}`;
             document.getElementById('detail-izin-penjemput').innerText = record['Penjemput / Kontak Wali'] || 'Mandiri / Belum Diisi';
             document.getElementById('detail-izin-alasan').innerText = record['Alasan Izin'] || '-';
@@ -17672,15 +17721,17 @@
                 bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
 
                 bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-600 text-white";
-                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Aktif di Luar (Check-out: ${record['Waktu Checkout'] || '-'})</span>`;
-                dGerbang.innerText = `Batas kembali: ${record['Tgl Selesai']} ${record['Jam Selesai'] || ''}`;
+                const coTime = formatDateTimeStr(record['Waktu Checkout']);
+                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Aktif di Luar (Check-out: ${coTime || '-'})</span>`;
+                dGerbang.innerText = `Batas kembali: ${dtSelesai} ${jmSelesai !== '-' ? jmSelesai : ''}`;
             } else if (status === 'Kembali (Tepat Waktu)' || status.toLowerCase().includes('selesai')) {
                 bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
                 bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
                 bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
                 bGerbang.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
                 sGerbang.innerHTML = `<span class="text-primary font-bold">Kembali Tepat Waktu</span>`;
-                dGerbang.innerText = `Check-in pada ${record['Waktu Checkin'] || record['Tgl Selesai']}. Selesai.`;
+                const ciTime = formatDateTimeStr(record['Waktu Checkin']) || dtSelesai;
+                dGerbang.innerText = `Check-in pada ${ciTime}. Selesai.`;
             } else if (status === 'Terlambat Kembali') {
                 bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-error text-white";
                 sGerbang.innerHTML = `<span class="text-error font-bold">Terlambat Kembali</span>`;
@@ -17918,7 +17969,7 @@
                         <tr><td>Nama Santri</td><td>: <b>${item['Nama Santri']}</b></td></tr>
                         <tr><td>NIS / Kelas / Asrama</td><td>: ${item['NIS']} • ${item['Kelas / Asrama']}</td></tr>
                         <tr><td>Tipe Izin</td><td>: <span class="badge">${item['Tipe Izin']}</span></td></tr>
-                        <tr><td>Rencana Waktu Izin</td><td>: ${item['Tgl Mulai']} ${item['Jam Mulai']} s/d ${item['Tgl Selesai']} ${item['Jam Selesai']} (<b>${item['Durasi']}</b>)</td></tr>
+                        <tr><td>Rencana Waktu Izin</td><td>: ${formatDateStr(item['Tgl Mulai'])} ${formatTimeStr(item['Jam Mulai'])} s/d ${formatDateStr(item['Tgl Selesai'])} ${formatTimeStr(item['Jam Selesai'])} (<b>${item['Durasi']}</b>)</td></tr>
                         <tr><td>Alasan / Keperluan</td><td>: ${item['Alasan Izin']}</td></tr>
                         <tr><td>Penjemput / Wali</td><td>: ${item['Penjemput / Kontak Wali']}</td></tr>
                         <tr><td>Status Verifikasi</td><td>: <b>${item['Status']}</b></td></tr>
@@ -18210,7 +18261,7 @@
                 const nama = item['Nama Santri'] || '-';
                 const nis = item['NIS'] || '-';
                 const kelasAsrama = item['Kelas / Asrama'] || '-';
-                const tgl = item['Tanggal'] || '-';
+                const tgl = formatDateStr(item['Tanggal'] || '-');
                 const kat = item['Kategori'] || 'Ringan';
                 const jenis = item['Jenis Pelanggaran'] || '-';
                 const poin = Number(item['Poin']) || 0;
@@ -18795,7 +18846,7 @@
                         <tr><td>Nomor Kasus</td><td>: <b>${item['ID Pelanggaran']}</b></td></tr>
                         <tr><td>Nama Santri</td><td>: <b>${item['Nama Santri']}</b></td></tr>
                         <tr><td>NIS / Kelas / Asrama</td><td>: ${item['NIS']} • ${item['Kelas / Asrama']}</td></tr>
-                        <tr><td>Tanggal Kejadian</td><td>: ${item['Tanggal']}</td></tr>
+                        <tr><td>Tanggal Kejadian</td><td>: ${formatDateStr(item['Tanggal'])}</td></tr>
                         <tr><td>Kategori Pelanggaran</td><td>: <span class="badge">${item['Kategori']} (+${item['Poin']} Poin)</span></td></tr>
                         <tr><td>Deskripsi Pelanggaran</td><td>: <b>${item['Jenis Pelanggaran']}</b></td></tr>
                         <tr><td>Sanksi / Ta'zir Ditetapkan</td><td>: ${item['Tindakan / Sanksi']}</td></tr>
