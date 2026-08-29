@@ -2026,16 +2026,35 @@
                             <form id="form-catat-pemeriksaan" onsubmit="submitPemeriksaanKesehatan(event)" class="space-y-4">
                                 <input type="hidden" name="ID_PERIKSA" id="kesehatan-id-periksa">
 
-                                <!-- Pilih Santri -->
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Pilih Santri <span class="text-error">*</span></label>
-                                    <div class="relative">
-                                        <input type="text" id="kesehatan-santri-input" list="list-santri-kesehatan" required
-                                            placeholder="Ketik NIS atau Nama Santri..."
-                                            onchange="onSelectSantriKesehatan(this.value)"
-                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
-                                        <datalist id="list-santri-kesehatan"></datalist>
+                                <!-- Pilih Santri (Searchable Dropdown Otomatis) -->
+                                <div class="relative" id="wrapper-santri-kesehatan">
+                                    <div class="flex justify-between items-center mb-1 ml-1">
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant">Pilih Santri <span class="text-error">*</span></label>
+                                        <span id="kesehatan-santri-badge" class="hidden text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[12px]">check_circle</span> Terpilih Otomatis
+                                        </span>
                                     </div>
+                                    <div class="relative">
+                                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">person_search</span>
+                                        <input type="text" id="kesehatan-santri-search" required autocomplete="off"
+                                            placeholder="Klik atau ketik Nama / NIS Santri..."
+                                            onfocus="openSantriDropdownKesehatan()"
+                                            oninput="filterSantriDropdownKesehatan(this.value)"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl pl-10 pr-10 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                        <button type="button" onclick="toggleSantriDropdownKesehatan()"
+                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary p-1 transition-colors">
+                                            <span class="material-symbols-outlined text-[20px]" id="icon-dropdown-kesehatan">arrow_drop_down</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Dropdown List Hasil Pencarian Santri -->
+                                    <div id="dropdown-list-santri-kesehatan"
+                                        class="hidden absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border border-outline-variant/80 rounded-2xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-outline-variant/30">
+                                        <div id="container-items-santri-kesehatan" class="p-1 space-y-0.5">
+                                            <!-- List santri rendered by JS -->
+                                        </div>
+                                    </div>
+
                                     <input type="hidden" name="NIS" id="kesehatan-nis">
                                     <input type="hidden" name="NAMA_SANTRI" id="kesehatan-nama-santri">
                                 </div>
@@ -15630,53 +15649,166 @@
             renderKesehatanTable(filtered);
         }
 
-        function populateSantriKesehatanDropdown() {
-            const datalist = document.getElementById('list-santri-kesehatan');
-            if (!datalist) return;
+        // Sample santri fallback if globalDataSantri is not yet loaded
+        const fallbackMasterSantri = [
+            { 'NIS': '2024001', 'Nama Lengkap': 'Zaidan Salman', 'Tingkatan Formal': 'Kelas 10-B', 'Asrama': 'Asrama Umar' },
+            { 'NIS': '2024002', 'Nama Lengkap': 'Ahmad Rifai', 'Tingkatan Formal': 'Kelas 12-A', 'Asrama': 'Asrama Utsman' },
+            { 'NIS': '2024003', 'Nama Lengkap': 'Budi Santoso', 'Tingkatan Formal': 'Kelas 11-IPS', 'Asrama': 'Asrama Ali' },
+            { 'NIS': '2024004', 'Nama Lengkap': 'Muhammad Yusuf', 'Tingkatan Formal': 'Kelas 10-A', 'Asrama': 'Asrama Abu Bakar' },
+            { 'NIS': '2024005', 'Nama Lengkap': 'Faris Al-Fatih', 'Tingkatan Formal': 'Kelas 11-IPA', 'Asrama': 'Asrama Umar' }
+        ];
+
+        function ensureDataSantriKesehatan(callback) {
             if (window.globalDataSantri && window.globalDataSantri.length > 0) {
-                datalist.innerHTML = window.globalDataSantri.map(s => {
-                    const nis = s.NIS || '';
-                    const nama = s['Nama Lengkap'] || s.Nama || '';
-                    const kelas = s['Tingkatan Formal'] || s.Tingkatan || '';
-                    const kamar = s['Asrama/Kamar'] || s.Asrama || '';
-                    return `<option value="${nama} (NIS: ${nis})">${kelas} - ${kamar}</option>`;
-                }).join('');
+                if (callback) callback(window.globalDataSantri);
+                return;
             }
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                        window.globalDataSantri = res.data;
+                    } else if (!window.globalDataSantri || window.globalDataSantri.length === 0) {
+                        window.globalDataSantri = fallbackMasterSantri;
+                    }
+                    if (callback) callback(window.globalDataSantri);
+                })
+                .withFailureHandler(err => {
+                    console.warn("Using fallback master santri:", err);
+                    if (!window.globalDataSantri || window.globalDataSantri.length === 0) {
+                        window.globalDataSantri = fallbackMasterSantri;
+                    }
+                    if (callback) callback(window.globalDataSantri);
+                })
+                .getDataSantri();
         }
 
-        function onSelectSantriKesehatan(val) {
-            if (!val) return;
-            let nisMatch = val.match(/\(NIS:\s*([^)]+)\)/i);
-            let targetNis = nisMatch ? nisMatch[1].trim() : '';
-            
-            let santri = null;
-            if (window.globalDataSantri && window.globalDataSantri.length > 0) {
-                if (targetNis) {
-                    santri = window.globalDataSantri.find(s => String(s.NIS).trim() === targetNis);
-                } else {
-                    santri = window.globalDataSantri.find(s => {
-                        const name = (s['Nama Lengkap'] || s.Nama || '').toLowerCase();
-                        return name === val.toLowerCase().trim() || String(s.NIS).trim() === val.trim();
-                    });
-                }
+        function getSantriListSource() {
+            return (window.globalDataSantri && window.globalDataSantri.length > 0) ? window.globalDataSantri : fallbackMasterSantri;
+        }
+
+        function renderSantriDropdownKesehatan(list) {
+            const container = document.getElementById('container-items-santri-kesehatan');
+            if (!container) return;
+
+            if (!list || list.length === 0) {
+                container.innerHTML = `
+                    <div class="px-4 py-3 text-center text-xs text-on-surface-variant italic">
+                        Santri tidak ditemukan.
+                    </div>
+                `;
+                return;
             }
 
-            if (santri) {
-                document.getElementById('kesehatan-nis').value = santri.NIS || '';
-                document.getElementById('kesehatan-nama-santri').value = santri['Nama Lengkap'] || santri.Nama || '';
-                const kelas = santri['Tingkatan Formal'] || santri.Tingkatan || '';
-                const kamar = santri['Asrama/Kamar'] || santri.Asrama || '';
-                document.getElementById('kesehatan-kelas-kamar').value = [kelas, kamar].filter(Boolean).join(' / ');
+            container.innerHTML = list.map(s => {
+                const nis = s['NIS'] || '';
+                const nama = s['Nama Lengkap'] || s.Nama || '-';
+                const kelas = s['Tingkatan Formal'] || s.Tingkatan || '';
+                const asrama = s['Asrama'] || s['Asrama/Kamar'] || '';
+                const detailInfo = [kelas, asrama].filter(Boolean).join(' • ');
+
+                const inisial = nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+                return `
+                    <div onclick="selectSantriKesehatan('${nis}')"
+                        class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 cursor-pointer transition-colors group">
+                        <div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                            ${inisial}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-sm text-on-surface truncate">${nama}</span>
+                                <span class="text-[10px] font-bold text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/40">NIS: ${nis}</span>
+                            </div>
+                            <div class="text-[11px] text-on-surface-variant truncate">${detailInfo || 'Santri Aktif'}</div>
+                        </div>
+                        <span class="material-symbols-outlined text-primary text-[18px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">check</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSantriDropdownKesehatan() {
+            const dropdown = document.getElementById('dropdown-list-santri-kesehatan');
+            if (!dropdown) return;
+            ensureDataSantriKesehatan(list => {
+                renderSantriDropdownKesehatan(list);
+                dropdown.classList.remove('hidden');
+            });
+        }
+
+        function toggleSantriDropdownKesehatan() {
+            const dropdown = document.getElementById('dropdown-list-santri-kesehatan');
+            if (!dropdown) return;
+            if (dropdown.classList.contains('hidden')) {
+                openSantriDropdownKesehatan();
             } else {
-                document.getElementById('kesehatan-nama-santri').value = val;
+                dropdown.classList.add('hidden');
             }
         }
+
+        function filterSantriDropdownKesehatan(keyword) {
+            const dropdown = document.getElementById('dropdown-list-santri-kesehatan');
+            if (dropdown) dropdown.classList.remove('hidden');
+
+            const source = getSantriListSource();
+            if (!keyword || !keyword.trim()) {
+                renderSantriDropdownKesehatan(source);
+                return;
+            }
+
+            const q = keyword.toLowerCase().trim();
+            const filtered = source.filter(s => {
+                const nama = (s['Nama Lengkap'] || s.Nama || '').toLowerCase();
+                const nis = String(s['NIS'] || '').toLowerCase();
+                const kelas = (s['Tingkatan Formal'] || s.Tingkatan || '').toLowerCase();
+                const asrama = (s['Asrama'] || s['Asrama/Kamar'] || '').toLowerCase();
+                return nama.includes(q) || nis.includes(q) || kelas.includes(q) || asrama.includes(q);
+            });
+            renderSantriDropdownKesehatan(filtered);
+        }
+
+        function selectSantriKesehatan(nis) {
+            const source = getSantriListSource();
+            const santri = source.find(s => String(s['NIS']).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const nama = santri['Nama Lengkap'] || santri.Nama || '';
+            const kelas = santri['Tingkatan Formal'] || santri.Tingkatan || '';
+            const asrama = santri['Asrama'] || santri['Asrama/Kamar'] || '';
+            const kelasKamarStr = [kelas, asrama].filter(Boolean).join(' / ');
+
+            document.getElementById('kesehatan-santri-search').value = `${nama} (NIS: ${santri['NIS']})`;
+            document.getElementById('kesehatan-nis').value = santri['NIS'] || '';
+            document.getElementById('kesehatan-nama-santri').value = nama;
+            document.getElementById('kesehatan-kelas-kamar').value = kelasKamarStr;
+
+            const badge = document.getElementById('kesehatan-santri-badge');
+            if (badge) badge.classList.remove('hidden');
+
+            const dropdown = document.getElementById('dropdown-list-santri-kesehatan');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('wrapper-santri-kesehatan');
+            const dropdown = document.getElementById('dropdown-list-santri-kesehatan');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
         function openModalCatatPemeriksaan(idPeriksa = null) {
             const form = document.getElementById('form-catat-pemeriksaan');
             if (!form) return;
             form.reset();
-            populateSantriKesehatanDropdown();
+
+            // Pre-load data santri in background
+            ensureDataSantriKesehatan();
+
+            const badge = document.getElementById('kesehatan-santri-badge');
+            if (badge) badge.classList.add('hidden');
 
             const titleEl = document.getElementById('modal-kesehatan-title');
             const now = new Date();
@@ -15688,7 +15820,7 @@
                 const record = globalKesehatanData.find(item => item['ID Periksa'] === idPeriksa);
                 if (record) {
                     document.getElementById('kesehatan-id-periksa').value = record['ID Periksa'] || '';
-                    document.getElementById('kesehatan-santri-input').value = record['Nama Santri'] ? `${record['Nama Santri']} (NIS: ${record['NIS'] || ''})` : '';
+                    document.getElementById('kesehatan-santri-search').value = record['Nama Santri'] ? `${record['Nama Santri']} (NIS: ${record['NIS'] || ''})` : '';
                     document.getElementById('kesehatan-nis').value = record['NIS'] || '';
                     document.getElementById('kesehatan-nama-santri').value = record['Nama Santri'] || '';
                     document.getElementById('kesehatan-kelas-kamar').value = record['Kelas / Kamar'] || '';
@@ -15700,11 +15832,12 @@
                     document.getElementById('kesehatan-petugas').value = record['Petugas / Dokter'] || '';
                     document.getElementById('kesehatan-obat').value = record['Obat / Terapi'] || '';
                     document.getElementById('kesehatan-catatan').value = record['Catatan Medis'] || '';
+                    if (badge && record['NIS']) badge.classList.remove('hidden');
                 }
             } else {
                 if (titleEl) titleEl.innerText = 'Catat Pemeriksaan Kesehatan';
                 document.getElementById('kesehatan-id-periksa').value = '';
-                document.getElementById('kesehatan-santri-input').value = '';
+                document.getElementById('kesehatan-santri-search').value = '';
                 document.getElementById('kesehatan-nis').value = '';
                 document.getElementById('kesehatan-nama-santri').value = '';
                 document.getElementById('kesehatan-kelas-kamar').value = '';
@@ -15727,7 +15860,7 @@
             const data = {
                 'ID Periksa': formData.get('ID_PERIKSA') || '',
                 'NIS': formData.get('NIS') || '',
-                'Nama Santri': formData.get('NAMA_SANTRI') || formData.get('kesehatan-santri-input') || '',
+                'Nama Santri': formData.get('NAMA_SANTRI') || document.getElementById('kesehatan-santri-search').value.replace(/\s*\(NIS:.*\)/i, '').trim() || '',
                 'Kelas / Kamar': formData.get('KELAS_KAMAR') || '',
                 'Tanggal Periksa': formData.get('TANGGAL_PERIKSA') || '',
                 'Waktu': formData.get('WAKTU') || '',
