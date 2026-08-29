@@ -1894,10 +1894,21 @@
                                     </div>
                                     <div>
                                         <label
-                                            class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Foto
+                                            class="block text-[11px] font-semibold text-on-surface-variant mb-1.5 ml-1">Foto
                                             Profil (Opsional)</label>
-                                        <input type="file" name="FOTO_PROFIL" accept="image/*"
-                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
+                                        <div class="flex items-center gap-3">
+                                            <div id="psb-foto-preview-box" class="w-12 h-12 rounded-xl bg-surface-container border border-outline-variant/80 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
+                                                <img id="psb-foto-preview-img" src="" class="w-full h-full object-cover hidden" alt="Foto">
+                                                <span id="psb-foto-preview-icon" class="material-symbols-outlined text-[24px] text-on-surface-variant/40">account_circle</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <input type="file" name="FOTO_PROFIL" id="input-foto-psb-pendaftar" accept="image/*" onchange="previewPSBFoto(this)"
+                                                    class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-3 py-1.5 text-xs text-on-surface focus:outline-none focus:border-primary file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
+                                                <p class="text-[10px] text-on-surface-variant/60 mt-1 ml-1">JPG, PNG atau WEBP (Otomatis dikompres)</p>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" id="psb-hidden-foto-base64" name="FOTO_BASE64" value="">
+                                        <input type="hidden" id="psb-hidden-existing-foto" name="EXISTING_FOTO" value="">
                                     </div>
                                 </div>
 
@@ -16506,6 +16517,22 @@
             document.getElementById('modal-preview-calon-santri').classList.remove('hidden');
         }
 
+        function previewPSBFoto(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                compressImageFile(file, 800, 0.8, function (compressedBase64) {
+                    document.getElementById('psb-hidden-foto-base64').value = compressedBase64;
+                    const img = document.getElementById('psb-foto-preview-img');
+                    const icon = document.getElementById('psb-foto-preview-icon');
+                    if (img && icon) {
+                        img.src = compressedBase64;
+                        img.classList.remove('hidden');
+                        icon.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
         function openEditPendaftar(id) {
             const p = globalPSBPendaftar.find(x => String(x['ID Registrasi']).trim() === String(id).trim());
             if (!p) {
@@ -16518,6 +16545,21 @@
 
             document.getElementById('psb-edit-id-registrasi').value = id;
             document.getElementById('psb-edit-status').value = p['Status Seleksi'] || 'Pending';
+
+            // Reset dan set foto preview
+            document.getElementById('psb-hidden-foto-base64').value = '';
+            document.getElementById('psb-hidden-existing-foto').value = p['Foto Profil'] || '';
+            const img = document.getElementById('psb-foto-preview-img');
+            const icon = document.getElementById('psb-foto-preview-icon');
+            if (p['Foto Profil'] && img && icon) {
+                img.src = p['Foto Profil'];
+                img.classList.remove('hidden');
+                icon.classList.add('hidden');
+            } else if (img && icon) {
+                img.src = '';
+                img.classList.add('hidden');
+                icon.classList.remove('hidden');
+            }
 
             const titleEl = document.getElementById('modal-psb-pendaftar-title');
             if (titleEl) titleEl.textContent = `Edit Data Calon Santri (${id})`;
@@ -16622,6 +16664,17 @@
             document.getElementById('psb-edit-id-registrasi').value = '';
             document.getElementById('psb-edit-status').value = '';
 
+            // Reset foto preview
+            document.getElementById('psb-hidden-foto-base64').value = '';
+            document.getElementById('psb-hidden-existing-foto').value = '';
+            const img = document.getElementById('psb-foto-preview-img');
+            const icon = document.getElementById('psb-foto-preview-icon');
+            if (img && icon) {
+                img.src = '';
+                img.classList.add('hidden');
+                icon.classList.remove('hidden');
+            }
+
             const titleEl = document.getElementById('modal-psb-pendaftar-title');
             if (titleEl) titleEl.textContent = 'Tambah Pendaftar Baru';
 
@@ -16663,6 +16716,8 @@
             const form = e.target;
             const idReg = document.getElementById('psb-edit-id-registrasi').value;
             const statusPrev = document.getElementById('psb-edit-status').value;
+            const fotoBase64 = document.getElementById('psb-hidden-foto-base64').value;
+            const existingFoto = document.getElementById('psb-hidden-existing-foto').value;
 
             // Helper to get form data easily
             const formData = new FormData(form);
@@ -16674,7 +16729,7 @@
                 'Tempat Lahir': formData.get('TEMPAT_LAHIR') || '',
                 'Tanggal Lahir': formData.get('TANGGAL_LAHIR') || '',
                 'Jenis(L/P)': formData.get('JENIS_KELAMIN') || '',
-                'Foto Profil': '',
+                'Foto Profil': existingFoto || '',
                 'Asal Sekolah': formData.get('ASAL_SEKOLAH') || '',
                 'Asal Pesantren': formData.get('ASAL_PESANTREN') || '',
                 'Tingkatan Formal': formData.get('TINGKATAN_FORMAL') || '',
@@ -16687,18 +16742,32 @@
                 'Desa/Kelurahan': formData.get('DESA') || ''
             };
 
+            if (fotoBase64) {
+                data.fotoBase64 = fotoBase64;
+            }
+
             if (idReg) {
                 data['ID Registrasi'] = idReg;
                 if (statusPrev) data['Status Seleksi'] = statusPrev;
             }
 
-            showToast(idReg ? "Menyimpan perubahan pendaftar..." : "Mendaftarkan santri baru...", true);
+            showToast(idReg ? "Menyimpan perubahan pendaftar..." : "Mendaftarkan calon santri...", true);
             closeModal('modal-psb-pendaftar');
 
-            google.script.run.withSuccessHandler(res => {
-                showToast(res.message, res.success);
-                if (res.success) loadPSBData();
-            }).savePendaftar(data);
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success) {
+                        showToast(res.message || "Data calon santri berhasil disimpan.", true);
+                        loadPSBData();
+                    } else {
+                        showToast("Gagal: " + (res ? res.message : "Terjadi kesalahan"), false);
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Terjadi kesalahan: " + err, false);
+                    console.error("Error savePendaftar:", err);
+                })
+                .savePendaftar(data);
         }
 
         function updateStatusPendaftar(id, status) {
