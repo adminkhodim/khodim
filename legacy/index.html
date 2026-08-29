@@ -15001,8 +15001,49 @@
         }
 
         // =========================================================
-        // TAMBAH SANTRI LOGIC
+        // TAMBAH & EDIT SANTRI LOGIC (DENGAN KOMPRESI & GOOGLE DRIVE)
         // =========================================================
+        function compressImageFile(file, maxWidth, maxHeight, quality, callback) {
+            if (!file) {
+                callback('');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width = Math.round((width * maxHeight) / height);
+                            height = maxHeight;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', quality || 0.8);
+                    callback(compressedBase64);
+                };
+                img.onerror = function() {
+                    callback(e.target.result);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function previewTambahFoto(event) {
             const file = event.target.files[0];
             const preview = document.getElementById('preview-foto-tambah');
@@ -15010,14 +15051,12 @@
             const hiddenBase64 = document.getElementById('hidden-foto-base64');
 
             if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.src = e.target.result;
+                compressImageFile(file, 800, 800, 0.8, function(compressedBase64) {
+                    preview.src = compressedBase64;
                     preview.classList.remove('hidden');
                     placeholder.classList.add('hidden');
-                    hiddenBase64.value = e.target.result;
-                };
-                reader.readAsDataURL(file);
+                    hiddenBase64.value = compressedBase64;
+                });
             } else {
                 preview.src = '';
                 preview.classList.add('hidden');
@@ -15294,19 +15333,13 @@
         function submitTambahSantri(event) {
             event.preventDefault();
             const form = event.target;
+            const isEditMode = form.getAttribute('data-mode') === 'edit';
 
             // Tampilkan state loading
             const btn = document.getElementById('btn-save-santri');
             const originalBtnHtml = btn.innerHTML;
             btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...`;
             btn.disabled = true;
-
-            if (form.getAttribute('data-mode') === 'edit') {
-                showToast("Fitur Edit Backend belum didukung di versi Legacy", false);
-                btn.innerHTML = originalBtnHtml;
-                btn.disabled = false;
-                return;
-            }
 
             // Kumpulkan data dari form
             const formData = new FormData(form);
@@ -15315,32 +15348,42 @@
                 santriData[key] = value;
             }
 
-            // Pisahkan foto base64 dari data utama agar tidak melebihi batas ukuran parameter google.script.run (~256KB)
-            const fotoBase64 = santriData.fotoBase64 || '';
-            delete santriData.fotoBase64; // Hapus dari data utama
-
             function resetForm() {
                 form.reset();
+                form.removeAttribute('data-mode');
                 document.getElementById('preview-foto-tambah').src = '';
                 document.getElementById('preview-foto-tambah').classList.add('hidden');
                 document.getElementById('placeholder-foto-tambah').classList.remove('hidden');
                 document.getElementById('hidden-foto-base64').value = '';
+                const titleEl = document.querySelector('#tambah-santri-panel h3');
+                if (titleEl) titleEl.innerHTML = '<span class="material-symbols-outlined text-primary">person_add</span> Tambah Data Santri Baru';
             }
 
             function finishSuccess(response) {
                 btn.innerHTML = originalBtnHtml;
                 btn.disabled = false;
 
-                if (response.success) {
-                    showToast(response.message, true);
+                if (response && response.success) {
+                    showToast(response.message || 'Data santri berhasil disimpan.', true);
                     document.getElementById('tambah-santri-panel').classList.add('hidden');
-                    resetForm();
+                    
+                    if (response.fotoUrl) {
+                        santriData['Foto Profil'] = response.fotoUrl;
+                    }
 
-                    // Tambahkan ke array lokal agar langsung terlihat
-                    globalDataSantri.push(santriData);
+                    if (isEditMode) {
+                        const idx = globalDataSantri.findIndex(s => String(s.NIS).trim() === String(santriData.NIS).trim());
+                        if (idx !== -1) {
+                            globalDataSantri[idx] = { ...globalDataSantri[idx], ...santriData };
+                        }
+                    } else {
+                        globalDataSantri.push(santriData);
+                    }
+                    
+                    resetForm();
                     applySantriFilter(); // Render ulang tabel
                 } else {
-                    showToast('Gagal: ' + response.message, false);
+                    showToast('Gagal: ' + (response ? response.message : 'Terjadi kesalahan sistem.'), false);
                 }
             }
 
@@ -15351,65 +15394,17 @@
                 console.error('Error submitTambahSantri:', error);
             }
 
-            // Langkah 1: Simpan data santri (tanpa foto)
-            google.script.run
-                .withSuccessHandler(function (response) {
-                    if (response.success && fotoBase64) {
-                        // Langkah 2: Upload foto terpisah jika ada
-                        btn.innerHTML = `<span class="material-symbols-outlined animate-spin">refresh</span> Mengupload foto...`;
-
-                        // Potong base64 menjadi chunk agar tidak melebihi batas
-                        const MAX_CHUNK = 90000; // ~90KB per chunk (CacheService limit = 100KB per key)
-                        const totalChunks = Math.ceil(fotoBase64.length / MAX_CHUNK);
-                        let currentChunk = 0;
-
-                        function sendChunk() {
-                            if (currentChunk < totalChunks) {
-                                const chunk = fotoBase64.substring(currentChunk * MAX_CHUNK, (currentChunk + 1) * MAX_CHUNK);
-                                google.script.run
-                                    .withSuccessHandler(function () {
-                                        currentChunk++;
-                                        sendChunk();
-                                    })
-                                    .withFailureHandler(function (err) {
-                                        // Foto gagal upload tapi data sudah tersimpan
-                                        btn.innerHTML = originalBtnHtml;
-                                        btn.disabled = false;
-                                        showToast('Data tersimpan, tapi foto gagal diupload.', true);
-                                        document.getElementById('tambah-santri-panel').classList.add('hidden');
-                                        resetForm();
-                                        globalDataSantri.push(santriData);
-                                        applySantriFilter();
-                                        console.error('Error upload foto chunk:', err);
-                                    })
-                                    .uploadFotoChunk(santriData['NIS'], chunk, currentChunk, totalChunks);
-                            } else {
-                                // Semua chunk terkirim, finalisasi
-                                google.script.run
-                                    .withSuccessHandler(function (finalResponse) {
-                                        finishSuccess(finalResponse);
-                                    })
-                                    .withFailureHandler(function (err) {
-                                        btn.innerHTML = originalBtnHtml;
-                                        btn.disabled = false;
-                                        showToast('Data tersimpan, tapi foto gagal diproses.', true);
-                                        document.getElementById('tambah-santri-panel').classList.add('hidden');
-                                        resetForm();
-                                        globalDataSantri.push(santriData);
-                                        applySantriFilter();
-                                        console.error('Error finalize foto:', err);
-                                    })
-                                    .finalizeFotoUpload(santriData['NIS']);
-                            }
-                        }
-                        sendChunk();
-                    } else {
-                        // Tidak ada foto, langsung selesai
-                        finishSuccess(response);
-                    }
-                })
-                .withFailureHandler(finishError)
-                .addDataSantri(santriData);
+            if (isEditMode) {
+                google.script.run
+                    .withSuccessHandler(finishSuccess)
+                    .withFailureHandler(finishError)
+                    .updateDataSantri(santriData);
+            } else {
+                google.script.run
+                    .withSuccessHandler(finishSuccess)
+                    .withFailureHandler(finishError)
+                    .addDataSantri(santriData);
+            }
         }
 
 

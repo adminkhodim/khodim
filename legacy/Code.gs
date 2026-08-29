@@ -377,6 +377,35 @@ function getDataSantri() {
 /**
  * TAHAP 5: Menambahkan data Santri baru ke Tab Data_Santri
  */
+function uploadFotoToDriveInternal(nis, base64Data) {
+  try {
+    const folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+    const folder = DriveApp.getFolderById(folderId);
+    
+    let contentType = 'image/jpeg';
+    let rawBase64 = base64Data;
+    if (base64Data.includes(',')) {
+      contentType = base64Data.split(';')[0].split(':')[1] || 'image/jpeg';
+      rawBase64 = base64Data.split(',')[1];
+    }
+    
+    const fileName = (nis || 'Santri') + '_Profil_' + new Date().getTime();
+    const blob = Utilities.newBlob(Utilities.base64Decode(rawBase64), contentType, fileName);
+    const file = folder.createFile(blob);
+    
+    // Set permission agar foto bisa diakses dengan link
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    const fileId = file.getId();
+    // Gunakan thumbnail direct link agar bisa langsung tampil di web app dan sheet
+    const fotoUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
+    return { success: true, url: fotoUrl, fileId: fileId };
+  } catch (err) {
+    Logger.log('Error uploadFotoToDriveInternal: ' + err.toString());
+    return { success: false, message: err.toString() };
+  }
+}
+
 function addDataSantri(santriData) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -391,28 +420,11 @@ function addDataSantri(santriData) {
     
     // Handle Upload Foto jika ada base64
     if (santriData.fotoBase64) {
-      try {
-        const folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
-        const folder = DriveApp.getFolderById(folderId);
-        
-        // Memisahkan metadata data:image/png;base64,...
-        const data = santriData.fotoBase64;
-        const contentType = data.split(';')[0].split(':')[1];
-        const base64Data = data.split(',')[1];
-        
-        const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, (santriData['NIS'] || 'Foto') + '_Profil');
-        const file = folder.createFile(blob);
-        
-        // Ubah akses menjadi Anyone with link
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-        
-        // Simpan link-nya
-        santriData['Foto Profil'] = file.getUrl();
-      } catch (err) {
-        Logger.log('Error upload foto: ' + err.toString());
+      const uploadRes = uploadFotoToDriveInternal(santriData['NIS'], santriData.fotoBase64);
+      if (uploadRes.success) {
+        santriData['Foto Profil'] = uploadRes.url;
       }
     }
-
     
     let newRow = [];
     for (let i = 0; i < headers.length; i++) {
@@ -426,7 +438,116 @@ function addDataSantri(santriData) {
     
     sheet.appendRow(newRow);
     
-    return { success: true, message: 'Data santri berhasil ditambahkan.' };
+    return { 
+      success: true, 
+      message: 'Data santri berhasil ditambahkan.',
+      fotoUrl: santriData['Foto Profil'] || ''
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function updateDataSantri(santriData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Data_Santri');
+    
+    if (!sheet) {
+      return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+    }
+    
+    const nis = String(santriData['NIS'] || '').trim();
+    if (!nis) {
+      return { success: false, message: 'NIS santri tidak boleh kosong.' };
+    }
+    
+    // Upload foto jika ada file fotoBase64 baru
+    if (santriData.fotoBase64) {
+      const uploadRes = uploadFotoToDriveInternal(nis, santriData.fotoBase64);
+      if (uploadRes.success) {
+        santriData['Foto Profil'] = uploadRes.url;
+      }
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const nisColIdx = headers.indexOf('NIS');
+    
+    if (nisColIdx === -1) {
+      return { success: false, message: 'Kolom NIS tidak ditemukan di sheet Data_Santri.' };
+    }
+    
+    let targetRow = -1;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][nisColIdx]).trim() === nis) {
+        targetRow = i + 1; // 1-indexed
+        break;
+      }
+    }
+    
+    if (targetRow === -1) {
+      return { success: false, message: 'Santri dengan NIS ' + nis + ' tidak ditemukan.' };
+    }
+    
+    // Update data baris
+    const updatedRow = [];
+    for (let j = 0; j < headers.length; j++) {
+      const headerName = headers[j];
+      let val = santriData[headerName];
+      if (val === undefined || val === null) {
+        // Pertahankan nilai lama jika tidak di-pass
+        val = data[targetRow - 1][j];
+      }
+      updatedRow.push(val);
+    }
+    
+    sheet.getRange(targetRow, 1, 1, headers.length).setValues([updatedRow]);
+    
+    return { 
+      success: true, 
+      message: 'Data santri berhasil diperbarui.',
+      fotoUrl: santriData['Foto Profil'] || ''
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function uploadFotoSantriDirect(nis, base64Data) {
+  try {
+    const uploadRes = uploadFotoToDriveInternal(nis, base64Data);
+    if (!uploadRes.success) {
+      return { success: false, message: uploadRes.message };
+    }
+    
+    const fotoUrl = uploadRes.url;
+    
+    // Update Kolom D (Foto Profil) di Data_Santri
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Data_Santri');
+    if (sheet) {
+      const data = sheet.getDataRange().getValues();
+      const headers = data[0];
+      const nisColIdx = headers.indexOf('NIS');
+      const fotoColIdx = headers.indexOf('Foto Profil') !== -1 ? headers.indexOf('Foto Profil') : 3;
+      
+      if (nisColIdx !== -1) {
+        for (let i = 1; i < data.length; i++) {
+          if (String(data[i][nisColIdx]).trim() === String(nis).trim()) {
+            sheet.getRange(i + 1, fotoColIdx + 1).setValue(fotoUrl);
+            break;
+          }
+        }
+      }
+    }
+    
+    return { 
+      success: true, 
+      url: fotoUrl, 
+      fileId: uploadRes.fileId,
+      message: 'Foto profil berhasil diupload dan disimpan ke Google Drive.' 
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
@@ -471,25 +592,16 @@ function finalizeFotoUpload(nis) {
         return { success: false, message: 'Chunk foto ke-' + i + ' hilang dari cache.' };
       }
       fullBase64 += chunk;
-      // Hapus chunk setelah diambil
       cache.remove(cacheKey);
     }
     cache.remove('foto_total_' + nis);
     
-    // Upload ke Google Drive
-    var folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
-    var folder = DriveApp.getFolderById(folderId);
+    const uploadRes = uploadFotoToDriveInternal(nis, fullBase64);
+    if (!uploadRes.success) {
+      return { success: false, message: uploadRes.message };
+    }
     
-    var contentType = fullBase64.split(';')[0].split(':')[1];
-    var base64Data = fullBase64.split(',')[1];
-    
-    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, (nis || 'Foto') + '_Profil');
-    var file = folder.createFile(blob);
-    
-    // Ubah akses menjadi Anyone with link
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    
-    var fotoUrl = file.getUrl();
+    var fotoUrl = uploadRes.url;
     
     // Update kolom Foto Profil di Data_Santri
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -499,9 +611,9 @@ function finalizeFotoUpload(nis) {
       var data = sheet.getDataRange().getValues();
       var headers = data[0];
       var nisColIdx = headers.indexOf('NIS');
-      var fotoColIdx = headers.indexOf('Foto Profil');
+      var fotoColIdx = headers.indexOf('Foto Profil') !== -1 ? headers.indexOf('Foto Profil') : 3;
       
-      if (nisColIdx !== -1 && fotoColIdx !== -1) {
+      if (nisColIdx !== -1) {
         for (var i = 1; i < data.length; i++) {
           if (data[i][nisColIdx].toString().trim() === nis.toString().trim()) {
             sheet.getRange(i + 1, fotoColIdx + 1).setValue(fotoUrl);
@@ -511,7 +623,7 @@ function finalizeFotoUpload(nis) {
       }
     }
     
-    return { success: true, message: 'Data santri dan foto berhasil disimpan.' };
+    return { success: true, url: fotoUrl, message: 'Data santri dan foto berhasil disimpan.' };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
