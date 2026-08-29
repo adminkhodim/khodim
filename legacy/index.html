@@ -3088,8 +3088,8 @@
 
                         <!-- Scrollable Form Container -->
                         <div class="p-6 overflow-y-auto max-h-[60vh] custom-scrollbar space-y-4">
-                            <!-- Global Inputs: Tanggal & Lokasi -->
-                            <div class="grid grid-cols-2 gap-4">
+                            <!-- Global Inputs: Tanggal, Nama Kegiatan (Kategori), Kegiatan (Nama Sesi) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tanggal
                                         Presensi <span class="text-error">*</span></label>
@@ -3097,15 +3097,15 @@
                                         class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Lokasi
-                                        Presensi <span class="text-error">*</span></label>
-                                    <select id="absensi-input-lokasi" required
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Kegiatan <span class="text-error">*</span></label>
+                                    <select id="absensi-input-kategori" required onchange="populateAbsensiSesiOptions()"
                                         class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
-                                        <option value="Masjid Jami'">Masjid Jami'</option>
-                                        <option value="Madrasah">Madrasah</option>
-                                        <option value="Asrama">Asrama</option>
-                                        <option value="Aula Utama">Aula Utama</option>
-                                        <option value="Lapangan">Lapangan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kegiatan <span class="text-error">*</span></label>
+                                    <select id="absensi-input-sesi" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                                     </select>
                                 </div>
                             </div>
@@ -3616,15 +3616,19 @@
                                     <div
                                         class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
                                         <span
-                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">location_city</span>
-                                        <select id="absensi-filter-lokasi" onchange="applyAbsensiFilters()"
+                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">category</span>
+                                        <select id="absensi-filter-kategori" onchange="handleAbsensiFilterKategoriChange()"
                                             class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option value="">Semua Lokasi</option>
-                                            <option value="Masjid Jami'">Masjid Jami'</option>
-                                            <option value="Madrasah">Madrasah</option>
-                                            <option value="Asrama">Asrama</option>
-                                            <option value="Aula Utama">Aula Utama</option>
-                                            <option value="Lapangan">Lapangan</option>
+                                            <option value="">Semua Nama Kegiatan</option>
+                                        </select>
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
+                                        <span
+                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">event_note</span>
+                                        <select id="absensi-filter-sesi" onchange="applyAbsensiFilters()"
+                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
+                                            <option value="">Semua Kegiatan</option>
                                         </select>
                                     </div>
                                     <div
@@ -3656,7 +3660,10 @@
                                                     Waktu</th>
                                                 <th
                                                     class="p-4 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
-                                                    Lokasi</th>
+                                                    Nama Kegiatan</th>
+                                                <th
+                                                    class="p-4 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
+                                                    Kegiatan</th>
                                                 <th
                                                     class="p-4 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
                                                     Status</th>
@@ -3667,7 +3674,7 @@
                                         </thead>
                                         <tbody id="absensi-tbody" class="divide-y divide-outline-variant/50 text-sm">
                                             <tr>
-                                                <td colspan="6"
+                                                <td colspan="7"
                                                     class="p-8 text-center text-on-surface-variant animate-pulse">
                                                     Sedang memuat data absensi...
                                                 </td>
@@ -12248,6 +12255,94 @@
         let html5QrScanner = null;
         let qrScannedList = []; // Daftar santri hasil scan QR
 
+        function getEffectiveMasterAbsensiList() {
+            if (typeof globalMasterAbsensiData !== 'undefined' && Array.isArray(globalMasterAbsensiData) && globalMasterAbsensiData.length > 0) {
+                return globalMasterAbsensiData;
+            }
+            if (typeof fallbackMasterAbsensi !== 'undefined' && Array.isArray(fallbackMasterAbsensi) && fallbackMasterAbsensi.length > 0) {
+                return fallbackMasterAbsensi;
+            }
+            return [];
+        }
+
+        function populateAbsensiMasterOptions() {
+            const masterList = getEffectiveMasterAbsensiList();
+            const filterKategoriSelect = document.getElementById('absensi-filter-kategori');
+            const inputKategoriSelect = document.getElementById('absensi-input-kategori');
+
+            // Ambil Kategori unik (Kolom C = Kategori -> Nama Kegiatan)
+            const categories = [...new Set(masterList.map(item => item['Kategori'] || item['Kategori Sesi']).filter(Boolean))].sort();
+
+            if (filterKategoriSelect) {
+                const currentVal = filterKategoriSelect.value;
+                filterKategoriSelect.innerHTML = '<option value="">Semua Nama Kegiatan</option>' +
+                    categories.map(c => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c}</option>`).join('');
+            }
+
+            if (inputKategoriSelect) {
+                const currentVal = inputKategoriSelect.value;
+                inputKategoriSelect.innerHTML = '<option value="">-- Pilih Nama Kegiatan --</option>' +
+                    categories.map(c => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c}</option>`).join('');
+                if (!inputKategoriSelect.value && categories.length > 0) {
+                    inputKategoriSelect.value = categories[0];
+                }
+            }
+
+            populateAbsensiSesiOptions();
+            populateAbsensiFilterSesiOptions();
+        }
+
+        function populateAbsensiSesiOptions() {
+            const inputKategoriSelect = document.getElementById('absensi-input-kategori');
+            const inputSesiSelect = document.getElementById('absensi-input-sesi');
+            if (!inputSesiSelect) return;
+
+            const selectedCat = inputKategoriSelect ? inputKategoriSelect.value : '';
+            const masterList = getEffectiveMasterAbsensiList();
+
+            const filteredSesi = masterList.filter(item => {
+                if (!selectedCat) return true;
+                const cat = item['Kategori'] || item['Kategori Sesi'] || '';
+                return cat === selectedCat;
+            });
+
+            if (filteredSesi.length === 0) {
+                inputSesiSelect.innerHTML = '<option value="">(Tidak ada kegiatan)</option>';
+            } else {
+                inputSesiSelect.innerHTML = filteredSesi.map(item => {
+                    const sesiName = item['Nama Sesi / Kegiatan'] || item['Nama Sesi'] || item['Kegiatan'] || '';
+                    return `<option value="${sesiName}">${sesiName}</option>`;
+                }).join('');
+            }
+        }
+
+        function populateAbsensiFilterSesiOptions() {
+            const filterKategoriSelect = document.getElementById('absensi-filter-kategori');
+            const filterSesiSelect = document.getElementById('absensi-filter-sesi');
+            if (!filterSesiSelect) return;
+
+            const selectedCat = filterKategoriSelect ? filterKategoriSelect.value : '';
+            const masterList = getEffectiveMasterAbsensiList();
+
+            const filteredSesi = masterList.filter(item => {
+                if (!selectedCat) return true;
+                const cat = item['Kategori'] || item['Kategori Sesi'] || '';
+                return cat === selectedCat;
+            });
+
+            const currentVal = filterSesiSelect.value;
+            filterSesiSelect.innerHTML = '<option value="">Semua Kegiatan</option>' +
+                filteredSesi.map(item => {
+                    const sesiName = item['Nama Sesi / Kegiatan'] || item['Nama Sesi'] || item['Kegiatan'] || '';
+                    return `<option value="${sesiName}" ${sesiName === currentVal ? 'selected' : ''}>${sesiName}</option>`;
+                }).join('');
+        }
+
+        function handleAbsensiFilterKategoriChange() {
+            populateAbsensiFilterSesiOptions();
+            applyAbsensiFilters();
+        }
+
         function loadAbsensiData() {
             // Set default date filter ke hari ini jika kosong
             const filterDateInput = document.getElementById('absensi-filter-date');
@@ -12257,6 +12352,20 @@
             }
 
             showToast("Memuat data absensi...", true);
+
+            // Muat master absensi jika belum ada
+            if ((!globalMasterAbsensiData || globalMasterAbsensiData.length === 0) && typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success && res.data) {
+                            globalMasterAbsensiData = Array.isArray(res.data.absensi) && res.data.absensi.length ? res.data.absensi : [...fallbackMasterAbsensi];
+                            populateAbsensiMasterOptions();
+                        }
+                    })
+                    .getUUDPesantrenFull();
+            } else {
+                populateAbsensiMasterOptions();
+            }
 
             // Pastikan data master santri sudah ada
             if (!globalDataSantri || globalDataSantri.length === 0) {
@@ -12326,15 +12435,20 @@
         }
 
         function applyAbsensiFilters() {
-            const filterDate = document.getElementById('absensi-filter-date').value;
-            const filterLokasi = document.getElementById('absensi-filter-lokasi').value;
-            const filterKelas = document.getElementById('absensi-filter-kelas').value;
+            const filterDate = document.getElementById('absensi-filter-date') ? document.getElementById('absensi-filter-date').value : '';
+            const filterKategori = document.getElementById('absensi-filter-kategori') ? document.getElementById('absensi-filter-kategori').value : '';
+            const filterSesi = document.getElementById('absensi-filter-sesi') ? document.getElementById('absensi-filter-sesi').value : '';
+            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value : '';
 
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
-                const lokasiMatch = !filterLokasi || row.Lokasi === filterLokasi;
+                const rowKategori = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
+                const rowSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
+                
+                const kategoriMatch = !filterKategori || rowKategori === filterKategori || rowKategori.includes(filterKategori);
+                const sesiMatch = !filterSesi || rowSesi === filterSesi || rowSesi.includes(filterSesi);
                 const kelasMatch = !filterKelas || row.Kelas === filterKelas;
-                return dateMatch && lokasiMatch && kelasMatch;
+                return dateMatch && kategoriMatch && sesiMatch && kelasMatch;
             });
 
             renderAbsensiTable(filtered);
@@ -12349,7 +12463,7 @@
             if (data.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-8 text-center text-on-surface-variant">
+                        <td colspan="7" class="p-8 text-center text-on-surface-variant">
                             Tidak ada data absensi yang sesuai filter.
                         </td>
                     </tr>
@@ -12381,6 +12495,9 @@
                 }
                 initial = initial.toUpperCase();
 
+                const namaKegiatan = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '-';
+                const namaSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '-';
+
                 html += `
                     <tr class="hover:bg-surface-container-lowest transition-colors group">
                         <td class="p-4 py-3">
@@ -12398,7 +12515,8 @@
                             <p class="text-on-surface font-medium leading-tight">${row.Kelas || '-'}</p>
                         </td>
                         <td class="p-4 py-3 font-medium text-on-surface">${row.Waktu || '-'}</td>
-                        <td class="p-4 py-3 font-medium text-on-surface">${row.Lokasi || '-'}</td>
+                        <td class="p-4 py-3 font-medium text-on-surface">${namaKegiatan}</td>
+                        <td class="p-4 py-3 font-medium text-on-surface">${namaSesi}</td>
                         <td class="p-4 py-3">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold text-[11px] ${badgeClass}">
                                 ${row.Status}
@@ -12458,8 +12576,11 @@
 
         function clearAbsensiFilters() {
             document.getElementById('absensi-filter-date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('absensi-filter-lokasi').value = '';
-            document.getElementById('absensi-filter-kelas').value = '';
+            const filterKat = document.getElementById('absensi-filter-kategori');
+            if (filterKat) filterKat.value = '';
+            populateAbsensiFilterSesiOptions();
+            const filterKelas = document.getElementById('absensi-filter-kelas');
+            if (filterKelas) filterKelas.value = '';
             applyAbsensiFilters();
         }
 
@@ -12524,7 +12645,7 @@
 
             const todayStr = new Date().toISOString().split('T')[0];
             document.getElementById('absensi-input-date').value = todayStr;
-            document.getElementById('absensi-input-lokasi').value = "Masjid Jami'";
+            populateAbsensiMasterOptions();
 
             const filterTypeEl = document.getElementById('absensi-input-filter-type');
             if (filterTypeEl) {
@@ -12835,10 +12956,11 @@
 
         function saveAbsensiInput() {
             const tanggalVal = document.getElementById('absensi-input-date').value;
-            const lokasiVal = document.getElementById('absensi-input-lokasi').value;
+            const kategoriVal = document.getElementById('absensi-input-kategori') ? document.getElementById('absensi-input-kategori').value : '';
+            const sesiVal = document.getElementById('absensi-input-sesi') ? document.getElementById('absensi-input-sesi').value : '';
 
-            if (!tanggalVal || !lokasiVal) {
-                showToast("Pilih Tanggal dan Lokasi terlebih dahulu!", false);
+            if (!tanggalVal || !kategoriVal || !sesiVal) {
+                showToast("Pilih Tanggal, Nama Kegiatan, dan Kegiatan terlebih dahulu!", false);
                 return;
             }
 
@@ -12866,7 +12988,11 @@
                             NIS: nis,
                             Nama: s['Nama Lengkap'] || '',
                             Kelas: s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || s['Asrama/Kamar'] || '-',
-                            Lokasi: lokasiVal,
+                            'Nama Kegiatan': kategoriVal,
+                            'Kegiatan': sesiVal,
+                            Kategori: kategoriVal,
+                            NamaSesi: sesiVal,
+                            Lokasi: kategoriVal + ' - ' + sesiVal,
                             Status: radioChecked.value,
                             Keterangan: descInput ? descInput.value.trim() : ''
                         });
@@ -12880,7 +13006,11 @@
                 records = qrScannedList.map(item => ({
                     ...item,
                     Tanggal: tanggalVal,
-                    Lokasi: lokasiVal
+                    'Nama Kegiatan': kategoriVal,
+                    'Kegiatan': sesiVal,
+                    Kategori: kategoriVal,
+                    NamaSesi: sesiVal,
+                    Lokasi: kategoriVal + ' - ' + sesiVal
                 }));
             }
 
@@ -12909,15 +13039,20 @@
         }
 
         function exportAbsensiReport() {
-            const filterDate = document.getElementById('absensi-filter-date').value;
-            const filterLokasi = document.getElementById('absensi-filter-lokasi').value;
-            const filterKelas = document.getElementById('absensi-filter-kelas').value;
+            const filterDate = document.getElementById('absensi-filter-date') ? document.getElementById('absensi-filter-date').value : '';
+            const filterKategori = document.getElementById('absensi-filter-kategori') ? document.getElementById('absensi-filter-kategori').value : '';
+            const filterSesi = document.getElementById('absensi-filter-sesi') ? document.getElementById('absensi-filter-sesi').value : '';
+            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value : '';
 
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
-                const lokasiMatch = !filterLokasi || row.Lokasi === filterLokasi;
+                const rowKategori = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
+                const rowSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
+                
+                const kategoriMatch = !filterKategori || rowKategori === filterKategori || rowKategori.includes(filterKategori);
+                const sesiMatch = !filterSesi || rowSesi === filterSesi || rowSesi.includes(filterSesi);
                 const kelasMatch = !filterKelas || row.Kelas === filterKelas;
-                return dateMatch && lokasiMatch && kelasMatch;
+                return dateMatch && kategoriMatch && sesiMatch && kelasMatch;
             });
 
             if (filtered.length === 0) {
@@ -12926,9 +13061,11 @@
             }
 
             let csvContent = "\uFEFF";
-            csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas,Lokasi,Status,Keterangan\n";
+            csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas,Nama Kegiatan,Kegiatan,Status,Keterangan\n";
 
             filtered.forEach(row => {
+                const namaKegiatan = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
+                const namaSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
                 const csvRow = [
                     row.ID || '',
                     row.Tanggal || '',
@@ -12936,7 +13073,8 @@
                     `"${row.NIS || ''}"`,
                     `"${(row.Nama || '').replace(/"/g, '""')}"`,
                     `"${row.Kelas || ''}"`,
-                    `"${row.Lokasi || ''}"`,
+                    `"${namaKegiatan.replace(/"/g, '""')}"`,
+                    `"${namaSesi.replace(/"/g, '""')}"`,
                     row.Status || '',
                     `"${(row.Keterangan || '').replace(/"/g, '""')}"`
                 ].join(',');
@@ -12949,6 +13087,8 @@
 
             let filename = "Laporan_Presensi";
             if (filterDate) filename += "_" + filterDate;
+            if (filterKategori) filename += "_" + filterKategori.replace(/[^a-zA-Z0-9]/g, "_");
+            if (filterSesi) filename += "_" + filterSesi.replace(/[^a-zA-Z0-9]/g, "_");
             if (filterKelas) filename += "_" + filterKelas.replace(/[^a-zA-Z0-9]/g, "_");
             filename += ".csv";
 
