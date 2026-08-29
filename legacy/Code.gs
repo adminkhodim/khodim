@@ -1438,7 +1438,10 @@ function getPSBStats() {
     if (sheetG) {
       const dataG = sheetG.getDataRange().getValues();
       for (let i = 1; i < dataG.length; i++) {
-        if (dataG[i][6] === 'Aktif') totalKuota += parseInt(dataG[i][5]) || 0;
+        const statusG = String(dataG[i][6] || '').trim();
+        if (statusG === 'Aktif') {
+          totalKuota += parseInt(dataG[i][5]) || 0;
+        }
       }
     }
     
@@ -1446,11 +1449,14 @@ function getPSBStats() {
     if (sheetP) {
       const dataP = sheetP.getDataRange().getValues();
       for (let i = 1; i < dataP.length; i++) {
-        if (!dataP[i][0]) continue;
+        if (!dataP[i][0] || String(dataP[i][0]).trim() === '') continue;
         stats.totalPendaftar++;
-        const status = dataP[i][23]; // Status Seleksi
-        if (status === 'Pending') stats.menunggu++;
-        else if (status === 'Lulus') stats.lulus++;
+        const status = String(dataP[i][23] || '').trim(); // Status Seleksi
+        if (status === 'Pending') {
+          stats.menunggu++;
+        } else if (status === 'Lulus' || status === 'Diterima & Terdaftar' || status === 'Selesai Migrasi') {
+          stats.lulus++;
+        }
       }
     }
     stats.kuotaTersisa = Math.max(0, totalKuota - stats.lulus);
