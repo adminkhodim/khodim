@@ -2120,3 +2120,360 @@ function deletePemeriksaanKesehatan(idPeriksa) {
   }
 }
 
+// =====================================================================
+// MODUL: IZIN KELUAR / PERPULANGAN SANTRI (MULTI-TIER APPROVAL)
+// =====================================================================
+
+function setupIzinKeluarSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('DB_Izin_Santri');
+  
+  if (!sheet) {
+    sheet = ss.insertSheet('DB_Izin_Santri');
+    const headers = [
+      "ID Izin", "NIS", "Nama Santri", "Kelas / Asrama", "Tipe Izin", 
+      "Tgl Mulai", "Jam Mulai", "Tgl Selesai", "Jam Selesai", "Durasi", 
+      "Alasan Izin", "Penjemput / Kontak Wali", "Status", 
+      "Persetujuan Pengurus", "Persetujuan Pengasuh", 
+      "Waktu Checkout", "Waktu Checkin", "Catatan Khusus", "Dibuat Pada"
+    ];
+    
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#006948").setFontColor("#ffffff");
+    sheet.setFrozenRows(1);
+    
+    // Initial Seed Data
+    const dummyRows = [
+      [
+        "IZN-26-0001", "2024001", "Ahmad Fauzi", "Kelas 11 IPA / Asrama Umar", "Perpulangan", 
+        "2026-08-25", "08:00", "2026-08-28", "17:00", "3 Hari", 
+        "Acara Pernikahan Kakak Kandung", "Bpk. Ridwan (081234567890)", "Menunggu Pengurus", 
+        "-", "-", "", "", "Wajib kembali sebelum Maghrib", new Date()
+      ],
+      [
+        "IZN-26-0002", "2024002", "Ridwan Anshori", "Kelas 10-A / Asrama Abu Bakar", "Izin Singkat", 
+        "2026-08-29", "14:00", "2026-08-29", "17:00", "3 Jam", 
+        "Keperluan ATM dan Beli Kitab", "Mandiri / Izin Pengurus", "Sedang Keluar", 
+        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "2026-08-29 14:10", "", "Izin keluar area komplek", new Date()
+      ],
+      [
+        "IZN-26-0003", "2024003", "Faiz Maulana", "Kelas 12-IPS / Asrama Utsman", "Sakit / Berobat", 
+        "2026-08-28", "09:00", "2026-08-30", "18:00", "2 Hari", 
+        "Dirujuk ke RS (Pemeriksaan Lanjutan)", "Ibu Siti (081987654321)", "Disetujui", 
+        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "", "", "Rujukan resmi dari Poskestren", new Date()
+      ],
+      [
+        "IZN-26-0004", "2024004", "Budi Santoso", "Kelas 10-B / Asrama Ali", "Izin Singkat", 
+        "2026-08-28", "13:00", "2026-08-28", "16:00", "3 Jam", 
+        "Fotokopi berkas lomba", "Mandiri", "Terlambat Kembali", 
+        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "2026-08-28 13:05", "", "Terlambat 1 jam, perlu pembinaan", new Date()
+      ]
+    ];
+    
+    dummyRows.forEach(row => sheet.appendRow(row));
+  }
+  return sheet;
+}
+
+function getIzinKeluarData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0] || String(data[i][0]).trim() === '') continue;
+      let item = {};
+      for (let j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (val instanceof Date) {
+          if (headers[j].toLowerCase().includes('tgl') || headers[j].toLowerCase().includes('pada')) {
+            val = Utilities.formatDate(val, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd');
+          }
+        }
+        item[headers[j]] = val;
+      }
+      rows.push(item);
+    }
+    
+    // Sort descending by ID / created date
+    rows.reverse();
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function getIzinKeluarStats() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    
+    let total = 0;
+    let menunggu = 0;
+    let diLuar = 0;
+    let terlambat = 0;
+    
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0] || String(data[i][0]).trim() === '') continue;
+      total++;
+      const status = String(data[i][12] || '').trim(); // Col 13 (index 12) = Status
+      
+      if (status.toLowerCase().includes('menunggu')) {
+        menunggu++;
+      } else if (status === 'Sedang Keluar') {
+        diLuar++;
+      } else if (status === 'Terlambat Kembali') {
+        terlambat++;
+      }
+    }
+    
+    return {
+      success: true,
+      data: {
+        totalPengajuan: total,
+        menungguPersetujuan: menunggu,
+        santriDiluar: diLuar,
+        terlambatKembali: terlambat
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function saveIzinKeluar(formData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    
+    const idIzin = formData['ID Izin'] || formData['ID_IZIN'];
+    const now = new Date();
+    const formattedNow = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
+    
+    if (idIzin && idIzin.trim() !== '') {
+      // Mode Edit
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]).trim() === idIzin.trim()) {
+          sheet.getRange(i + 1, 2).setValue(formData['NIS'] || '');
+          sheet.getRange(i + 1, 3).setValue(formData['Nama Santri'] || formData['NAMA_SANTRI'] || '');
+          sheet.getRange(i + 1, 4).setValue(formData['Kelas / Asrama'] || formData['KELAS_ASRAMA'] || '');
+          sheet.getRange(i + 1, 5).setValue(formData['Tipe Izin'] || formData['TIPE_IZIN'] || 'Izin Singkat');
+          sheet.getRange(i + 1, 6).setValue(formData['Tgl Mulai'] || formData['TGL_MULAI'] || '');
+          sheet.getRange(i + 1, 7).setValue(formData['Jam Mulai'] || formData['JAM_MULAI'] || '');
+          sheet.getRange(i + 1, 8).setValue(formData['Tgl Selesai'] || formData['TGL_SELESAI'] || '');
+          sheet.getRange(i + 1, 9).setValue(formData['Jam Selesai'] || formData['JAM_SELESAI'] || '');
+          sheet.getRange(i + 1, 10).setValue(formData['Durasi'] || formData['DURASI'] || '');
+          sheet.getRange(i + 1, 11).setValue(formData['Alasan Izin'] || formData['ALASAN_IZIN'] || '');
+          sheet.getRange(i + 1, 12).setValue(formData['Penjemput / Kontak Wali'] || formData['PENJEMPUT_WALI'] || '');
+          if (formData['Status']) sheet.getRange(i + 1, 13).setValue(formData['Status']);
+          if (formData['Catatan Khusus'] || formData['CATATAN_KHUSUS']) {
+            sheet.getRange(i + 1, 18).setValue(formData['Catatan Khusus'] || formData['CATATAN_KHUSUS']);
+          }
+          return { success: true, message: 'Data perizinan berhasil diperbarui.' };
+        }
+      }
+    }
+    
+    // Mode Tambah Baru
+    const count = data.length;
+    const year = now.getFullYear().toString().slice(-2);
+    const newId = "IZN-" + year + "-" + String(count).padStart(4, '0');
+    
+    const newRow = [
+      newId,
+      formData['NIS'] || '',
+      formData['Nama Santri'] || formData['NAMA_SANTRI'] || '',
+      formData['Kelas / Asrama'] || formData['KELAS_ASRAMA'] || '',
+      formData['Tipe Izin'] || formData['TIPE_IZIN'] || 'Izin Singkat',
+      formData['Tgl Mulai'] || formData['TGL_MULAI'] || '',
+      formData['Jam Mulai'] || formData['JAM_MULAI'] || '',
+      formData['Tgl Selesai'] || formData['TGL_SELESAI'] || '',
+      formData['Jam Selesai'] || formData['JAM_SELESAI'] || '',
+      formData['Durasi'] || formData['DURASI'] || '',
+      formData['Alasan Izin'] || formData['ALASAN_IZIN'] || '',
+      formData['Penjemput / Kontak Wali'] || formData['PENJEMPUT_WALI'] || '',
+      'Menunggu Pengurus', // Status awal: Menunggu persetujuan pengurus
+      '-', // Persetujuan Pengurus
+      '-', // Persetujuan Pengasuh
+      '',  // Checkout
+      '',  // Checkin
+      formData['Catatan Khusus'] || formData['CATATAN_KHUSUS'] || '',
+      formattedNow
+    ];
+    
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Pengajuan izin berhasil dibuat dengan ID ' + newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function approveIzinPengurus(idIzin, namaPengurus, catatan) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    const now = new Date();
+    const timestamp = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'dd/MM/yyyy HH:mm');
+    const verif = "Disetujui oleh " + (namaPengurus || "Pengurus") + " (" + timestamp + ")";
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        sheet.getRange(i + 1, 13).setValue('Menunggu Pengasuh'); // Status beralih ke Pengasuh
+        sheet.getRange(i + 1, 14).setValue(verif);
+        if (catatan) sheet.getRange(i + 1, 18).setValue(catatan);
+        return { success: true, message: 'Izin disetujui Pengurus. Menunggu persetujuan Pengasuh.' };
+      }
+    }
+    return { success: false, message: 'Data izin tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function approveIzinPengasuh(idIzin, namaPengasuh, catatan) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    const now = new Date();
+    const timestamp = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'dd/MM/yyyy HH:mm');
+    const verif = "Disetujui oleh " + (namaPengasuh || "Pengasuh") + " (" + timestamp + ")";
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        sheet.getRange(i + 1, 13).setValue('Disetujui'); // Final approve: Siap berangkat
+        sheet.getRange(i + 1, 15).setValue(verif);
+        if (catatan) sheet.getRange(i + 1, 18).setValue(catatan);
+        return { success: true, message: 'Izin telah disetujui Pengasuh. Santri siap berangkat.' };
+      }
+    }
+    return { success: false, message: 'Data izin tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function rejectIzin(idIzin, level, namaPenolak, alasanTolak) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    const now = new Date();
+    const timestamp = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'dd/MM/yyyy HH:mm');
+    const penolakan = "Ditolak oleh " + (namaPenolak || level) + " (" + timestamp + "): " + (alasanTolak || "Tidak memenuhi syarat");
+    const statusTolak = level === 'Pengasuh' ? 'Ditolak Pengasuh' : 'Ditolak Pengurus';
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        sheet.getRange(i + 1, 13).setValue(statusTolak);
+        if (level === 'Pengasuh') {
+          sheet.getRange(i + 1, 15).setValue(penolakan);
+        } else {
+          sheet.getRange(i + 1, 14).setValue(penolakan);
+        }
+        if (alasanTolak) sheet.getRange(i + 1, 18).setValue("Alasan Penolakan: " + alasanTolak);
+        return { success: true, message: 'Izin telah ditolak (' + statusTolak + ').' };
+      }
+    }
+    return { success: false, message: 'Data izin tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function checkoutIzin(idIzin, waktuCheckout) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    const now = new Date();
+    const timestamp = waktuCheckout || Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        sheet.getRange(i + 1, 13).setValue('Sedang Keluar');
+        sheet.getRange(i + 1, 16).setValue(timestamp);
+        return { success: true, message: 'Keberangkatan santri dicatat (Sedang Keluar).' };
+      }
+    }
+    return { success: false, message: 'Data izin tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function checkinIzin(idIzin, waktuCheckin) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    setupIzinKeluarSheets();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    const data = sheet.getDataRange().getValues();
+    const now = new Date();
+    const timestamp = waktuCheckin || Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        // Cek keterlambatan
+        const tglSelesai = data[i][7];
+        const jamSelesai = data[i][8] || '23:59';
+        let isLate = false;
+        
+        if (tglSelesai) {
+          const deadlineStr = (tglSelesai instanceof Date ? Utilities.formatDate(tglSelesai, Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd') : String(tglSelesai).split('T')[0]) + ' ' + jamSelesai;
+          const deadline = new Date(deadlineStr.replace(/-/g, '/'));
+          if (now > deadline) {
+            isLate = true;
+          }
+        }
+        
+        const finalStatus = isLate ? 'Terlambat Kembali' : 'Kembali (Tepat Waktu)';
+        sheet.getRange(i + 1, 13).setValue(finalStatus);
+        sheet.getRange(i + 1, 17).setValue(timestamp);
+        return { 
+          success: true, 
+          message: isLate ? 'Kepulangan santri dicatat (Terlambat).' : 'Kepulangan santri dicatat (Tepat Waktu).' 
+        };
+      }
+    }
+    return { success: false, message: 'Data izin tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deleteIzinKeluar(idIzin) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Izin_Santri');
+    if (!sheet) return { success: false, message: 'Sheet tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idIzin).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Data perizinan berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Data tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+

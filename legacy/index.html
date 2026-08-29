@@ -2146,6 +2146,249 @@
                     </div>
                 </aside>
 
+                <!-- MODAL BUAT IZIN KELUAR / PERPULANGAN -->
+                <aside id="modal-buat-izin"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[650px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div
+                            class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">add_notes</span> <span
+                                    id="modal-izin-title">Buat Pengajuan Izin Santri</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-buat-izin')"
+                                class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto">
+                            <form id="form-buat-izin" onsubmit="submitIzinKeluar(event)" class="space-y-4">
+                                <input type="hidden" name="ID_IZIN" id="izin-id">
+
+                                <!-- Pilih Santri (Searchable Dropdown) -->
+                                <div class="relative" id="wrapper-santri-izin">
+                                    <div class="flex justify-between items-center mb-1 ml-1">
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant">Pilih Santri <span class="text-error">*</span></label>
+                                        <span id="izin-santri-badge" class="hidden text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[12px]">check_circle</span> Terpilih Otomatis
+                                        </span>
+                                    </div>
+                                    <div class="relative">
+                                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">person_search</span>
+                                        <input type="text" id="izin-santri-search" required autocomplete="off"
+                                            placeholder="Klik atau ketik Nama / NIS Santri..."
+                                            onfocus="openSantriDropdownIzin()"
+                                            oninput="filterSantriDropdownIzin(this.value)"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl pl-10 pr-10 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                        <button type="button" onclick="toggleSantriDropdownIzin()"
+                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary p-1 transition-colors">
+                                            <span class="material-symbols-outlined text-[20px]">arrow_drop_down</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Dropdown List Hasil Pencarian Santri -->
+                                    <div id="dropdown-list-santri-izin"
+                                        class="hidden absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border border-outline-variant/80 rounded-2xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-outline-variant/30">
+                                        <div id="container-items-santri-izin" class="p-1 space-y-0.5">
+                                            <!-- List santri rendered by JS -->
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" name="NIS" id="izin-nis">
+                                    <input type="hidden" name="NAMA_SANTRI" id="izin-nama-santri">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Kelas / Asrama</label>
+                                        <input type="text" name="KELAS_ASRAMA" id="izin-kelas-asrama"
+                                            placeholder="Otomatis terisi dari data santri"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tipe Izin <span class="text-error">*</span></label>
+                                        <select name="TIPE_IZIN" id="izin-tipe" required onchange="calculateIzinDuration()"
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <option value="Izin Singkat">Izin Singkat (Keluar Kompleks, Tanpa Menginap)</option>
+                                            <option value="Perpulangan">Perpulangan (Menginap di Rumah / Pulang)</option>
+                                            <option value="Sakit / Berobat">Sakit / Berobat (Rujukan Medis)</option>
+                                            <option value="Tugas / Lomba">Tugas / Lomba Lembaga</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Tanggal Mulai & Tanggal Selesai -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface-container-low/40 p-4 rounded-2xl border border-outline-variant/40">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Rencana Berangkat (Mulai) <span class="text-error">*</span></label>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <input type="date" name="TGL_MULAI" id="izin-tgl-mulai" required onchange="calculateIzinDuration()"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                            <input type="time" name="JAM_MULAI" id="izin-jam-mulai" required onchange="calculateIzinDuration()"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Batas Kembali (Selesai) <span class="text-error">*</span></label>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <input type="date" name="TGL_SELESAI" id="izin-tgl-selesai" required onchange="calculateIzinDuration()"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                            <input type="time" name="JAM_SELESAI" id="izin-jam-selesai" required onchange="calculateIzinDuration()"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2 flex items-center justify-between pt-1 border-t border-outline-variant/30 text-xs">
+                                        <span class="text-on-surface-variant font-medium">Estimasi Durasi:</span>
+                                        <span id="label-estimasi-durasi" class="font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg">-</span>
+                                        <input type="hidden" name="DURASI" id="izin-durasi">
+                                    </div>
+                                </div>
+
+                                <!-- Alasan & Penjemput -->
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Alasan / Keperluan Izin <span class="text-error">*</span></label>
+                                    <textarea name="ALASAN_IZIN" id="izin-alasan" required rows="2"
+                                        placeholder="Contoh: Menghadiri pernikahan keluarga, berobat, dll..."
+                                        class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary resize-none"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Penjemput / Kontak Wali</label>
+                                        <input type="text" name="PENJEMPUT_WALI" id="izin-penjemput"
+                                            placeholder="Nama penjemput & no telp / WA..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Catatan Tambahan</label>
+                                        <input type="text" name="CATATAN_KHUSUS" id="izin-catatan"
+                                            placeholder="Contoh: Wajib lapor saat tiba di rumah..."
+                                            class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="hidden" id="btn-submit-izin-hidden"></button>
+                            </form>
+                        </div>
+                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-buat-izin')"
+                                class="px-5 py-2 text-sm font-medium text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">Batal</button>
+                            <button type="button"
+                                onclick="document.getElementById('btn-submit-izin-hidden').click()"
+                                class="px-6 py-2.5 rounded-xl text-[14px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all">
+                                <span class="material-symbols-outlined text-[18px]">send</span> Ajukan Izin
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL DETAIL TIKET & PERSETUJUAN BERTINGKAT -->
+                <aside id="modal-detail-izin"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div
+                            class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[24px]">badge</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-[17px] font-bold text-on-surface leading-tight">Tiket Perizinan Santri</h3>
+                                    <p class="text-xs text-on-surface-variant font-mono" id="detail-izin-id">IZN-26-0000</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="detail-izin-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">Status</span>
+                                <button type="button" onclick="closeModal('modal-detail-izin')"
+                                    class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">close</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-6 overflow-y-auto space-y-6" id="detail-izin-content">
+                            <!-- Informasi Santri -->
+                            <div class="bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/40 flex items-center justify-between flex-wrap gap-3">
+                                <div>
+                                    <h4 class="font-bold text-base text-on-surface" id="detail-izin-nama">Nama Santri</h4>
+                                    <p class="text-xs text-on-surface-variant mt-0.5" id="detail-izin-sub">NIS: - • Kelas -</p>
+                                </div>
+                                <span class="px-2.5 py-1 bg-surface-container rounded-lg text-xs font-bold text-primary border border-outline-variant/40" id="detail-izin-tipe">Tipe Izin</span>
+                            </div>
+
+                            <!-- Detail Waktu & Alasan -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                <div class="space-y-1 bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">Jadwal Keberangkatan & Kepulangan</span>
+                                    <div class="font-semibold text-on-surface text-sm mt-1" id="detail-izin-jadwal">-</div>
+                                    <div class="text-primary font-bold" id="detail-izin-durasi">Durasi: -</div>
+                                </div>
+                                <div class="space-y-1 bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">Penjemput / Kontak Wali</span>
+                                    <div class="font-semibold text-on-surface text-sm mt-1" id="detail-izin-penjemput">-</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-surface-container-lowest p-3.5 rounded-xl border border-outline-variant/40">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">Alasan Izin</span>
+                                <p class="text-sm text-on-surface font-medium" id="detail-izin-alasan">-</p>
+                            </div>
+
+                            <!-- STEPPER PERSETUJUAN BERTINGKAT -->
+                            <div class="border border-outline-variant/60 rounded-2xl p-4 bg-surface-container-lowest">
+                                <h5 class="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">verified</span> Linimasa & Status Persetujuan
+                                </h5>
+
+                                <div class="space-y-3.5">
+                                    <!-- Step 1: Pengurus -->
+                                    <div class="flex items-start gap-3" id="step-pengurus">
+                                        <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant" id="badge-step-pengurus">1</div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs font-bold text-on-surface">Persetujuan Pengurus</span>
+                                                <span class="text-[11px] font-semibold" id="text-status-pengurus">Menunggu</span>
+                                            </div>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5" id="desc-step-pengurus">Memeriksa kelayakan izin dan kontak penjemput.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 2: Pengasuh -->
+                                    <div class="flex items-start gap-3" id="step-pengasuh">
+                                        <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant" id="badge-step-pengasuh">2</div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs font-bold text-on-surface">Persetujuan Pengasuh / Pimpinan</span>
+                                                <span class="text-[11px] font-semibold" id="text-status-pengasuh">Menunggu</span>
+                                            </div>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5" id="desc-step-pengasuh">Validasi akhir & izin resmi dari Pimpinan Pesantren.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 3: Gerbang Keberangkatan & Kepulangan -->
+                                    <div class="flex items-start gap-3" id="step-gerbang">
+                                        <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant" id="badge-step-gerbang">3</div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs font-bold text-on-surface">Log Keberangkatan & Kepulangan (Gerbang)</span>
+                                                <span class="text-[11px] font-semibold" id="text-status-gerbang">Belum Berangkat</span>
+                                            </div>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5" id="desc-step-gerbang">Pencatatan check-out dan check-in aktual santri.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Footer Buttons -->
+                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex flex-wrap justify-between items-center gap-3 rounded-b-3xl" id="detail-izin-footer-actions">
+                            <!-- Dynamic Actions rendered by JS -->
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL TAMBAH JADWAL KEGIATAN -->
                 <aside id="modal-tambah-jadwal"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -3191,7 +3434,7 @@
                 </div>
 
                 <!-- B.7. IZIN KELUAR CONTENT -->
-                <div id="izin-keluar-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
+                <div id="izin-keluar-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
                     <!-- Stats Grid -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                         <div
@@ -3209,10 +3452,10 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface">45</span>
-                                <span class="text-[11px] font-semibold text-primary flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_up</span> +12% mgg
-                                    ini</span>
+                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-total-izin">0</span>
+                                <span class="text-[11px] font-semibold text-primary flex items-center">
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span> Terdata
+                                </span>
                             </div>
                         </div>
 
@@ -3231,8 +3474,8 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface">12</span>
-                                <span class="text-[11px] font-medium text-on-surface-variant">Prioritas</span>
+                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-menunggu-izin">0</span>
+                                <span class="text-[11px] font-semibold text-[#ba8a1a]">Perlu Review</span>
                             </div>
                         </div>
 
@@ -3251,8 +3494,8 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface">28</span>
-                                <span class="text-[11px] font-medium text-on-surface-variant">Aktif</span>
+                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-santri-diluar">0</span>
+                                <span class="text-[11px] font-semibold text-primary">Aktif di Luar</span>
                             </div>
                         </div>
 
@@ -3271,8 +3514,8 @@
                                 </div>
                             </div>
                             <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-error">3</span>
-                                <span class="text-[11px] font-semibold text-error">Perlu tindakan</span>
+                                <span class="font-display text-3xl font-bold text-error" id="stat-terlambat-izin">0</span>
+                                <span class="text-[11px] font-semibold text-error">Perlu Tindakan</span>
                             </div>
                         </div>
                     </div>
@@ -3283,229 +3526,64 @@
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
                             <div
-                                class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright">
-                                <h3 class="font-display text-lg font-semibold text-on-surface">Daftar Pengajuan Izin
-                                </h3>
-                                <div class="flex gap-2">
-                                    <button
-                                        class="px-3 py-1.5 rounded-lg border border-transparent hover:border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low transition-colors flex items-center gap-1.5 text-sm font-medium">
-                                        <span class="material-symbols-outlined text-[18px]">filter_list</span>
-                                        <span class="hidden sm:inline">Filter</span>
-                                    </button>
-                                    <button
-                                        class="p-1.5 rounded-lg border border-transparent hover:border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low transition-colors">
-                                        <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                                    </button>
+                                class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
+                                <div>
+                                    <h3 class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary">assignment</span> Daftar Pengajuan & Izin Santri
+                                    </h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Alur persetujuan Pengurus & Pengasuh serta log gerbang.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <div class="relative min-w-[200px]">
+                                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                        <input type="text" id="search-izin" oninput="filterIzinTable(this.value)"
+                                            placeholder="Cari santri, NIS, alasan..."
+                                            class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-1 focus:ring-primary outline-none transition-colors">
+                                    </div>
+                                    <select id="filter-status-izin" onchange="filterIzinByStatus(this.value)"
+                                        class="bg-surface border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="all">Semua Status</option>
+                                        <option value="Menunggu Pengurus">Menunggu Pengurus</option>
+                                        <option value="Menunggu Pengasuh">Menunggu Pengasuh</option>
+                                        <option value="Disetujui">Disetujui (Siap)</option>
+                                        <option value="Sedang Keluar">Sedang Keluar</option>
+                                        <option value="Kembali (Tepat Waktu)">Kembali (Tepat Waktu)</option>
+                                        <option value="Terlambat Kembali">Terlambat Kembali</option>
+                                        <option value="Ditolak">Ditolak</option>
+                                    </select>
                                 </div>
                             </div>
+
                             <div class="overflow-x-auto flex-grow">
                                 <table class="w-full text-left border-collapse min-w-[800px]">
                                     <thead class="bg-surface-container-low border-b border-outline-variant/50">
                                         <tr>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
                                                 Nama Santri</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
                                                 Tipe Izin</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Durasi</th>
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                Jadwal & Durasi</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Alasan</th>
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                Alasan & Wali</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Status</th>
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                Status Persetujuan</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
                                                 Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <!-- Row 1 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-3">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container text-xs font-bold shrink-0">
-                                                        AF</div>
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Ahmad
-                                                            Fauzi</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                            2022089</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="px-2.5 py-1 bg-surface-container rounded-md text-[11px] font-semibold text-on-surface-variant">Perpulangan</span>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <div class="font-medium text-on-surface">25 - 28 Okt</div>
-                                                <div class="text-[11px] text-on-surface-variant">3 Hari</div>
-                                            </td>
-                                            <td class="px-5 py-3 text-on-surface-variant max-w-[150px] truncate"
-                                                title="Acara Pernikahan Keluarga">Acara Pernikahan</td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99]">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ba8a1a]"></span> Pending
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3 text-right">
-                                                <div
-                                                    class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-primary"
-                                                        title="Setujui">
-                                                        <span class="material-symbols-outlined text-[18px]">check</span>
-                                                    </button>
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-error"
-                                                        title="Tolak">
-                                                        <span class="material-symbols-outlined text-[18px]">close</span>
-                                                    </button>
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
-                                                        title="Detail">
-                                                        <span
-                                                            class="material-symbols-outlined text-[18px]">visibility</span>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 2 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-3">
-                                                <div class="flex items-center gap-3">
-                                                    <img alt="Student Profile"
-                                                        class="w-9 h-9 rounded-full object-cover shrink-0"
-                                                        src="https://ui-avatars.com/api/?name=Ridwan+A&background=d5dcd6&color=3d4a42">
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Ridwan
-                                                            Anshori</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                            2023045</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="px-2.5 py-1 bg-surface-container rounded-md text-[11px] font-semibold text-on-surface-variant">Izin
-                                                    Singkat</span>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <div class="font-medium text-on-surface">25 Okt</div>
-                                                <div class="text-[11px] text-on-surface-variant">14:00 - 17:00</div>
-                                            </td>
-                                            <td class="px-5 py-3 text-on-surface-variant max-w-[150px] truncate">
-                                                Keperluan ATM</td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#006948]"></span>
-                                                    Disetujui
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3 text-right">
-                                                <div
-                                                    class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
-                                                        title="Detail">
-                                                        <span
-                                                            class="material-symbols-outlined text-[18px]">visibility</span>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 3 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-3">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-error-container flex items-center justify-center text-on-error-container text-xs font-bold shrink-0">
-                                                        FM</div>
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Faiz
-                                                            Maulana</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                            2024102</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="px-2.5 py-1 bg-error/10 rounded-md text-[11px] font-semibold text-error">Sakit</span>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <div class="font-medium text-on-surface">24 Okt - Selesai</div>
-                                                <div class="text-[11px] text-error">Dirawat</div>
-                                            </td>
-                                            <td class="px-5 py-3 text-on-surface-variant max-w-[150px] truncate">Dirujuk
-                                                ke RS</td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#006948]"></span>
-                                                    Disetujui
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3 text-right">
-                                                <div
-                                                    class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
-                                                        title="Detail">
-                                                        <span
-                                                            class="material-symbols-outlined text-[18px]">visibility</span>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 4 -->
-                                        <tr
-                                            class="hover:bg-surface-container-lowest transition-colors group opacity-70">
-                                            <td class="px-5 py-3">
-                                                <div class="flex items-center gap-3">
-                                                    <img alt="Student Profile"
-                                                        class="w-9 h-9 rounded-full object-cover grayscale shrink-0"
-                                                        src="https://ui-avatars.com/api/?name=Luthfi+H&background=6d7a72&color=fff">
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Luthfi
-                                                            Hakim</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">NIS:
-                                                            2022110</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="px-2.5 py-1 bg-surface-container-high rounded-md text-[11px] font-semibold text-on-surface-variant">Perpulangan</span>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <div class="font-medium text-on-surface">20 - 23 Okt</div>
-                                                <div class="text-[11px] text-on-surface-variant">4 Hari</div>
-                                            </td>
-                                            <td class="px-5 py-3 text-on-surface-variant max-w-[150px] truncate">
-                                                Keperluan Keluarga</td>
-                                            <td class="px-5 py-3">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container text-on-surface-variant border border-outline-variant/50">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Selesai
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3 text-right">
-                                                <div
-                                                    class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    <button
-                                                        class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant"
-                                                        title="Detail">
-                                                        <span
-                                                            class="material-symbols-outlined text-[18px]">visibility</span>
-                                                    </button>
+                                    <tbody id="table-izin-body" class="divide-y divide-outline-variant/30 text-sm">
+                                        <tr>
+                                            <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                                                    <span>Memuat data perizinan santri...</span>
                                                 </div>
                                             </td>
                                         </tr>
@@ -3514,17 +3592,7 @@
                             </div>
                             <div
                                 class="px-5 py-3 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant rounded-b-2xl">
-                                <span>Menampilkan 1-4 dari 45 data</span>
-                                <div class="flex items-center gap-1">
-                                    <button
-                                        class="px-3 py-1.5 rounded border border-outline-variant hover:bg-surface-container-low transition-colors disabled:opacity-50"
-                                        disabled>Prev</button>
-                                    <button class="px-3 py-1.5 rounded bg-primary text-white font-medium">1</button>
-                                    <button
-                                        class="px-3 py-1.5 rounded border border-transparent hover:bg-surface-container-low transition-colors">2</button>
-                                    <button
-                                        class="px-3 py-1.5 rounded border border-outline-variant hover:bg-surface-container-low transition-colors font-medium">Next</button>
-                                </div>
+                                <span id="info-count-izin">Menampilkan 0 data perizinan</span>
                             </div>
                         </div>
 
@@ -3534,82 +3602,32 @@
                             <div
                                 class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-soft">
                                 <div class="flex justify-between items-center mb-5">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Riwayat Terkini</h3>
-                                    <button class="text-primary hover:underline text-xs font-semibold">Lihat
-                                        Semua</button>
+                                    <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary">history</span> Riwayat & Log Terkini
+                                    </h3>
+                                    <span class="text-[11px] text-on-surface-variant font-medium">Real-time</span>
                                 </div>
-                                <div class="relative border-l-2 border-surface-container-high ml-2 space-y-5 pb-2">
-                                    <!-- Item 1 -->
-                                    <div class="relative pl-5">
-                                        <div
-                                            class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-surface-container-lowest">
-                                        </div>
-                                        <div class="font-semibold text-sm text-on-surface leading-tight">Ridwan Anshori
-                                            berangkat</div>
-                                        <div class="text-[11px] text-on-surface-variant mt-1">Izin Singkat &bull; 10 mnt
-                                            yang lalu</div>
-                                    </div>
-                                    <!-- Item 2 -->
-                                    <div class="relative pl-5">
-                                        <div
-                                            class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-secondary border-2 border-surface-container-lowest">
-                                        </div>
-                                        <div class="font-semibold text-sm text-on-surface leading-tight">Luthfi Hakim
-                                            kembali</div>
-                                        <div class="text-[11px] text-on-surface-variant mt-1">Perpulangan &bull; 2 jam
-                                            yang lalu</div>
-                                    </div>
-                                    <!-- Item 3 -->
-                                    <div class="relative pl-5">
-                                        <div
-                                            class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-error border-2 border-surface-container-lowest">
-                                        </div>
-                                        <div class="font-semibold text-sm text-on-surface leading-tight">Pengajuan Faiz
-                                            Maulana disetujui</div>
-                                        <div class="text-[11px] text-on-surface-variant mt-1">Oleh Ustadz Rahmat &bull;
-                                            Kemarin</div>
-                                    </div>
+                                <div id="container-riwayat-terkini-izin" class="relative border-l-2 border-surface-container-high ml-2 space-y-4 pb-2">
+                                    <!-- Dynamic feed rendered by JS -->
                                 </div>
                             </div>
 
                             <!-- Chart Widget -->
                             <div
                                 class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-soft flex-grow flex flex-col">
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-5">Grafik Alasan Izin
+                                <h3 class="font-display text-base font-semibold text-on-surface mb-4 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">pie_chart</span> Distribusi Tipe Izin
                                 </h3>
-                                <div class="flex-grow flex items-center justify-center flex-col gap-6 py-2">
-                                    <!-- CSS Pie Chart representation with matching color palettes -->
-                                    <div class="relative w-32 h-32 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high"
-                                        style="background: conic-gradient(#006948 0% 55%, #68dba9 55% 85%, #ba5551 85% 100%);">
+                                <div class="flex-grow flex items-center justify-center flex-col gap-4 py-2">
+                                    <div class="relative w-28 h-28 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high"
+                                        style="background: conic-gradient(#006948 0% 50%, #ba8a1a 50% 80%, #ba1a1a 80% 100%);">
                                         <div
-                                            class="w-16 h-16 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center">
-                                            <span
-                                                class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Okt</span>
+                                            class="w-14 h-14 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-primary text-[20px]">badge</span>
                                         </div>
                                     </div>
-                                    <div class="w-full space-y-3 mt-4">
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-primary"></div>
-                                                <span class="text-on-surface-variant font-medium">Keperluan
-                                                    Keluarga</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">55%</span>
-                                        </div>
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-[#68dba9]"></div>
-                                                <span class="text-on-surface-variant font-medium">Kesehatan</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">30%</span>
-                                        </div>
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-tertiary-container"></div>
-                                                <span class="text-on-surface-variant font-medium">Lomba/Kegiatan</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">15%</span>
-                                        </div>
+                                    <div id="container-alasan-izin-breakdown" class="w-full space-y-2 mt-2">
+                                        <!-- Dynamic breakdown rendered by JS -->
                                     </div>
                                 </div>
                             </div>
@@ -10988,10 +11006,12 @@
                 izinKeluarContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Buka formulir pengajuan izin', false)" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                    <button onclick="openModalBuatIzin()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">add</span> Buat Izin Baru
                     </button>
                 `;
+
+                loadIzinKeluarData();
 
             } else if (menuId === 'kesantrian' && sub === 'Pelanggaran & Tata Tertib') {
                 subtitle.innerHTML = 'Kelola data pelanggaran, poin kedisiplinan, dan pembinaan santri.';
@@ -15922,6 +15942,1062 @@
             }).withFailureHandler(err => {
                 showToast("Gagal menghapus: " + err, false);
             }).deletePemeriksaanKesehatan(idPeriksa);
+        }
+
+        // =====================================================================
+        // MODUL: IZIN KELUAR / PERPULANGAN SANTRI (LOGIKA JAVASCRIPT)
+        // =====================================================================
+        let globalIzinData = [];
+        let currentFilterStatusIzin = 'all';
+
+        const fallbackIzinData = [
+            {
+                'ID Izin': 'IZN-26-0001',
+                'NIS': '2024001',
+                'Nama Santri': 'Ahmad Fauzi',
+                'Kelas / Asrama': 'Kelas 11 IPA / Asrama Umar',
+                'Tipe Izin': 'Perpulangan',
+                'Tgl Mulai': '2026-08-29',
+                'Jam Mulai': '08:00',
+                'Tgl Selesai': '2026-08-31',
+                'Jam Selesai': '17:00',
+                'Durasi': '3 Hari',
+                'Alasan Izin': 'Acara Pernikahan Kakak Kandung di luar kota',
+                'Penjemput / Kontak Wali': 'Bpk. Ridwan (081234567890)',
+                'Status': 'Menunggu Pengurus',
+                'Persetujuan Pengurus': '-',
+                'Persetujuan Pengasuh': '-',
+                'Waktu Checkout': '',
+                'Waktu Checkin': '',
+                'Catatan Khusus': 'Wajib kembali sebelum waktu Maghrib',
+                'Dibuat Pada': '2026-08-29 07:00'
+            },
+            {
+                'ID Izin': 'IZN-26-0002',
+                'NIS': '2024002',
+                'Nama Santri': 'Ridwan Anshori',
+                'Kelas / Asrama': 'Kelas 10-A / Asrama Abu Bakar',
+                'Tipe Izin': 'Izin Singkat',
+                'Tgl Mulai': '2026-08-29',
+                'Jam Mulai': '14:00',
+                'Tgl Selesai': '2026-08-29',
+                'Jam Selesai': '17:00',
+                'Durasi': '3 Jam',
+                'Alasan Izin': 'Keperluan ATM dan Beli Kitab Kuning',
+                'Penjemput / Kontak Wali': 'Mandiri / Izin Pengurus',
+                'Status': 'Sedang Keluar',
+                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (29/08/2026 13:30)',
+                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (29/08/2026 13:45)',
+                'Waktu Checkout': '2026-08-29 14:10',
+                'Waktu Checkin': '',
+                'Catatan Khusus': 'Izin keluar area komplek pesantren',
+                'Dibuat Pada': '2026-08-29 13:00'
+            },
+            {
+                'ID Izin': 'IZN-26-0003',
+                'NIS': '2024003',
+                'Nama Santri': 'Faiz Maulana',
+                'Kelas / Asrama': 'Kelas 12-IPS / Asrama Utsman',
+                'Tipe Izin': 'Sakit / Berobat',
+                'Tgl Mulai': '2026-08-28',
+                'Jam Mulai': '09:00',
+                'Tgl Selesai': '2026-08-30',
+                'Jam Selesai': '18:00',
+                'Durasi': '2 Hari',
+                'Alasan Izin': 'Dirujuk ke RSUD (Pemeriksaan Lanjutan Laboratorium)',
+                'Penjemput / Kontak Wali': 'Ibu Siti (081987654321)',
+                'Status': 'Disetujui',
+                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (28/08/2026 08:30)',
+                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (28/08/2026 08:45)',
+                'Waktu Checkout': '',
+                'Waktu Checkin': '',
+                'Catatan Khusus': 'Surat rujukan Poskestren terlampir',
+                'Dibuat Pada': '2026-08-28 08:00'
+            },
+            {
+                'ID Izin': 'IZN-26-0004',
+                'NIS': '2024004',
+                'Nama Santri': 'Budi Santoso',
+                'Kelas / Asrama': 'Kelas 10-B / Asrama Ali',
+                'Tipe Izin': 'Izin Singkat',
+                'Tgl Mulai': '2026-08-28',
+                'Jam Mulai': '13:00',
+                'Tgl Selesai': '2026-08-28',
+                'Jam Selesai': '16:00',
+                'Durasi': '3 Jam',
+                'Alasan Izin': 'Fotokopi berkas pendaftaran lomba MQK',
+                'Penjemput / Kontak Wali': 'Mandiri',
+                'Status': 'Terlambat Kembali',
+                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (28/08/2026 12:45)',
+                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (28/08/2026 12:55)',
+                'Waktu Checkout': '2026-08-28 13:05',
+                'Waktu Checkin': '',
+                'Catatan Khusus': 'Terlambat kembali, perlu pembinaan keasramaan',
+                'Dibuat Pada': '2026-08-28 12:30'
+            }
+        ];
+
+        function updateIzinStatsLocal(dataList) {
+            let total = 0, menunggu = 0, diLuar = 0, terlambat = 0;
+            dataList.forEach(item => {
+                total++;
+                const status = (item['Status'] || '').toLowerCase();
+                if (status.includes('menunggu')) menunggu++;
+                else if (status === 'sedang keluar') diLuar++;
+                else if (status === 'terlambat kembali') terlambat++;
+            });
+
+            const elTotal = document.getElementById('stat-total-izin');
+            const elMenunggu = document.getElementById('stat-menunggu-izin');
+            const elDiluar = document.getElementById('stat-santri-diluar');
+            const elTerlambat = document.getElementById('stat-terlambat-izin');
+
+            if (elTotal) elTotal.innerText = total;
+            if (elMenunggu) elMenunggu.innerText = menunggu;
+            if (elDiluar) elDiluar.innerText = diLuar;
+            if (elTerlambat) elTerlambat.innerText = terlambat;
+        }
+
+        function loadIzinKeluarData() {
+            const tbody = document.getElementById('table-izin-body');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                                <span>Memuat data perizinan santri...</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            // Fetch Stats
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && res.data) {
+                        const elTotal = document.getElementById('stat-total-izin');
+                        const elMenunggu = document.getElementById('stat-menunggu-izin');
+                        const elDiluar = document.getElementById('stat-santri-diluar');
+                        const elTerlambat = document.getElementById('stat-terlambat-izin');
+                        if (elTotal) elTotal.innerText = res.data.totalPengajuan || 0;
+                        if (elMenunggu) elMenunggu.innerText = res.data.menungguPersetujuan || 0;
+                        if (elDiluar) elDiluar.innerText = res.data.santriDiluar || 0;
+                        if (elTerlambat) elTerlambat.innerText = res.data.terlambatKembali || 0;
+                    }
+                })
+                .withFailureHandler(err => {
+                    console.warn("Stats fallback calculation:", err);
+                    updateIzinStatsLocal(globalIzinData.length ? globalIzinData : fallbackIzinData);
+                })
+                .getIzinKeluarStats();
+
+            // Fetch Data Table
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                        globalIzinData = res.data;
+                        renderIzinTable(globalIzinData);
+                        updateIzinStatsLocal(globalIzinData);
+                        renderRiwayatTerkiniIzin(globalIzinData);
+                        renderAlasanIzinBreakdown(globalIzinData);
+                    } else if (res && res.success && Array.isArray(res.data)) {
+                        globalIzinData = [];
+                        renderIzinTable([]);
+                        updateIzinStatsLocal([]);
+                    } else {
+                        globalIzinData = [...fallbackIzinData];
+                        renderIzinTable(globalIzinData);
+                        updateIzinStatsLocal(globalIzinData);
+                        renderRiwayatTerkiniIzin(globalIzinData);
+                        renderAlasanIzinBreakdown(globalIzinData);
+                    }
+                })
+                .withFailureHandler(err => {
+                    console.warn("Backend unavailable, loading preview data for Izin:", err);
+                    globalIzinData = [...fallbackIzinData];
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                    renderRiwayatTerkiniIzin(globalIzinData);
+                    renderAlasanIzinBreakdown(globalIzinData);
+                })
+                .getIzinKeluarData();
+        }
+
+        function getStatusBadgeIzin(status) {
+            const s = status || 'Menunggu Pengurus';
+            if (s === 'Menunggu Pengurus') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#ba8a1a]"></span> Menunggu Pengurus
+                </span>`;
+            } else if (s === 'Menunggu Pengasuh') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Menunggu Pengasuh
+                </span>`;
+            } else if (s === 'Disetujui') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#006948]"></span> Disetujui (Siap)
+                </span>`;
+            } else if (s === 'Sedang Keluar') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span> Sedang Keluar
+                </span>`;
+            } else if (s === 'Kembali (Tepat Waktu)' || s.toLowerCase().includes('selesai')) {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container text-on-surface-variant border border-outline-variant/50">
+                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Kembali (Selesai)
+                </span>`;
+            } else if (s === 'Terlambat Kembali') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-error/10 text-error border border-error/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-error"></span> Terlambat Kembali
+                </span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-error/10 text-error border border-error/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-error"></span> ${s}
+                </span>`;
+            }
+        }
+
+        function renderIzinTable(dataList) {
+            const tbody = document.getElementById('table-izin-body');
+            const infoCount = document.getElementById('info-count-izin');
+            if (!tbody) return;
+
+            if (!dataList || dataList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant font-medium">
+                            Belum ada data perizinan santri.
+                        </td>
+                    </tr>
+                `;
+                if (infoCount) infoCount.innerText = 'Menampilkan 0 data perizinan';
+                return;
+            }
+
+            if (infoCount) infoCount.innerText = `Menampilkan ${dataList.length} data perizinan`;
+
+            tbody.innerHTML = dataList.map(item => {
+                const idIzin = item['ID Izin'] || '-';
+                const nama = item['Nama Santri'] || '-';
+                const nis = item['NIS'] || '-';
+                const kelasAsrama = item['Kelas / Asrama'] || '-';
+                const tipe = item['Tipe Izin'] || 'Izin Singkat';
+                const durasi = item['Durasi'] || '-';
+                const tglMulai = item['Tgl Mulai'] || '';
+                const jamMulai = item['Jam Mulai'] || '';
+                const tglSelesai = item['Tgl Selesai'] || '';
+                const jamSelesai = item['Jam Selesai'] || '';
+                const alasan = item['Alasan Izin'] || '-';
+                const wali = item['Penjemput / Kontak Wali'] || '-';
+                const status = item['Status'] || 'Menunggu Pengurus';
+
+                const inisial = nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+                let tipeBg = 'bg-surface-container text-on-surface-variant';
+                if (tipe === 'Perpulangan') tipeBg = 'bg-primary/10 text-primary font-semibold';
+                else if (tipe.includes('Sakit')) tipeBg = 'bg-error/10 text-error font-semibold';
+                else if (tipe.includes('Tugas')) tipeBg = 'bg-[#ffdf99]/30 text-[#ba8a1a] font-semibold';
+
+                let quickActionButtons = '';
+                if (status === 'Menunggu Pengurus') {
+                    quickActionButtons = `
+                        <button onclick="actionApprovePengurus('${idIzin}')" class="w-8 h-8 rounded-full hover:bg-primary/10 flex items-center justify-center text-primary" title="Setujui (Pengurus)">
+                            <span class="material-symbols-outlined text-[18px]">thumb_up</span>
+                        </button>
+                        <button onclick="actionRejectIzinPrompt('${idIzin}', 'Pengurus')" class="w-8 h-8 rounded-full hover:bg-error/10 flex items-center justify-center text-error" title="Tolak">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    `;
+                } else if (status === 'Menunggu Pengasuh') {
+                    quickActionButtons = `
+                        <button onclick="actionApprovePengasuh('${idIzin}')" class="w-8 h-8 rounded-full hover:bg-orange-100 flex items-center justify-center text-orange-600" title="Setujui (Pengasuh / Pimpinan)">
+                            <span class="material-symbols-outlined text-[18px]">verified</span>
+                        </button>
+                        <button onclick="actionRejectIzinPrompt('${idIzin}', 'Pengasuh')" class="w-8 h-8 rounded-full hover:bg-error/10 flex items-center justify-center text-error" title="Tolak">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    `;
+                } else if (status === 'Disetujui') {
+                    quickActionButtons = `
+                        <button onclick="actionCheckout('${idIzin}')" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold flex items-center gap-1" title="Catat Keberangkatan (Check-out)">
+                            <span class="material-symbols-outlined text-[14px]">logout</span> Check-out
+                        </button>
+                    `;
+                } else if (status === 'Sedang Keluar' || status === 'Terlambat Kembali') {
+                    quickActionButtons = `
+                        <button onclick="actionCheckin('${idIzin}')" class="px-2 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold flex items-center gap-1" title="Catat Kepulangan (Check-in)">
+                            <span class="material-symbols-outlined text-[14px]">login</span> Check-in
+                        </button>
+                    `;
+                }
+
+                return `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                                    ${inisial}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-on-surface leading-tight">${nama}</div>
+                                    <div class="text-[11px] text-on-surface-variant mt-0.5">NIS: ${nis} • ${kelasAsrama}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <span class="px-2.5 py-1 rounded-md text-[11px] ${tipeBg}">${tipe}</span>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <div class="font-medium text-on-surface text-xs">${tglMulai} ${jamMulai ? `(${jamMulai})` : ''} - ${tglSelesai}</div>
+                            <div class="text-[11px] text-primary font-bold mt-0.5">Durasi: ${durasi}</div>
+                        </td>
+                        <td class="px-5 py-3.5 max-w-[160px]">
+                            <div class="text-xs text-on-surface font-medium truncate" title="${alasan}">${alasan}</div>
+                            <div class="text-[10px] text-on-surface-variant truncate mt-0.5" title="${wali}">Wali: ${wali}</div>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            ${getStatusBadgeIzin(status)}
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                ${quickActionButtons}
+                                <button onclick="openModalDetailIzin('${idIzin}')"
+                                    class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors"
+                                    title="Lihat Tiket & Detail Persetujuan">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                                <button onclick="actionDeleteIzin('${idIzin}')"
+                                    class="w-8 h-8 rounded-full hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                                    title="Hapus Izin">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderRiwayatTerkiniIzin(dataList) {
+            const container = document.getElementById('container-riwayat-terkini-izin');
+            if (!container) return;
+
+            if (!dataList || dataList.length === 0) {
+                container.innerHTML = `<div class="text-xs text-on-surface-variant italic pl-2">Belum ada aktivitas.</div>`;
+                return;
+            }
+
+            const recentItems = dataList.slice(0, 4);
+            container.innerHTML = recentItems.map((item, idx) => {
+                let dotColor = 'bg-primary';
+                let activityDesc = `${item['Nama Santri']} mengajukan izin ${item['Tipe Izin']}`;
+                let timeStr = item['Dibuat Pada'] || item['Tgl Mulai'] || 'Baru saja';
+
+                if (item['Status'] === 'Sedang Keluar') {
+                    dotColor = 'bg-blue-600';
+                    activityDesc = `${item['Nama Santri']} berangkat (Check-out)`;
+                    timeStr = item['Waktu Checkout'] || timeStr;
+                } else if (item['Status'] === 'Disetujui') {
+                    dotColor = 'bg-emerald-600';
+                    activityDesc = `Izin ${item['Nama Santri']} disetujui Pengasuh`;
+                } else if (item['Status'] === 'Terlambat Kembali') {
+                    dotColor = 'bg-error';
+                    activityDesc = `${item['Nama Santri']} terlambat kembali`;
+                } else if (item['Status'] === 'Menunggu Pengasuh') {
+                    dotColor = 'bg-orange-500';
+                    activityDesc = `Izin ${item['Nama Santri']} disetujui Pengurus`;
+                }
+
+                return `
+                    <div class="relative pl-5">
+                        <div class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${dotColor} border-2 border-surface-container-lowest"></div>
+                        <div class="font-semibold text-xs text-on-surface leading-tight">${activityDesc}</div>
+                        <div class="text-[10px] text-on-surface-variant mt-0.5">${item['Tipe Izin']} &bull; ${timeStr}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAlasanIzinBreakdown(dataList) {
+            const container = document.getElementById('container-alasan-izin-breakdown');
+            if (!container) return;
+
+            let pul = 0, sing = 0, sakit = 0, dinas = 0;
+            const total = dataList.length || 1;
+
+            dataList.forEach(item => {
+                const t = (item['Tipe Izin'] || '').toLowerCase();
+                if (t.includes('pulang')) pul++;
+                else if (t.includes('singkat')) sing++;
+                else if (t.includes('sakit')) sakit++;
+                else dinas++;
+            });
+
+            const pctPul = Math.round((pul / total) * 100);
+            const pctSing = Math.round((sing / total) * 100);
+            const pctSakit = Math.round((sakit / total) * 100);
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2.5 h-2.5 rounded-sm bg-primary"></div>
+                        <span class="text-on-surface-variant font-medium">Perpulangan</span>
+                    </div>
+                    <span class="font-bold text-on-surface">${pctPul}%</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2.5 h-2.5 rounded-sm bg-[#ba8a1a]"></div>
+                        <span class="text-on-surface-variant font-medium">Izin Singkat</span>
+                    </div>
+                    <span class="font-bold text-on-surface">${pctSing}%</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2.5 h-2.5 rounded-sm bg-error"></div>
+                        <span class="text-on-surface-variant font-medium">Sakit & Lainnya</span>
+                    </div>
+                    <span class="font-bold text-on-surface">${pctSakit}%</span>
+                </div>
+            `;
+        }
+
+        function filterIzinTable(keyword) {
+            applyCombinedIzinFilter(keyword, currentFilterStatusIzin);
+        }
+
+        function filterIzinByStatus(status) {
+            currentFilterStatusIzin = status;
+            const searchInput = document.getElementById('search-izin');
+            const kw = searchInput ? searchInput.value : '';
+            applyCombinedIzinFilter(kw, status);
+        }
+
+        function applyCombinedIzinFilter(keyword, statusFilter) {
+            let filtered = [...globalIzinData];
+
+            if (statusFilter && statusFilter !== 'all') {
+                filtered = filtered.filter(item => {
+                    const s = (item['Status'] || '').toLowerCase();
+                    const sf = statusFilter.toLowerCase();
+                    if (sf === 'ditolak') return s.includes('ditolak');
+                    return s === sf;
+                });
+            }
+
+            if (keyword && keyword.trim()) {
+                const q = keyword.toLowerCase().trim();
+                filtered = filtered.filter(item => {
+                    return (item['Nama Santri'] && item['Nama Santri'].toLowerCase().includes(q)) ||
+                           (item['NIS'] && String(item['NIS']).toLowerCase().includes(q)) ||
+                           (item['Alasan Izin'] && item['Alasan Izin'].toLowerCase().includes(q)) ||
+                           (item['Kelas / Asrama'] && item['Kelas / Asrama'].toLowerCase().includes(q)) ||
+                           (item['Tipe Izin'] && item['Tipe Izin'].toLowerCase().includes(q));
+                });
+            }
+
+            renderIzinTable(filtered);
+        }
+
+        // ==========================================
+        // AUTO SANTRI PICKER UNTUK FORM IZIN
+        // ==========================================
+        function renderSantriDropdownIzin(list) {
+            const container = document.getElementById('container-items-santri-izin');
+            if (!container) return;
+
+            if (!list || list.length === 0) {
+                container.innerHTML = `<div class="px-4 py-3 text-center text-xs text-on-surface-variant italic">Santri tidak ditemukan.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(s => {
+                const nis = s['NIS'] || '';
+                const nama = s['Nama Lengkap'] || s.Nama || '-';
+                const kelas = s['Tingkatan Formal'] || s.Tingkatan || '';
+                const asrama = s['Asrama'] || s['Asrama/Kamar'] || '';
+                const detailInfo = [kelas, asrama].filter(Boolean).join(' • ');
+                const inisial = nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+                return `
+                    <div onclick="selectSantriIzin('${nis}')"
+                        class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 cursor-pointer transition-colors group">
+                        <div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                            ${inisial}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-sm text-on-surface truncate">${nama}</span>
+                                <span class="text-[10px] font-bold text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/40">NIS: ${nis}</span>
+                            </div>
+                            <div class="text-[11px] text-on-surface-variant truncate">${detailInfo || 'Santri Aktif'}</div>
+                        </div>
+                        <span class="material-symbols-outlined text-primary text-[18px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">check</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSantriDropdownIzin() {
+            const dropdown = document.getElementById('dropdown-list-santri-izin');
+            if (!dropdown) return;
+            ensureDataSantriKesehatan(list => {
+                renderSantriDropdownIzin(list);
+                dropdown.classList.remove('hidden');
+            });
+        }
+
+        function toggleSantriDropdownIzin() {
+            const dropdown = document.getElementById('dropdown-list-santri-izin');
+            if (!dropdown) return;
+            if (dropdown.classList.contains('hidden')) {
+                openSantriDropdownIzin();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        }
+
+        function filterSantriDropdownIzin(keyword) {
+            const dropdown = document.getElementById('dropdown-list-santri-izin');
+            if (dropdown) dropdown.classList.remove('hidden');
+
+            const source = getSantriListSource();
+            if (!keyword || !keyword.trim()) {
+                renderSantriDropdownIzin(source);
+                return;
+            }
+
+            const q = keyword.toLowerCase().trim();
+            const filtered = source.filter(s => {
+                const nama = (s['Nama Lengkap'] || s.Nama || '').toLowerCase();
+                const nis = String(s['NIS'] || '').toLowerCase();
+                const kelas = (s['Tingkatan Formal'] || s.Tingkatan || '').toLowerCase();
+                const asrama = (s['Asrama'] || s['Asrama/Kamar'] || '').toLowerCase();
+                return nama.includes(q) || nis.includes(q) || kelas.includes(q) || asrama.includes(q);
+            });
+            renderSantriDropdownIzin(filtered);
+        }
+
+        function selectSantriIzin(nis) {
+            const source = getSantriListSource();
+            const santri = source.find(s => String(s['NIS']).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const nama = santri['Nama Lengkap'] || santri.Nama || '';
+            const kelas = santri['Tingkatan Formal'] || santri.Tingkatan || '';
+            const asrama = santri['Asrama'] || santri['Asrama/Kamar'] || '';
+            const kelasAsramaStr = [kelas, asrama].filter(Boolean).join(' / ');
+
+            document.getElementById('izin-santri-search').value = `${nama} (NIS: ${santri['NIS']})`;
+            document.getElementById('izin-nis').value = santri['NIS'] || '';
+            document.getElementById('izin-nama-santri').value = nama;
+            document.getElementById('izin-kelas-asrama').value = kelasAsramaStr;
+
+            const badge = document.getElementById('izin-santri-badge');
+            if (badge) badge.classList.remove('hidden');
+
+            const dropdown = document.getElementById('dropdown-list-santri-izin');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('wrapper-santri-izin');
+            const dropdown = document.getElementById('dropdown-list-santri-izin');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function calculateIzinDuration() {
+            const tglMulai = document.getElementById('izin-tgl-mulai').value;
+            const jamMulai = document.getElementById('izin-jam-mulai').value || '08:00';
+            const tglSelesai = document.getElementById('izin-tgl-selesai').value;
+            const jamSelesai = document.getElementById('izin-jam-selesai').value || '17:00';
+            const tipe = document.getElementById('izin-tipe').value;
+
+            if (!tglMulai || !tglSelesai) {
+                document.getElementById('label-estimasi-durasi').innerText = '-';
+                document.getElementById('izin-durasi').value = '';
+                return;
+            }
+
+            const dtStart = new Date(`${tglMulai}T${jamMulai}`);
+            const dtEnd = new Date(`${tglSelesai}T${jamSelesai}`);
+
+            let diffMs = dtEnd - dtStart;
+            if (diffMs <= 0) {
+                document.getElementById('label-estimasi-durasi').innerText = '1 Jam (Min)';
+                document.getElementById('izin-durasi').value = '1 Jam';
+                return;
+            }
+
+            const diffHours = Math.round(diffMs / (1000 * 60 * 60));
+            const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+            let durasiText = '';
+            if (diffHours < 24 && tipe === 'Izin Singkat') {
+                durasiText = `${diffHours} Jam`;
+            } else {
+                durasiText = `${diffDays} Hari`;
+            }
+
+            document.getElementById('label-estimasi-durasi').innerText = durasiText;
+            document.getElementById('izin-durasi').value = durasiText;
+        }
+
+        function openModalBuatIzin(idIzin = null) {
+            const form = document.getElementById('form-buat-izin');
+            if (!form) return;
+            form.reset();
+
+            ensureDataSantriKesehatan();
+
+            const badge = document.getElementById('izin-santri-badge');
+            if (badge) badge.classList.add('hidden');
+
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+            document.getElementById('izin-id').value = '';
+            document.getElementById('izin-santri-search').value = '';
+            document.getElementById('izin-nis').value = '';
+            document.getElementById('izin-nama-santri').value = '';
+            document.getElementById('izin-kelas-asrama').value = '';
+            document.getElementById('izin-tgl-mulai').value = todayStr;
+            document.getElementById('izin-jam-mulai').value = timeStr;
+            document.getElementById('izin-tgl-selesai').value = todayStr;
+            document.getElementById('izin-jam-selesai').value = '17:00';
+            document.getElementById('izin-alasan').value = '';
+            document.getElementById('izin-penjemput').value = '';
+            document.getElementById('izin-catatan').value = '';
+            calculateIzinDuration();
+
+            document.getElementById('modal-buat-izin').classList.remove('hidden');
+        }
+
+        function submitIzinKeluar(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const data = {
+                'ID Izin': formData.get('ID_IZIN') || '',
+                'NIS': formData.get('NIS') || '',
+                'Nama Santri': formData.get('NAMA_SANTRI') || document.getElementById('izin-santri-search').value.replace(/\s*\(NIS:.*\)/i, '').trim() || '',
+                'Kelas / Asrama': formData.get('KELAS_ASRAMA') || '',
+                'Tipe Izin': formData.get('TIPE_IZIN') || 'Izin Singkat',
+                'Tgl Mulai': formData.get('TGL_MULAI') || '',
+                'Jam Mulai': formData.get('JAM_MULAI') || '',
+                'Tgl Selesai': formData.get('TGL_SELESAI') || '',
+                'Jam Selesai': formData.get('JAM_SELESAI') || '',
+                'Durasi': formData.get('DURASI') || '',
+                'Alasan Izin': formData.get('ALASAN_IZIN') || '',
+                'Penjemput / Kontak Wali': formData.get('PENJEMPUT_WALI') || '',
+                'Catatan Khusus': formData.get('CATATAN_KHUSUS') || ''
+            };
+
+            showToast("Mengajukan izin santri...", true);
+            closeModal('modal-buat-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) {
+                        loadIzinKeluarData();
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Simulasi pengajuan izin berhasil disimpan.", true);
+                    // Local state update for preview
+                    const nowStr = new Date().toISOString().split('T')[0];
+                    const count = globalIzinData.length + 1;
+                    const newRecord = {
+                        ...data,
+                        'ID Izin': `IZN-26-000${count}`,
+                        'Status': 'Menunggu Pengurus',
+                        'Persetujuan Pengurus': '-',
+                        'Persetujuan Pengasuh': '-',
+                        'Dibuat Pada': `${nowStr} (Preview)`
+                    };
+                    globalIzinData.unshift(newRecord);
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                })
+                .saveIzinKeluar(data);
+        }
+
+        function openModalDetailIzin(idIzin) {
+            const record = globalIzinData.find(x => x['ID Izin'] === idIzin);
+            if (!record) return;
+
+            document.getElementById('detail-izin-id').innerText = record['ID Izin'] || '-';
+            document.getElementById('detail-izin-nama').innerText = record['Nama Santri'] || '-';
+            document.getElementById('detail-izin-sub').innerText = `NIS: ${record['NIS'] || '-'} • ${record['Kelas / Asrama'] || '-'}`;
+            document.getElementById('detail-izin-tipe').innerText = record['Tipe Izin'] || 'Izin';
+            document.getElementById('detail-izin-jadwal').innerText = `${record['Tgl Mulai']} ${record['Jam Mulai'] || ''} s/d ${record['Tgl Selesai']} ${record['Jam Selesai'] || ''}`;
+            document.getElementById('detail-izin-durasi').innerText = `Durasi: ${record['Durasi'] || '-'}`;
+            document.getElementById('detail-izin-penjemput').innerText = record['Penjemput / Kontak Wali'] || 'Mandiri / Belum Diisi';
+            document.getElementById('detail-izin-alasan').innerText = record['Alasan Izin'] || '-';
+
+            const status = record['Status'] || 'Menunggu Pengurus';
+            const statusBadge = document.getElementById('detail-izin-status-badge');
+            if (statusBadge) {
+                statusBadge.outerHTML = `<span id="detail-izin-status-badge">${getStatusBadgeIzin(status)}</span>`;
+            }
+
+            // Update Stepper Multi-Tier Approval
+            const bPengurus = document.getElementById('badge-step-pengurus');
+            const sPengurus = document.getElementById('text-status-pengurus');
+            const dPengurus = document.getElementById('desc-step-pengurus');
+
+            const bPengasuh = document.getElementById('badge-step-pengasuh');
+            const sPengasuh = document.getElementById('text-status-pengasuh');
+            const dPengasuh = document.getElementById('desc-step-pengasuh');
+
+            const bGerbang = document.getElementById('badge-step-gerbang');
+            const sGerbang = document.getElementById('text-status-gerbang');
+            const dGerbang = document.getElementById('desc-step-gerbang');
+
+            // Reset stepper styles
+            bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+            bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+            bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+
+            if (status === 'Menunggu Pengurus') {
+                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-[#ffdf99] text-[#ba8a1a]";
+                sPengurus.innerHTML = `<span class="text-[#ba8a1a]">Menunggu Verifikasi</span>`;
+                dPengurus.innerText = "Memeriksa kelayakan dan kontak penjemput santri.";
+
+                sPengasuh.innerHTML = `<span class="text-on-surface-variant">Menunggu Tahap 1</span>`;
+                dPengasuh.innerText = "Akan diproses setelah diverifikasi Pengurus.";
+
+                sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
+                dGerbang.innerText = "Santri belum boleh meninggalkan pesantren.";
+            } else if (status === 'Menunggu Pengasuh') {
+                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
+                dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui oleh Pengurus.";
+
+                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-orange-100 text-orange-600";
+                sPengasuh.innerHTML = `<span class="text-orange-600 font-bold">Menunggu Persetujuan Pengasuh</span>`;
+                dPengasuh.innerText = "Menunggu persetujuan final dari Pimpinan / Pengasuh.";
+
+                sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
+                dGerbang.innerText = "Santri menunggu izin resmi pengasuh.";
+            } else if (status === 'Disetujui') {
+                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
+                dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui.";
+
+                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                sPengasuh.innerHTML = `<span class="text-primary font-bold">Disetujui Pengasuh</span>`;
+                dPengasuh.innerText = record['Persetujuan Pengasuh'] || "Disetujui resmi oleh Pengasuh.";
+
+                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-100 text-blue-700";
+                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Siap Berangkat (Check-out)</span>`;
+                dGerbang.innerText = "Santri dapat melapor ke pos gerbang untuk berangkat.";
+            } else if (status === 'Sedang Keluar') {
+                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+
+                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-600 text-white";
+                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Aktif di Luar (Check-out: ${record['Waktu Checkout'] || '-'})</span>`;
+                dGerbang.innerText = `Batas kembali: ${record['Tgl Selesai']} ${record['Jam Selesai'] || ''}`;
+            } else if (status === 'Kembali (Tepat Waktu)' || status.toLowerCase().includes('selesai')) {
+                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                bGerbang.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                sGerbang.innerHTML = `<span class="text-primary font-bold">Kembali Tepat Waktu</span>`;
+                dGerbang.innerText = `Check-in pada ${record['Waktu Checkin'] || record['Tgl Selesai']}. Selesai.`;
+            } else if (status === 'Terlambat Kembali') {
+                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-error text-white";
+                sGerbang.innerHTML = `<span class="text-error font-bold">Terlambat Kembali</span>`;
+                dGerbang.innerText = "Melewati batas izin yang ditentukan. Perlu konfirmasi keasramaan.";
+            }
+
+            // Footer Actions
+            const footerActions = document.getElementById('detail-izin-footer-actions');
+            let actionBtns = `
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="actionPrintSlipIzin('${idIzin}')"
+                        class="px-4 py-2 text-xs font-semibold bg-surface border border-outline-variant hover:bg-surface-container rounded-xl flex items-center gap-1.5 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">print</span> Cetak Surat Jalan
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+            `;
+
+            if (status === 'Menunggu Pengurus') {
+                actionBtns += `
+                    <button type="button" onclick="actionRejectIzinPrompt('${idIzin}', 'Pengurus')"
+                        class="px-4 py-2 text-xs font-semibold text-error hover:bg-error/10 rounded-xl transition-colors">Tolak Pengurus</button>
+                    <button type="button" onclick="actionApprovePengurus('${idIzin}')"
+                        class="px-5 py-2 text-xs font-bold bg-primary hover:bg-primary-container text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">check_circle</span> Setujui (Pengurus)
+                    </button>
+                `;
+            } else if (status === 'Menunggu Pengasuh') {
+                actionBtns += `
+                    <button type="button" onclick="actionRejectIzinPrompt('${idIzin}', 'Pengasuh')"
+                        class="px-4 py-2 text-xs font-semibold text-error hover:bg-error/10 rounded-xl transition-colors">Tolak Pengasuh</button>
+                    <button type="button" onclick="actionApprovePengasuh('${idIzin}')"
+                        class="px-5 py-2 text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">verified</span> Setujui (Pengasuh)
+                    </button>
+                `;
+            } else if (status === 'Disetujui') {
+                actionBtns += `
+                    <button type="button" onclick="actionCheckout('${idIzin}')"
+                        class="px-5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">logout</span> Catat Keberangkatan (Check-out)
+                    </button>
+                `;
+            } else if (status === 'Sedang Keluar' || status === 'Terlambat Kembali') {
+                actionBtns += `
+                    <button type="button" onclick="actionCheckin('${idIzin}')"
+                        class="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">login</span> Catat Kepulangan (Check-in)
+                    </button>
+                `;
+            }
+
+            actionBtns += `
+                    <button type="button" onclick="closeModal('modal-detail-izin')"
+                        class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">Tutup</button>
+                </div>
+            `;
+
+            footerActions.innerHTML = actionBtns;
+            document.getElementById('modal-detail-izin').classList.remove('hidden');
+        }
+
+        function actionApprovePengurus(idIzin) {
+            showToast("Menyetujui izin santri (Tahap 1: Pengurus)...", true);
+            closeModal('modal-detail-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Izin disetujui Pengurus (Tahap 1). Menunggu persetujuan Pengasuh.", true);
+                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+                    if (item) {
+                        item['Status'] = 'Menunggu Pengasuh';
+                        item['Persetujuan Pengurus'] = 'Disetujui oleh Pengurus (Preview)';
+                    }
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                })
+                .approveIzinPengurus(idIzin, "Ust. Rahmat (Pengurus)", "");
+        }
+
+        function actionApprovePengasuh(idIzin) {
+            showToast("Menyetujui izin santri (Tahap 2: Pengasuh / Pimpinan)...", true);
+            closeModal('modal-detail-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Izin telah disetujui Pengasuh. Santri siap berangkat.", true);
+                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+                    if (item) {
+                        item['Status'] = 'Disetujui';
+                        item['Persetujuan Pengasuh'] = 'Disetujui oleh KH. Ahmad (Pengasuh Preview)';
+                    }
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                })
+                .approveIzinPengasuh(idIzin, "KH. Ahmad (Pengasuh)", "");
+        }
+
+        function actionRejectIzinPrompt(idIzin, level) {
+            const alasan = prompt(`Masukkan alasan penolakan izin santri (${level}):`, "Tidak memenuhi persyaratan perizinan");
+            if (alasan === null) return;
+
+            showToast("Memproses penolakan izin...", true);
+            closeModal('modal-detail-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast(`Izin telah ditolak oleh ${level}.`, false);
+                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+                    if (item) item['Status'] = `Ditolak ${level}`;
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                })
+                .rejectIzin(idIzin, level, level === 'Pengasuh' ? 'Pengasuh' : 'Pengurus', alasan);
+        }
+
+        function actionCheckout(idIzin) {
+            const now = new Date();
+            const timeStr = Utilities_formatDateTime(now);
+            showToast("Mencatat keberangkatan santri (Check-out)...", true);
+            closeModal('modal-detail-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Keberangkatan santri dicatat (Sedang Keluar).", true);
+                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+                    if (item) {
+                        item['Status'] = 'Sedang Keluar';
+                        item['Waktu Checkout'] = timeStr;
+                    }
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                    renderRiwayatTerkiniIzin(globalIzinData);
+                })
+                .checkoutIzin(idIzin, timeStr);
+        }
+
+        function actionCheckin(idIzin) {
+            const now = new Date();
+            const timeStr = Utilities_formatDateTime(now);
+            showToast("Mencatat kepulangan santri (Check-in)...", true);
+            closeModal('modal-detail-izin');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Kepulangan santri dicatat (Kembali Selesai).", true);
+                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+                    if (item) {
+                        item['Status'] = 'Kembali (Tepat Waktu)';
+                        item['Waktu Checkin'] = timeStr;
+                    }
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                    renderRiwayatTerkiniIzin(globalIzinData);
+                })
+                .checkinIzin(idIzin, timeStr);
+        }
+
+        function actionDeleteIzin(idIzin) {
+            if (!confirm(`Hapus data perizinan ${idIzin}?`)) return;
+            showToast("Menghapus data perizinan...", true);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadIzinKeluarData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Data perizinan dihapus (Local).", true);
+                    globalIzinData = globalIzinData.filter(x => x['ID Izin'] !== idIzin);
+                    renderIzinTable(globalIzinData);
+                    updateIzinStatsLocal(globalIzinData);
+                })
+                .deleteIzinKeluar(idIzin);
+        }
+
+        function actionPrintSlipIzin(idIzin) {
+            const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
+            if (!item) return;
+
+            const printWindow = window.open('', '_blank', 'width=750,height=600');
+            if (!printWindow) {
+                showToast("Pop-up diblokir browser. Izinkan pop-up untuk mencetak surat izin.", false);
+                return;
+            }
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Surat Izin Santri - ${item['ID Izin']}</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; }
+                        .kop { text-align: center; border-bottom: 2px double #006948; padding-bottom: 12px; margin-bottom: 20px; }
+                        .kop h2 { margin: 0; color: #006948; font-size: 20px; text-transform: uppercase; }
+                        .kop p { margin: 3px 0 0; font-size: 12px; color: #555; }
+                        .title { text-align: center; font-size: 16px; font-weight: bold; margin: 20px 0 15px; text-decoration: underline; }
+                        .table-info { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+                        .table-info td { padding: 6px 4px; vertical-align: top; }
+                        .table-info td:first-child { width: 180px; font-weight: 600; color: #333; }
+                        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #e8f5e9; color: #006948; }
+                        .ttd-box { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; text-align: center; }
+                        .ttd-col { width: 30%; }
+                        .ttd-space { height: 65px; }
+                        @media print { button { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="kop">
+                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.id</p>
+                    </div>
+                    <div class="title">SURAT JALAN & IZIN KELUAR SANTRI</div>
+                    <table class="table-info">
+                        <tr><td>No. Surat / ID Izin</td><td>: <b>${item['ID Izin']}</b></td></tr>
+                        <tr><td>Nama Santri</td><td>: <b>${item['Nama Santri']}</b></td></tr>
+                        <tr><td>NIS / Kelas / Asrama</td><td>: ${item['NIS']} • ${item['Kelas / Asrama']}</td></tr>
+                        <tr><td>Tipe Izin</td><td>: <span class="badge">${item['Tipe Izin']}</span></td></tr>
+                        <tr><td>Rencana Waktu Izin</td><td>: ${item['Tgl Mulai']} ${item['Jam Mulai']} s/d ${item['Tgl Selesai']} ${item['Jam Selesai']} (<b>${item['Durasi']}</b>)</td></tr>
+                        <tr><td>Alasan / Keperluan</td><td>: ${item['Alasan Izin']}</td></tr>
+                        <tr><td>Penjemput / Wali</td><td>: ${item['Penjemput / Kontak Wali']}</td></tr>
+                        <tr><td>Status Verifikasi</td><td>: <b>${item['Status']}</b></td></tr>
+                        <tr><td>Persetujuan Pengurus</td><td>: ${item['Persetujuan Pengurus']}</td></tr>
+                        <tr><td>Persetujuan Pengasuh</td><td>: ${item['Persetujuan Pengasuh']}</td></tr>
+                    </table>
+                    <div style="font-size: 11px; color: #555; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                        <b>Catatan:</b> Santri wajib menjaga adab, mematuhi batas waktu perizinan, dan melapor kembali ke Pos Keamanan saat tiba di pondok.
+                    </div>
+                    <div class="ttd-box">
+                        <div class="ttd-col">
+                            <div>Santri Yang Bersangkutan</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>${item['Nama Santri']}</b> )</div>
+                        </div>
+                        <div class="ttd-col">
+                            <div>Pengurus Keasramaan</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>Ust. Rahmat</b> )</div>
+                        </div>
+                        <div class="ttd-col">
+                            <div>Pengasuh Pesantren</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>KH. Ahmad</b> )</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="window.print()" style="padding: 8px 18px; font-weight: bold; background: #006948; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Cetak Dokumen</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function Utilities_formatDateTime(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            const hh = String(date.getHours()).padStart(2, '0');
+            const mm = String(date.getMinutes()).padStart(2, '0');
+            return `${y}-${m}-${d} ${hh}:${mm}`;
         }
     </script>
 </body>
