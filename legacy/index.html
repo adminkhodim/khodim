@@ -3528,124 +3528,124 @@
                             </aside>
                         </div>
                     </div>
-                </div>
+                      <!-- B.5. ABSENSI SANTRI CONTENT -->
+                <div id="absensi-santri-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5">
+                    <!-- Top Metrics Grid (Minimalist Bento) -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Stat 1: Total Kehadiran -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Kehadiran</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-primary text-[18px]">how_to_reg</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="absensi-stat-hadir-pct" class="font-display text-2xl font-bold text-on-surface leading-none">0<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Hari ini</span>
+                                </div>
+                            </div>
+                        </div>
 
-                <!-- B.5. ABSENSI SANTRI CONTENT -->
-                <div id="absensi-santri-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
-                    <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <!-- Stat 1 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total
-                                    Kehadiran</p>
-                                <span
-                                    class="material-symbols-outlined text-primary bg-primary/10 p-1.5 rounded-lg text-[18px]">how_to_reg</span>
+                        <!-- Stat 2: Alpa -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Alpa</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-error text-[18px]">person_off</span>
+                                </div>
                             </div>
-                            <div class="flex items-end gap-2">
-                                <h3 id="absensi-stat-hadir-pct"
-                                    class="font-display text-3xl font-bold text-on-surface leading-none">0<span
-                                        class="text-xl">%</span></h3>
+                            <div>
+                                <h3 id="absensi-stat-alpa" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Tanpa keterangan</span>
+                                </div>
                             </div>
-                            <p class="text-xs text-on-surface-variant mt-2">Hari ini</p>
                         </div>
-                        <!-- Stat 2 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Alpa
-                                    (Tanpa Ket.)</p>
-                                <span
-                                    class="material-symbols-outlined text-error bg-error/10 p-1.5 rounded-lg text-[18px]">person_off</span>
+
+                        <!-- Stat 3: Izin / Sakit -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Izin / Sakit</span>
+                                <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[#306d58] text-[18px]">local_hospital</span>
+                                </div>
                             </div>
-                            <div class="flex items-end gap-2">
-                                <h3 id="absensi-stat-alpa"
-                                    class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
+                            <div>
+                                <h3 id="absensi-stat-izin" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Sedang masa izin</span>
+                                </div>
                             </div>
-                            <p class="text-xs text-on-surface-variant mt-2">Santri</p>
                         </div>
-                        <!-- Stat 3 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Izin /
-                                    Sakit</p>
-                                <span
-                                    class="material-symbols-outlined text-[#306d58] bg-[#adedd3]/50 p-1.5 rounded-lg text-[18px]">local_hospital</span>
+
+                        <!-- Stat 4: Keterlambatan -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Keterlambatan</span>
+                                <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-tertiary text-[18px]">schedule</span>
+                                </div>
                             </div>
-                            <div class="flex items-end gap-2">
-                                <h3 id="absensi-stat-izin"
-                                    class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
+                            <div>
+                                <h3 id="absensi-stat-terlambat" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Hari ini</span>
+                                </div>
                             </div>
-                            <p class="text-xs text-on-surface-variant mt-2">Sedang masa izin</p>
-                        </div>
-                        <!-- Stat 4 -->
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-start mb-4">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                    Keterlambatan</p>
-                                <span
-                                    class="material-symbols-outlined text-tertiary bg-tertiary/10 p-1.5 rounded-lg text-[18px]">schedule</span>
-                            </div>
-                            <div class="flex items-end gap-2">
-                                <h3 id="absensi-stat-terlambat"
-                                    class="font-display text-3xl font-bold text-on-surface leading-none">0</h3>
-                            </div>
-                            <p class="text-xs text-on-surface-variant mt-2">Hari ini</p>
                         </div>
                     </div>
 
                     <!-- Main Content Area: Chart + Table -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Left Col: Filters & Table -->
-                        <div class="lg:col-span-2 space-y-6">
+                        <div class="lg:col-span-2 space-y-4">
                             <div
                                 class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl flex flex-col overflow-hidden">
                                 <!-- Filters -->
                                 <div
-                                    class="p-4 border-b border-outline-variant/50 bg-surface-bright flex flex-wrap gap-3 items-center">
+                                    class="p-3 md:p-4 border-b border-outline-variant/50 bg-surface-bright flex flex-wrap gap-2.5 items-center">
                                     <div
-                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
                                         <input type="date" id="absensi-filter-date" onchange="applyAbsensiFilters()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 cursor-pointer outline-none">
+                                            class="bg-transparent border-none text-xs font-semibold text-on-surface focus:ring-0 p-0 cursor-pointer outline-none">
                                     </div>
                                     <div
-                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">category</span>
                                         <select id="absensi-filter-kategori" onchange="handleAbsensiFilterKategoriChange()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
+                                            class="bg-transparent border-none text-xs font-semibold text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
                                             <option value="">Semua Kategori</option>
                                         </select>
                                     </div>
                                     <div
-                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">event_note</span>
                                         <select id="absensi-filter-sesi" onchange="applyAbsensiFilters()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
+                                            class="bg-transparent border-none text-xs font-semibold text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
                                             <option value="">Semua Kegiatan</option>
                                         </select>
                                     </div>
                                     <div
-                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">group</span>
                                         <select id="absensi-filter-kelas" onchange="applyAbsensiFilters()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none max-w-[180px]">
+                                            class="bg-transparent border-none text-xs font-semibold text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none max-w-[180px]">
                                             <option value="">Semua Kelas / Kamar</option>
                                         </select>
                                     </div>
                                     <div
-                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2 flex-1 min-w-[200px]">
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5 flex-1 min-w-[180px]">
                                         <span
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">search</span>
                                         <input type="text" id="absensi-filter-search" placeholder="Cari santri, NIS, kamar..." oninput="applyAbsensiFilters()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface placeholder:text-on-surface-variant/60 focus:ring-0 p-0 w-full outline-none">
+                                            class="bg-transparent border-none text-xs font-medium text-on-surface placeholder:text-on-surface-variant/60 focus:ring-0 p-0 w-full outline-none">
                                     </div>
                                     <button onclick="clearAbsensiFilters()"
                                         class="text-primary font-semibold text-xs hover:underline shrink-0">Clear
@@ -3691,98 +3691,79 @@
                                 </div>
                                 <!-- Summary Info -->
                                 <div
-                                    class="p-4 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant">
+                                    class="p-3 md:p-4 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant">
                                     <span id="absensi-pagination-label">Menampilkan 0 data absensi</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Right Col: Summary Chart & Quick Actions -->
-                        <div class="space-y-6 lg:space-y-8">
-                            <!-- Tren Kehadiran Chart -->
-                            <div
-                                class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-6">
-                                <div class="flex justify-between items-center mb-6">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Tren Kehadiran (7
-                                        Hari)</h3>
-                                    <button class="text-on-surface-variant hover:text-primary"><span
-                                            class="material-symbols-outlined text-[20px]">more_horiz</span></button>
+                        <div class="space-y-4">
+                            <!-- Tren Kehadiran Chart (Compact Minimalist) -->
+                            <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4">
+                                <div class="flex justify-between items-center mb-3">
+                                    <div>
+                                        <h3 class="font-display text-sm font-bold text-on-surface">Tren Kehadiran (7 Hari)</h3>
+                                        <p class="text-[11px] text-on-surface-variant mt-0.5">Rata-rata kehadiran santri</p>
+                                    </div>
+                                    <button class="text-on-surface-variant hover:text-primary p-1 rounded-md hover:bg-surface-container-low transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">more_horiz</span>
+                                    </button>
                                 </div>
                                 <!-- Pseudo Bar Chart -->
-                                <div
-                                    class="h-40 w-full rounded-xl bg-gradient-to-br from-surface-bright to-surface-container flex items-end justify-center border border-outline-variant/50 relative overflow-hidden px-4 pb-0 pt-8">
+                                <div class="h-28 w-full rounded-xl bg-gradient-to-br from-surface-bright to-surface-container flex items-end justify-center border border-outline-variant/50 relative overflow-hidden px-3 pb-0 pt-4">
                                     <!-- Dotted background pattern -->
-                                    <div class="absolute inset-0 opacity-[0.15]"
-                                        style="background-image: radial-gradient(circle at 2px 2px, #006948 1px, transparent 0); background-size: 20px 20px;">
+                                    <div class="absolute inset-0 opacity-[0.12]"
+                                        style="background-image: radial-gradient(circle at 2px 2px, #006948 1px, transparent 0); background-size: 16px 16px;">
                                     </div>
 
                                     <!-- Bars -->
                                     <div class="flex items-end justify-between w-full h-full relative z-10">
-                                        <div
-                                            class="w-[12%] bg-primary/40 rounded-t-md h-[60%] hover:bg-primary/60 transition-colors cursor-pointer">
+                                        <div class="w-[11%] bg-primary/40 rounded-t-md h-[60%] hover:bg-primary/60 transition-colors cursor-pointer"></div>
+                                        <div class="w-[11%] bg-primary/60 rounded-t-md h-[80%] hover:bg-primary/80 transition-colors cursor-pointer"></div>
+                                        <div class="w-[11%] bg-primary/30 rounded-t-md h-[40%] hover:bg-primary/50 transition-colors cursor-pointer"></div>
+                                        <div class="w-[11%] bg-primary/90 rounded-t-md h-[95%] hover:bg-primary transition-colors cursor-pointer relative group">
+                                            <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity bg-surface px-1 rounded shadow-xs">95%</span>
                                         </div>
-                                        <div
-                                            class="w-[12%] bg-primary/60 rounded-t-md h-[80%] hover:bg-primary/80 transition-colors cursor-pointer">
-                                        </div>
-                                        <div
-                                            class="w-[12%] bg-primary/30 rounded-t-md h-[40%] hover:bg-primary/50 transition-colors cursor-pointer">
-                                        </div>
-                                        <div
-                                            class="w-[12%] bg-primary/90 rounded-t-md h-[95%] hover:bg-primary transition-colors cursor-pointer relative group">
-                                            <span
-                                                class="absolute -top-7 left-1/2 -translate-x-1/2 text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">95%</span>
-                                        </div>
-                                        <div
-                                            class="w-[12%] bg-primary/70 rounded-t-md h-[85%] hover:bg-primary/90 transition-colors cursor-pointer">
-                                        </div>
-                                        <div
-                                            class="w-[12%] bg-primary/50 rounded-t-md h-[70%] hover:bg-primary/70 transition-colors cursor-pointer">
-                                        </div>
-                                        <div
-                                            class="w-[12%] bg-primary/80 rounded-t-md h-[90%] hover:bg-primary transition-colors cursor-pointer">
-                                        </div>
+                                        <div class="w-[11%] bg-primary/70 rounded-t-md h-[85%] hover:bg-primary/90 transition-colors cursor-pointer"></div>
+                                        <div class="w-[11%] bg-primary/50 rounded-t-md h-[70%] hover:bg-primary/70 transition-colors cursor-pointer"></div>
+                                        <div class="w-[11%] bg-primary/80 rounded-t-md h-[90%] hover:bg-primary transition-colors cursor-pointer"></div>
                                     </div>
                                 </div>
-                                <div
-                                    class="flex justify-between mt-3 text-[11px] font-medium text-on-surface-variant px-1.5">
+                                <div class="flex justify-between mt-2 text-[10px] font-medium text-on-surface-variant px-1">
                                     <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
                                 </div>
                             </div>
 
-                            <!-- Lokasi Rawan Bolos List -->
-                            <div
-                                class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-6">
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-5">Lokasi Rawan Bolos
-                                </h3>
-                                <ul class="space-y-3">
-                                    <li
-                                        class="flex justify-between items-center p-3.5 bg-[#ffdad6]/40 border border-[#ffdad6] rounded-xl">
-                                        <div class="flex items-center gap-3">
-                                            <span
-                                                class="material-symbols-outlined text-[#93000a] text-[20px]">warning</span>
-                                            <span class="font-medium text-[#93000a] text-sm">Kantin Asrama</span>
+                            <!-- Lokasi Rawan Bolos List (Compact Minimalist) -->
+                            <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-display text-sm font-bold text-on-surface">Lokasi Rawan Bolos</h3>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-error/10 text-error border border-error/20">Bulan Ini</span>
+                                </div>
+                                <ul class="space-y-2">
+                                    <li class="flex justify-between items-center p-2.5 bg-[#ffdad6]/30 border border-[#ffdad6]/60 rounded-xl">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="material-symbols-outlined text-[#93000a] text-[18px]">warning</span>
+                                            <span class="font-semibold text-[#93000a] text-xs">Kantin Asrama</span>
                                         </div>
                                         <div class="text-right">
-                                            <span class="text-xs font-bold text-[#ba1a1a] block">15</span>
-                                            <span class="text-[10px] text-[#ba1a1a]/70">Kasus</span>
+                                            <span class="text-xs font-bold text-[#ba1a1a]">15 <span class="text-[10px] font-normal opacity-80">Kasus</span></span>
                                         </div>
                                     </li>
-                                    <li
-                                        class="flex justify-between items-center p-3.5 bg-surface-container-low rounded-xl">
-                                        <div class="flex items-center gap-3">
-                                            <span
-                                                class="material-symbols-outlined text-outline text-[20px]">sports_soccer</span>
-                                            <span class="font-medium text-on-surface text-sm">Lapangan Olahraga</span>
+                                    <li class="flex justify-between items-center p-2.5 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="material-symbols-outlined text-on-surface-variant text-[18px]">sports_soccer</span>
+                                            <span class="font-medium text-on-surface text-xs">Lapangan Olahraga</span>
                                         </div>
                                         <div class="text-right">
-                                            <span class="text-xs font-bold text-on-surface-variant block">8</span>
-                                            <span class="text-[10px] text-on-surface-variant/70">Kasus</span>
+                                            <span class="text-xs font-bold text-on-surface-variant">8 <span class="text-[10px] font-normal opacity-80">Kasus</span></span>
                                         </div>
                                     </li>
                                 </ul>
-                                <button
-                                    class="w-full mt-5 py-2.5 border border-outline-variant rounded-lg font-semibold text-sm text-primary hover:bg-surface-container-low transition-colors">Lihat
-                                    Detail Laporan</button>
+                                <button class="w-full mt-3 py-2 border border-outline-variant/60 rounded-xl font-semibold text-xs text-primary hover:bg-surface-container-low transition-colors">
+                                    Lihat Detail Laporan
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -12687,7 +12668,7 @@
 
             const hadirPct = total > 0 ? Math.round(((countHadir + countTerlambat) / total) * 100) : 0;
 
-            document.getElementById('absensi-stat-hadir-pct').innerHTML = `${hadirPct}<span class="text-xl">%</span>`;
+            document.getElementById('absensi-stat-hadir-pct').innerHTML = `${hadirPct}<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span>`;
             document.getElementById('absensi-stat-alpa').textContent = countAlpa;
             document.getElementById('absensi-stat-izin').textContent = countIzinSakit;
             document.getElementById('absensi-stat-terlambat').textContent = countTerlambat;
