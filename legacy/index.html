@@ -254,7 +254,7 @@
 
 <body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary/20 select-none">
 
-    <div id="login-view" class="fixed inset-0 z-[999] bg-surface flex items-center justify-center p-4 overflow-y-auto">
+    <div id="login-view" style="display: none !important;" class="hidden fixed inset-0 z-[999] bg-surface items-center justify-center p-4 overflow-y-auto">
         <div
             class="absolute top-[-10%] right-[-10%] w-[50%] h-[40%] bg-primary/5 rounded-full blur-[120px] pointer-events-none">
         </div>
@@ -12190,104 +12190,37 @@
         document.addEventListener('DOMContentLoaded', function () {
             renderNav();
 
-            // Cek apakah ada session email tersimpan di browser
-            const savedSession = localStorage.getItem('khodim_edu_session');
             const loginView = document.getElementById('login-view');
             const setupView = document.getElementById('setup-view');
 
-            // --- DEV BYPASS: Menonaktifkan Halaman Login ---
-            if (loginView) loginView.style.display = 'none';
+            // --- DEV BYPASS: Matikan Total Layar Login & Setup ---
+            if (loginView) {
+                loginView.style.display = 'none';
+                loginView.classList.add('hidden');
+            }
+            if (setupView) {
+                setupView.style.display = 'none';
+                setupView.classList.add('hidden');
+            }
 
-            if (savedSession || true) {
-                // Jika ada session, sembunyikan layar login sementara untuk proses validasi backend
-                showToast('Development Mode: Bypassing Login...', true);
-
-                if (typeof google !== 'undefined' && google.script) {
-                    // Validasi ke Spreadsheet apakah user ini sudah setup lembaga atau belum
-                    google.script.run
-                        .withSuccessHandler(function (res) {
-                            if (res.is_logged_in) {
-                                if (res.has_lembaga) {
-                                    // Skenario: User Lama (Sudah Setup), langsung tampilkan nama lembaganya
-                                    const brandTitle = document.querySelector('#sidebar h1, .brand-title');
-                                    if (brandTitle && res.nama_lembaga) brandTitle.innerText = res.nama_lembaga;
-
-                                    // Ambil data dashboard operasional
-                                    google.script.run.withSuccessHandler(populateDashboard).withFailureHandler(showError).getDashboardData();
-                                } else {
-                                    // Skenario: User Baru (Belum sempat setup tapi keburu ke-refresh)
-                                    setupView.style.display = 'flex';
-                                    setupView.classList.remove('opacity-0', 'scale-95');
-                                    setupView.classList.add('opacity-100', 'scale-100');
-                                    showToast('Sesi dipulihkan. Silakan lengkapi profil lembaga Anda.', true);
-                                }
-                            } else {
-                                // Sesi tidak valid di database, paksa login ulang
-                                localStorage.removeItem('khodim_edu_session');
-                                loginView.style.display = 'flex';
-                            }
-                        })
-                        .withFailureHandler(function () {
-                            loginView.style.display = 'flex';
-                        })
-                        .checkUserSession(savedSession); // Memanggil fungsi baru di Kode.gs
-                } else {
-                    // Fallback Mode Lokal untuk Testing offline
-                    console.warn("Mode Lokal: Memulihkan sesi simulasi.");
-                    if (savedSession === 'baru@khodim.id') {
-                        setupView.style.display = 'flex';
-                        setupView.classList.remove('opacity-0', 'scale-95');
-                        setupView.classList.add('opacity-100', 'scale-100');
-                    } else {
-                        // Simulasi dummy data untuk bypass login lokal
-                        const dummyData = {
-                            stats: { totalSantri: 450, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
-                            approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
-                        };
-                        populateDashboard(dummyData);
-                    }
-                }
+            // Ambil data dashboard operasional langsung
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(populateDashboard)
+                    .withFailureHandler(err => console.warn("Dashboard load warning:", err))
+                    .getDashboardData();
             } else {
-                // Jika tidak ada session, biarkan halaman login tetap mengunci layar
-                // DEV BYPASS: loginView.style.display = 'flex';
+                const dummyData = {
+                    stats: { totalSantri: 42, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
+                    approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
+                };
+                populateDashboard(dummyData);
             }
         });
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
-            // 1. Hapus memori session di browser
-            localStorage.removeItem('khodim_edu_session');
-
-            // 2. Kosongkan kembali form login agar bersih dari sisa email/sandi lama
-            const emailInput = document.getElementById('login-email');
-            const passwordInput = document.getElementById('login-password');
-            if (emailInput) emailInput.value = '';
-            if (passwordInput) passwordInput.value = '';
-
-            // --- BARIS TAMBAHAN: Reset tombol login ke kondisi normal semula ---
-            const submitBtn = document.querySelector('#login-view button[type="submit"]');
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">login</span> Masuk ke Aplikasi`;
-                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-            }
-
-            const loginView = document.getElementById('login-view');
-            const setupView = document.getElementById('setup-view');
-
-            showToast('Anda berhasil keluar dari sistem.', false);
-
-            // 3. Kembalikan tirai login ke layar tanpa reload browser (Anti-Blank GAS Frame)
-            setTimeout(() => {
-                if (setupView) setupView.style.display = 'none';
-
-                if (loginView) {
-                    loginView.style.display = 'flex';
-                    // Reset total efek animasi transisi fade-out agar layar login muncul kokoh kembali
-                    loginView.classList.remove('opacity-0', 'scale-95');
-                    loginView.classList.add('opacity-100', 'scale-100');
-                }
-            }, 400);
+            showToast('Mode login dinonaktifkan.', true);
         }
 
         function populateDashboard(data) {
