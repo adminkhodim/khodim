@@ -1713,6 +1713,7 @@ function saveBulkAbsensi(absensiRecords) {
         if (statusIdx !== -1) sheet.getRange(foundRowIdx, statusIdx + 1).setValue(recStatus);
         if (timeIdx !== -1) sheet.getRange(foundRowIdx, timeIdx + 1).setValue(recTime);
         if (descIdx !== -1) sheet.getRange(foundRowIdx, descIdx + 1).setValue(recDesc);
+        if (classIdx !== -1 && rec.Kelas) sheet.getRange(foundRowIdx, classIdx + 1).setValue(rec.Kelas);
         if (namaKegiatanIdx !== -1 && recNamaKegiatan) sheet.getRange(foundRowIdx, namaKegiatanIdx + 1).setValue(recNamaKegiatan);
         if (kegiatanIdx !== -1 && recKegiatan) sheet.getRange(foundRowIdx, kegiatanIdx + 1).setValue(recKegiatan);
         updatedCount++;

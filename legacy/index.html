@@ -3634,14 +3634,21 @@
                                     <div
                                         class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2">
                                         <span
-                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">class</span>
+                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">group</span>
                                         <select id="absensi-filter-kelas" onchange="applyAbsensiFilters()"
-                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option value="">Semua Kelas</option>
+                                            class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none max-w-[180px]">
+                                            <option value="">Semua Kelas / Kamar</option>
                                         </select>
                                     </div>
+                                    <div
+                                        class="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-2 flex-1 min-w-[200px]">
+                                        <span
+                                            class="material-symbols-outlined text-[16px] text-on-surface-variant">search</span>
+                                        <input type="text" id="absensi-filter-search" placeholder="Cari santri, NIS, kamar..." oninput="applyAbsensiFilters()"
+                                            class="bg-transparent border-none text-sm font-medium text-on-surface placeholder:text-on-surface-variant/60 focus:ring-0 p-0 w-full outline-none">
+                                    </div>
                                     <button onclick="clearAbsensiFilters()"
-                                        class="ml-auto text-primary font-semibold text-xs hover:underline">Clear
+                                        class="text-primary font-semibold text-xs hover:underline shrink-0">Clear
                                         Filters</button>
                                 </div>
                                 <!-- Table -->
@@ -12411,34 +12418,65 @@
             const filterKelasSelect = document.getElementById('absensi-filter-kelas');
             const inputKelasSelect = document.getElementById('absensi-input-kelas');
 
-            if (!filterKelasSelect || !inputKelasSelect) return;
+            const sourceSantri = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0)
+                ? globalDataSantri
+                : (typeof fallbackSantriData !== 'undefined' && Array.isArray(fallbackSantriData) ? fallbackSantriData : []);
 
-            // Ambil kelas unik dari globalDataSantri
-            const classes = [...new Set(globalDataSantri.map(s => s['Tingkatan Formal']))]
-                .filter(Boolean)
-                .sort();
+            const formalClasses = [...new Set(sourceSantri.map(s => s['Tingkatan Formal'] || s['Kelas Formal'] || s['Kelas']).filter(Boolean))].sort();
+            const asramaKamar = [...new Set(sourceSantri.map(s => s['Asrama/Kamar'] || s['Asrama'] || s['Kamar'] || s['Kamar/Asrama']).filter(Boolean))].sort();
+            const diniyahClasses = [...new Set(sourceSantri.map(s => s['Tingkatan Diniyah'] || s['Kelas Diniyah'] || s['Diniyah']).filter(Boolean))].sort();
 
-            filterKelasSelect.innerHTML = '<option value="">Semua Kelas</option>';
-            inputKelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+            if (filterKelasSelect) {
+                const currentVal = filterKelasSelect.value;
+                let html = '<option value="">Semua Kelas / Kamar</option>';
 
-            classes.forEach(c => {
-                const optFilter = document.createElement('option');
-                optFilter.value = c;
-                optFilter.textContent = c;
-                filterKelasSelect.appendChild(optFilter);
+                if (formalClasses.length > 0) {
+                    html += `<optgroup label="Tingkatan Formal">` +
+                        formalClasses.map(c => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c}</option>`).join('') +
+                        `</optgroup>`;
+                }
 
-                const optInput = document.createElement('option');
-                optInput.value = c;
-                optInput.textContent = c;
-                inputKelasSelect.appendChild(optInput);
-            });
+                if (asramaKamar.length > 0) {
+                    html += `<optgroup label="Kamar / Asrama">` +
+                        asramaKamar.map(k => `<option value="${k}" ${k === currentVal ? 'selected' : ''}>${k}</option>`).join('') +
+                        `</optgroup>`;
+                }
+
+                if (diniyahClasses.length > 0) {
+                    html += `<optgroup label="Tingkatan Diniyah">` +
+                        diniyahClasses.map(d => `<option value="${d}" ${d === currentVal ? 'selected' : ''}>${d}</option>`).join('') +
+                        `</optgroup>`;
+                }
+
+                // Ambil juga grup unik dari riwayat absensi yang mungkin belum ada
+                const existingAbsensiKelas = [...new Set((globalAbsensi || []).map(r => r.Kelas).filter(Boolean))];
+                const otherValues = existingAbsensiKelas.filter(x => !formalClasses.includes(x) && !asramaKamar.includes(x) && !diniyahClasses.includes(x));
+                if (otherValues.length > 0) {
+                    html += `<optgroup label="Lainnya">` +
+                        otherValues.map(o => `<option value="${o}" ${o === currentVal ? 'selected' : ''}>${o}</option>`).join('') +
+                        `</optgroup>`;
+                }
+
+                filterKelasSelect.innerHTML = html;
+            }
+
+            if (inputKelasSelect) {
+                inputKelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+                formalClasses.forEach(c => {
+                    const optInput = document.createElement('option');
+                    optInput.value = c;
+                    optInput.textContent = c;
+                    inputKelasSelect.appendChild(optInput);
+                });
+            }
         }
 
         function applyAbsensiFilters() {
             const filterDate = document.getElementById('absensi-filter-date') ? document.getElementById('absensi-filter-date').value : '';
             const filterKategori = document.getElementById('absensi-filter-kategori') ? document.getElementById('absensi-filter-kategori').value : '';
             const filterSesi = document.getElementById('absensi-filter-sesi') ? document.getElementById('absensi-filter-sesi').value : '';
-            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value : '';
+            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value.toLowerCase().trim() : '';
+            const searchKeyword = document.getElementById('absensi-filter-search') ? document.getElementById('absensi-filter-search').value.toLowerCase().trim() : '';
 
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
@@ -12460,8 +12498,24 @@
 
                 const kategoriMatch = !filterKategori || rowKategori === filterKategori;
                 const sesiMatch = !filterSesi || rowSesi === filterSesi;
-                const kelasMatch = !filterKelas || row.Kelas === filterKelas;
-                return dateMatch && kategoriMatch && sesiMatch && kelasMatch;
+                
+                const rowKelas = String(row.Kelas || '').toLowerCase().trim();
+                const kelasMatch = !filterKelas || rowKelas === filterKelas || rowKelas.includes(filterKelas);
+
+                let searchMatch = true;
+                if (searchKeyword) {
+                    const rowNama = String(row.Nama || '').toLowerCase();
+                    const rowNis = String(row.NIS || '').toLowerCase();
+                    const rowKet = String(row.Keterangan || '').toLowerCase();
+                    searchMatch = rowNama.includes(searchKeyword) || 
+                                  rowNis.includes(searchKeyword) || 
+                                  rowKelas.includes(searchKeyword) || 
+                                  rowKategori.toLowerCase().includes(searchKeyword) || 
+                                  rowSesi.toLowerCase().includes(searchKeyword) || 
+                                  rowKet.includes(searchKeyword);
+                }
+
+                return dateMatch && kategoriMatch && sesiMatch && kelasMatch && searchMatch;
             });
 
             renderAbsensiTable(filtered);
@@ -12609,6 +12663,8 @@
             populateAbsensiFilterSesiOptions();
             const filterKelas = document.getElementById('absensi-filter-kelas');
             if (filterKelas) filterKelas.value = '';
+            const searchInput = document.getElementById('absensi-filter-search');
+            if (searchInput) searchInput.value = '';
             applyAbsensiFilters();
         }
 
@@ -12984,8 +13040,10 @@
 
         function saveAbsensiInput() {
             const tanggalVal = document.getElementById('absensi-input-date').value;
-            const kategoriVal = document.getElementById('absensi-input-kategori') ? document.getElementById('absensi-input-kategori').value : '';
-            const sesiVal = document.getElementById('absensi-input-sesi') ? document.getElementById('absensi-input-sesi').value : '';
+            const kategoriVal = document.getElementById('absensi-input-kategori') ? document.getElementById('absensi-input-kategori').value.trim() : '';
+            const sesiVal = document.getElementById('absensi-input-sesi') ? document.getElementById('absensi-input-sesi').value.trim() : '';
+            const filterType = document.getElementById('absensi-input-filter-type') ? document.getElementById('absensi-input-filter-type').value : '';
+            const filterValue = document.getElementById('absensi-input-filter-value') ? document.getElementById('absensi-input-filter-value').value : '';
 
             if (!tanggalVal || !kategoriVal || !sesiVal) {
                 showToast("Pilih Tanggal, Nama Kegiatan, dan Kegiatan terlebih dahulu!", false);
@@ -13009,13 +13067,29 @@
                     const radioChecked = node.querySelector(`input[name="status-${nis}"]:checked`);
                     const descInput = document.getElementById(`desc-${nis}`);
 
+                    // Tentukan nilai rombel/grup secara fleksibel sesuai filter yang digunakan
+                    let groupVal = '-';
+                    if (filterType === 'Kamar / Asrama') {
+                        groupVal = s['Asrama/Kamar'] || s['Asrama'] || s['Kamar'] || s['Kamar/Asrama'] || filterValue || '-';
+                    } else if (filterType === 'Tingkatan Diniyah') {
+                        groupVal = s['Tingkatan Diniyah'] || s['Kelas Diniyah'] || s['Diniyah'] || filterValue || '-';
+                    } else if (filterType === 'Tingkatan Al-Qur\'an') {
+                        groupVal = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || filterValue || '-';
+                    } else if (filterType === 'Tingkatan Formal') {
+                        groupVal = s['Tingkatan Formal'] || s['Kelas Formal'] || s['Kelas'] || filterValue || '-';
+                    } else if (filterType === 'Kategori') {
+                        groupVal = s['Kategori'] || s['Status Santri'] || filterValue || s['Tingkatan Formal'] || '-';
+                    } else {
+                        groupVal = s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || s['Asrama/Kamar'] || '-';
+                    }
+
                     if (radioChecked) {
                         records.push({
                             Tanggal: tanggalVal,
                             Waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
                             NIS: nis,
                             Nama: s['Nama Lengkap'] || '',
-                            Kelas: s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || s['Asrama/Kamar'] || '-',
+                            Kelas: groupVal,
                             'Nama Kegiatan': kategoriVal,
                             'Kegiatan': sesiVal,
                             Kategori: kategoriVal,
@@ -13070,17 +13144,47 @@
             const filterDate = document.getElementById('absensi-filter-date') ? document.getElementById('absensi-filter-date').value : '';
             const filterKategori = document.getElementById('absensi-filter-kategori') ? document.getElementById('absensi-filter-kategori').value : '';
             const filterSesi = document.getElementById('absensi-filter-sesi') ? document.getElementById('absensi-filter-sesi').value : '';
-            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value : '';
+            const filterKelas = document.getElementById('absensi-filter-kelas') ? document.getElementById('absensi-filter-kelas').value.toLowerCase().trim() : '';
+            const searchKeyword = document.getElementById('absensi-filter-search') ? document.getElementById('absensi-filter-search').value.toLowerCase().trim() : '';
 
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
-                const rowKategori = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
-                const rowSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
                 
-                const kategoriMatch = !filterKategori || rowKategori === filterKategori || rowKategori.includes(filterKategori);
-                const sesiMatch = !filterSesi || rowSesi === filterSesi || rowSesi.includes(filterSesi);
-                const kelasMatch = !filterKelas || row.Kelas === filterKelas;
-                return dateMatch && kategoriMatch && sesiMatch && kelasMatch;
+                let rowKategori = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let rowSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
+                const rowLokasi = String(row.Lokasi || '').trim();
+
+                if ((!rowKategori || rowKategori.includes(' - ')) && (!rowSesi || rowSesi === '-')) {
+                    const src = rowKategori.includes(' - ') ? rowKategori : rowLokasi;
+                    if (src && src.includes(' - ')) {
+                        const parts = src.split(' - ');
+                        rowKategori = parts[0].trim();
+                        rowSesi = parts.slice(1).join(' - ').trim();
+                    } else if (src) {
+                        rowKategori = src;
+                    }
+                }
+
+                const kategoriMatch = !filterKategori || rowKategori === filterKategori;
+                const sesiMatch = !filterSesi || rowSesi === filterSesi;
+                
+                const rowKelas = String(row.Kelas || '').toLowerCase().trim();
+                const kelasMatch = !filterKelas || rowKelas === filterKelas || rowKelas.includes(filterKelas);
+
+                let searchMatch = true;
+                if (searchKeyword) {
+                    const rowNama = String(row.Nama || '').toLowerCase();
+                    const rowNis = String(row.NIS || '').toLowerCase();
+                    const rowKet = String(row.Keterangan || '').toLowerCase();
+                    searchMatch = rowNama.includes(searchKeyword) || 
+                                  rowNis.includes(searchKeyword) || 
+                                  rowKelas.includes(searchKeyword) || 
+                                  rowKategori.toLowerCase().includes(searchKeyword) || 
+                                  rowSesi.toLowerCase().includes(searchKeyword) || 
+                                  rowKet.includes(searchKeyword);
+                }
+
+                return dateMatch && kategoriMatch && sesiMatch && kelasMatch && searchMatch;
             });
 
             if (filtered.length === 0) {
@@ -13092,8 +13196,20 @@
             csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas,Nama Kegiatan,Kegiatan,Status,Keterangan\n";
 
             filtered.forEach(row => {
-                const namaKegiatan = row['Nama Kegiatan'] || row['Kategori'] || row.Lokasi || '';
-                const namaSesi = row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '';
+                let namaKegiatan = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let namaSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
+                const rowLokasi = String(row.Lokasi || '').trim();
+                if ((!namaKegiatan || namaKegiatan.includes(' - ')) && (!namaSesi || namaSesi === '-')) {
+                    const src = namaKegiatan.includes(' - ') ? namaKegiatan : rowLokasi;
+                    if (src && src.includes(' - ')) {
+                        const parts = src.split(' - ');
+                        namaKegiatan = parts[0].trim();
+                        namaSesi = parts.slice(1).join(' - ').trim();
+                    } else if (src) {
+                        namaKegiatan = src;
+                    }
+                }
+
                 const csvRow = [
                     row.ID || '',
                     row.Tanggal || '',
