@@ -2748,4 +2748,351 @@ function deletePelanggaran(idPelanggaran) {
   }
 }
 
+// =====================================================================
+// HELPER: GET SPREADSHEET INSTANCE (BOUND / STANDALONE)
+// =====================================================================
+function getSpreadsheet() {
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    // ID Spreadsheet Master Pesantren (Link Sheet UUD Pesantren)
+    const SPREADSHEET_ID = '1AzByTB1KtndQ-mRddruA0J70heL3pnN2xLja_NgVIdM';
+    try {
+      ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    } catch (e) {
+      console.warn("Gagal membuka spreadsheet via openById:", e);
+    }
+  }
+  return ss;
+}
+
+// =====================================================================
+// MODUL: TATA TERTIB & UUD PESANTREN (MASTER RULES & POLICIES)
+// =====================================================================
+
+function setupUUDMasterSheets() {
+  const ss = getSpreadsheet();
+  if (!ss) {
+    throw new Error("Spreadsheet tidak dapat diakses. Pastikan Apps Script terhubung ke Spreadsheet atau ID Spreadsheet valid.");
+  }
+  
+  // 1. Sheet Master_Peraturan
+  let sheetPeraturan = ss.getSheetByName('Master_Peraturan');
+  if (!sheetPeraturan) {
+    sheetPeraturan = ss.insertSheet('Master_Peraturan');
+    const headers = [
+      'Kode Pasal', 'Kategori', 'Nama Pelanggaran / Aturan', 
+      'Poin', 'Sanksi / Ta\'zir Standar', 'Tingkat Pembina', 'Status Aktif'
+    ];
+    sheetPeraturan.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetPeraturan.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e8f5e9');
+
+    const defaultPeraturan = [
+      ['PASAL-01', 'Ringan', 'Terlambat Sholat Jamaah / Ngaji', 5, 'Teguran lisan & dzikir 100x', 'Wali Asrama', 'Aktif'],
+      ['PASAL-02', 'Ringan', 'Pakaian / Seragam Tidak Sesuai', 5, 'Teguran lisan & ganti seragam', 'Wali Kelas', 'Aktif'],
+      ['PASAL-03', 'Ringan', 'Tidur Saat Halaqoh / Kelas Diniyah', 10, 'Membaca Al-Qur\'an sambil berdiri', 'Guru / Ustadz', 'Aktif'],
+      ['PASAL-04', 'Ringan', 'Piket Asrama / Kamar Tidak Tuntas', 10, 'Membersihkan area lorong asrama', 'Pengurus Asrama', 'Aktif'],
+      ['PASAL-05', 'Sedang', 'Keluar Area Pondok Tanpa Izin', 20, 'Hafalan 1 Juz Al-Qur\'an & pembinaan', 'Divisi Keamanan', 'Aktif'],
+      ['PASAL-06', 'Sedang', 'Memakai Barang Orang Lain Tanpa Izin', 25, 'Minta maaf terbuka & kerja bakti', 'Wali Asrama', 'Aktif'],
+      ['PASAL-07', 'Sedang', 'Merokok / Menggunakan Vape', 35, 'Hafalan Surat Yasin & teguran keras', 'Divisi Keamanan', 'Aktif'],
+      ['PASAL-08', 'Berat', 'Membawa HP / Elektronik Tanpa Izin', 50, 'Penyitaan perangkat & surat panggilan orang tua', 'Divisi Keamanan', 'Aktif'],
+      ['PASAL-09', 'Berat', 'Perkelahian / Kekerasan Fisik', 50, 'Surat Peringatan 1 (SP 1) & pemanggilan wali', 'Biro Pengasuhan', 'Aktif'],
+      ['PASAL-10', 'Berat', 'Kabur / Keluar Malam Tanpa Izin', 75, 'Surat Peringatan 2 (SP 2) & skorsing 3 hari', 'Biro Pengasuhan', 'Aktif'],
+      ['PASAL-11', 'Berat', 'Tindakan Asusila / Pencurian', 100, 'Sidang Mahkamah Pengasuhan & Rekomendasi SP 3 / DO', 'Pengasuh Pesantren', 'Aktif']
+    ];
+    sheetPeraturan.getRange(2, 1, defaultPeraturan.length, headers.length).setValues(defaultPeraturan);
+  }
+
+  // 2. Sheet Master_Absensi
+  let sheetAbsensi = ss.getSheetByName('Master_Absensi');
+  if (!sheetAbsensi) {
+    sheetAbsensi = ss.insertSheet('Master_Absensi');
+    const headersAbsensi = [
+      'Kode Sesi', 'Nama Sesi / Kegiatan', 'Kategori', 
+      'Waktu Mulai', 'Batas Toleransi (Menit)', 'Poin Alfa', 'Sanksi Alfa', 'Status Aktif'
+    ];
+    sheetAbsensi.getRange(1, 1, 1, headersAbsensi.length).setValues([headersAbsensi]);
+    sheetAbsensi.getRange(1, 1, 1, headersAbsensi.length).setFontWeight('bold').setBackground('#e8f5e9');
+
+    const defaultAbsensi = [
+      ['SESI-01', 'Sholat Shubuh Berjamaah', 'Sholat Jamaah', '04:30', 10, 5, 'Dzikir & ta\'zir sholat berikutnya', 'Aktif'],
+      ['SESI-02', 'Halaqoh Tahfidz / Qur\'an Pagi', 'Halaqoh Al-Qur\'an', '05:45', 15, 10, 'Tambah target setoran hafalan', 'Aktif'],
+      ['SESI-03', 'KBM Madrasah Diniyah / Formal', 'Diniyah & Sekolah', '07:30', 15, 5, 'Tugas resume materi pelajaran', 'Aktif'],
+      ['SESI-04', 'Sholat Ashar Berjamaah', 'Sholat Jamaah', '15:15', 10, 5, 'Piket musholla / masjid', 'Aktif'],
+      ['SESI-05', 'Sholat Maghrib & Isya Berjamaah', 'Sholat Jamaah', '18:00', 10, 5, 'Membaca Al-Waqi\'ah & dzikir', 'Aktif'],
+      ['SESI-06', 'Kajian Kitab Kuning Malam', 'Pengajian Malam', '20:00', 15, 10, 'Muroja\'ah dan ringkasan kitab', 'Aktif']
+    ];
+    sheetAbsensi.getRange(2, 1, defaultAbsensi.length, headersAbsensi.length).setValues(defaultAbsensi);
+  }
+
+  // 3. Sheet Master_Ambang_SP
+  let sheetAmbangSP = ss.getSheetByName('Master_Ambang_SP');
+  if (!sheetAmbangSP) {
+    sheetAmbangSP = ss.insertSheet('Master_Ambang_SP');
+    const headersAmbang = [
+      'Level SP', 'Batas Poin Min', 'Batas Poin Max', 
+      'Tindakan / Konsekuensi', 'Panggilan Wali', 'Kewenangan Eksekusi'
+    ];
+    sheetAmbangSP.getRange(1, 1, 1, headersAmbang.length).setValues([headersAmbang]);
+    sheetAmbangSP.getRange(1, 1, 1, headersAmbang.length).setFontWeight('bold').setBackground('#e8f5e9');
+
+    const defaultAmbang = [
+      ['Peringatan Lisan', 30, 74, 'Pembinaan oleh Wali Kelas / Asrama', 'Tidak', 'Wali Asrama / Kelas'],
+      ['Surat Peringatan 1 (SP 1)', 75, 149, 'Surat Panggilan Orang Tua & Perjanjian Tertulis', 'Ya', 'Kepala Biro Pengasuhan'],
+      ['Surat Peringatan 2 (SP 2)', 150, 199, 'Skorsing Edukatif (3 - 7 Hari)', 'Ya', 'Dewan Pengurus Pondok'],
+      ['Drop Out (SP 3)', 200, 999, 'Dikembalikan ke Orang Tua / Dikeluarkan', 'Ya', 'Pengasuh Pesantren']
+    ];
+    sheetAmbangSP.getRange(2, 1, defaultAmbang.length, headersAmbang.length).setValues(defaultAmbang);
+  }
+
+  return { sheetPeraturan, sheetAbsensi, sheetAmbangSP };
+}
+
+// -------------------------------------------------------------
+// API: MASTER PERATURAN
+// -------------------------------------------------------------
+function getMasterPeraturanData() {
+  try {
+    const { sheetPeraturan } = setupUUDMasterSheets();
+    const data = sheetPeraturan.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+
+    const headers = data[0];
+    const result = [];
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (!row[0]) continue;
+      const item = {};
+      headers.forEach((h, idx) => {
+        item[h] = row[idx];
+      });
+      result.push(item);
+    }
+    return { success: true, data: result };
+  } catch (error) {
+    return { success: false, message: error.toString(), data: [] };
+  }
+}
+
+function saveMasterPeraturan(data) {
+  try {
+    const { sheetPeraturan } = setupUUDMasterSheets();
+    const values = sheetPeraturan.getDataRange().getValues();
+    const headers = values[0];
+    
+    let kodePasal = data['Kode Pasal'] || data.kodePasal;
+    const isEdit = !!kodePasal;
+
+    if (!isEdit) {
+      const count = values.length;
+      kodePasal = 'PASAL-' + (count < 10 ? '0' + count : count);
+    }
+
+    const rowData = [
+      kodePasal,
+      data['Kategori'] || data.kategori || 'Ringan',
+      data['Nama Pelanggaran / Aturan'] || data.namaPelanggaran || '',
+      Number(data['Poin'] || data.poin) || 5,
+      data['Sanksi / Ta\'zir Standar'] || data.sanksi || '',
+      data['Tingkat Pembina'] || data.tingkatPembina || 'Wali Asrama',
+      data['Status Aktif'] || data.statusAktif || 'Aktif'
+    ];
+
+    if (isEdit) {
+      let found = false;
+      for (let i = 1; i < values.length; i++) {
+        if (String(values[i][0]).trim() === String(kodePasal).trim()) {
+          sheetPeraturan.getRange(i + 1, 1, 1, rowData.length).setValues([rowData]);
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        sheetPeraturan.appendRow(rowData);
+      }
+      return { success: true, message: 'Pasal aturan berhasil diperbarui.', data: { kodePasal } };
+    } else {
+      sheetPeraturan.appendRow(rowData);
+      return { success: true, message: 'Pasal aturan baru berhasil ditambahkan.', data: { kodePasal } };
+    }
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deleteMasterPeraturan(kodePasal) {
+  try {
+    const { sheetPeraturan } = setupUUDMasterSheets();
+    const data = sheetPeraturan.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(kodePasal).trim()) {
+        sheetPeraturan.deleteRow(i + 1);
+        return { success: true, message: 'Pasal peraturan berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Pasal tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+// -------------------------------------------------------------
+// API: MASTER ABSENSI & KEBIJAKAN SESI
+// -------------------------------------------------------------
+function getMasterAbsensiData() {
+  try {
+    const { sheetAbsensi } = setupUUDMasterSheets();
+    const data = sheetAbsensi.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+
+    const headers = data[0];
+    const result = [];
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (!row[0]) continue;
+      const item = {};
+      headers.forEach((h, idx) => {
+        item[h] = row[idx];
+      });
+      result.push(item);
+    }
+    return { success: true, data: result };
+  } catch (error) {
+    return { success: false, message: error.toString(), data: [] };
+  }
+}
+
+function saveMasterAbsensi(data) {
+  try {
+    const { sheetAbsensi } = setupUUDMasterSheets();
+    const values = sheetAbsensi.getDataRange().getValues();
+    
+    let kodeSesi = data['Kode Sesi'] || data.kodeSesi;
+    const isEdit = !!kodeSesi;
+
+    if (!isEdit) {
+      const count = values.length;
+      kodeSesi = 'SESI-' + (count < 10 ? '0' + count : count);
+    }
+
+    const rowData = [
+      kodeSesi,
+      data['Nama Sesi / Kegiatan'] || data.namaSesi || '',
+      data['Kategori'] || data.kategori || 'Sholat Jamaah',
+      data['Waktu Mulai'] || data.waktuMulai || '05:00',
+      Number(data['Batas Toleransi (Menit)'] || data.toleransi) || 10,
+      Number(data['Poin Alfa'] || data.poinAlfa) || 5,
+      data['Sanksi Alfa'] || data.sanksiAlfa || '',
+      data['Status Aktif'] || data.statusAktif || 'Aktif'
+    ];
+
+    if (isEdit) {
+      let found = false;
+      for (let i = 1; i < values.length; i++) {
+        if (String(values[i][0]).trim() === String(kodeSesi).trim()) {
+          sheetAbsensi.getRange(i + 1, 1, 1, rowData.length).setValues([rowData]);
+          found = true;
+          break;
+        }
+      }
+      if (!found) sheetAbsensi.appendRow(rowData);
+      return { success: true, message: 'Kebijakan sesi absensi berhasil diperbarui.', data: { kodeSesi } };
+    } else {
+      sheetAbsensi.appendRow(rowData);
+      return { success: true, message: 'Sesi absensi baru berhasil ditambahkan.', data: { kodeSesi } };
+    }
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deleteMasterAbsensi(kodeSesi) {
+  try {
+    const { sheetAbsensi } = setupUUDMasterSheets();
+    const data = sheetAbsensi.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(kodeSesi).trim()) {
+        sheetAbsensi.deleteRow(i + 1);
+        return { success: true, message: 'Kebijakan sesi absensi berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Sesi tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+// -------------------------------------------------------------
+// API: MASTER AMBANG BATAS SP
+// -------------------------------------------------------------
+function getMasterAmbangSPData() {
+  try {
+    const { sheetAmbangSP } = setupUUDMasterSheets();
+    const data = sheetAmbangSP.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+
+    const headers = data[0];
+    const result = [];
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (!row[0]) continue;
+      const item = {};
+      headers.forEach((h, idx) => {
+        item[h] = row[idx];
+      });
+      result.push(item);
+    }
+    return { success: true, data: result };
+  } catch (error) {
+    return { success: false, message: error.toString(), data: [] };
+  }
+}
+
+function saveMasterAmbangSP(ambangList) {
+  try {
+    const { sheetAmbangSP } = setupUUDMasterSheets();
+    if (!Array.isArray(ambangList) || ambangList.length === 0) {
+      return { success: false, message: 'Format data ambang SP tidak valid.' };
+    }
+
+    const rows = ambangList.map(item => [
+      item['Level SP'] || item.levelSP,
+      Number(item['Batas Poin Min'] || item.minPoin) || 0,
+      Number(item['Batas Poin Max'] || item.maxPoin) || 999,
+      item['Tindakan / Konsekuensi'] || item.konsekuensi || '',
+      item['Panggilan Wali'] || item.panggilanWali || 'Tidak',
+      item['Kewenangan Eksekusi'] || item.kewenangan || 'Biro Pengasuhan'
+    ]);
+
+    sheetAmbangSP.getRange(2, 1, sheetAmbangSP.getLastRow() > 1 ? sheetAmbangSP.getLastRow() - 1 : 1, 6).clearContent();
+    sheetAmbangSP.getRange(2, 1, rows.length, 6).setValues(rows);
+
+    return { success: true, message: 'Ambang batas SP berhasil diperbarui.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+// -------------------------------------------------------------
+// AGGREGATOR: LOAD ALL UUD MASTER DATA
+// -------------------------------------------------------------
+function getUUDPesantrenFull() {
+  try {
+    const peraturan = getMasterPeraturanData();
+    const absensi = getMasterAbsensiData();
+    const ambangSP = getMasterAmbangSPData();
+
+    return {
+      success: true,
+      data: {
+        peraturan: peraturan.data || [],
+        absensi: absensi.data || [],
+        ambangSP: ambangSP.data || []
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+
 

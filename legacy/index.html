@@ -2483,10 +2483,16 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div class="sm:col-span-2">
-                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Pelanggaran <span class="text-error">*</span></label>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant">Jenis Pelanggaran <span class="text-error">*</span></label>
+                                            <button type="button" onclick="openModalRujukanUUD()"
+                                                class="text-[11px] font-bold text-primary hover:text-primary-container flex items-center gap-1 hover:underline">
+                                                <span class="material-symbols-outlined text-[14px]">auto_stories</span> Rujukan UUD
+                                            </button>
+                                        </div>
                                         <select id="pelanggaran-preset-jenis" onchange="onJenisPelanggaranChange(this.value)"
                                             class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none cursor-pointer mb-1.5">
-                                            <!-- Dynamic preset options rendered by JS -->
+                                            <!-- Dynamic preset options rendered by JS from Master_Peraturan -->
                                         </select>
                                         <input type="text" name="JENIS_PELANGGARAN" id="pelanggaran-jenis" required placeholder="Deskripsi jenis pelanggaran..."
                                             class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none">
@@ -2636,9 +2642,250 @@
                             </div>
                         </div>
 
-                        <!-- Footer Actions -->
-                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex flex-wrap justify-between items-center gap-3 rounded-b-3xl" id="detail-plg-footer-actions">
-                            <!-- Dynamic Actions rendered by JS -->
+                    </div>
+                </aside>
+
+                <!-- ======================================================= -->
+                <!-- MODALS MASTER UUD PESANTREN & TATA TERTIB -->
+                <!-- ======================================================= -->
+
+                <!-- 1. MODAL TAMBAH / EDIT PERATURAN -->
+                <aside id="modal-form-peraturan"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[560px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">gavel</span>
+                                <span id="modal-peraturan-title">Tambah Pasal Peraturan</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-form-peraturan')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Form Content -->
+                        <form id="form-master-peraturan" onsubmit="submitFormMasterPeraturan(event)" class="flex flex-col flex-1 overflow-hidden">
+                            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                                <input type="hidden" id="form-peraturan-kode" name="KODE_PASAL" value="">
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Kategori Pelanggaran <span class="text-error">*</span></label>
+                                        <select id="form-peraturan-kategori" name="KATEGORI" required
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface font-semibold focus:outline-none focus:border-primary">
+                                            <option value="Ringan">Ringan (5 - 15 Poin)</option>
+                                            <option value="Sedang">Sedang (20 - 40 Poin)</option>
+                                            <option value="Berat">Berat (50 - 100 Poin)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Bobot Poin <span class="text-error">*</span></label>
+                                        <input type="number" id="form-peraturan-poin" name="POIN" min="1" max="200" required
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm font-bold text-error focus:outline-none focus:border-primary"
+                                            placeholder="Contoh: 10">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Nama Aturan / Pelanggaran <span class="text-error">*</span></label>
+                                    <input type="text" id="form-peraturan-nama" name="NAMA_PELANGGARAN" required
+                                        class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface font-semibold focus:outline-none focus:border-primary"
+                                        placeholder="Contoh: Terlambat Sholat Jamaah / Ngaji">
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Sanksi / Ta'zir Standar <span class="text-error">*</span></label>
+                                    <textarea id="form-peraturan-sanksi" name="SANKSI" rows="2" required
+                                        class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"
+                                        placeholder="Contoh: Teguran lisan & membaca dzikir / istighfar 100x"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Tingkat Pembina / Wewenang</label>
+                                        <select id="form-peraturan-pembina" name="TINGKAT_PEMBINA"
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                            <option value="Wali Asrama">Wali Asrama</option>
+                                            <option value="Wali Kelas">Wali Kelas</option>
+                                            <option value="Guru / Ustadz">Guru / Ustadz</option>
+                                            <option value="Divisi Keamanan">Divisi Keamanan</option>
+                                            <option value="Biro Pengasuhan">Biro Pengasuhan</option>
+                                            <option value="Pengasuh Pesantren">Pengasuh Pesantren</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Status Aturan</label>
+                                        <select id="form-peraturan-status" name="STATUS_AKTIF"
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface font-semibold focus:outline-none focus:border-primary">
+                                            <option value="Aktif">Aktif Berlaku</option>
+                                            <option value="Nonaktif">Nonaktif</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="px-6 py-4 border-t border-outline-variant/40 bg-surface-container-low/20 flex justify-end gap-3 rounded-b-3xl">
+                                <button type="button" onclick="closeModal('modal-form-peraturan')"
+                                    class="px-5 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low transition-all">Batal</button>
+                                <button type="submit"
+                                    class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Aturan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- 2. MODAL TAMBAH / EDIT KEBIJAKAN ABSENSI -->
+                <aside id="modal-form-kebijakan-absensi"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[560px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">timer</span>
+                                <span id="modal-absensi-title">Tambah Sesi Presensi</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-form-kebijakan-absensi')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <form id="form-master-absensi" onsubmit="submitFormMasterAbsensi(event)" class="flex flex-col flex-1 overflow-hidden">
+                            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                                <input type="hidden" id="form-absensi-kode" name="KODE_SESI" value="">
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Nama Sesi / Kegiatan <span class="text-error">*</span></label>
+                                    <input type="text" id="form-absensi-nama" name="NAMA_SESI" required
+                                        class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface font-semibold focus:outline-none focus:border-primary"
+                                        placeholder="Contoh: Sholat Shubuh Berjamaah">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Kategori Sesi</label>
+                                        <select id="form-absensi-kategori" name="KATEGORI"
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface font-semibold focus:outline-none focus:border-primary">
+                                            <option value="Sholat Jamaah">Sholat Jamaah</option>
+                                            <option value="Halaqoh Al-Qur'an">Halaqoh Al-Qur'an</option>
+                                            <option value="Diniyah & Sekolah">Diniyah & Sekolah</option>
+                                            <option value="Pengajian Malam">Pengajian Malam</option>
+                                            <option value="Piket / Ekstra">Piket / Ekstra</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Waktu Mulai <span class="text-error">*</span></label>
+                                        <input type="time" id="form-absensi-waktu" name="WAKTU_MULAI" required
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Toleransi Keterlambatan (Menit)</label>
+                                        <input type="number" id="form-absensi-toleransi" name="TOLERANSI" min="0" max="60" value="10" required
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Poin Pelanggaran Alfa (+Poin)</label>
+                                        <input type="number" id="form-absensi-poin" name="POIN_ALFA" min="0" max="50" value="5" required
+                                            class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm font-bold text-error focus:outline-none focus:border-primary">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-on-surface-variant mb-1 ml-1">Konsekuensi / Ta'zir Alfa</label>
+                                    <textarea id="form-absensi-sanksi" name="SANKSI_ALFA" rows="2"
+                                        class="w-full bg-surface border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"
+                                        placeholder="Contoh: Dzikir & membaca ta'zir sholat berikutnya"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="px-6 py-4 border-t border-outline-variant/40 bg-surface-container-low/20 flex justify-end gap-3 rounded-b-3xl">
+                                <button type="button" onclick="closeModal('modal-form-kebijakan-absensi')"
+                                    class="px-5 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low transition-all">Batal</button>
+                                <button type="submit"
+                                    class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Sesi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- 3. MODAL EDIT AMBANG BATAS SP -->
+                <aside id="modal-form-ambang-sp"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">tune</span>
+                                <span>Konfigurasi Ambang Batas Poin SP</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-form-ambang-sp')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <form id="form-ambang-sp" onsubmit="submitFormAmbangSP(event)" class="flex flex-col flex-1 overflow-hidden">
+                            <div class="p-6 overflow-y-auto space-y-4 flex-1" id="container-fields-ambang-sp">
+                                <!-- Dynamic rows generated by JS -->
+                            </div>
+
+                            <div class="px-6 py-4 border-t border-outline-variant/40 bg-surface-container-low/20 flex justify-end gap-3 rounded-b-3xl">
+                                <button type="button" onclick="closeModal('modal-form-ambang-sp')"
+                                    class="px-5 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low transition-all">Batal</button>
+                                <button type="submit"
+                                    class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- 4. MODAL RUJUKAN UUD PESANTREN (QUICK LOOKUP) -->
+                <aside id="modal-rujukan-uud"
+                    class="hidden fixed inset-0 z-[110] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[650px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[85vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-5 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div>
+                                <h3 class="text-base font-bold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">auto_stories</span> Rujukan UUD & Pasal Tata Tertib
+                                </h3>
+                                <p class="text-xs text-on-surface-variant">Pilih pasal untuk otomatis mengisi kategori, deskripsi, dan poin.</p>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-rujukan-uud')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <div class="p-4 border-b border-outline-variant/40 bg-surface flex gap-2">
+                            <div class="relative flex-1">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                <input type="text" id="search-rujukan-uud" oninput="filterRujukanUUD(this.value)"
+                                    placeholder="Cari pasal, nama aturan, atau sanksi..."
+                                    class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-xl text-xs text-on-surface focus:outline-none focus:border-primary">
+                            </div>
+                        </div>
+
+                        <div class="p-4 overflow-y-auto flex-1 space-y-2.5 max-h-[50vh]" id="container-list-rujukan-uud">
+                            <!-- Dynamic rule cards for quick selection -->
+                        </div>
+
+                        <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/20 text-right rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-rujukan-uud')"
+                                class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low rounded-xl">Tutup</button>
                         </div>
                     </div>
                 </aside>
@@ -4123,6 +4370,213 @@
                                 <div id="container-kategori-sering-terjadi" class="space-y-3.5">
                                     <!-- Dynamic breakdown rendered by JS -->
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B.8.b. TATA TERTIB & UUD PESANTREN CONTENT -->
+                <div id="uud-pesantren-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-primary/10 text-primary rounded-xl">
+                                    <span class="material-symbols-outlined text-[22px]">gavel</span>
+                                </div>
+                                <span class="text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">Master Peraturan</span>
+                            </div>
+                            <div class="relative z-10">
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Total Pasal / Aturan</p>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-uud-total-pasal">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-tertiary/10 text-tertiary rounded-xl">
+                                    <span class="material-symbols-outlined text-[22px]">timer</span>
+                                </div>
+                                <span class="text-[11px] font-semibold text-tertiary bg-tertiary/10 px-2.5 py-1 rounded-full border border-tertiary/20">Presensi</span>
+                            </div>
+                            <div class="relative z-10">
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Sesi Presensi Aktif</p>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-uud-total-sesi">0</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-error">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-error/10 text-error rounded-xl">
+                                    <span class="material-symbols-outlined text-[22px]">shield</span>
+                                </div>
+                                <span class="text-[11px] font-semibold text-error bg-error/10 px-2.5 py-1 rounded-full border border-error/20">Ambang SP3</span>
+                            </div>
+                            <div class="relative z-10">
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Batas Drop Out / DO</p>
+                                <h3 class="font-display text-3xl font-bold text-error" id="stat-uud-ambang-sp3">200 Poin</h3>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-secondary/10 text-secondary rounded-xl">
+                                    <span class="material-symbols-outlined text-[22px]">cloud_sync</span>
+                                </div>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Terhubung</span>
+                            </div>
+                            <div class="relative z-10">
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Sinkronisasi Database</p>
+                                <p class="text-xs font-semibold text-on-surface truncate" id="stat-uud-sync-status">Sheet Master UUD</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Tabs -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/50 pb-3">
+                        <div class="flex items-center gap-2 p-1 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-x-auto no-scrollbar">
+                            <button type="button" onclick="switchTabUUD('peraturan')" id="tab-btn-uud-peraturan"
+                                class="px-4 py-2 text-xs font-bold text-primary bg-primary/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[16px]">gavel</span> Master Peraturan & Poin
+                            </button>
+                            <button type="button" onclick="switchTabUUD('absensi')" id="tab-btn-uud-absensi"
+                                class="px-4 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[16px]">timer</span> Kebijakan Sesi Absensi
+                            </button>
+                            <button type="button" onclick="switchTabUUD('ambang-sp')" id="tab-btn-uud-ambang-sp"
+                                class="px-4 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[16px]">speed</span> Ambang Batas SP
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2" id="uud-tab-actions">
+                            <!-- Dynamic Tab action buttons inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- TAB PANE 1: MASTER PERATURAN & POIN -->
+                    <div id="pane-uud-peraturan" class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
+                        <div class="p-5 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
+                            <div>
+                                <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">menu_book</span> Buku Saku Tata Tertib & Bobot Poin
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Daftar pasal pelanggaran, kategori bobot poin, dan ta'zir standar resmi.</p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <div class="relative min-w-[200px]">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                    <input type="text" id="search-uud-peraturan" oninput="filterMasterPeraturanTable(this.value)"
+                                        placeholder="Cari pasal, nama aturan..."
+                                        class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-1 focus:ring-primary outline-none">
+                                </div>
+                                <select id="filter-kategori-uud-peraturan" onchange="filterMasterPeraturanByKategori(this.value)"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="all">Semua Kategori</option>
+                                    <option value="Ringan">Ringan (5 - 15 Poin)</option>
+                                    <option value="Sedang">Sedang (20 - 40 Poin)</option>
+                                    <option value="Berat">Berat (50 - 100 Poin)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto flex-grow">
+                            <table class="w-full text-left border-collapse min-w-[750px]">
+                                <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                    <tr>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kode & Kategori</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Nama Aturan / Pelanggaran</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Poin</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Sanksi / Ta'zir Standar</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Wewenang Penindak</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-uud-peraturan-body" class="divide-y divide-outline-variant/30 text-sm">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                                            <div class="flex items-center justify-center gap-2">
+                                                <span class="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                                                <span>Memuat master peraturan pesantren...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-5 py-3 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant rounded-b-2xl">
+                            <span id="info-count-uud-peraturan">Menampilkan 0 aturan</span>
+                        </div>
+                    </div>
+
+                    <!-- TAB PANE 2: MASTER KEBIJAKAN ABSENSI -->
+                    <div id="pane-uud-absensi" style="display: none;" class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
+                        <div class="p-5 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
+                            <div>
+                                <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">timer</span> Konfigurasi Sesi Presensi & Konsekuensi Alfa
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Jadwal kegiatan, batas toleransi keterlambatan, dan penambahan poin alfa.</p>
+                            </div>
+                            <div class="relative min-w-[200px]">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                <input type="text" id="search-uud-absensi" oninput="filterMasterAbsensiTable(this.value)"
+                                    placeholder="Cari nama sesi / kegiatan..."
+                                    class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto flex-grow">
+                            <table class="w-full text-left border-collapse min-w-[750px]">
+                                <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                    <tr>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kode & Sesi</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kategori</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Waktu Mulai</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Toleransi</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Poin Alfa</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Ta'zir Alfa</th>
+                                        <th class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-uud-absensi-body" class="divide-y divide-outline-variant/30 text-sm">
+                                    <!-- Dynamic rows rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-5 py-3 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant rounded-b-2xl">
+                            <span id="info-count-uud-absensi">Menampilkan 0 sesi</span>
+                        </div>
+                    </div>
+
+                    <!-- TAB PANE 3: AMBANG BATAS SP & SANKSI FINAL -->
+                    <div id="pane-uud-ambang-sp" style="display: none;" class="flex flex-col gap-6">
+                        <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft">
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-error">speed</span> Jenjang Peringatan & Ambang Batas Poin Santri
+                                    </h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Konfigurasi batasan akumulasi poin untuk penindakan bertingkat.</p>
+                                </div>
+                                <button type="button" onclick="openModalEditAmbangSP()"
+                                    class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span> Edit Ambang Batas SP
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="container-uud-ambang-sp-cards">
+                                <!-- Dynamic cards rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Info Petunjuk Pelaksanaan Ta'zir -->
+                        <div class="bg-[#fcfdf7] border border-[#d8e7cb] p-5 rounded-2xl text-xs text-on-surface flex gap-3.5 items-start">
+                            <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">info</span>
+                            <div class="space-y-1">
+                                <h4 class="font-bold text-on-surface text-sm">Petunjuk Penegakan Disiplin</h4>
+                                <p class="text-on-surface-variant leading-relaxed">
+                                    Setiap akumulasi poin yang menembus ambang batas SP akan otomatis memberikan peringatan visual pada dashboard <b>Pelanggaran & Tata Tertib</b>. Penerbitan Surat Peringatan (SP) dan pemanggilan orang tua/wali santri dapat dicetak secara formal langsung melalui sistem.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -10771,7 +11225,7 @@
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
-            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Pelanggaran & Tata Tertib', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
+            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Pelanggaran & Tata Tertib', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
             { id: 'kepegawaian', icon: 'badge', label: 'Kepegawaian', sub: ['Data Ustadz & Pegawai', 'Jabatan & Struktur Org', 'Absensi Pegawai', 'Cuti & Izin Pegawai', { label: 'Laporan Kepegawaian', isReport: true }] },
             { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
             { id: 'keuangan', icon: 'payments', label: 'Keuangan', sub: ['Tagihan Santri', 'Uang Saku Santri', 'Donasi & Infaq', 'Penggajian', 'Pengeluaran Operasional', { label: 'Laporan Keuangan', isReport: true }] },
@@ -10940,6 +11394,7 @@
             const kesehatanSantriContent = document.getElementById('kesehatan-santri-content');
             const izinKeluarContent = document.getElementById('izin-keluar-content');
             const pelanggaranContent = document.getElementById('pelanggaran-content');
+            const uudPesantrenContent = document.getElementById('uud-pesantren-content');
             const dataAlumniContent = document.getElementById('data-alumni-content');
             const dataPegawaiContent = document.getElementById('data-pegawai-content');
             const jabatanStrukturContent = document.getElementById('jabatan-struktur-content');
@@ -10987,6 +11442,7 @@
             kesehatanSantriContent.style.display = 'none';
             izinKeluarContent.style.display = 'none';
             pelanggaranContent.style.display = 'none';
+            if (uudPesantrenContent) uudPesantrenContent.style.display = 'none';
             dataAlumniContent.style.display = 'none';
             dataPegawaiContent.style.display = 'none';
             jabatanStrukturContent.style.display = 'none';
@@ -11181,6 +11637,21 @@
                 `;
 
                 loadPelanggaranData();
+
+            } else if (menuId === 'kesantrian' && sub === 'Tata Tertib & UUD') {
+                subtitle.innerHTML = 'Pusat acuan hukum, buku saku tata tertib, kebijakan presensi, dan ambang batas SP santri.';
+                if (uudPesantrenContent) uudPesantrenContent.style.display = 'flex';
+
+                pageActions.innerHTML = `
+                    <button onclick="printBukuSakuUUD()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">menu_book</span> <span class="hidden sm:inline">Cetak Buku Saku UUD</span>
+                    </button>
+                    <button onclick="openModalTambahPeraturan()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">add</span> Tambah Aturan / Pasal
+                    </button>
+                `;
+
+                loadUUDPesantrenData();
 
             } else if (menuId === 'kesantrian' && sub === 'Alumni') {
                 subtitle.innerHTML = 'Kelola data lulusan, penelusuran karir/studi, dan legalisir dokumen.';
@@ -18060,6 +18531,843 @@
             link.click();
             document.body.removeChild(link);
             showToast("Rekap kedisiplinan santri berhasil diunduh.", true);
+        }
+
+        // =====================================================================
+        // MODUL: TATA TERTIB & UUD PESANTREN (LOGIKA JAVASCRIPT MASTER RULES)
+        // =====================================================================
+        let globalMasterPeraturanData = [];
+        let globalMasterAbsensiData = [];
+        let globalMasterAmbangSPData = [];
+        let activeTabUUD = 'peraturan';
+        let currentFilterKategoriUUD = 'all';
+
+        const fallbackMasterPeraturan = [
+            { 'Kode Pasal': 'PASAL-01', 'Kategori': 'Ringan', 'Nama Pelanggaran / Aturan': 'Terlambat Sholat Jamaah / Ngaji', 'Poin': 5, 'Sanksi / Ta\'zir Standar': 'Teguran lisan & dzikir 100x', 'Tingkat Pembina': 'Wali Asrama', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-02', 'Kategori': 'Ringan', 'Nama Pelanggaran / Aturan': 'Pakaian / Seragam Tidak Sesuai', 'Poin': 5, 'Sanksi / Ta\'zir Standar': 'Teguran lisan & ganti seragam', 'Tingkat Pembina': 'Wali Kelas', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-03', 'Kategori': 'Ringan', 'Nama Pelanggaran / Aturan': 'Tidur Saat Halaqoh / Kelas Diniyah', 'Poin': 10, 'Sanksi / Ta\'zir Standar': 'Membaca Al-Qur\'an sambil berdiri', 'Tingkat Pembina': 'Guru / Ustadz', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-04', 'Kategori': 'Ringan', 'Nama Pelanggaran / Aturan': 'Piket Asrama / Kamar Tidak Tuntas', 'Poin': 10, 'Sanksi / Ta\'zir Standar': 'Membersihkan area lorong asrama', 'Tingkat Pembina': 'Pengurus Asrama', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-05', 'Kategori': 'Sedang', 'Nama Pelanggaran / Aturan': 'Keluar Area Pondok Tanpa Izin', 'Poin': 20, 'Sanksi / Ta\'zir Standar': 'Hafalan 1 Juz Al-Qur\'an & pembinaan', 'Tingkat Pembina': 'Divisi Keamanan', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-06', 'Kategori': 'Sedang', 'Nama Pelanggaran / Aturan': 'Memakai Barang Orang Lain Tanpa Izin', 'Poin': 25, 'Sanksi / Ta\'zir Standar': 'Minta maaf terbuka & kerja bakti', 'Tingkat Pembina': 'Wali Asrama', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-07', 'Kategori': 'Sedang', 'Nama Pelanggaran / Aturan': 'Merokok / Menggunakan Vape', 'Poin': 35, 'Sanksi / Ta\'zir Standar': 'Hafalan Surat Yasin & teguran keras', 'Tingkat Pembina': 'Divisi Keamanan', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-08', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Membawa HP / Elektronik Tanpa Izin', 'Poin': 50, 'Sanksi / Ta\'zir Standar': 'Penyitaan perangkat & surat panggilan orang tua', 'Tingkat Pembina': 'Divisi Keamanan', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-09', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Perkelahian / Kekerasan Fisik', 'Poin': 50, 'Sanksi / Ta\'zir Standar': 'Surat Peringatan 1 (SP 1) & pemanggilan wali', 'Tingkat Pembina': 'Biro Pengasuhan', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-10', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Kabur / Keluar Malam Tanpa Izin', 'Poin': 75, 'Sanksi / Ta\'zir Standar': 'Surat Peringatan 2 (SP 2) & skorsing 3 hari', 'Tingkat Pembina': 'Biro Pengasuhan', 'Status Aktif': 'Aktif' },
+            { 'Kode Pasal': 'PASAL-11', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Tindakan Asusila / Pencurian', 'Poin': 100, 'Sanksi / Ta\'zir Standar': 'Sidang Mahkamah Pengasuhan & Rekomendasi SP 3 / DO', 'Tingkat Pembina': 'Pengasuh Pesantren', 'Status Aktif': 'Aktif' }
+        ];
+
+        const fallbackMasterAbsensi = [
+            { 'Kode Sesi': 'SESI-01', 'Nama Sesi / Kegiatan': 'Sholat Shubuh Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '04:30', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Dzikir & ta\'zir sholat berikutnya', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-02', 'Nama Sesi / Kegiatan': 'Halaqoh Tahfidz / Qur\'an Pagi', 'Kategori': 'Halaqoh Al-Qur\'an', 'Waktu Mulai': '05:45', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Tambah target setoran hafalan', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-03', 'Nama Sesi / Kegiatan': 'KBM Madrasah Diniyah / Formal', 'Kategori': 'Diniyah & Sekolah', 'Waktu Mulai': '07:30', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 5, 'Sanksi Alfa': 'Tugas resume materi pelajaran', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-04', 'Nama Sesi / Kegiatan': 'Sholat Ashar Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '15:15', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Piket musholla / masjid', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-05', 'Nama Sesi / Kegiatan': 'Sholat Maghrib & Isya Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '18:00', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Membaca Al-Waqi\'ah & dzikir', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-06', 'Nama Sesi / Kegiatan': 'Kajian Kitab Kuning Malam', 'Kategori': 'Pengajian Malam', 'Waktu Mulai': '20:00', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Muroja\'ah dan ringkasan kitab', 'Status Aktif': 'Aktif' }
+        ];
+
+        const fallbackMasterAmbangSP = [
+            { 'Level SP': 'Peringatan Lisan', 'Batas Poin Min': 30, 'Batas Poin Max': 74, 'Tindakan / Konsekuensi': 'Pembinaan oleh Wali Kelas / Asrama', 'Panggilan Wali': 'Tidak', 'Kewenangan Eksekusi': 'Wali Asrama / Kelas' },
+            { 'Level SP': 'Surat Peringatan 1 (SP 1)', 'Batas Poin Min': 75, 'Batas Poin Max': 149, 'Tindakan / Konsekuensi': 'Surat Panggilan Orang Tua & Perjanjian Tertulis', 'Panggilan Wali': 'Ya', 'Kewenangan Eksekusi': 'Kepala Biro Pengasuhan' },
+            { 'Level SP': 'Surat Peringatan 2 (SP 2)', 'Batas Poin Min': 150, 'Batas Poin Max': 199, 'Tindakan / Konsekuensi': 'Skorsing Edukatif (3 - 7 Hari)', 'Panggilan Wali': 'Ya', 'Kewenangan Eksekusi': 'Dewan Pengurus Pondok' },
+            { 'Level SP': 'Drop Out (SP 3)', 'Batas Poin Min': 200, 'Batas Poin Max': 999, 'Tindakan / Konsekuensi': 'Dikembalikan ke Orang Tua / Dikeluarkan', 'Panggilan Wali': 'Ya', 'Kewenangan Eksekusi': 'Pengasuh Pesantren' }
+        ];
+
+        function switchTabUUD(tabId) {
+            activeTabUUD = tabId;
+
+            const btnPeraturan = document.getElementById('tab-btn-uud-peraturan');
+            const btnAbsensi = document.getElementById('tab-btn-uud-absensi');
+            const btnAmbang = document.getElementById('tab-btn-uud-ambang-sp');
+
+            const panePeraturan = document.getElementById('pane-uud-peraturan');
+            const paneAbsensi = document.getElementById('pane-uud-absensi');
+            const paneAmbang = document.getElementById('pane-uud-ambang-sp');
+
+            const actionContainer = document.getElementById('uud-tab-actions');
+
+            const inactiveClass = 'px-4 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap';
+            const activeClass = 'px-4 py-2 text-xs font-bold text-primary bg-primary/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap shadow-sm';
+
+            if (btnPeraturan) btnPeraturan.className = tabId === 'peraturan' ? activeClass : inactiveClass;
+            if (btnAbsensi) btnAbsensi.className = tabId === 'absensi' ? activeClass : inactiveClass;
+            if (btnAmbang) btnAmbang.className = tabId === 'ambang-sp' ? activeClass : inactiveClass;
+
+            if (panePeraturan) panePeraturan.style.display = tabId === 'peraturan' ? 'flex' : 'none';
+            if (paneAbsensi) paneAbsensi.style.display = tabId === 'absensi' ? 'flex' : 'none';
+            if (paneAmbang) paneAmbang.style.display = tabId === 'ambang-sp' ? 'flex' : 'none';
+
+            if (actionContainer) {
+                if (tabId === 'peraturan') {
+                    actionContainer.innerHTML = `
+                        <button type="button" onclick="openModalTambahPeraturan()"
+                            class="bg-primary hover:bg-primary-container text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Tambah Pasal
+                        </button>
+                    `;
+                } else if (tabId === 'absensi') {
+                    actionContainer.innerHTML = `
+                        <button type="button" onclick="openModalTambahKebijakanAbsensi()"
+                            class="bg-primary hover:bg-primary-container text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Tambah Sesi
+                        </button>
+                    `;
+                } else {
+                    actionContainer.innerHTML = `
+                        <button type="button" onclick="openModalEditAmbangSP()"
+                            class="bg-primary hover:bg-primary-container text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[16px]">edit</span> Edit Ambang SP
+                        </button>
+                    `;
+                }
+            }
+        }
+
+        function updateUUDOverviewStats() {
+            const listPeraturan = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            const listAbsensi = globalMasterAbsensiData.length ? globalMasterAbsensiData : fallbackMasterAbsensi;
+            const listAmbang = globalMasterAmbangSPData.length ? globalMasterAmbangSPData : fallbackMasterAmbangSP;
+
+            const elTotalPasal = document.getElementById('stat-uud-total-pasal');
+            const elTotalSesi = document.getElementById('stat-uud-total-sesi');
+            const elAmbangSP3 = document.getElementById('stat-uud-ambang-sp3');
+
+            if (elTotalPasal) elTotalPasal.innerText = listPeraturan.length;
+            if (elTotalSesi) elTotalSesi.innerText = listAbsensi.length;
+
+            const doItem = listAmbang.find(x => (x['Level SP'] || '').toLowerCase().includes('drop out') || (x['Level SP'] || '').includes('SP 3'));
+            if (elAmbangSP3) {
+                elAmbangSP3.innerText = doItem ? `${doItem['Batas Poin Min']} Poin` : '200 Poin';
+            }
+        }
+
+        function loadUUDPesantrenData() {
+            switchTabUUD(activeTabUUD);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && res.data) {
+                        globalMasterPeraturanData = Array.isArray(res.data.peraturan) && res.data.peraturan.length ? res.data.peraturan : [...fallbackMasterPeraturan];
+                        globalMasterAbsensiData = Array.isArray(res.data.absensi) && res.data.absensi.length ? res.data.absensi : [...fallbackMasterAbsensi];
+                        globalMasterAmbangSPData = Array.isArray(res.data.ambangSP) && res.data.ambangSP.length ? res.data.ambangSP : [...fallbackMasterAmbangSP];
+                    } else {
+                        globalMasterPeraturanData = [...fallbackMasterPeraturan];
+                        globalMasterAbsensiData = [...fallbackMasterAbsensi];
+                        globalMasterAmbangSPData = [...fallbackMasterAmbangSP];
+                    }
+
+                    renderMasterPeraturanTable(globalMasterPeraturanData);
+                    renderMasterAbsensiTable(globalMasterAbsensiData);
+                    renderMasterAmbangSPCards(globalMasterAmbangSPData);
+                    updateUUDOverviewStats();
+                })
+                .withFailureHandler(err => {
+                    console.warn("Backend UUD unavailable, using fallback data:", err);
+                    globalMasterPeraturanData = [...fallbackMasterPeraturan];
+                    globalMasterAbsensiData = [...fallbackMasterAbsensi];
+                    globalMasterAmbangSPData = [...fallbackMasterAmbangSP];
+
+                    renderMasterPeraturanTable(globalMasterPeraturanData);
+                    renderMasterAbsensiTable(globalMasterAbsensiData);
+                    renderMasterAmbangSPCards(globalMasterAmbangSPData);
+                    updateUUDOverviewStats();
+                })
+                .getUUDPesantrenFull();
+        }
+
+        function renderMasterPeraturanTable(dataList) {
+            const tbody = document.getElementById('table-uud-peraturan-body');
+            const infoCount = document.getElementById('info-count-uud-peraturan');
+            if (!tbody) return;
+
+            if (!dataList || dataList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-on-surface-variant font-medium">Belum ada pasal aturan yang terdaftar.</td></tr>`;
+                if (infoCount) infoCount.innerText = 'Menampilkan 0 aturan';
+                return;
+            }
+
+            if (infoCount) infoCount.innerText = `Menampilkan ${dataList.length} aturan`;
+
+            tbody.innerHTML = dataList.map(item => {
+                const kode = item['Kode Pasal'] || '-';
+                const kat = item['Kategori'] || 'Ringan';
+                const nama = item['Nama Pelanggaran / Aturan'] || '-';
+                const poin = Number(item['Poin']) || 0;
+                const sanksi = item['Sanksi / Ta\'zir Standar'] || '-';
+                const pembina = item['Tingkat Pembina'] || 'Wali Asrama';
+                const status = item['Status Aktif'] || 'Aktif';
+
+                let katBadge = '';
+                if (kat === 'Berat') {
+                    katBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffdad6] text-[#ba1a1a] border border-[#ba1a1a]/20">Berat</span>`;
+                } else if (kat === 'Sedang') {
+                    katBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffdf99]/30 text-[#ba8a1a] border border-[#ba8a1a]/30">Sedang</span>`;
+                } else {
+                    katBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-surface-container-high text-on-surface border border-outline-variant/30">Ringan</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            <div class="font-bold text-xs text-on-surface">${kode}</div>
+                            <div class="mt-0.5">${katBadge}</div>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <div class="font-semibold text-xs text-on-surface">${nama}</div>
+                            <div class="text-[11px] text-on-surface-variant mt-0.5">${status === 'Aktif' ? '<span class="text-emerald-600 font-medium">● Berlaku</span>' : '<span class="text-on-surface-variant font-medium">○ Nonaktif</span>'}</div>
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-display text-base font-bold text-error">
+                            +${poin}
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface max-w-[220px]">
+                            ${sanksi}
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface-variant whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-lg bg-surface border border-outline-variant/40 font-medium">${pembina}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openModalEditPeraturan('${kode}')"
+                                    class="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+                                    title="Edit Pasal">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                                </button>
+                                <button onclick="deleteMasterPeraturanAction('${kode}')"
+                                    class="w-7 h-7 rounded-full hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                                    title="Hapus Pasal">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMasterAbsensiTable(dataList) {
+            const tbody = document.getElementById('table-uud-absensi-body');
+            const infoCount = document.getElementById('info-count-uud-absensi');
+            if (!tbody) return;
+
+            if (!dataList || dataList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-on-surface-variant font-medium">Belum ada sesi presensi yang terdaftar.</td></tr>`;
+                if (infoCount) infoCount.innerText = 'Menampilkan 0 sesi';
+                return;
+            }
+
+            if (infoCount) infoCount.innerText = `Menampilkan ${dataList.length} sesi`;
+
+            tbody.innerHTML = dataList.map(item => {
+                const kode = item['Kode Sesi'] || '-';
+                const nama = item['Nama Sesi / Kegiatan'] || '-';
+                const kat = item['Kategori'] || 'Sholat Jamaah';
+                const waktu = item['Waktu Mulai'] || '-';
+                const toleransi = Number(item['Batas Toleransi (Menit)']) || 0;
+                const poinAlfa = Number(item['Poin Alfa']) || 0;
+                const sanksiAlfa = item['Sanksi Alfa'] || '-';
+
+                return `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            <div class="font-bold text-xs text-on-surface">${kode}</div>
+                            <div class="font-semibold text-xs text-primary mt-0.5">${nama}</div>
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface-variant whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold">${kat}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-xs font-bold text-on-surface whitespace-nowrap">
+                            ${waktu} WIB
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface-variant whitespace-nowrap">
+                            ${toleransi} Menit
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-display text-sm font-bold text-error">
+                            +${poinAlfa}
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface max-w-[200px]">
+                            ${sanksiAlfa}
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openModalEditKebijakanAbsensi('${kode}')"
+                                    class="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors"
+                                    title="Edit Sesi">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                                </button>
+                                <button onclick="deleteMasterAbsensiAction('${kode}')"
+                                    class="w-7 h-7 rounded-full hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                                    title="Hapus Sesi">
+                                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMasterAmbangSPCards(dataList) {
+            const container = document.getElementById('container-uud-ambang-sp-cards');
+            if (!container) return;
+
+            const list = dataList && dataList.length ? dataList : fallbackMasterAmbangSP;
+
+            container.innerHTML = list.map(item => {
+                const level = item['Level SP'] || 'Tingkat Peringatan';
+                const min = item['Batas Poin Min'] || 0;
+                const max = item['Batas Poin Max'] || 999;
+                const tindakan = item['Tindakan / Konsekuensi'] || '-';
+                const panggilan = item['Panggilan Wali'] || 'Tidak';
+                const wewenang = item['Kewenangan Eksekusi'] || '-';
+
+                let borderTheme = 'border-outline-variant';
+                let textTheme = 'text-on-surface';
+                let icon = 'info';
+
+                if (level.includes('SP 3') || level.includes('Drop Out')) {
+                    borderTheme = 'border-error/40 bg-error-container/10';
+                    textTheme = 'text-error';
+                    icon = 'cancel';
+                } else if (level.includes('SP 2')) {
+                    borderTheme = 'border-orange-300 bg-orange-50/40';
+                    textTheme = 'text-orange-600';
+                    icon = 'warning';
+                } else if (level.includes('SP 1')) {
+                    borderTheme = 'border-[#ffdf99] bg-[#fffbf0]/60';
+                    textTheme = 'text-[#ba8a1a]';
+                    icon = 'contact_mail';
+                }
+
+                return `
+                    <div class="p-5 rounded-2xl border ${borderTheme} flex flex-col justify-between relative overflow-hidden bg-surface">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="material-symbols-outlined ${textTheme} text-[24px]">${icon}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${panggilan === 'Ya' ? 'bg-error/10 text-error border border-error/20' : 'bg-surface-container text-on-surface-variant'}">
+                                    ${panggilan === 'Ya' ? 'Wali Dipanggil' : 'Internal'}
+                                </span>
+                            </div>
+                            <h4 class="font-display text-base font-bold text-on-surface">${level}</h4>
+                            <div class="mt-1 flex items-baseline gap-1">
+                                <span class="font-display text-2xl font-bold ${textTheme}">${min}</span>
+                                <span class="text-xs text-on-surface-variant">${max < 999 ? 'sampai ' + max : '+'} Poin</span>
+                            </div>
+                            <p class="text-xs text-on-surface font-medium mt-3 bg-surface-container-low p-2.5 rounded-xl border border-outline-variant/30">
+                                ${tindakan}
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-outline-variant/30 text-[11px] text-on-surface-variant flex justify-between items-center">
+                            <span>Wewenang:</span>
+                            <span class="font-bold text-on-surface">${wewenang}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterMasterPeraturanTable(keyword) {
+            applyCombinedMasterPeraturanFilter(keyword, currentFilterKategoriUUD);
+        }
+
+        function filterMasterPeraturanByKategori(kat) {
+            currentFilterKategoriUUD = kat;
+            const kw = document.getElementById('search-uud-peraturan') ? document.getElementById('search-uud-peraturan').value : '';
+            applyCombinedMasterPeraturanFilter(kw, kat);
+        }
+
+        function applyCombinedMasterPeraturanFilter(keyword, kategori) {
+            let list = globalMasterPeraturanData.length ? [...globalMasterPeraturanData] : [...fallbackMasterPeraturan];
+
+            if (kategori && kategori !== 'all') {
+                list = list.filter(x => (x['Kategori'] || '').toLowerCase() === kategori.toLowerCase());
+            }
+
+            if (keyword && keyword.trim()) {
+                const q = keyword.toLowerCase().trim();
+                list = list.filter(x => {
+                    return (x['Kode Pasal'] && x['Kode Pasal'].toLowerCase().includes(q)) ||
+                           (x['Nama Pelanggaran / Aturan'] && x['Nama Pelanggaran / Aturan'].toLowerCase().includes(q)) ||
+                           (x['Sanksi / Ta\'zir Standar'] && x['Sanksi / Ta\'zir Standar'].toLowerCase().includes(q)) ||
+                           (x['Tingkat Pembina'] && x['Tingkat Pembina'].toLowerCase().includes(q));
+                });
+            }
+
+            renderMasterPeraturanTable(list);
+        }
+
+        function filterMasterAbsensiTable(keyword) {
+            let list = globalMasterAbsensiData.length ? [...globalMasterAbsensiData] : [...fallbackMasterAbsensi];
+            if (keyword && keyword.trim()) {
+                const q = keyword.toLowerCase().trim();
+                list = list.filter(x => {
+                    return (x['Kode Sesi'] && x['Kode Sesi'].toLowerCase().includes(q)) ||
+                           (x['Nama Sesi / Kegiatan'] && x['Nama Sesi / Kegiatan'].toLowerCase().includes(q)) ||
+                           (x['Kategori'] && x['Kategori'].toLowerCase().includes(q)) ||
+                           (x['Sanksi Alfa'] && x['Sanksi Alfa'].toLowerCase().includes(q));
+                });
+            }
+            renderMasterAbsensiTable(list);
+        }
+
+        // -------------------------------------------------------------
+        // CRUD: MASTER PERATURAN
+        // -------------------------------------------------------------
+        function openModalTambahPeraturan() {
+            const form = document.getElementById('form-master-peraturan');
+            if (form) form.reset();
+
+            document.getElementById('form-peraturan-kode').value = '';
+            document.getElementById('modal-peraturan-title').innerText = 'Tambah Pasal Peraturan';
+            document.getElementById('form-peraturan-kategori').value = 'Ringan';
+            document.getElementById('form-peraturan-poin').value = '5';
+            document.getElementById('form-peraturan-status').value = 'Aktif';
+
+            document.getElementById('modal-form-peraturan').classList.remove('hidden');
+        }
+
+        function openModalEditPeraturan(kodePasal) {
+            const list = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            const item = list.find(x => x['Kode Pasal'] === kodePasal);
+            if (!item) return;
+
+            document.getElementById('form-peraturan-kode').value = item['Kode Pasal'] || '';
+            document.getElementById('modal-peraturan-title').innerText = `Edit ${item['Kode Pasal']}`;
+            document.getElementById('form-peraturan-kategori').value = item['Kategori'] || 'Ringan';
+            document.getElementById('form-peraturan-nama').value = item['Nama Pelanggaran / Aturan'] || '';
+            document.getElementById('form-peraturan-poin').value = item['Poin'] || 5;
+            document.getElementById('form-peraturan-sanksi').value = item['Sanksi / Ta\'zir Standar'] || '';
+            document.getElementById('form-peraturan-pembina').value = item['Tingkat Pembina'] || 'Wali Asrama';
+            document.getElementById('form-peraturan-status').value = item['Status Aktif'] || 'Aktif';
+
+            document.getElementById('modal-form-peraturan').classList.remove('hidden');
+        }
+
+        function submitFormMasterPeraturan(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const kode = formData.get('KODE_PASAL') || '';
+            const count = globalMasterPeraturanData.length + 1;
+            const newKode = kode || ('PASAL-' + (count < 10 ? '0' + count : count));
+
+            const data = {
+                'Kode Pasal': newKode,
+                'Kategori': formData.get('KATEGORI') || 'Ringan',
+                'Nama Pelanggaran / Aturan': formData.get('NAMA_PELANGGARAN') || '',
+                'Poin': Number(formData.get('POIN')) || 5,
+                'Sanksi / Ta\'zir Standar': formData.get('SANKSI') || '',
+                'Tingkat Pembina': formData.get('TINGKAT_PEMBINA') || 'Wali Asrama',
+                'Status Aktif': formData.get('STATUS_AKTIF') || 'Aktif'
+            };
+
+            showToast("Menyimpan pasal peraturan pesantren...", true);
+            closeModal('modal-form-peraturan');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    loadUUDPesantrenData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Aturan berhasil disimpan (Preview Mode).", true);
+                    const idx = globalMasterPeraturanData.findIndex(x => x['Kode Pasal'] === newKode);
+                    if (idx >= 0) globalMasterPeraturanData[idx] = data;
+                    else globalMasterPeraturanData.push(data);
+
+                    renderMasterPeraturanTable(globalMasterPeraturanData);
+                    updateUUDOverviewStats();
+                })
+                .saveMasterPeraturan(data);
+        }
+
+        function deleteMasterPeraturanAction(kodePasal) {
+            if (!confirm(`Hapus pasal ${kodePasal} dari buku tata tertib?`)) return;
+            showToast("Menghapus pasal peraturan...", true);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    loadUUDPesantrenData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Pasal berhasil dihapus (Local).", true);
+                    globalMasterPeraturanData = globalMasterPeraturanData.filter(x => x['Kode Pasal'] !== kodePasal);
+                    renderMasterPeraturanTable(globalMasterPeraturanData);
+                    updateUUDOverviewStats();
+                })
+                .deleteMasterPeraturan(kodePasal);
+        }
+
+        // -------------------------------------------------------------
+        // CRUD: MASTER KEBIJAKAN ABSENSI
+        // -------------------------------------------------------------
+        function openModalTambahKebijakanAbsensi() {
+            const form = document.getElementById('form-master-absensi');
+            if (form) form.reset();
+
+            document.getElementById('form-absensi-kode').value = '';
+            document.getElementById('modal-absensi-title').innerText = 'Tambah Sesi Presensi';
+            document.getElementById('form-absensi-toleransi').value = '10';
+            document.getElementById('form-absensi-poin').value = '5';
+
+            document.getElementById('modal-form-kebijakan-absensi').classList.remove('hidden');
+        }
+
+        function openModalEditKebijakanAbsensi(kodeSesi) {
+            const list = globalMasterAbsensiData.length ? globalMasterAbsensiData : fallbackMasterAbsensi;
+            const item = list.find(x => x['Kode Sesi'] === kodeSesi);
+            if (!item) return;
+
+            document.getElementById('form-absensi-kode').value = item['Kode Sesi'] || '';
+            document.getElementById('modal-absensi-title').innerText = `Edit ${item['Kode Sesi']}`;
+            document.getElementById('form-absensi-nama').value = item['Nama Sesi / Kegiatan'] || '';
+            document.getElementById('form-absensi-kategori').value = item['Kategori'] || 'Sholat Jamaah';
+            document.getElementById('form-absensi-waktu').value = item['Waktu Mulai'] || '05:00';
+            document.getElementById('form-absensi-toleransi').value = item['Batas Toleransi (Menit)'] || 10;
+            document.getElementById('form-absensi-poin').value = item['Poin Alfa'] || 5;
+            document.getElementById('form-absensi-sanksi').value = item['Sanksi Alfa'] || '';
+
+            document.getElementById('modal-form-kebijakan-absensi').classList.remove('hidden');
+        }
+
+        function submitFormMasterAbsensi(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const kode = formData.get('KODE_SESI') || '';
+            const count = globalMasterAbsensiData.length + 1;
+            const newKode = kode || ('SESI-' + (count < 10 ? '0' + count : count));
+
+            const data = {
+                'Kode Sesi': newKode,
+                'Nama Sesi / Kegiatan': formData.get('NAMA_SESI') || '',
+                'Kategori': formData.get('KATEGORI') || 'Sholat Jamaah',
+                'Waktu Mulai': formData.get('WAKTU_MULAI') || '05:00',
+                'Batas Toleransi (Menit)': Number(formData.get('TOLERANSI')) || 10,
+                'Poin Alfa': Number(formData.get('POIN_ALFA')) || 5,
+                'Sanksi Alfa': formData.get('SANKSI_ALFA') || '',
+                'Status Aktif': 'Aktif'
+            };
+
+            showToast("Menyimpan kebijakan sesi absensi...", true);
+            closeModal('modal-form-kebijakan-absensi');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    loadUUDPesantrenData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Sesi absensi berhasil disimpan (Preview Mode).", true);
+                    const idx = globalMasterAbsensiData.findIndex(x => x['Kode Sesi'] === newKode);
+                    if (idx >= 0) globalMasterAbsensiData[idx] = data;
+                    else globalMasterAbsensiData.push(data);
+
+                    renderMasterAbsensiTable(globalMasterAbsensiData);
+                    updateUUDOverviewStats();
+                })
+                .saveMasterAbsensi(data);
+        }
+
+        function deleteMasterAbsensiAction(kodeSesi) {
+            if (!confirm(`Hapus sesi absensi ${kodeSesi}?`)) return;
+            showToast("Menghapus sesi absensi...", true);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    loadUUDPesantrenData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Sesi berhasil dihapus (Local).", true);
+                    globalMasterAbsensiData = globalMasterAbsensiData.filter(x => x['Kode Sesi'] !== kodeSesi);
+                    renderMasterAbsensiTable(globalMasterAbsensiData);
+                    updateUUDOverviewStats();
+                })
+                .deleteMasterAbsensi(kodeSesi);
+        }
+
+        // -------------------------------------------------------------
+        // CRUD: MASTER AMBANG BATAS SP
+        // -------------------------------------------------------------
+        function openModalEditAmbangSP() {
+            const container = document.getElementById('container-fields-ambang-sp');
+            if (!container) return;
+
+            const list = globalMasterAmbangSPData.length ? globalMasterAmbangSPData : fallbackMasterAmbangSP;
+
+            container.innerHTML = list.map((item, idx) => `
+                <div class="p-4 rounded-2xl border border-outline-variant bg-surface-container-low space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm text-on-surface">${item['Level SP']}</span>
+                        <input type="hidden" name="level_${idx}" value="${item['Level SP']}">
+                        <select name="panggilan_${idx}" class="bg-surface border border-outline-variant rounded-lg px-2.5 py-1 text-xs font-semibold text-on-surface">
+                            <option value="Tidak" ${item['Panggilan Wali'] === 'Tidak' ? 'selected' : ''}>Tanpa Panggilan Wali</option>
+                            <option value="Ya" ${item['Panggilan Wali'] === 'Ya' ? 'selected' : ''}>Panggilan Orang Tua</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1">Batas Poin Min</label>
+                            <input type="number" name="min_${idx}" value="${item['Batas Poin Min']}" required
+                                class="w-full bg-surface border border-outline-variant rounded-xl px-3 py-2 text-xs font-bold text-on-surface">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-on-surface-variant mb-1">Batas Poin Max</label>
+                            <input type="number" name="max_${idx}" value="${item['Batas Poin Max']}" required
+                                class="w-full bg-surface border border-outline-variant rounded-xl px-3 py-2 text-xs font-bold text-on-surface">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1">Konsekuensi / Sanksi</label>
+                        <input type="text" name="tindakan_${idx}" value="${item['Tindakan / Konsekuensi']}" required
+                            class="w-full bg-surface border border-outline-variant rounded-xl px-3 py-2 text-xs text-on-surface">
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-form-ambang-sp').classList.remove('hidden');
+        }
+
+        function submitFormAmbangSP(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const list = globalMasterAmbangSPData.length ? globalMasterAmbangSPData : fallbackMasterAmbangSP;
+            const updated = list.map((item, idx) => ({
+                'Level SP': formData.get(`level_${idx}`) || item['Level SP'],
+                'Batas Poin Min': Number(formData.get(`min_${idx}`)) || 0,
+                'Batas Poin Max': Number(formData.get(`max_${idx}`)) || 999,
+                'Tindakan / Konsekuensi': formData.get(`tindakan_${idx}`) || '',
+                'Panggilan Wali': formData.get(`panggilan_${idx}`) || 'Tidak',
+                'Kewenangan Eksekusi': item['Kewenangan Eksekusi'] || 'Biro Pengasuhan'
+            }));
+
+            showToast("Menyimpan konfigurasi ambang batas SP...", true);
+            closeModal('modal-form-ambang-sp');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    loadUUDPesantrenData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Ambang batas SP diperbarui (Preview Mode).", true);
+                    globalMasterAmbangSPData = updated;
+                    renderMasterAmbangSPCards(globalMasterAmbangSPData);
+                    updateUUDOverviewStats();
+                })
+                .saveMasterAmbangSP(updated);
+        }
+
+        // -------------------------------------------------------------
+        // RUJUKAN UUD MODAL & SINKRONISASI KE FORM PELANGGARAN
+        // -------------------------------------------------------------
+        function openModalRujukanUUD() {
+            const list = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            renderListRujukanUUD(list);
+            document.getElementById('modal-rujukan-uud').classList.remove('hidden');
+        }
+
+        function renderListRujukanUUD(list) {
+            const container = document.getElementById('container-list-rujukan-uud');
+            if (!container) return;
+
+            if (!list || list.length === 0) {
+                container.innerHTML = `<div class="py-6 text-center text-xs text-on-surface-variant italic">Tidak ada pasal yang cocok.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(p => {
+                const kode = p['Kode Pasal'];
+                const kat = p['Kategori'];
+                const nama = p['Nama Pelanggaran / Aturan'];
+                const poin = p['Poin'];
+                const sanksi = p['Sanksi / Ta\'zir Standar'];
+
+                let katBadgeClass = kat === 'Berat' ? 'bg-[#ffdad6] text-[#ba1a1a]' : kat === 'Sedang' ? 'bg-[#ffdf99]/30 text-[#ba8a1a]' : 'bg-surface-container text-on-surface';
+
+                return `
+                    <div onclick="selectRujukanUUD('${kode}')"
+                        class="p-3.5 rounded-2xl border border-outline-variant/50 hover:border-primary/50 hover:bg-primary/5 cursor-pointer transition-all group flex items-start justify-between gap-3 bg-surface">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-xs text-primary">${kode}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${katBadgeClass}">${kat}</span>
+                            </div>
+                            <div class="font-semibold text-xs text-on-surface leading-tight">${nama}</div>
+                            <div class="text-[11px] text-on-surface-variant leading-tight">Sanksi: ${sanksi}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="font-display text-base font-bold text-error">+${poin}</span>
+                            <span class="block text-[10px] text-on-surface-variant">Poin</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterRujukanUUD(keyword) {
+            const list = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            if (!keyword || !keyword.trim()) {
+                renderListRujukanUUD(list);
+                return;
+            }
+            const q = keyword.toLowerCase().trim();
+            const filtered = list.filter(x => {
+                return (x['Kode Pasal'] && x['Kode Pasal'].toLowerCase().includes(q)) ||
+                       (x['Nama Pelanggaran / Aturan'] && x['Nama Pelanggaran / Aturan'].toLowerCase().includes(q)) ||
+                       (x['Kategori'] && x['Kategori'].toLowerCase().includes(q)) ||
+                       (x['Sanksi / Ta\'zir Standar'] && x['Sanksi / Ta\'zir Standar'].toLowerCase().includes(q));
+            });
+            renderListRujukanUUD(filtered);
+        }
+
+        function selectRujukanUUD(kodePasal) {
+            const list = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            const item = list.find(x => x['Kode Pasal'] === kodePasal);
+            if (!item) return;
+
+            document.getElementById('pelanggaran-kategori').value = item['Kategori'] || 'Ringan';
+            populatePresetPelanggaran(item['Kategori'] || 'Ringan');
+
+            document.getElementById('pelanggaran-jenis').value = `[${item['Kode Pasal']}] ${item['Nama Pelanggaran / Aturan']}`;
+            document.getElementById('pelanggaran-poin').value = item['Poin'] || 5;
+            document.getElementById('pelanggaran-sanksi').value = item['Sanksi / Ta\'zir Standar'] || '';
+
+            closeModal('modal-rujukan-uud');
+            showToast(`Pasal ${item['Kode Pasal']} berhasil diterapkan ke formulir.`, true);
+        }
+
+        // Dynamic Hook: Overwrite populatePresetPelanggaran so it reads from globalMasterPeraturanData
+        function populatePresetPelanggaran(kategori) {
+            const presetSelect = document.getElementById('pelanggaran-preset-jenis');
+            if (!presetSelect) return;
+
+            const listMaster = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            const filtered = listMaster.filter(x => (x['Kategori'] || '').toLowerCase() === (kategori || '').toLowerCase() && x['Status Aktif'] !== 'Nonaktif');
+
+            if (filtered.length > 0) {
+                presetSelect.innerHTML = filtered.map(p => `
+                    <option value="${p['Nama Pelanggaran / Aturan']}">${p['Kode Pasal']} - ${p['Nama Pelanggaran / Aturan']} (+${p['Poin']} Poin)</option>
+                `).join('');
+
+                document.getElementById('pelanggaran-jenis').value = filtered[0]['Nama Pelanggaran / Aturan'];
+                document.getElementById('pelanggaran-poin').value = filtered[0]['Poin'];
+                document.getElementById('pelanggaran-sanksi').value = filtered[0]['Sanksi / Ta\'zir Standar'] || '';
+            } else {
+                const presets = (typeof presetPelanggaranMap !== 'undefined' && presetPelanggaranMap[kategori]) ? presetPelanggaranMap[kategori] : [];
+                presetSelect.innerHTML = presets.map(p => `
+                    <option value="${p.nama}">${p.nama} (+${p.poin} Poin)</option>
+                `).join('');
+                if (presets.length > 0) {
+                    document.getElementById('pelanggaran-jenis').value = presets[0].nama;
+                    document.getElementById('pelanggaran-poin').value = presets[0].poin;
+                    document.getElementById('pelanggaran-sanksi').value = presets[0].sanksi || '';
+                }
+            }
+        }
+
+        // -------------------------------------------------------------
+        // CETAK BUKU SAKU UUD PESANTREN
+        // -------------------------------------------------------------
+        function printBukuSakuUUD() {
+            const listPeraturan = globalMasterPeraturanData.length ? globalMasterPeraturanData : fallbackMasterPeraturan;
+            const listAbsensi = globalMasterAbsensiData.length ? globalMasterAbsensiData : fallbackMasterAbsensi;
+            const listAmbang = globalMasterAmbangSPData.length ? globalMasterAmbangSPData : fallbackMasterAmbangSP;
+
+            const printWindow = window.open('', '_blank', 'width=850,height=750');
+            if (!printWindow) {
+                showToast("Pop-up diblokir browser. Izinkan pop-up untuk mencetak buku saku.", false);
+                return;
+            }
+
+            const rowsPeraturan = listPeraturan.map(p => `
+                <tr>
+                    <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">${p['Kode Pasal']}</td>
+                    <td style="padding: 6px; border-bottom: 1px solid #eee;"><b>${p['Nama Pelanggaran / Aturan']}</b></td>
+                    <td style="padding: 6px; text-align: center; border-bottom: 1px solid #eee;"><span style="background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 11px;">${p['Kategori']}</span></td>
+                    <td style="padding: 6px; text-align: center; font-weight: bold; color: #ba1a1a; border-bottom: 1px solid #eee;">+${p['Poin']}</td>
+                    <td style="padding: 6px; font-size: 11px; border-bottom: 1px solid #eee;">${p['Sanksi / Ta\'zir Standar']}</td>
+                </tr>
+            `).join('');
+
+            const rowsAbsensi = listAbsensi.map(a => `
+                <tr>
+                    <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">${a['Kode Sesi']}</td>
+                    <td style="padding: 6px; border-bottom: 1px solid #eee;">${a['Nama Sesi / Kegiatan']}</td>
+                    <td style="padding: 6px; text-align: center; border-bottom: 1px solid #eee;">${a['Waktu Mulai']} WIB</td>
+                    <td style="padding: 6px; text-align: center; border-bottom: 1px solid #eee;">${a['Batas Toleransi (Menit)']} Menit</td>
+                    <td style="padding: 6px; text-align: center; font-weight: bold; color: #ba1a1a; border-bottom: 1px solid #eee;">+${a['Poin Alfa']}</td>
+                    <td style="padding: 6px; font-size: 11px; border-bottom: 1px solid #eee;">${a['Sanksi Alfa']}</td>
+                </tr>
+            `).join('');
+
+            const rowsAmbang = listAmbang.map(sp => `
+                <tr>
+                    <td style="padding: 6px; font-weight: bold; border-bottom: 1px solid #eee;">${sp['Level SP']}</td>
+                    <td style="padding: 6px; text-align: center; font-weight: bold; color: #ba1a1a; border-bottom: 1px solid #eee;">${sp['Batas Poin Min']} - ${sp['Batas Poin Max'] < 999 ? sp['Batas Poin Max'] : '+'} Poin</td>
+                    <td style="padding: 6px; border-bottom: 1px solid #eee;">${sp['Tindakan / Konsekuensi']}</td>
+                    <td style="padding: 6px; text-align: center; border-bottom: 1px solid #eee;">${sp['Panggilan Wali']}</td>
+                    <td style="padding: 6px; border-bottom: 1px solid #eee;">${sp['Kewenangan Eksekusi']}</td>
+                </tr>
+            `).join('');
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Buku Panduan Tata Tertib & UUD Kedisiplinan Pesantren</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; font-size: 12px; }
+                        .kop { text-align: center; border-bottom: 2px double #006948; padding-bottom: 12px; margin-bottom: 20px; }
+                        .kop h2 { margin: 0; color: #006948; font-size: 18px; text-transform: uppercase; }
+                        .kop p { margin: 3px 0 0; font-size: 11px; color: #555; }
+                        .section-title { font-size: 13px; font-weight: bold; color: #006948; margin: 20px 0 8px; border-bottom: 1px solid #006948; padding-bottom: 4px; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                        th { background: #e8f5e9; padding: 6px; font-size: 11px; text-align: left; border-bottom: 1px solid #ccc; }
+                        @media print { button { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="kop">
+                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.id Master UUD</p>
+                        <h3 style="margin: 10px 0 0; font-size: 14px; text-decoration: underline;">BUKU SAKU TATA TERTIB, KEDISIPLINAN & ABSENSI SANTRI</h3>
+                    </div>
+
+                    <div class="section-title">I. DAFTAR PASAL PELANGGARAN & POIN KEDISIPLINAN</div>
+                    <table>
+                        <thead>
+                            <tr><th>Kode</th><th>Nama Pelanggaran / Aturan</th><th style="text-align: center;">Kategori</th><th style="text-align: center;">Poin</th><th>Sanksi / Ta'zir Standar</th></tr>
+                        </thead>
+                        <tbody>${rowsPeraturan}</tbody>
+                    </table>
+
+                    <div class="section-title">II. JADWAL KEGIATAN & KEBIJAKAN ABSENSI SANTRI</div>
+                    <table>
+                        <thead>
+                            <tr><th>Kode</th><th>Nama Sesi Presensi</th><th style="text-align: center;">Mulai</th><th style="text-align: center;">Toleransi</th><th style="text-align: center;">Poin Alfa</th><th>Konsekuensi / Ta'zir Alfa</th></tr>
+                        </thead>
+                        <tbody>${rowsAbsensi}</tbody>
+                    </table>
+
+                    <div class="section-title">III. AMBANG BATAS SURAT PERINGATAN (SP)</div>
+                    <table>
+                        <thead>
+                            <tr><th>Level SP</th><th style="text-align: center;">Rentang Poin</th><th>Tindakan / Konsekuensi</th><th style="text-align: center;">Panggilan Wali</th><th>Kewenangan</th></tr>
+                        </thead>
+                        <tbody>${rowsAmbang}</tbody>
+                    </table>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="window.print()" style="padding: 8px 20px; font-weight: bold; background: #006948; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Cetak Dokumen Resmi</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
         }
     </script>
 </body>
