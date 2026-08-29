@@ -3097,7 +3097,7 @@
                                         class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                                 </div>
                                 <div>
-                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Kegiatan <span class="text-error">*</span></label>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kategori <span class="text-error">*</span></label>
                                     <select id="absensi-input-kategori" required onchange="populateAbsensiSesiOptions()"
                                         class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                                     </select>
@@ -3619,7 +3619,7 @@
                                             class="material-symbols-outlined text-[16px] text-on-surface-variant">category</span>
                                         <select id="absensi-filter-kategori" onchange="handleAbsensiFilterKategoriChange()"
                                             class="bg-transparent border-none text-sm font-medium text-on-surface focus:ring-0 p-0 pr-6 cursor-pointer outline-none">
-                                            <option value="">Semua Nama Kegiatan</option>
+                                            <option value="">Semua Kategori</option>
                                         </select>
                                     </div>
                                     <div
@@ -3667,7 +3667,7 @@
                                                     Waktu</th>
                                                 <th
                                                     class="p-4 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
-                                                    Nama Kegiatan</th>
+                                                    Kategori</th>
                                                 <th
                                                     class="p-4 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
                                                     Kegiatan</th>
@@ -12291,13 +12291,13 @@
 
             if (filterKategoriSelect) {
                 const currentVal = filterKategoriSelect.value;
-                filterKategoriSelect.innerHTML = '<option value="">Semua Nama Kegiatan</option>' +
+                filterKategoriSelect.innerHTML = '<option value="">Semua Kategori</option>' +
                     categories.map(c => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c}</option>`).join('');
             }
 
             if (inputKategoriSelect) {
                 const currentVal = inputKategoriSelect.value;
-                inputKategoriSelect.innerHTML = '<option value="">-- Pilih Nama Kegiatan --</option>' +
+                inputKategoriSelect.innerHTML = '<option value="">-- Pilih Kategori --</option>' +
                     categories.map(c => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c}</option>`).join('');
                 if (!inputKategoriSelect.value && categories.length > 0) {
                     inputKategoriSelect.value = categories[0];
@@ -13083,7 +13083,7 @@
             const filterValue = document.getElementById('absensi-input-filter-value') ? document.getElementById('absensi-input-filter-value').value : '';
 
             if (!tanggalVal || !kategoriVal || !sesiVal) {
-                showToast("Pilih Tanggal, Nama Kegiatan, dan Kegiatan terlebih dahulu!", false);
+                showToast("Pilih Tanggal, Kategori, dan Kegiatan terlebih dahulu!", false);
                 return;
             }
 
@@ -13126,11 +13126,12 @@
                             Waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
                             NIS: nis,
                             Nama: s['Nama Lengkap'] || '',
+                            'Kelas/Kamar': groupVal,
                             Kelas: groupVal,
-                            'Nama Kegiatan': kategoriVal,
-                            'Kegiatan': sesiVal,
                             Kategori: kategoriVal,
-                            NamaSesi: sesiVal,
+                            'Nama Kegiatan': kategoriVal,
+                            Kegiatan: sesiVal,
+                            'Nama Sesi': sesiVal,
                             Lokasi: kategoriVal + ' - ' + sesiVal,
                             Status: radioChecked.value,
                             Keterangan: descInput ? descInput.value.trim() : ''
@@ -13145,10 +13146,12 @@
                 records = qrScannedList.map(item => ({
                     ...item,
                     Tanggal: tanggalVal,
-                    'Nama Kegiatan': kategoriVal,
-                    'Kegiatan': sesiVal,
+                    'Kelas/Kamar': item.Kelas || '-',
+                    Kelas: item.Kelas || '-',
                     Kategori: kategoriVal,
-                    NamaSesi: sesiVal,
+                    'Nama Kegiatan': kategoriVal,
+                    Kegiatan: sesiVal,
+                    'Nama Sesi': sesiVal,
                     Lokasi: kategoriVal + ' - ' + sesiVal
                 }));
             }
@@ -13187,7 +13190,7 @@
             const filtered = globalAbsensi.filter(row => {
                 const dateMatch = !filterDate || row.Tanggal === filterDate;
                 
-                let rowKategori = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let rowKategori = String(row['Kategori'] || row['Nama Kegiatan'] || '').trim();
                 let rowSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
                 const rowLokasi = String(row.Lokasi || '').trim();
 
@@ -13205,7 +13208,7 @@
                 const kategoriMatch = !filterKategori || rowKategori === filterKategori;
                 const sesiMatch = !filterSesi || rowSesi === filterSesi;
                 
-                const rowKelas = String(row.Kelas || '').toLowerCase().trim();
+                const rowKelas = String(row['Kelas/Kamar'] || row.Kelas || '').toLowerCase().trim();
                 const kelasMatch = !filterKelas || rowKelas === filterKelas || rowKelas.includes(filterKelas);
 
                 let searchMatch = true;
@@ -13230,10 +13233,10 @@
             }
 
             let csvContent = "\uFEFF";
-            csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas,Nama Kegiatan,Kegiatan,Status,Keterangan\n";
+            csvContent += "ID,Tanggal,Waktu,NIS,Nama,Kelas/Kamar,Kategori,Kegiatan,Status,Keterangan\n";
 
             filtered.forEach(row => {
-                let namaKegiatan = String(row['Nama Kegiatan'] || row['Kategori'] || '').trim();
+                let namaKegiatan = String(row['Kategori'] || row['Nama Kegiatan'] || '').trim();
                 let namaSesi = String(row['Kegiatan'] || row['Nama Sesi'] || row['Nama Sesi / Kegiatan'] || '').trim();
                 const rowLokasi = String(row.Lokasi || '').trim();
                 if ((!namaKegiatan || namaKegiatan.includes(' - ')) && (!namaSesi || namaSesi === '-')) {
@@ -13253,7 +13256,7 @@
                     row.Waktu || '',
                     `"${row.NIS || ''}"`,
                     `"${(row.Nama || '').replace(/"/g, '""')}"`,
-                    `"${row.Kelas || ''}"`,
+                    `"${row['Kelas/Kamar'] || row.Kelas || ''}"`,
                     `"${namaKegiatan.replace(/"/g, '""')}"`,
                     `"${namaSesi.replace(/"/g, '""')}"`,
                     row.Status || '',
