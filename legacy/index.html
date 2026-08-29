@@ -11127,17 +11127,25 @@
                             <p id="detail-wali-kontak" class="text-[12px] text-on-surface-variant mt-1 font-medium">Ayah
                                 Kandung &bull; 0812-3456-7890</p>
                         </div>
-                        <button
-                            class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-all shadow-sm shrink-0">
-                            <span class="material-symbols-outlined text-[20px]"
-                                style="font-variation-settings: 'FILL' 1;">call</span>
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-call-wali"
+                                title="Kirim Pesan WhatsApp ke Wali"
+                                class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition-all shadow-sm shrink-0">
+                                <span class="material-symbols-outlined text-[20px]">chat</span>
+                            </button>
+                            <a id="btn-tel-wali" href="#"
+                                title="Panggil Nomor Telepon"
+                                class="w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white flex items-center justify-center transition-all shadow-sm shrink-0">
+                                <span class="material-symbols-outlined text-[20px]"
+                                    style="font-variation-settings: 'FILL' 1;">call</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Quick Stats -->
                 <div class="grid grid-cols-2 gap-4 pt-2">
-                    <div
+                    <div id="card-stat-izin-santri"
                         class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-primary/5 hover:border-primary/30 hover:shadow-sm transition-all group">
                         <div
                             class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
@@ -11145,11 +11153,11 @@
                         </div>
                         <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Riwayat Izin
                         </p>
-                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">2 <span
+                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight" id="detail-stat-izin">0 <span
                                 class="text-[12px] font-semibold text-on-surface-variant tracking-normal">Kali</span>
                         </p>
                     </div>
-                    <div
+                    <div id="card-stat-pelanggaran-santri"
                         class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 text-center cursor-pointer hover:bg-error/5 hover:border-error/30 hover:shadow-sm transition-all group">
                         <div
                             class="w-10 h-10 rounded-full bg-error/10 text-error flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
@@ -11157,7 +11165,7 @@
                         </div>
                         <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Pelanggaran
                         </p>
-                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight">0</p>
+                        <p class="text-2xl font-bold text-on-surface mt-1 tracking-tight" id="detail-stat-pelanggaran">0</p>
                     </div>
                 </div>
             </div>
@@ -13345,6 +13353,67 @@
             return dtStr;
         }
 
+        function formatDateIndo(dateVal) {
+            if (!dateVal) return "-";
+            let str = String(dateVal).trim();
+            if (!str || str === '-' || str === 'undefined' || str === 'null') return "-";
+            
+            // Jika sudah ada nama bulan Indonesia
+            if (INDO_MONTHS.some(m => str.includes(m))) return str;
+
+            let d;
+            if (str.includes('T') || str.includes('Z')) {
+                d = new Date(str);
+            } else if (str.includes('-')) {
+                const parts = str.split('-');
+                if (parts.length === 3) {
+                    if (parts[0].length === 4) {
+                        d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                    } else if (parts[2].length === 4) {
+                        d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+                    }
+                }
+            } else if (str.includes('/')) {
+                const parts = str.split('/');
+                if (parts.length === 3) {
+                    if (parts[2].length === 4) {
+                        d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+                    } else if (parts[0].length === 4) {
+                        d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                    }
+                }
+            }
+            if (!d || isNaN(d.getTime())) {
+                d = new Date(str);
+            }
+            if (isNaN(d.getTime())) return str;
+
+            const day = d.getDate();
+            const month = INDO_MONTHS[d.getMonth()];
+            const year = d.getFullYear();
+            return `${day} ${month} ${year}`;
+        }
+
+        function actionHubungiWali(nomorWA, namaSantri, namaWali) {
+            if (!nomorWA || nomorWA === '-' || nomorWA === 'undefined' || nomorWA === 'null') {
+                showToast('Nomor kontak wali belum tersedia.', false);
+                return;
+            }
+            let cleanNumber = String(nomorWA).replace(/[^0-9]/g, '');
+            if (cleanNumber.startsWith('0')) {
+                cleanNumber = '62' + cleanNumber.substring(1);
+            } else if (cleanNumber.startsWith('8')) {
+                cleanNumber = '62' + cleanNumber;
+            }
+
+            const santriStr = namaSantri ? `ananda *${namaSantri}*` : 'santri';
+            const waliStr = namaWali ? `Bpk/Ibu ${namaWali}` : 'Bapak/Ibu Wali Santri';
+            const pesan = encodeURIComponent(`Assalamu'alaikum Wr. Wb. ${waliStr},\n\nKami dari Pengurus Pondok Pesantren Al-Anwar ingin mengonfirmasikan informasi terkait ${santriStr}.\n\nTerima kasih.\nWassalamu'alaikum Wr. Wb.`);
+            
+            const waUrl = `https://wa.me/${cleanNumber}?text=${pesan}`;
+            window.open(waUrl, '_blank');
+        }
+
         function getEventsForDate(date) {
             const dayName = INDO_DAYS[date.getDay()];
             const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
@@ -14404,7 +14473,8 @@
             const santri = globalDataSantri.find(s => s['NIS'] == nis);
             if (!santri) return;
 
-            document.getElementById('detail-nama').textContent = santri['Nama Lengkap'] || '-';
+            const namaSantri = santri['Nama Lengkap'] || santri['Nama'] || '-';
+            document.getElementById('detail-nama').textContent = namaSantri;
             document.getElementById('detail-nis').textContent = 'NIS: ' + (santri['NIS'] || '-');
 
             // Inisial
@@ -14425,7 +14495,6 @@
                 inisialContainer.innerHTML = '<span id="detail-inisial">' + inisial.toUpperCase() + '</span>';
             }
 
-
             document.getElementById('detail-kelas').textContent = santri['Tingkatan Formal'] || '-';
             document.getElementById('detail-diniyah').textContent = santri['Tingkatan Diniyah'] || '-';
             document.getElementById('detail-quran').textContent = santri["Tingkatan Al-Qur'an"] || '-';
@@ -14433,15 +14502,31 @@
             document.getElementById('detail-tahun-masuk').textContent = santri['Tahun Masuk'] || '-';
             document.getElementById('detail-asrama').innerHTML = (santri['Asrama/Kamar'] || '-');
 
-            let tglLahir = santri['Tanggal Lahir'];
-            if (tglLahir instanceof Date) tglLahir = tglLahir.toLocaleDateString('id-ID');
-            document.getElementById('detail-ttl').textContent = (santri['Tempat Lahir'] || '-') + ', ' + (tglLahir || '-');
+            // 1. Tempat & Tanggal Lahir (Format Indonesia yang rapi)
+            const tglLahirFormatted = formatDateIndo(santri['Tanggal Lahir']);
+            document.getElementById('detail-ttl').textContent = (santri['Tempat Lahir'] || '-') + ', ' + tglLahirFormatted;
 
             const alamatParts = [santri['Jalan RT/RW'], santri['Desa/Kelurahan'], santri['Kecamatan'], santri['Kab/Kota'], santri['Provinsi']].filter(Boolean);
             document.getElementById('detail-alamat').textContent = alamatParts.join(', ') || '-';
 
-            document.getElementById('detail-wali-nama').textContent = santri['Nama Wali'] || '-';
-            document.getElementById('detail-wali-kontak').textContent = santri['Nomor WA Wali'] || '-';
+            // 2. Kontak Wali & Tombol Aksi WA / Telepon
+            const namaWali = santri['Nama Wali'] || santri['Wali'] || '-';
+            const kontakWali = santri['Nomor WA Wali'] || santri['No HP Wali'] || santri['Kontak Wali'] || '-';
+            document.getElementById('detail-wali-nama').textContent = namaWali;
+            document.getElementById('detail-wali-kontak').textContent = kontakWali;
+
+            const btnCall = document.getElementById('btn-call-wali');
+            const btnTel = document.getElementById('btn-tel-wali');
+            if (btnCall) {
+                btnCall.onclick = () => actionHubungiWali(kontakWali, namaSantri, namaWali);
+            }
+            if (btnTel) {
+                let cleanTel = String(kontakWali).replace(/[^0-9]/g, '');
+                btnTel.href = cleanTel ? `tel:${cleanTel}` : '#';
+            }
+
+            // 3. Sinkronisasi Metrik Pelanggaran & Riwayat Izin
+            syncDetailSantriStats(nis, namaSantri);
 
             // Reset UI toggles to show bento profile and hide tahfidz timeline
             const bentoCards = document.getElementById('detail-bento-cards');
@@ -14456,6 +14541,84 @@
             const btnEdit = document.getElementById('btn-edit-profil');
             if (btnEdit) btnEdit.onclick = () => openEditSantri(nis);
             document.getElementById('santri-detail-panel').classList.remove('hidden');
+        }
+
+        function syncDetailSantriStats(nis, namaSantri) {
+            const santriNisStr = String(nis).trim();
+            const elStatPlg = document.getElementById('detail-stat-pelanggaran');
+            const elStatIzin = document.getElementById('detail-stat-izin');
+
+            // Kalkulasi instan dari cache lokal
+            let listPelanggaran = (typeof globalPelanggaranData !== 'undefined' && Array.isArray(globalPelanggaranData))
+                ? globalPelanggaranData.filter(x => String(x['NIS']).trim() === santriNisStr)
+                : [];
+            let totalPoin = listPelanggaran.reduce((sum, v) => sum + (Number(v['Poin']) || 0), 0);
+
+            if (elStatPlg) {
+                if (listPelanggaran.length > 0) {
+                    elStatPlg.innerHTML = `${listPelanggaran.length} <span class="text-[12px] font-semibold text-error tracking-normal">Kasus (+${totalPoin} Poin)</span>`;
+                } else {
+                    elStatPlg.innerHTML = `0 <span class="text-[12px] font-semibold text-emerald-600 tracking-normal">(Bersih)</span>`;
+                }
+            }
+
+            let listIzin = (typeof globalIzinData !== 'undefined' && Array.isArray(globalIzinData))
+                ? globalIzinData.filter(x => String(x['NIS']).trim() === santriNisStr)
+                : [];
+            if (elStatIzin) {
+                elStatIzin.innerHTML = `${listIzin.length} <span class="text-[12px] font-semibold text-on-surface-variant tracking-normal">Kali</span>`;
+            }
+
+            // Klik kartu pelanggaran untuk lihat detail di submenu Kedisiplinan
+            const cardPlg = document.getElementById('card-stat-pelanggaran-santri');
+            if (cardPlg) {
+                cardPlg.onclick = () => {
+                    if (listPelanggaran.length === 0) {
+                        showToast(`Santri ${namaSantri || 'ini'} memiliki catatan kedisiplinan yang bersih (0 Kasus).`, true);
+                    } else {
+                        switchNav('kesantrian', 'Kedisiplinan');
+                        const searchInput = document.getElementById('search-pelanggaran');
+                        if (searchInput) {
+                            searchInput.value = santriNisStr;
+                            filterPelanggaranTable(santriNisStr);
+                        }
+                        closeDetailSantri();
+                    }
+                };
+            }
+
+            // Klik kartu izin untuk lihat detail di submenu Izin Keluar
+            const cardIzin = document.getElementById('card-stat-izin-santri');
+            if (cardIzin) {
+                cardIzin.onclick = () => {
+                    switchNav('kesantrian', 'Izin Keluar / Perpulangan');
+                    const searchInput = document.getElementById('search-izin-keluar');
+                    if (searchInput) {
+                        searchInput.value = santriNisStr;
+                        filterIzinTable(santriNisStr);
+                    }
+                    closeDetailSantri();
+                };
+            }
+
+            // Query background ke backend untuk memastikan sinkronisasi 100% realtime
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success) {
+                            const count = Array.isArray(res.riwayat) ? res.riwayat.length : 0;
+                            const pts = res.totalPoin || 0;
+                            if (elStatPlg) {
+                                if (count > 0) {
+                                    elStatPlg.innerHTML = `${count} <span class="text-[12px] font-semibold text-error tracking-normal">Kasus (+${pts} Poin)</span>`;
+                                } else {
+                                    elStatPlg.innerHTML = `0 <span class="text-[12px] font-semibold text-emerald-600 tracking-normal">(Bersih)</span>`;
+                                }
+                            }
+                        }
+                    })
+                    .getSantriPoinSummary(santriNisStr);
+            }
         }
 
         // =========================================================

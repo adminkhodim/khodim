@@ -347,7 +347,7 @@ function getDataSantri() {
       return { success: true, data: [] }; // Kosong
     }
     
-    // Header di baris 1 (index 0)
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     const headers = data[0];
     const rows = [];
     
@@ -359,7 +359,11 @@ function getDataSantri() {
       
       let santri = {};
       for (let j = 0; j < headers.length; j++) {
-        santri[headers[j]] = row[j];
+        let val = row[j];
+        if (val instanceof Date) {
+          val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+        }
+        santri[headers[j]] = val;
       }
       rows.push(santri);
     }
