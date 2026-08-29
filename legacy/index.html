@@ -2103,6 +2103,7 @@
                                             <option value="Diberi Obat (Kembali ke Asrama)">Diberi Obat (Kembali ke Asrama)</option>
                                             <option value="Izin Istirahat Asrama">Izin Istirahat Asrama</option>
                                             <option value="Rawat Inap UKS">Rawat Inap UKS</option>
+                                            <option value="Istirahat Pulang Rumah">Istirahat Pulang Rumah</option>
                                             <option value="Rujuk Rumah Sakit">Rujuk Rumah Sakit</option>
                                             <option value="Selesai / Sembuh">Selesai / Sembuh</option>
                                         </select>
@@ -3773,51 +3774,99 @@
 
                 <!-- B.6. KESEHATAN SANTRI CONTENT -->
                 <div id="kesehatan-santri-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-3.5">
                         <!-- Stat 1: Santri Sakit -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Sakit</span>
-                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-error text-[18px]">sick</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Santri Sakit</span>
+                                <div class="w-7 h-7 rounded-full bg-error/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-error text-[16px]">sick</span>
                                 </div>
                             </div>
                             <div>
                                 <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-santri-sakit-count">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-error text-xs font-semibold" id="stat-santri-sakit-sub">
-                                    <span class="material-symbols-outlined text-[14px]">medical_services</span> Kasus Aktif
+                                <div class="flex items-center gap-1 mt-1 text-error text-[11px] font-semibold" id="stat-santri-sakit-sub">
+                                    <span class="material-symbols-outlined text-[13px]">medical_services</span> Kasus Aktif
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Stat 2: Rawat Inap UKS -->
+                        <!-- Stat 2: Istirahat Asrama -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Rawat Inap UKS</span>
-                                <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-[#ba8a1a] text-[18px]">bed</span>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-rawat-inap-count">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
-                                    <span class="text-xs">Kapasitas 10 Kasur</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Stat 3: Izin Istirahat Asrama -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Istirahat Asrama</span>
-                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-primary text-[18px]">home_health</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Istirahat Asrama</span>
+                                <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-primary text-[16px]">home_health</span>
                                 </div>
                             </div>
                             <div>
                                 <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-istirahat-asrama-count">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
-                                    <span class="text-xs">Dalam pemantauan pengurus</span>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-[11px]">
+                                    <span>Di Asrama</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 3: Rawat Inap UKS -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Rawat Inap UKS</span>
+                                <div class="w-7 h-7 rounded-full bg-[#ffdf99]/40 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[#ba8a1a] text-[16px]">bed</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-rawat-inap-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-[11px]">
+                                    <span>Kapasitas 10 Kasur</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 4: Istirahat Pulang Rumah -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Pulang Rumah</span>
+                                <div class="w-7 h-7 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-orange-600 text-[16px]">cottage</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-pulang-rumah-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-[11px]">
+                                    <span>Izin Keluarga</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 5: Rujuk Rumah Sakit -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Rujuk RS</span>
+                                <div class="w-7 h-7 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-purple-600 text-[16px]">local_hospital</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-rujuk-rs-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-[11px]">
+                                    <span>Fasilitas Medis</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 6: Selesai / Sembuh -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant truncate">Selesai / Sembuh</span>
+                                <div class="w-7 h-7 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-emerald-600 text-[16px]">check_circle</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-selesai-sembuh-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-emerald-600 text-[11px] font-semibold">
+                                    <span>Telah Pulih</span>
                                 </div>
                             </div>
                         </div>
@@ -16489,22 +16538,40 @@
         ];
 
         function updateKesehatanStatsLocal(dataList) {
-            let sakit = 0, rawat = 0, istirahat = 0;
+            let sakit = 0, istirahatAsrama = 0, rawatInap = 0, pulangRumah = 0, rujukRS = 0, selesai = 0;
             dataList.forEach(item => {
-                const tindakan = item['Tindakan'] || '';
-                const status = item['Status Perawatan'] || '';
-                if (status !== 'Selesai' && tindakan !== 'Selesai / Sembuh') {
+                const tindakan = String(item['Tindakan'] || '').trim();
+                const status = String(item['Status Perawatan'] || '').trim();
+                
+                if (status === 'Selesai' || tindakan === 'Selesai / Sembuh' || tindakan === 'Diberi Obat (Kembali ke Asrama)') {
+                    selesai++;
+                } else {
                     sakit++;
                 }
-                if (tindakan === 'Rawat Inap UKS') rawat++;
-                else if (tindakan === 'Izin Istirahat Asrama') istirahat++;
+
+                if (tindakan === 'Izin Istirahat Asrama' || tindakan.toLowerCase().includes('istirahat asrama')) {
+                    istirahatAsrama++;
+                } else if (tindakan === 'Rawat Inap UKS' || tindakan.toLowerCase().includes('rawat inap')) {
+                    rawatInap++;
+                } else if (tindakan === 'Istirahat Pulang Rumah' || tindakan.toLowerCase().includes('pulang')) {
+                    pulangRumah++;
+                } else if (tindakan === 'Rujuk Rumah Sakit' || tindakan.toLowerCase().includes('rujuk')) {
+                    rujukRS++;
+                }
             });
             const elSakit = document.getElementById('stat-santri-sakit-count');
-            const elRawat = document.getElementById('stat-rawat-inap-count');
             const elIstirahat = document.getElementById('stat-istirahat-asrama-count');
+            const elRawat = document.getElementById('stat-rawat-inap-count');
+            const elPulang = document.getElementById('stat-pulang-rumah-count');
+            const elRujuk = document.getElementById('stat-rujuk-rs-count');
+            const elSelesai = document.getElementById('stat-selesai-sembuh-count');
+
             if (elSakit) elSakit.innerText = sakit;
-            if (elRawat) elRawat.innerText = rawat;
-            if (elIstirahat) elIstirahat.innerText = istirahat;
+            if (elIstirahat) elIstirahat.innerText = istirahatAsrama;
+            if (elRawat) elRawat.innerText = rawatInap;
+            if (elPulang) elPulang.innerText = pulangRumah;
+            if (elRujuk) elRujuk.innerText = rujukRS;
+            if (elSelesai) elSelesai.innerText = selesai;
         }
 
         function loadKesehatanData() {
@@ -16527,11 +16594,18 @@
                 .withSuccessHandler(res => {
                     if (res && res.success && res.data) {
                         const elSakit = document.getElementById('stat-santri-sakit-count');
-                        const elRawat = document.getElementById('stat-rawat-inap-count');
                         const elIstirahat = document.getElementById('stat-istirahat-asrama-count');
-                        if (elSakit) elSakit.innerText = res.data.santriSakitHariIni || 0;
-                        if (elRawat) elRawat.innerText = res.data.rawatInapUKS || 0;
+                        const elRawat = document.getElementById('stat-rawat-inap-count');
+                        const elPulang = document.getElementById('stat-pulang-rumah-count');
+                        const elRujuk = document.getElementById('stat-rujuk-rs-count');
+                        const elSelesai = document.getElementById('stat-selesai-sembuh-count');
+
+                        if (elSakit) elSakit.innerText = res.data.santriSakit || 0;
                         if (elIstirahat) elIstirahat.innerText = res.data.istirahatAsrama || 0;
+                        if (elRawat) elRawat.innerText = res.data.rawatInapUKS || 0;
+                        if (elPulang) elPulang.innerText = res.data.istirahatPulangRumah || 0;
+                        if (elRujuk) elRujuk.innerText = res.data.rujukRumahSakit || 0;
+                        if (elSelesai) elSelesai.innerText = res.data.selesaiSembuh || 0;
                     }
                 })
                 .withFailureHandler(err => {
@@ -16624,6 +16698,7 @@
                                 <option value="Diberi Obat (Kembali ke Asrama)" ${tindakan === 'Diberi Obat (Kembali ke Asrama)' ? 'selected' : ''}>Diberi Obat (Kembali ke Asrama)</option>
                                 <option value="Izin Istirahat Asrama" ${tindakan === 'Izin Istirahat Asrama' ? 'selected' : ''}>Izin Istirahat Asrama</option>
                                 <option value="Rawat Inap UKS" ${tindakan === 'Rawat Inap UKS' ? 'selected' : ''}>Rawat Inap UKS</option>
+                                <option value="Istirahat Pulang Rumah" ${tindakan === 'Istirahat Pulang Rumah' ? 'selected' : ''}>Istirahat Pulang Rumah</option>
                                 <option value="Rujuk Rumah Sakit" ${tindakan === 'Rujuk Rumah Sakit' ? 'selected' : ''}>Rujuk Rumah Sakit</option>
                                 <option value="Selesai / Sembuh" ${tindakan === 'Selesai / Sembuh' ? 'selected' : ''}>Selesai / Sembuh</option>
                             </select>

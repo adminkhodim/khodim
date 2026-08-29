@@ -2058,9 +2058,12 @@ function getKesehatanStats() {
     const today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
     
     let stats = {
-      santriSakitHariIni: 0,
-      rawatInapUKS: 0,
+      santriSakit: 0,
       istirahatAsrama: 0,
+      rawatInapUKS: 0,
+      istirahatPulangRumah: 0,
+      rujukRumahSakit: 0,
+      selesaiSembuh: 0,
       totalKasus: 0
     };
     
@@ -2080,17 +2083,20 @@ function getKesehatanStats() {
         const tindakan = String(data[i][8] || '').trim();
         const status = String(data[i][12] || '').trim();
         
-        // Cek jika periksa hari ini atau masih dalam perawatan
-        if (tgl === today || status === 'Dalam Rawat' || status === 'Menunggu') {
-          if (tindakan !== 'Selesai / Sembuh' && status !== 'Selesai') {
-            stats.santriSakitHariIni++;
-          }
+        if (status === 'Selesai' || tindakan === 'Selesai / Sembuh' || tindakan === 'Diberi Obat (Kembali ke Asrama)') {
+          stats.selesaiSembuh++;
+        } else {
+          stats.santriSakit++;
         }
         
-        if (tindakan === 'Rawat Inap UKS' && status !== 'Selesai') {
-          stats.rawatInapUKS++;
-        } else if (tindakan === 'Izin Istirahat Asrama' && status !== 'Selesai') {
+        if (tindakan === 'Izin Istirahat Asrama' || tindakan.toLowerCase().includes('istirahat asrama')) {
           stats.istirahatAsrama++;
+        } else if (tindakan === 'Rawat Inap UKS' || tindakan.toLowerCase().includes('rawat inap')) {
+          stats.rawatInapUKS++;
+        } else if (tindakan === 'Istirahat Pulang Rumah' || tindakan.toLowerCase().includes('pulang')) {
+          stats.istirahatPulangRumah++;
+        } else if (tindakan === 'Rujuk Rumah Sakit' || tindakan.toLowerCase().includes('rujuk')) {
+          stats.rujukRumahSakit++;
         }
       }
     }
@@ -2116,7 +2122,7 @@ function savePemeriksaanKesehatan(data) {
     
     let statusPerawatan = data['Status Perawatan'] || 'Menunggu';
     const tindakan = data['Tindakan'] || 'Menunggu Diperiksa';
-    if (tindakan === 'Rawat Inap UKS' || tindakan === 'Izin Istirahat Asrama' || tindakan === 'Rujuk Rumah Sakit') {
+    if (tindakan === 'Rawat Inap UKS' || tindakan === 'Izin Istirahat Asrama' || tindakan === 'Istirahat Pulang Rumah' || tindakan === 'Rujuk Rumah Sakit') {
       statusPerawatan = 'Dalam Rawat';
     } else if (tindakan === 'Selesai / Sembuh' || tindakan === 'Diberi Obat (Kembali ke Asrama)') {
       statusPerawatan = 'Selesai';
