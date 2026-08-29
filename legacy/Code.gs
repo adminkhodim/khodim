@@ -38,23 +38,37 @@ function doPost(e) {
 
 // 1B. Fungsi doGet() dieksekusi saat URL Web App diakses
 function doGet(e) {
-  // Jika ada parameter action, bertindak sebagai REST API (untuk Vercel/Next.js)
+  // Jika ada parameter action, bertindak sebagai REST API (Mendukung CORS 100% untuk Vercel)
   if (e && e.parameter && e.parameter.action) {
-    let result = { success: false, message: "Aksi tidak ditemukan" };
-    
-    if (e.parameter.action === 'getDataSantri') {
-      result = getDataSantri();
-    } else if (e.parameter.action === 'getTahfidzData') {
-      result = getTahfidzData();
+    try {
+      var action = e.parameter.action;
+      var args = [];
+      if (e.parameter.args) {
+        try {
+          args = JSON.parse(e.parameter.args);
+        } catch (errParse) {
+          args = [e.parameter.args];
+        }
+      }
+      
+      var fn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
+      
+      if (fn) {
+        var result = fn.apply(null, args);
+        return ContentService.createTextOutput(JSON.stringify({ result: result }))
+          .setMimeType(ContentService.MimeType.JSON);
+      } else {
+        return ContentService.createTextOutput(JSON.stringify({ error: 'Function not found: ' + action }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ error: err.toString() }))
+        .setMimeType(ContentService.MimeType.JSON);
     }
-    
-    // Kembalikan JSON (Mendukung CORS secara otomatis dari Apps Script)
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
   }
 
   // Default: Kembalikan tampilan HTML
-  var template = HtmlService.createTemplateFromFile('Index');
+  var template = HtmlService.createTemplateFromFile('index');
   
   return template.evaluate()
     .setTitle('Khodim - Dashboard')

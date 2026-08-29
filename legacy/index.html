@@ -11338,28 +11338,68 @@
 
                         return (...args) => {
                             const payload = { action: prop, args: args };
-                            fetch(window.APPS_SCRIPT_WEB_APP_URL, {
-                                method: 'POST',
-                                mode: 'cors',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: JSON.stringify(payload)
-                            })
-                                .then(res => res.json())
-                                .then(data => {
-                                    if (data.error && failureHandler) failureHandler(data.error);
-                                    else if (data.error) console.error("Apps Script Error:", data.error);
-                                    else if (successHandler) successHandler(data.result);
+                            const argsJson = JSON.stringify(args);
+                            
+                            // Jika data kecil (< 1500 chars), gunakan GET request yang 100% bebas hambatan CORS di Google Apps Script
+                            if (argsJson.length < 1500) {
+                                const getUrl = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(prop) + '&args=' + encodeURIComponent(argsJson);
+                                fetch(getUrl, {
+                                    method: 'GET',
+                                    mode: 'cors',
+                                    redirect: 'follow'
                                 })
-                                .catch(err => {
-                                    if (failureHandler) failureHandler(err);
-                                    else console.error('Fetch error:', err);
-                                });
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        if (data.error && failureHandler) failureHandler(data.error);
+                                        else if (data.error) console.error("Apps Script Error:", data.error);
+                                        else if (successHandler) successHandler(data.result);
+                                    })
+                                    .catch(err => {
+                                        // Fallback ke POST jika GET gagal
+                                        fetch(window.APPS_SCRIPT_WEB_APP_URL, {
+                                            method: 'POST',
+                                            mode: 'cors',
+                                            redirect: 'follow',
+                                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                            body: JSON.stringify(payload)
+                                        })
+                                            .then(res => res.json())
+                                            .then(data => {
+                                                if (data.error && failureHandler) failureHandler(data.error);
+                                                else if (data.error) console.error("Apps Script Error:", data.error);
+                                                else if (successHandler) successHandler(data.result);
+                                            })
+                                            .catch(errPost => {
+                                                if (failureHandler) failureHandler(errPost);
+                                                else console.error('Fetch error:', errPost);
+                                            });
+                                    });
+                            } else {
+                                // Data besar (misal upload foto profil base64), gunakan POST
+                                fetch(window.APPS_SCRIPT_WEB_APP_URL, {
+                                    method: 'POST',
+                                    mode: 'cors',
+                                    redirect: 'follow',
+                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                    body: JSON.stringify(payload)
+                                })
+                                    .then(res => res.json())
+                                    .then(data => {
+                                        if (data.error && failureHandler) failureHandler(data.error);
+                                        else if (data.error) console.error("Apps Script Error:", data.error);
+                                        else if (successHandler) successHandler(data.result);
+                                    })
+                                    .catch(err => {
+                                        if (failureHandler) failureHandler(err);
+                                        else console.error('Fetch error:', err);
+                                    });
+                            }
                         };
                     }
                 });
             };
             window.google = { script: { run: createRunner(null, null) } };
-            console.log("Berjalan di mode Vercel. Polyfill google.script.run diaktifkan.");
+            console.log("Berjalan di mode Vercel. Polyfill google.script.run (Dual GET/POST) diaktifkan.");
         }
         // --- END POLYFILL ---
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
