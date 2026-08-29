@@ -3112,18 +3112,30 @@
 
                             <!-- TAB 1: INPUT MASAL -->
                             <div id="absensi-input-sec-manual" class="space-y-4">
-                                <div>
-                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilih
-                                        Kelas <span class="text-error">*</span></label>
-                                    <div class="flex gap-2">
-                                        <select id="absensi-input-kelas"
-                                            class="flex-1 bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
-                                            <option value="">-- Pilih Kelas --</option>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pilihan Filter <span class="text-error">*</span></label>
+                                        <select id="absensi-input-filter-type" onchange="populateAbsensiFilterValues()"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            <option value="Tingkatan Formal">Tingkatan Formal</option>
+                                            <option value="Kategori">Kategori</option>
+                                            <option value="Kamar / Asrama">Kamar / Asrama</option>
+                                            <option value="Tingkatan Al-Qur'an">Tingkatan Al-Qur'an</option>
+                                            <option value="Tingkatan Diniyah">Tingkatan Diniyah</option>
                                         </select>
-                                        <button type="button" onclick="renderBulkInputSantriList()"
-                                            class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95">
-                                            Tampilkan
-                                        </button>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Value (Pilihan Nilai) <span class="text-error">*</span></label>
+                                        <div class="flex gap-2">
+                                            <select id="absensi-input-filter-value"
+                                                class="flex-1 bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <option value="">-- Pilih Nilai --</option>
+                                            </select>
+                                            <button type="button" onclick="renderBulkInputSantriList()"
+                                                class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95 shrink-0 flex items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-[16px]">search</span> Tampilkan
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -11225,7 +11237,7 @@
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
-            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Pelanggaran & Tata Tertib', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
+            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
             { id: 'kepegawaian', icon: 'badge', label: 'Kepegawaian', sub: ['Data Ustadz & Pegawai', 'Jabatan & Struktur Org', 'Absensi Pegawai', 'Cuti & Izin Pegawai', { label: 'Laporan Kepegawaian', isReport: true }] },
             { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
             { id: 'keuangan', icon: 'payments', label: 'Keuangan', sub: ['Tagihan Santri', 'Uang Saku Santri', 'Donasi & Infaq', 'Penggajian', 'Pengeluaran Operasional', { label: 'Laporan Keuangan', isReport: true }] },
@@ -11623,7 +11635,7 @@
 
                 loadIzinKeluarData();
 
-            } else if (menuId === 'kesantrian' && sub === 'Pelanggaran & Tata Tertib') {
+            } else if (menuId === 'kesantrian' && (sub === 'Kedisiplinan' || sub === 'Pelanggaran & Tata Tertib')) {
                 subtitle.innerHTML = 'Kelola data pelanggaran, poin kedisiplinan, dan pembinaan santri.';
                 pelanggaranContent.style.display = 'flex';
 
@@ -12451,13 +12463,74 @@
             applyAbsensiFilters();
         }
 
+        let currentBulkSantriList = [];
+
+        function populateAbsensiFilterValues() {
+            const filterType = document.getElementById('absensi-input-filter-type') ? document.getElementById('absensi-input-filter-type').value : 'Tingkatan Formal';
+            const valueSelect = document.getElementById('absensi-input-filter-value');
+            if (!valueSelect) return;
+
+            if (!filterType) {
+                valueSelect.innerHTML = '<option value="">-- Pilih Nilai Filter --</option>';
+                valueSelect.disabled = true;
+                return;
+            }
+
+            valueSelect.disabled = false;
+            const uniqueValues = new Set();
+            const sourceData = (typeof globalDataSantri !== 'undefined' && globalDataSantri.length > 0)
+                ? globalDataSantri
+                : (typeof fallbackSantriData !== 'undefined' && fallbackSantriData.length > 0 ? fallbackSantriData : []);
+
+            if (filterType === 'Kategori') {
+                uniqueValues.add('Semua Santri');
+                sourceData.forEach(s => {
+                    const val = s['Kategori'] || s['Status Santri'] || s['Jenis Santri'];
+                    if (val && String(val).trim()) uniqueValues.add(String(val).trim());
+                });
+            } else if (filterType === 'Kamar / Asrama') {
+                sourceData.forEach(s => {
+                    const val = s['Asrama/Kamar'] || s['Asrama'] || s['Kamar'] || s['Kamar/Asrama'];
+                    if (val && String(val).trim()) uniqueValues.add(String(val).trim());
+                });
+            } else if (filterType === 'Tingkatan Al-Qur\'an') {
+                sourceData.forEach(s => {
+                    const val = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'];
+                    if (val && String(val).trim()) uniqueValues.add(String(val).trim());
+                });
+            } else if (filterType === 'Tingkatan Diniyah') {
+                sourceData.forEach(s => {
+                    const val = s['Tingkatan Diniyah'] || s['Kelas Diniyah'] || s['Diniyah'];
+                    if (val && String(val).trim()) uniqueValues.add(String(val).trim());
+                });
+            } else if (filterType === 'Tingkatan Formal') {
+                sourceData.forEach(s => {
+                    const val = s['Tingkatan Formal'] || s['Kelas Formal'] || s['Kelas'];
+                    if (val && String(val).trim()) uniqueValues.add(String(val).trim());
+                });
+            }
+
+            const sorted = Array.from(uniqueValues).sort();
+            if (sorted.length === 0) {
+                valueSelect.innerHTML = '<option value="">(Tidak ada data)</option>';
+            } else {
+                valueSelect.innerHTML = `<option value="">-- Pilih ${filterType} --</option>` +
+                    sorted.map(v => `<option value="${v}" ${sorted.length === 1 || v === sorted[0] ? 'selected' : ''}>${v}</option>`).join('');
+            }
+        }
+
         function openInputAbsensiModal() {
             document.getElementById('modal-input-absensi').classList.remove('hidden');
 
             const todayStr = new Date().toISOString().split('T')[0];
             document.getElementById('absensi-input-date').value = todayStr;
             document.getElementById('absensi-input-lokasi').value = "Masjid Jami'";
-            document.getElementById('absensi-input-kelas').value = "";
+
+            const filterTypeEl = document.getElementById('absensi-input-filter-type');
+            if (filterTypeEl) {
+                filterTypeEl.value = 'Tingkatan Formal';
+                populateAbsensiFilterValues();
+            }
 
             document.getElementById('absensi-bulk-list-container').classList.add('hidden');
             document.getElementById('absensi-bulk-students').innerHTML = "";
@@ -12494,21 +12567,43 @@
         }
 
         function renderBulkInputSantriList() {
-            const selectKelas = document.getElementById('absensi-input-kelas');
-            const kelasVal = selectKelas.value;
+            const filterType = document.getElementById('absensi-input-filter-type') ? document.getElementById('absensi-input-filter-type').value : '';
+            const filterValue = document.getElementById('absensi-input-filter-value') ? document.getElementById('absensi-input-filter-value').value : '';
 
-            if (!kelasVal) {
-                showToast("Pilih kelas terlebih dahulu!", false);
+            if (!filterType || !filterValue) {
+                showToast("Pilih Pilihan Filter dan Value terlebih dahulu!", false);
                 return;
             }
 
-            const students = globalDataSantri.filter(s => s['Tingkatan Formal'] === kelasVal);
+            const sourceData = (typeof globalDataSantri !== 'undefined' && globalDataSantri.length > 0)
+                ? globalDataSantri
+                : (typeof fallbackSantriData !== 'undefined' && fallbackSantriData.length > 0 ? fallbackSantriData : []);
+
+            let students = [];
+            if (filterType === 'Kategori') {
+                if (filterValue === 'Semua Santri') {
+                    students = [...sourceData];
+                } else {
+                    students = sourceData.filter(s => (s['Kategori'] || s['Status Santri'] || '').toString().toLowerCase() === filterValue.toLowerCase());
+                }
+            } else if (filterType === 'Kamar / Asrama') {
+                students = sourceData.filter(s => (s['Asrama/Kamar'] || s['Asrama'] || s['Kamar'] || '').toString().toLowerCase() === filterValue.toLowerCase());
+            } else if (filterType === 'Tingkatan Al-Qur\'an') {
+                students = sourceData.filter(s => (s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || '').toString().toLowerCase() === filterValue.toLowerCase());
+            } else if (filterType === 'Tingkatan Diniyah') {
+                students = sourceData.filter(s => (s['Tingkatan Diniyah'] || s['Kelas Diniyah'] || '').toString().toLowerCase() === filterValue.toLowerCase());
+            } else if (filterType === 'Tingkatan Formal') {
+                students = sourceData.filter(s => (s['Tingkatan Formal'] || s['Kelas Formal'] || s['Kelas'] || '').toString().toLowerCase() === filterValue.toLowerCase());
+            }
+
+            currentBulkSantriList = students;
+
             const container = document.getElementById('absensi-bulk-list-container');
             const listDiv = document.getElementById('absensi-bulk-students');
             const countSpan = document.getElementById('absensi-bulk-count');
 
             if (students.length === 0) {
-                listDiv.innerHTML = `<div class="p-4 text-center text-xs text-on-surface-variant">Tidak ada santri di kelas ini.</div>`;
+                listDiv.innerHTML = `<div class="p-4 text-center text-xs text-on-surface-variant">Tidak ada santri yang sesuai dengan filter ${filterType}: <b>${filterValue}</b>.</div>`;
                 countSpan.textContent = "0";
                 container.classList.remove('hidden');
                 return;
@@ -12517,15 +12612,16 @@
             countSpan.textContent = students.length;
 
             let html = '';
-            students.forEach((s, idx) => {
+            students.forEach(s => {
                 const nis = s['NIS'];
                 const nama = s['Nama Lengkap'] || '-';
+                const infoSub = s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || s['Asrama/Kamar'] || '';
 
                 html += `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 gap-2" data-nis="${nis}">
                         <div class="flex flex-col">
                             <span class="text-[13px] font-semibold text-on-surface">${nama}</span>
-                            <span class="text-[10px] text-on-surface-variant">NIS: ${nis}</span>
+                            <span class="text-[10px] text-on-surface-variant">NIS: ${nis} ${infoSub ? '• ' + infoSub : ''}</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <div class="flex bg-surface border border-outline-variant/40 rounded-lg p-0.5 text-xs">
@@ -12750,20 +12846,17 @@
 
             if (currentAbsensiInputTab === 'manual') {
                 const listDiv = document.getElementById('absensi-bulk-students');
-                const divs = listDiv.querySelectorAll('.flex');
+                const itemNodes = listDiv.querySelectorAll('[data-nis]');
 
-                if (divs.length === 0) {
-                    showToast("Tampilkan daftar santri kelas terlebih dahulu!", false);
+                if (itemNodes.length === 0) {
+                    showToast("Tampilkan daftar santri terlebih dahulu!", false);
                     return;
                 }
 
-                const selectKelas = document.getElementById('absensi-input-kelas');
-                const kelasVal = selectKelas.value;
-                const studentsOfClass = globalDataSantri.filter(s => s['Tingkatan Formal'] === kelasVal);
-
-                studentsOfClass.forEach(s => {
-                    const nis = s['NIS'];
-                    const radioChecked = listDiv.querySelector(`input[name="status-${nis}"]:checked`);
+                itemNodes.forEach(node => {
+                    const nis = node.getAttribute('data-nis');
+                    const s = currentBulkSantriList.find(x => String(x['NIS']).trim() === String(nis).trim()) || {};
+                    const radioChecked = node.querySelector(`input[name="status-${nis}"]:checked`);
                     const descInput = document.getElementById(`desc-${nis}`);
 
                     if (radioChecked) {
@@ -12771,8 +12864,8 @@
                             Tanggal: tanggalVal,
                             Waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
                             NIS: nis,
-                            Nama: s['Nama Lengkap'],
-                            Kelas: kelasVal,
+                            Nama: s['Nama Lengkap'] || '',
+                            Kelas: s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || s['Asrama/Kamar'] || '-',
                             Lokasi: lokasiVal,
                             Status: radioChecked.value,
                             Keterangan: descInput ? descInput.value.trim() : ''
@@ -14199,7 +14292,7 @@
             const modulesData = [
                 {
                     category: 'Kesantrian & Data Induk', icon: 'group',
-                    subs: ['Data Santri', 'Penerimaan Santri Baru', 'Jadwal Kegiatan', 'Kamar & Asrama', 'Kesehatan Santri', 'Absensi Santri', 'Izin Keluar / Perpulangan', 'Pelanggaran & Tata Tertib', 'Alumni']
+                    subs: ['Data Santri', 'Penerimaan Santri Baru', 'Jadwal Kegiatan', 'Kamar & Asrama', 'Kesehatan Santri', 'Absensi Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni']
                 },
                 {
                     category: 'Kepegawaian & HR', icon: 'badge',
