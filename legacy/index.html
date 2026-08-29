@@ -3772,73 +3772,58 @@
                 </div>
 
                 <!-- B.6. KESEHATAN SANTRI CONTENT -->
-                <div id="kesehatan-santri-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-error/5 rounded-full blur-xl group-hover:bg-error/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Santri
-                                    Sakit (Hari Ini)</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center text-error">
-                                    <span class="material-symbols-outlined text-[20px]">sick</span>
+                <div id="kesehatan-santri-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+                        <!-- Stat 1: Santri Sakit -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Sakit</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-error text-[18px]">sick</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-santri-sakit-count">0</h3>
-                                <span class="text-xs font-semibold text-error flex items-center" id="stat-santri-sakit-sub">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-santri-sakit-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-error text-xs font-semibold" id="stat-santri-sakit-sub">
                                     <span class="material-symbols-outlined text-[14px]">medical_services</span> Kasus Aktif
-                                </span>
-                            </div>
-                        </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-[#ba8a1a]/5 rounded-full blur-xl group-hover:bg-[#ba8a1a]/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Rawat
-                                    Inap UKS</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-[#ffdf99]/30 flex items-center justify-center text-[#ba8a1a]">
-                                    <span class="material-symbols-outlined text-[20px]">bed</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-rawat-inap-count">0</h3>
-                                <span
-                                    class="text-[10px] font-bold text-[#ba8a1a] bg-[#fffbf0] border border-[#ffdf99] px-2 py-0.5 rounded-full">Kapasitas
-                                    10 Kasur</span>
-                            </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant relative overflow-hidden group border-l-4 border-l-primary">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Izin
-                                    Istirahat Asrama</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                    <span class="material-symbols-outlined text-[20px]">home_health</span>
+
+                        <!-- Stat 2: Rawat Inap UKS -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Rawat Inap UKS</span>
+                                <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[#ba8a1a] text-[18px]">bed</span>
                                 </div>
                             </div>
-                            <div class="relative z-10">
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-istirahat-asrama-count">0</h3>
-                                <p class="text-[11px] text-on-surface-variant mt-1 font-medium">Dalam pemantauan
-                                    pengurus</p>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-rawat-inap-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Kapasitas 10 Kasur</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 3: Izin Istirahat Asrama -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Istirahat Asrama</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-primary text-[18px]">home_health</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-istirahat-asrama-count">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant">
+                                    <span class="text-xs">Dalam pemantauan pengurus</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col">
                             <div
@@ -3944,94 +3929,76 @@
                 </div>
 
                 <!-- B.7. IZIN KELUAR CONTENT -->
-                <div id="izin-keluar-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
+                <div id="izin-keluar-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col gap-2 relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-16 h-16 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-all">
-                            </div>
-                            <div class="flex justify-between items-start">
-                                <span
-                                    class="font-label-sm text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total
-                                    Pengajuan</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Stat 1: Total Pengajuan -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Pengajuan</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined text-[18px]">assignment</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-total-izin">0</span>
-                                <span class="text-[11px] font-semibold text-primary flex items-center">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-total-izin">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-primary text-xs font-semibold">
                                     <span class="material-symbols-outlined text-[14px]">fact_check</span> Terdata
-                                </span>
+                                </div>
                             </div>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col gap-2 relative overflow-hidden group border-l-4 border-l-[#ba8a1a]">
-                            <div
-                                class="absolute -right-4 -top-4 w-16 h-16 bg-[#ffdf99]/20 rounded-full blur-xl transition-all">
-                            </div>
-                            <div class="flex justify-between items-start">
-                                <span
-                                    class="font-label-sm text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Menunggu
-                                    Persetujuan</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-[#fffbf0] flex items-center justify-center text-[#ba8a1a]">
+                        <!-- Stat 2: Menunggu Persetujuan -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Menunggu</span>
+                                <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center text-[#ba8a1a]">
                                     <span class="material-symbols-outlined text-[18px]">pending_actions</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-menunggu-izin">0</span>
-                                <span class="text-[11px] font-semibold text-[#ba8a1a]">Perlu Review</span>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-menunggu-izin">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-[#ba8a1a] text-xs font-semibold">
+                                    Perlu Review
+                                </div>
                             </div>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col gap-2 relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-16 h-16 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-all">
-                            </div>
-                            <div class="flex justify-between items-start">
-                                <span
-                                    class="font-label-sm text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Santri
-                                    Diluar</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary">
+                        <!-- Stat 3: Santri Diluar -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Diluar</span>
+                                <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
                                     <span class="material-symbols-outlined text-[18px]">directions_walk</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-on-surface" id="stat-santri-diluar">0</span>
-                                <span class="text-[11px] font-semibold text-primary">Aktif di Luar</span>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-santri-diluar">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-xs">
+                                    Aktif di Luar
+                                </div>
                             </div>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-5 flex flex-col gap-2 relative overflow-hidden group border-l-4 border-l-error">
-                            <div
-                                class="absolute -right-4 -top-4 w-16 h-16 bg-error/5 rounded-full blur-xl group-hover:bg-error/10 transition-all">
-                            </div>
-                            <div class="flex justify-between items-start">
-                                <span
-                                    class="font-label-sm text-[11px] font-bold text-error uppercase tracking-wider">Terlambat
-                                    Kembali</span>
-                                <div
-                                    class="w-8 h-8 rounded-full bg-error-container flex items-center justify-center text-on-error-container">
+                        <!-- Stat 4: Terlambat Kembali -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-error">Terlambat</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error">
                                     <span class="material-symbols-outlined text-[18px]">warning</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 mt-2">
-                                <span class="font-display text-3xl font-bold text-error" id="stat-terlambat-izin">0</span>
-                                <span class="text-[11px] font-semibold text-error">Perlu Tindakan</span>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-error leading-none" id="stat-terlambat-izin">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-error text-xs font-semibold">
+                                    Perlu Tindakan
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Main Layout Grid -->
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Main Table Area (Span 2) -->
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
@@ -4146,94 +4113,77 @@
                 </div>
 
                 <!-- B.8. PELANGGARAN & TATA TERTIB CONTENT -->
-                <div id="pelanggaran-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
+                <div id="pelanggaran-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <!-- Stat 1 -->
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-error/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-error/10 text-error rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">warning</span>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Stat 1: Total Kasus -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kasus Bulan Ini</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error">
+                                    <span class="material-symbols-outlined text-[18px]">warning</span>
                                 </div>
-                                <span
-                                    class="flex items-center gap-1 text-[11px] font-semibold text-error bg-error/10 px-2.5 py-1 rounded-full border border-error/20">
-                                    <span class="material-symbols-outlined text-[14px]">fact_check</span> Bulan Ini
-                                </span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Total Kasus Bulan Ini</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-total-kasus-bulan">0</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-total-kasus-bulan">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-xs">
+                                    Total Pelanggaran
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Stat 2 -->
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-error">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-error/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-error/10 text-error rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">gavel</span>
+                        <!-- Stat 2: Pelanggaran Berat -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-error">Kategori Berat</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error">
+                                    <span class="material-symbols-outlined text-[18px]">gavel</span>
                                 </div>
-                                <span class="text-[11px] font-semibold text-error">Prioritas Tinggi</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Pelanggaran Berat</p>
-                                <h3 class="font-display text-3xl font-bold text-error" id="stat-pelanggaran-berat">0</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-error leading-none" id="stat-pelanggaran-berat">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-error text-xs font-semibold">
+                                    Prioritas Tinggi
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Stat 3 -->
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-[#ba8a1a]">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-[#ffdf99]/20 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-[#fffbf0] text-[#ba8a1a] rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">psychology</span>
+                        <!-- Stat 3: Santri dalam Pembinaan -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Dalam Pembinaan</span>
+                                <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center text-[#ba8a1a]">
+                                    <span class="material-symbols-outlined text-[18px]">psychology</span>
                                 </div>
-                                <span class="text-[11px] font-semibold text-[#ba8a1a]">Proses Ta'zir</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Santri dalam Pembinaan</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-santri-pembinaan">0</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-santri-pembinaan">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-[#ba8a1a] text-xs font-semibold">
+                                    Proses Ta'zir
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Stat 4 -->
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-secondary/10 text-secondary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">military_tech</span>
+                        <!-- Stat 4: Poin Terbanyak -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Poin Terbanyak</span>
+                                <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                                    <span class="material-symbols-outlined text-[18px]">military_tech</span>
                                 </div>
-                                <span class="text-[10px] font-bold text-error bg-error/10 px-2 py-0.5 rounded border border-error/20">Batas SP3: 200</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Poin Terbanyak (Individu)</p>
-                                <div class="flex items-baseline gap-2">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-poin-terbanyak">0</h3>
-                                    <p class="text-[11px] font-medium text-on-surface-variant truncate max-w-[120px]" id="stat-nama-poin-terbanyak">-</p>
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-poin-terbanyak">0</h3>
+                                    <span class="text-[11px] font-bold text-error bg-error/10 px-1.5 py-0.5 rounded border border-error/20">Max 200</span>
                                 </div>
+                                <div class="flex items-center gap-1 mt-1 text-on-surface-variant text-xs truncate max-w-[150px]" id="stat-nama-poin-terbanyak">-</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Main Layout Grid -->
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Main Table Area (Span 2) -->
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
@@ -4385,58 +4335,70 @@
                 </div>
 
                 <!-- B.8.b. TATA TERTIB & UUD PESANTREN CONTENT -->
-                <div id="uud-pesantren-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
+                <div id="uud-pesantren-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-primary/10 text-primary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">gavel</span>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Stat 1: Total Pasal -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Pasal</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">gavel</span>
                                 </div>
-                                <span class="text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">Master Peraturan</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Total Pasal / Aturan</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-uud-total-pasal">0</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-uud-total-pasal">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-primary text-xs font-semibold">
+                                    Master Peraturan
+                                </div>
                             </div>
                         </div>
 
-                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-tertiary/10 text-tertiary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">timer</span>
+                        <!-- Stat 2: Sesi Presensi Aktif -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Sesi Presensi</span>
+                                <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
+                                    <span class="material-symbols-outlined text-[18px]">timer</span>
                                 </div>
-                                <span class="text-[11px] font-semibold text-tertiary bg-tertiary/10 px-2.5 py-1 rounded-full border border-tertiary/20">Presensi</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Sesi Presensi Aktif</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-uud-total-sesi">0</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-uud-total-sesi">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-tertiary text-xs font-semibold">
+                                    Sesi Aktif
+                                </div>
                             </div>
                         </div>
 
-                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-error">
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-error/10 text-error rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">shield</span>
+                        <!-- Stat 3: Batas Drop Out / DO -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-error">Ambang DO</span>
+                                <div class="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error">
+                                    <span class="material-symbols-outlined text-[18px]">shield</span>
                                 </div>
-                                <span class="text-[11px] font-semibold text-error bg-error/10 px-2.5 py-1 rounded-full border border-error/20">Ambang SP3</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Batas Drop Out / DO</p>
-                                <h3 class="font-display text-3xl font-bold text-error" id="stat-uud-ambang-sp3">200 Poin</h3>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-error leading-none" id="stat-uud-ambang-sp3">200 Poin</h3>
+                                <div class="flex items-center gap-1 mt-1 text-error text-xs font-semibold">
+                                    Batas SP3 / DO
+                                </div>
                             </div>
                         </div>
 
-                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-3 relative z-10">
-                                <div class="p-2 bg-secondary/10 text-secondary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]">cloud_sync</span>
+                        <!-- Stat 4: Sinkronisasi Database -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Database</span>
+                                <div class="w-8 h-8 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                                    <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
                                 </div>
-                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Terhubung</span>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Sinkronisasi Database</p>
-                                <p class="text-xs font-semibold text-on-surface truncate" id="stat-uud-sync-status">Sheet Master UUD</p>
+                            <div>
+                                <p class="text-xs font-bold text-on-surface truncate leading-tight" id="stat-uud-sync-status">Sheet Master UUD</p>
+                                <div class="flex items-center gap-1 mt-1 text-emerald-700 text-xs font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Terhubung
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -4592,100 +4554,74 @@
                 </div>
 
                 <!-- B.9. DATA ALUMNI CONTENT -->
-                <div id="data-alumni-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-primary/10 text-primary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">school</span>
+                <div id="data-alumni-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- Stat 1: Total Alumni -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Alumni</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">school</span>
                                 </div>
-                                <span
-                                    class="flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">12,450</h3>
+                                <div class="flex items-center gap-1 mt-1 text-primary text-xs font-semibold">
                                     <span class="material-symbols-outlined text-[14px]">trending_up</span> +120
-                                </span>
-                            </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Total Alumni</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface">12,450</h3>
+                                </div>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-[#adedd3]/50 text-[#306d58] rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">menu_book</span>
+
+                        <!-- Stat 2: Melanjutkan Studi -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Lanjut Studi</span>
+                                <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58]">
+                                    <span class="material-symbols-outlined text-[18px]">menu_book</span>
                                 </div>
-                                <span
-                                    class="flex items-center gap-1 text-[11px] font-semibold text-[#006948] bg-[#f5fff7] px-2.5 py-1 rounded-full border border-[#85f8c4]">
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">68<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
+                                <div class="flex items-center gap-1 mt-1 text-[#006948] text-xs font-semibold">
                                     <span class="material-symbols-outlined text-[14px]">trending_up</span> +5%
-                                </span>
-                            </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Melanjutkan Studi</p>
-                                <div class="flex items-baseline gap-1">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">68</h3>
-                                    <span class="text-xl font-bold text-on-surface-variant">%</span>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-tertiary-container/20 text-tertiary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">work</span>
+
+                        <!-- Stat 3: Bekerja/Wirausaha -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Bekerja/Wirausaha</span>
+                                <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
+                                    <span class="material-symbols-outlined text-[18px]">work</span>
                                 </div>
-                                <span
-                                    class="flex items-center gap-1 text-[11px] font-semibold text-tertiary bg-[#fffbf0] px-2.5 py-1 rounded-full border border-[#ffdf99]">
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">25<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
+                                <div class="flex items-center gap-1 mt-1 text-tertiary text-xs font-semibold">
                                     <span class="material-symbols-outlined text-[14px]">trending_up</span> +2%
-                                </span>
-                            </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Bekerja/Wirausaha</p>
-                                <div class="flex items-baseline gap-1">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">25</h3>
-                                    <span class="text-xl font-bold text-on-surface-variant">%</span>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-[#ba8a1a]">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-[#ffdf99]/20 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-[#fffbf0] text-[#ba8a1a] rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">verified</span>
+
+                        <!-- Stat 4: Permintaan Legalisir -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Legalisir</span>
+                                <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center text-[#ba8a1a]">
+                                    <span class="material-symbols-outlined text-[18px]">verified</span>
                                 </div>
                             </div>
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Permintaan Legalisir</p>
-                                <div class="flex items-baseline gap-2">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">15</h3>
-                                    <p class="text-[11px] font-medium text-on-surface-variant">Pending</p>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">15</h3>
+                                <div class="flex items-center gap-1 mt-1 text-[#ba8a1a] text-xs font-semibold">
+                                    Pending Review
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8 mt-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
 
