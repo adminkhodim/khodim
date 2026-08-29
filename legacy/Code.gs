@@ -1612,6 +1612,13 @@ function getAbsensiData() {
           const month = String(val.getMonth() + 1).padStart(2, '0');
           const day = String(val.getDate()).padStart(2, '0');
           val = `${year}-${month}-${day}`;
+        } else if (headers[j] === 'Waktu' && val instanceof Date) {
+          val = Utilities.formatDate(val, ss.getSpreadsheetTimeZone(), "HH:mm");
+        } else if (headers[j] === 'Waktu' && typeof val === 'string' && val.includes('T') && (val.includes('Z') || val.includes('+'))) {
+          const d = new Date(val);
+          if (!isNaN(d.getTime())) {
+            val = Utilities.formatDate(d, ss.getSpreadsheetTimeZone(), "HH:mm");
+          }
         }
         obj[headers[j]] = val;
       }

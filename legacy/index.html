@@ -12258,15 +12258,24 @@
 
         // --- State Variables (Absensi Santri) ---
         let globalAbsensi = [];
+        let globalMasterAbsensiData = [];
+        const fallbackMasterAbsensi = [
+            { 'Kode Sesi': 'SESI-01', 'Nama Sesi / Kegiatan': 'Sholat Shubuh Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '04:30', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Dzikir & ta\'zir sholat berikutnya', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-02', 'Nama Sesi / Kegiatan': 'Halaqoh Tahfidz / Qur\'an Pagi', 'Kategori': 'Halaqoh Al-Qur\'an', 'Waktu Mulai': '05:45', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Tambah target setoran hafalan', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-03', 'Nama Sesi / Kegiatan': 'KBM Madrasah Diniyah / Formal', 'Kategori': 'Diniyah & Sekolah', 'Waktu Mulai': '07:30', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 5, 'Sanksi Alfa': 'Tugas resume materi pelajaran', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-04', 'Nama Sesi / Kegiatan': 'Sholat Ashar Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '15:15', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Piket musholla / masjid', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-05', 'Nama Sesi / Kegiatan': 'Sholat Maghrib & Isya Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '18:00', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Membaca Al-Waqi\'ah & dzikir', 'Status Aktif': 'Aktif' },
+            { 'Kode Sesi': 'SESI-06', 'Nama Sesi / Kegiatan': 'Kajian Kitab Kuning Malam', 'Kategori': 'Pengajian Malam', 'Waktu Mulai': '20:00', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Muroja\'ah dan ringkasan kitab', 'Status Aktif': 'Aktif' }
+        ];
         let currentAbsensiInputTab = 'manual';
         let html5QrScanner = null;
         let qrScannedList = []; // Daftar santri hasil scan QR
 
         function getEffectiveMasterAbsensiList() {
-            if (typeof globalMasterAbsensiData !== 'undefined' && Array.isArray(globalMasterAbsensiData) && globalMasterAbsensiData.length > 0) {
+            if (Array.isArray(globalMasterAbsensiData) && globalMasterAbsensiData.length > 0) {
                 return globalMasterAbsensiData;
             }
-            if (typeof fallbackMasterAbsensi !== 'undefined' && Array.isArray(fallbackMasterAbsensi) && fallbackMasterAbsensi.length > 0) {
+            if (Array.isArray(fallbackMasterAbsensi) && fallbackMasterAbsensi.length > 0) {
                 return fallbackMasterAbsensi;
             }
             return [];
@@ -12365,12 +12374,23 @@
                 google.script.run
                     .withSuccessHandler(res => {
                         if (res && res.success && res.data) {
-                            globalMasterAbsensiData = Array.isArray(res.data.absensi) && res.data.absensi.length ? res.data.absensi : [...fallbackMasterAbsensi];
+                            const list = res.data.absensi || (Array.isArray(res.data) ? res.data : []);
+                            globalMasterAbsensiData = list.length > 0 ? list : [...fallbackMasterAbsensi];
+                            populateAbsensiMasterOptions();
+                        } else {
+                            globalMasterAbsensiData = [...fallbackMasterAbsensi];
                             populateAbsensiMasterOptions();
                         }
                     })
+                    .withFailureHandler(() => {
+                        globalMasterAbsensiData = [...fallbackMasterAbsensi];
+                        populateAbsensiMasterOptions();
+                    })
                     .getUUDPesantrenFull();
             } else {
+                if (!globalMasterAbsensiData || globalMasterAbsensiData.length === 0) {
+                    globalMasterAbsensiData = [...fallbackMasterAbsensi];
+                }
                 populateAbsensiMasterOptions();
             }
 
@@ -12580,6 +12600,23 @@
                 if (!namaKegiatan) namaKegiatan = '-';
                 if (!namaSesi) namaSesi = '-';
 
+                let displayWaktu = '-';
+                if (row.Waktu) {
+                    const rawW = String(row.Waktu).trim();
+                    if (rawW.includes('T') && (rawW.includes('Z') || rawW.includes('+'))) {
+                        const d = new Date(rawW);
+                        if (!isNaN(d.getTime())) {
+                            const hh = String(d.getHours()).padStart(2, '0');
+                            const mm = String(d.getMinutes()).padStart(2, '0');
+                            displayWaktu = `${hh}:${mm}`;
+                        } else {
+                            displayWaktu = rawW.substring(11, 16);
+                        }
+                    } else {
+                        displayWaktu = rawW;
+                    }
+                }
+
                 html += `
                     <tr class="hover:bg-surface-container-lowest transition-colors group">
                         <td class="p-4 py-3">
@@ -12596,7 +12633,7 @@
                         <td class="p-4 py-3">
                             <p class="text-on-surface font-medium leading-tight">${row.Kelas || '-'}</p>
                         </td>
-                        <td class="p-4 py-3 font-medium text-on-surface">${row.Waktu || '-'}</td>
+                        <td class="p-4 py-3 font-medium text-on-surface">${displayWaktu}</td>
                         <td class="p-4 py-3 font-medium text-on-surface">${namaKegiatan}</td>
                         <td class="p-4 py-3 font-medium text-on-surface">${namaSesi}</td>
                         <td class="p-4 py-3">
@@ -18914,7 +18951,6 @@
         // MODUL: TATA TERTIB & UUD PESANTREN (LOGIKA JAVASCRIPT MASTER RULES)
         // =====================================================================
         let globalMasterPeraturanData = [];
-        let globalMasterAbsensiData = [];
         let globalMasterAmbangSPData = [];
         let activeTabUUD = 'peraturan';
         let currentFilterKategoriUUD = 'all';
@@ -18931,15 +18967,6 @@
             { 'Kode Pasal': 'PASAL-09', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Perkelahian / Kekerasan Fisik', 'Poin': 50, 'Sanksi / Ta\'zir Standar': 'Surat Peringatan 1 (SP 1) & pemanggilan wali', 'Tingkat Pembina': 'Biro Pengasuhan', 'Status Aktif': 'Aktif' },
             { 'Kode Pasal': 'PASAL-10', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Kabur / Keluar Malam Tanpa Izin', 'Poin': 75, 'Sanksi / Ta\'zir Standar': 'Surat Peringatan 2 (SP 2) & skorsing 3 hari', 'Tingkat Pembina': 'Biro Pengasuhan', 'Status Aktif': 'Aktif' },
             { 'Kode Pasal': 'PASAL-11', 'Kategori': 'Berat', 'Nama Pelanggaran / Aturan': 'Tindakan Asusila / Pencurian', 'Poin': 100, 'Sanksi / Ta\'zir Standar': 'Sidang Mahkamah Pengasuhan & Rekomendasi SP 3 / DO', 'Tingkat Pembina': 'Pengasuh Pesantren', 'Status Aktif': 'Aktif' }
-        ];
-
-        const fallbackMasterAbsensi = [
-            { 'Kode Sesi': 'SESI-01', 'Nama Sesi / Kegiatan': 'Sholat Shubuh Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '04:30', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Dzikir & ta\'zir sholat berikutnya', 'Status Aktif': 'Aktif' },
-            { 'Kode Sesi': 'SESI-02', 'Nama Sesi / Kegiatan': 'Halaqoh Tahfidz / Qur\'an Pagi', 'Kategori': 'Halaqoh Al-Qur\'an', 'Waktu Mulai': '05:45', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Tambah target setoran hafalan', 'Status Aktif': 'Aktif' },
-            { 'Kode Sesi': 'SESI-03', 'Nama Sesi / Kegiatan': 'KBM Madrasah Diniyah / Formal', 'Kategori': 'Diniyah & Sekolah', 'Waktu Mulai': '07:30', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 5, 'Sanksi Alfa': 'Tugas resume materi pelajaran', 'Status Aktif': 'Aktif' },
-            { 'Kode Sesi': 'SESI-04', 'Nama Sesi / Kegiatan': 'Sholat Ashar Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '15:15', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Piket musholla / masjid', 'Status Aktif': 'Aktif' },
-            { 'Kode Sesi': 'SESI-05', 'Nama Sesi / Kegiatan': 'Sholat Maghrib & Isya Berjamaah', 'Kategori': 'Sholat Jamaah', 'Waktu Mulai': '18:00', 'Batas Toleransi (Menit)': 10, 'Poin Alfa': 5, 'Sanksi Alfa': 'Membaca Al-Waqi\'ah & dzikir', 'Status Aktif': 'Aktif' },
-            { 'Kode Sesi': 'SESI-06', 'Nama Sesi / Kegiatan': 'Kajian Kitab Kuning Malam', 'Kategori': 'Pengajian Malam', 'Waktu Mulai': '20:00', 'Batas Toleransi (Menit)': 15, 'Poin Alfa': 10, 'Sanksi Alfa': 'Muroja\'ah dan ringkasan kitab', 'Status Aktif': 'Aktif' }
         ];
 
         const fallbackMasterAmbangSP = [
