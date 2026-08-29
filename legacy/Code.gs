@@ -2476,4 +2476,276 @@ function deleteIzinKeluar(idIzin) {
   }
 }
 
+// =============================================================================
+// MODUL: PELANGGARAN & TATA TERTIB SANTRI (BACKEND GAS)
+// =============================================================================
+
+function setupPelanggaranSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('DB_Pelanggaran_Santri');
+  if (!sheet) {
+    sheet = ss.insertSheet('DB_Pelanggaran_Santri');
+    const headers = [
+      "ID Pelanggaran", "NIS", "Nama Santri", "Kelas / Asrama", "Tanggal",
+      "Kategori", "Jenis Pelanggaran", "Poin", "Tindakan / Sanksi",
+      "Status", "Pelapor", "Catatan Khusus", "Waktu Dibuat"
+    ];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setBackground("#ba1a1a")
+      .setFontColor("#ffffff")
+      .setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getPelanggaranData() {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const rows = [];
+    for (let i = 1; i < data.length; i++) {
+      const row = {};
+      for (let j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (val instanceof Date) {
+          val = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+        }
+        row[headers[j]] = val;
+      }
+      rows.push(row);
+    }
+    rows.reverse(); // Terbaru di atas
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString(), data: [] };
+  }
+}
+
+function getPelanggaranStats() {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) {
+      return {
+        success: true,
+        data: {
+          totalKasusBulanIni: 0,
+          pelanggaranBerat: 0,
+          santriDalamPembinaan: 0,
+          poinTerbanyakIndividu: 0,
+          santriPoinTerbanyak: '-'
+        }
+      };
+    }
+    
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    
+    let totalKasusBulanIni = 0;
+    let pelanggaranBerat = 0;
+    let santriDalamPembinaan = 0;
+    const santriPoinMap = {}; // NIS -> { nama, poin }
+
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      const nis = String(row[1] || '').trim();
+      const nama = String(row[2] || '').trim();
+      const tglRaw = row[4];
+      const kategori = String(row[5] || '').toLowerCase();
+      const poin = Number(row[7]) || 0;
+      const status = String(row[9] || '').toLowerCase();
+      
+      // Hitung kasus bulan ini
+      if (tglRaw) {
+        let d = tglRaw instanceof Date ? tglRaw : new Date(tglRaw);
+        if (!isNaN(d.getTime())) {
+          if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
+            totalKasusBulanIni++;
+          }
+        }
+      }
+      
+      if (kategori === 'berat') pelanggaranBerat++;
+      if (status.includes('pembinaan') || status.includes('tindak lanjut')) santriDalamPembinaan++;
+      
+      if (nis) {
+        if (!santriPoinMap[nis]) {
+          santriPoinMap[nis] = { nama: nama, poin: 0 };
+        }
+        santriPoinMap[nis].poin += poin;
+      }
+    }
+    
+    let maxPoin = 0;
+    let topSantri = '-';
+    for (const nis in santriPoinMap) {
+      if (santriPoinMap[nis].poin > maxPoin) {
+        maxPoin = santriPoinMap[nis].poin;
+        topSantri = `${santriPoinMap[nis].nama} (${maxPoin} Poin)`;
+      }
+    }
+    
+    return {
+      success: true,
+      data: {
+        totalKasusBulanIni: totalKasusBulanIni || (data.length - 1),
+        pelanggaranBerat: pelanggaranBerat,
+        santriDalamPembinaan: santriDalamPembinaan,
+        poinTerbanyakIndividu: maxPoin,
+        santriPoinTerbanyak: topSantri
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function getSantriPoinSummary(nis) {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, totalPoin: 0, statusSP: 'Normal', riwayat: [] };
+    
+    const headers = data[0];
+    let totalPoin = 0;
+    const riwayat = [];
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1]).trim() === String(nis).trim()) {
+        const row = {};
+        for (let j = 0; j < headers.length; j++) {
+          let val = data[i][j];
+          if (val instanceof Date) {
+            val = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+          }
+          row[headers[j]] = val;
+        }
+        totalPoin += Number(row['Poin']) || 0;
+        riwayat.push(row);
+      }
+    }
+    
+    let statusSP = 'Normal';
+    if (totalPoin >= 200) {
+      statusSP = 'Drop Out (SP 3)';
+    } else if (totalPoin >= 150) {
+      statusSP = 'SP 2 (Skorsing)';
+    } else if (totalPoin >= 75) {
+      statusSP = 'SP 1 (Panggilan Orang Tua)';
+    } else if (totalPoin >= 30) {
+      statusSP = 'Peringatan Lisan';
+    }
+    
+    return {
+      success: true,
+      nis: nis,
+      totalPoin: totalPoin,
+      statusSP: statusSP,
+      riwayat: riwayat
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function savePelanggaran(data) {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const allData = sheet.getDataRange().getValues();
+    
+    let idPelanggaran = data['ID Pelanggaran'];
+    const now = new Date();
+    const formattedNow = Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
+    
+    if (!idPelanggaran) {
+      const yearPrefix = String(now.getFullYear()).slice(-2);
+      const rowCount = allData.length;
+      idPelanggaran = "PLG-" + yearPrefix + "-" + ("0000" + rowCount).slice(-4);
+      
+      const newRow = [
+        idPelanggaran,
+        data['NIS'] || '',
+        data['Nama Santri'] || '',
+        data['Kelas / Asrama'] || '',
+        data['Tanggal'] || Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd"),
+        data['Kategori'] || 'Ringan',
+        data['Jenis Pelanggaran'] || '',
+        Number(data['Poin']) || 5,
+        data['Tindakan / Sanksi'] || '',
+        data['Status'] || 'Tindak Lanjut',
+        data['Pelapor'] || 'Ust. Keamanan / Pembina',
+        data['Catatan Khusus'] || '',
+        formattedNow
+      ];
+      sheet.appendRow(newRow);
+      return { success: true, message: 'Pelanggaran santri berhasil dicatat.', id: idPelanggaran };
+    } else {
+      for (let i = 1; i < allData.length; i++) {
+        if (String(allData[i][0]).trim() === String(idPelanggaran).trim()) {
+          const rowIdx = i + 1;
+          sheet.getRange(rowIdx, 2).setValue(data['NIS'] || allData[i][1]);
+          sheet.getRange(rowIdx, 3).setValue(data['Nama Santri'] || allData[i][2]);
+          sheet.getRange(rowIdx, 4).setValue(data['Kelas / Asrama'] || allData[i][3]);
+          sheet.getRange(rowIdx, 5).setValue(data['Tanggal'] || allData[i][4]);
+          sheet.getRange(rowIdx, 6).setValue(data['Kategori'] || allData[i][5]);
+          sheet.getRange(rowIdx, 7).setValue(data['Jenis Pelanggaran'] || allData[i][6]);
+          sheet.getRange(rowIdx, 8).setValue(Number(data['Poin']) || allData[i][7]);
+          sheet.getRange(rowIdx, 9).setValue(data['Tindakan / Sanksi'] || allData[i][8]);
+          sheet.getRange(rowIdx, 10).setValue(data['Status'] || allData[i][9]);
+          sheet.getRange(rowIdx, 11).setValue(data['Pelapor'] || allData[i][10]);
+          sheet.getRange(rowIdx, 12).setValue(data['Catatan Khusus'] || allData[i][11]);
+          return { success: true, message: 'Data pelanggaran berhasil diperbarui.', id: idPelanggaran };
+        }
+      }
+      return { success: false, message: 'ID Pelanggaran tidak ditemukan.' };
+    }
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function updateStatusPelanggaran(idPelanggaran, status, catatan) {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idPelanggaran).trim()) {
+        const rowIdx = i + 1;
+        sheet.getRange(rowIdx, 10).setValue(status);
+        if (catatan) {
+          const existingCatatan = String(data[i][11] || '');
+          const newCatatan = existingCatatan ? existingCatatan + " | " + catatan : catatan;
+          sheet.getRange(rowIdx, 12).setValue(newCatatan);
+        }
+        return { success: true, message: `Status pelanggaran diperbarui menjadi "${status}".` };
+      }
+    }
+    return { success: false, message: 'Data pelanggaran tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+function deletePelanggaran(idPelanggaran) {
+  try {
+    const sheet = setupPelanggaranSheets();
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idPelanggaran).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Data pelanggaran berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Data tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
 

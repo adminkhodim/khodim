@@ -2389,6 +2389,260 @@
                     </div>
                 </aside>
 
+                <!-- MODAL CATAT PELANGGARAN SANTRI -->
+                <aside id="modal-catat-pelanggaran"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div>
+                                <h3 class="text-[19px] font-bold text-on-surface flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-error">gavel</span> <span id="modal-pelanggaran-title">Catat Pelanggaran Santri</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-0.5">Pencatatan pelanggaran disiplin & akumulasi poin santri.</p>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-catat-pelanggaran')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Form Content -->
+                        <div class="p-6 overflow-y-auto max-h-[72vh] custom-scrollbar">
+                            <form id="form-catat-pelanggaran" onsubmit="submitPelanggaran(event)" class="space-y-4">
+                                <input type="hidden" name="ID_PELANGGARAN" id="pelanggaran-id">
+
+                                <!-- Searchable Santri Picker -->
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">
+                                        Pilih Santri <span class="text-error">*</span>
+                                    </label>
+                                    <div class="relative" id="wrapper-santri-pelanggaran">
+                                        <div class="relative">
+                                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                            <input type="text" id="pelanggaran-santri-search"
+                                                autocomplete="off"
+                                                onfocus="openSantriDropdownPelanggaran()"
+                                                oninput="filterSantriDropdownPelanggaran(this.value)"
+                                                placeholder="Ketik NIS, Nama Santri, atau Asrama..."
+                                                required
+                                                class="w-full pl-9 pr-10 py-2.5 bg-surface border border-outline-variant/60 rounded-xl text-xs focus:ring-2 focus:ring-error/20 focus:border-error outline-none transition-all">
+                                            <button type="button" onclick="toggleSantriDropdownPelanggaran()"
+                                                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-on-surface">
+                                                <span class="material-symbols-outlined text-[18px]">expand_more</span>
+                                            </button>
+                                        </div>
+
+                                        <!-- Hidden Inputs for Form Data -->
+                                        <input type="hidden" name="NIS" id="pelanggaran-nis">
+                                        <input type="hidden" name="NAMA_SANTRI" id="pelanggaran-nama-santri">
+                                        <input type="hidden" name="KELAS_ASRAMA" id="pelanggaran-kelas-asrama">
+
+                                        <!-- Dropdown List Container -->
+                                        <div id="dropdown-list-santri-pelanggaran"
+                                            class="hidden absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl z-50 max-h-56 overflow-y-auto p-1.5 custom-scrollbar">
+                                            <div id="container-items-santri-pelanggaran" class="space-y-0.5">
+                                                <!-- Dynamic Items -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Santri Selected Info & Current Poin Badge -->
+                                    <div id="pelanggaran-santri-badge" class="hidden mt-2 p-3 bg-surface border border-outline-variant/50 rounded-xl flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                                            <div>
+                                                <span class="text-xs font-bold text-on-surface" id="badge-santri-nama-pelanggaran">-</span>
+                                                <div class="text-[11px] text-on-surface-variant" id="badge-santri-detail-pelanggaran">-</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">Total Poin Eksisting</div>
+                                            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-error/10 text-error border border-error/20" id="badge-santri-poin-pelanggaran">0 Poin</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tanggal Kejadian <span class="text-error">*</span></label>
+                                        <input type="date" name="TANGGAL" id="pelanggaran-tanggal" required
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kategori Pelanggaran <span class="text-error">*</span></label>
+                                        <select name="KATEGORI" id="pelanggaran-kategori" onchange="onKategoriPelanggaranChange(this.value)" required
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface font-semibold focus:border-error focus:ring-1 focus:ring-error outline-none cursor-pointer">
+                                            <option value="Ringan">Ringan (5 - 15 Poin)</option>
+                                            <option value="Sedang">Sedang (20 - 40 Poin)</option>
+                                            <option value="Berat">Berat (50 - 100 Poin)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Pelanggaran <span class="text-error">*</span></label>
+                                        <select id="pelanggaran-preset-jenis" onchange="onJenisPelanggaranChange(this.value)"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none cursor-pointer mb-1.5">
+                                            <!-- Dynamic preset options rendered by JS -->
+                                        </select>
+                                        <input type="text" name="JENIS_PELANGGARAN" id="pelanggaran-jenis" required placeholder="Deskripsi jenis pelanggaran..."
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Poin Pelanggaran <span class="text-error">*</span></label>
+                                        <input type="number" name="POIN" id="pelanggaran-poin" min="1" max="200" required value="5"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-sm font-bold text-error focus:border-error focus:ring-1 focus:ring-error outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tindakan / Sanksi Edukatif <span class="text-error">*</span></label>
+                                    <input type="text" name="TINDAKAN_SANKSI" id="pelanggaran-sanksi" required placeholder="Contoh: Ta'zir membaca 2 juz Al-Qur'an & teguran lisan"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none">
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Status Penanganan</label>
+                                        <select name="STATUS" id="pelanggaran-status"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface font-semibold focus:border-error focus:ring-1 focus:ring-error outline-none cursor-pointer">
+                                            <option value="Tindak Lanjut">Tindak Lanjut</option>
+                                            <option value="Dalam Pembinaan">Dalam Pembinaan</option>
+                                            <option value="Selesai">Selesai</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Pelapor / Saksi</label>
+                                        <input type="text" name="PELAPOR" id="pelanggaran-pelapor" placeholder="Contoh: Ust. Rahmat / Divisi Keamanan"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan Khusus (Opsional)</label>
+                                    <textarea name="CATATAN_KHUSUS" id="pelanggaran-catatan" rows="2" placeholder="Catatan tambahan pembinaan atau kronologi singkat..."
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-error focus:ring-1 focus:ring-error outline-none resize-none"></textarea>
+                                </div>
+
+                                <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2">
+                                    <button type="button" onclick="closeModal('modal-catat-pelanggaran')"
+                                        class="px-4 py-2.5 rounded-xl border border-outline-variant text-on-surface-variant hover:bg-surface-container text-xs font-semibold transition-colors">
+                                        Batal
+                                    </button>
+                                    <button type="submit"
+                                        class="px-5 py-2.5 rounded-xl bg-error hover:bg-error/90 text-white text-xs font-bold shadow-sm hover:shadow transition-all flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan Pelanggaran
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL DETAIL & AMBANG BATAS POIN PELANGGARAN -->
+                <aside id="modal-detail-pelanggaran"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-error" id="detail-plg-id">PLG-26-0001</span>
+                                <h3 class="text-[19px] font-bold text-on-surface flex items-center gap-2 mt-0.5">
+                                    <span class="material-symbols-outlined text-error">assignment_late</span> Detail Pelanggaran Santri
+                                </h3>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-detail-pelanggaran')"
+                                class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="p-6 overflow-y-auto max-h-[72vh] space-y-5 custom-scrollbar">
+                            <!-- Santri Profile Card -->
+                            <div class="p-4 rounded-2xl bg-surface border border-outline-variant/60 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-error/10 text-error flex items-center justify-center font-bold text-sm shrink-0">
+                                        <span class="material-symbols-outlined">person</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-on-surface" id="detail-plg-nama">-</h4>
+                                        <p class="text-xs text-on-surface-variant mt-0.5" id="detail-plg-sub">NIS: - • Kelas -</p>
+                                    </div>
+                                </div>
+                                <span id="detail-plg-status-badge"></span>
+                            </div>
+
+                            <!-- Ambang Batas Poin Santri Widget -->
+                            <div class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <span class="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-error text-[18px]">speed</span> Status Kedisiplinan & Poin
+                                        </span>
+                                        <p class="text-[11px] text-on-surface-variant mt-0.5" id="detail-plg-sp-status">Status: Normal</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="font-display text-2xl font-bold text-error" id="detail-plg-total-poin">0</span>
+                                        <span class="text-[11px] text-on-surface-variant">/ 200 Poin</span>
+                                    </div>
+                                </div>
+                                <!-- Progress Bar -->
+                                <div class="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
+                                    <div id="detail-plg-progress-bar" class="h-2.5 rounded-full bg-gradient-to-r from-primary via-tertiary to-error transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-on-surface-variant font-semibold">
+                                    <span>0 Poin (Aman)</span>
+                                    <span>SP1 (75)</span>
+                                    <span>SP2 (150)</span>
+                                    <span class="text-error font-bold">SP3 / DO (200)</span>
+                                </div>
+                            </div>
+
+                            <!-- Rincian Kasus -->
+                            <div class="space-y-2.5 text-xs">
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40 flex justify-between">
+                                    <span class="text-on-surface-variant font-medium">Tanggal Kejadian:</span>
+                                    <span class="font-bold text-on-surface" id="detail-plg-tanggal">-</span>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40 flex justify-between">
+                                    <span class="text-on-surface-variant font-medium">Kategori Pelanggaran:</span>
+                                    <span class="font-bold" id="detail-plg-kategori">-</span>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40 flex justify-between">
+                                    <span class="text-on-surface-variant font-medium">Jenis Pelanggaran:</span>
+                                    <span class="font-bold text-on-surface" id="detail-plg-jenis">-</span>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40 flex justify-between">
+                                    <span class="text-on-surface-variant font-medium">Poin Pelanggaran:</span>
+                                    <span class="font-bold text-error" id="detail-plg-poin-kasus">+0</span>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40">
+                                    <div class="text-on-surface-variant font-medium mb-1">Tindakan / Sanksi Edukatif:</div>
+                                    <div class="font-semibold text-on-surface" id="detail-plg-sanksi">-</div>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40 flex justify-between">
+                                    <span class="text-on-surface-variant font-medium">Pelapor / Pembina:</span>
+                                    <span class="font-semibold text-on-surface" id="detail-plg-pelapor">-</span>
+                                </div>
+                                <div class="p-3 bg-surface rounded-xl border border-outline-variant/40">
+                                    <div class="text-on-surface-variant font-medium mb-1">Catatan Khusus:</div>
+                                    <div class="text-on-surface" id="detail-plg-catatan">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="px-6 py-4 border-t border-outline-variant/50 bg-surface-bright flex flex-wrap justify-between items-center gap-3 rounded-b-3xl" id="detail-plg-footer-actions">
+                            <!-- Dynamic Actions rendered by JS -->
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL TAMBAH JADWAL KEGIATAN -->
                 <aside id="modal-tambah-jadwal"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -3636,7 +3890,7 @@
                 </div>
 
                 <!-- B.8. PELANGGARAN & TATA TERTIB CONTENT -->
-                <div id="pelanggaran-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
+                <div id="pelanggaran-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8 w-full">
                     <!-- Stats Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                         <!-- Stat 1 -->
@@ -3645,72 +3899,78 @@
                             <div
                                 class="absolute -right-4 -top-4 w-24 h-24 bg-error/5 rounded-full group-hover:scale-110 transition-transform duration-500">
                             </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
                                 <div class="p-2 bg-error/10 text-error rounded-xl">
                                     <span class="material-symbols-outlined text-[22px]">warning</span>
                                 </div>
                                 <span
                                     class="flex items-center gap-1 text-[11px] font-semibold text-error bg-error/10 px-2.5 py-1 rounded-full border border-error/20">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> +12%
+                                    <span class="material-symbols-outlined text-[14px]">fact_check</span> Bulan Ini
                                 </span>
                             </div>
                             <div class="relative z-10">
                                 <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
                                     Total Kasus Bulan Ini</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface">142</h3>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-total-kasus-bulan">0</h3>
                             </div>
                         </div>
+
                         <!-- Stat 2 -->
                         <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
+                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-error">
                             <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
+                                class="absolute -right-4 -top-4 w-24 h-24 bg-error/5 rounded-full group-hover:scale-110 transition-transform duration-500">
                             </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-tertiary/10 text-tertiary rounded-xl">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-error/10 text-error rounded-xl">
                                     <span class="material-symbols-outlined text-[22px]">gavel</span>
                                 </div>
+                                <span class="text-[11px] font-semibold text-error">Prioritas Tinggi</span>
                             </div>
                             <div class="relative z-10">
                                 <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
                                     Pelanggaran Berat</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface">8</h3>
+                                <h3 class="font-display text-3xl font-bold text-error" id="stat-pelanggaran-berat">0</h3>
                             </div>
                         </div>
+
                         <!-- Stat 3 -->
                         <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
+                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group border-l-4 border-l-[#ba8a1a]">
                             <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
+                                class="absolute -right-4 -top-4 w-24 h-24 bg-[#ffdf99]/20 rounded-full group-hover:scale-110 transition-transform duration-500">
                             </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-primary/10 text-primary rounded-xl">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="p-2 bg-[#fffbf0] text-[#ba8a1a] rounded-xl">
                                     <span class="material-symbols-outlined text-[22px]">psychology</span>
                                 </div>
+                                <span class="text-[11px] font-semibold text-[#ba8a1a]">Proses Ta'zir</span>
                             </div>
                             <div class="relative z-10">
                                 <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
                                     Santri dalam Pembinaan</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface">34</h3>
+                                <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-santri-pembinaan">0</h3>
                             </div>
                         </div>
+
                         <!-- Stat 4 -->
                         <div
                             class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
                             <div
                                 class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
                             </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
                                 <div class="p-2 bg-secondary/10 text-secondary rounded-xl">
                                     <span class="material-symbols-outlined text-[22px]">military_tech</span>
                                 </div>
+                                <span class="text-[10px] font-bold text-error bg-error/10 px-2 py-0.5 rounded border border-error/20">Batas SP3: 200</span>
                             </div>
                             <div class="relative z-10">
                                 <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
                                     Poin Terbanyak (Individu)</p>
                                 <div class="flex items-baseline gap-2">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">185</h3>
-                                    <p class="text-[11px] font-bold text-error">Batas SP3: 200</p>
+                                    <h3 class="font-display text-3xl font-bold text-on-surface" id="stat-poin-terbanyak">0</h3>
+                                    <p class="text-[11px] font-medium text-on-surface-variant truncate max-w-[120px]" id="stat-nama-poin-terbanyak">-</p>
                                 </div>
                             </div>
                         </div>
@@ -3722,138 +3982,76 @@
                         <div
                             class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
                             <div
-                                class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright">
-                                <h3 class="font-display text-lg font-semibold text-on-surface">Log Pelanggaran Terbaru
-                                </h3>
-                                <div class="flex gap-2">
-                                    <button
-                                        class="p-1.5 rounded-lg border border-transparent hover:border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low transition-colors">
-                                        <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                    </button>
+                                class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
+                                <div>
+                                    <h3 class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-error">gavel</span> Log Pelanggaran Santri
+                                    </h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Daftar kasus pelanggaran kedisiplinan dan sanksi edukatif.</p>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <div class="relative min-w-[180px]">
+                                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                        <input type="text" id="search-pelanggaran" oninput="filterPelanggaranTable(this.value)"
+                                            placeholder="Cari santri, NIS, jenis..."
+                                            class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-1 focus:ring-error outline-none transition-colors">
+                                    </div>
+                                    <select id="filter-kategori-pelanggaran" onchange="filterPelanggaranByKategori(this.value)"
+                                        class="bg-surface border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-error outline-none cursor-pointer">
+                                        <option value="all">Semua Kategori</option>
+                                        <option value="Ringan">Ringan</option>
+                                        <option value="Sedang">Sedang</option>
+                                        <option value="Berat">Berat</option>
+                                    </select>
+                                    <select id="filter-status-pelanggaran" onchange="filterPelanggaranByStatus(this.value)"
+                                        class="bg-surface border border-outline-variant/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-error outline-none cursor-pointer">
+                                        <option value="all">Semua Status</option>
+                                        <option value="Tindak Lanjut">Tindak Lanjut</option>
+                                        <option value="Dalam Pembinaan">Dalam Pembinaan</option>
+                                        <option value="Selesai">Selesai</option>
+                                    </select>
                                 </div>
                             </div>
+
                             <div class="overflow-x-auto flex-grow">
-                                <table class="w-full text-left border-collapse min-w-[700px]">
+                                <table class="w-full text-left border-collapse min-w-[750px]">
                                     <thead class="bg-surface-container-low border-b border-outline-variant/50">
                                         <tr>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
                                                 Santri</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
                                                 Tanggal</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Kategori</th>
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                Kategori & Pelanggaran</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
                                                 Poin</th>
                                             <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Status</th>
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
+                                                Status Sanksi</th>
+                                            <th
+                                                class="px-5 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
+                                                Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <!-- Row 1 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0">
-                                                        AH</div>
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Ahmad
-                                                            Hasan</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">X-MIPA 1
-                                                        </div>
-                                                    </div>
+                                    <tbody id="table-pelanggaran-body" class="divide-y divide-outline-variant/30 text-sm">
+                                        <tr>
+                                            <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined animate-spin text-error">progress_activity</span>
+                                                    <span>Memuat data kedisiplinan santri...</span>
                                                 </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">12 Okt 2023</td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ffdad6] text-[#ba1a1a] border border-[#ba1a1a]/20">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ba1a1a]"></span> Berat
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-4 text-right">
-                                                <span class="font-bold text-error">+50</span>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded bg-surface border border-outline-variant/50 text-[11px] font-semibold text-on-surface-variant">Tindak
-                                                    Lanjut</span>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 2 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-secondary/10 flex items-center justify-center text-secondary font-bold text-xs shrink-0">
-                                                        RF</div>
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">Rizky
-                                                            Fauzan</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">XI-IPS 2
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">12 Okt 2023</td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container-high text-on-surface border border-outline-variant/30">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Ringan
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-4 text-right">
-                                                <span class="font-bold text-on-surface-variant">+5</span>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded bg-secondary-container/50 text-on-secondary-container text-[11px] font-semibold">Selesai</span>
-                                            </td>
-                                        </tr>
-                                        <!-- Row 3 -->
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary font-bold text-xs shrink-0">
-                                                        MA</div>
-                                                    <div>
-                                                        <div class="font-semibold text-on-surface leading-tight">
-                                                            Muhammad Ali</div>
-                                                        <div class="text-[11px] text-on-surface-variant mt-0.5">
-                                                            XII-AGAMA</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">11 Okt 2023</td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-tertiary-container/20 text-tertiary border border-tertiary/20">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Sedang
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-4 text-right">
-                                                <span class="font-bold text-tertiary">+20</span>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded bg-surface border border-outline-variant/50 text-[11px] font-semibold text-on-surface-variant">Tindak
-                                                    Lanjut</span>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <div
-                                class="p-4 border-t border-outline-variant/50 bg-surface-container-lowest text-center rounded-b-2xl">
-                                <button
-                                    class="font-semibold text-sm text-primary hover:text-primary-container transition-colors">Lihat
-                                    Semua Log</button>
+                                class="px-5 py-3 border-t border-outline-variant/50 bg-surface-bright flex justify-between items-center text-xs text-on-surface-variant rounded-b-2xl">
+                                <span id="info-count-pelanggaran">Menampilkan 0 data pelanggaran</span>
                             </div>
                         </div>
 
@@ -3865,59 +4063,53 @@
                                 <div
                                     class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-tertiary to-error">
                                 </div>
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-5">Sistem Poin (Ambang
-                                    Batas)</h3>
-                                <div class="space-y-3">
+                                <h3 class="font-display text-base font-semibold text-on-surface mb-4 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-error">speed</span> Sistem Poin (Ambang Batas SP)
+                                </h3>
+                                <div class="space-y-2.5">
                                     <div
-                                        class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 bg-surface">
+                                        class="flex items-center justify-between p-3 rounded-xl border border-outline-variant/40 bg-surface">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-1.5 h-8 bg-outline rounded-full"></div>
+                                            <div class="w-1.5 h-7 bg-outline rounded-full"></div>
                                             <div>
-                                                <div class="text-sm font-semibold text-on-surface">Peringatan Lisan
-                                                </div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Pembinaan Wali
-                                                    Kelas</div>
+                                                <div class="text-xs font-semibold text-on-surface">Peringatan Lisan</div>
+                                                <div class="text-[10px] text-on-surface-variant">Pembinaan Wali Kelas/Asrama</div>
                                             </div>
                                         </div>
-                                        <div class="font-display text-2xl font-bold text-on-surface">30</div>
+                                        <div class="font-display text-xl font-bold text-on-surface">30</div>
                                     </div>
                                     <div
-                                        class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 bg-surface">
+                                        class="flex items-center justify-between p-3 rounded-xl border border-outline-variant/40 bg-surface">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-1.5 h-8 bg-tertiary rounded-full"></div>
+                                            <div class="w-1.5 h-7 bg-[#ba8a1a] rounded-full"></div>
                                             <div>
-                                                <div class="text-sm font-semibold text-on-surface">SP 1</div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Panggilan Orang
-                                                    Tua</div>
+                                                <div class="text-xs font-semibold text-on-surface">SP 1</div>
+                                                <div class="text-[10px] text-on-surface-variant">Surat Panggilan Orang Tua</div>
                                             </div>
                                         </div>
-                                        <div class="font-display text-2xl font-bold text-tertiary">75</div>
+                                        <div class="font-display text-xl font-bold text-[#ba8a1a]">75</div>
                                     </div>
                                     <div
-                                        class="flex items-center justify-between p-3.5 rounded-xl border border-outline-variant/40 bg-surface">
+                                        class="flex items-center justify-between p-3 rounded-xl border border-outline-variant/40 bg-surface">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-1.5 h-8 bg-error/70 rounded-full"></div>
+                                            <div class="w-1.5 h-7 bg-orange-600 rounded-full"></div>
                                             <div>
-                                                <div class="text-sm font-semibold text-on-surface">SP 2</div>
-                                                <div class="text-[11px] text-on-surface-variant mt-0.5">Skorsing 3 Hari
-                                                </div>
+                                                <div class="text-xs font-semibold text-on-surface">SP 2</div>
+                                                <div class="text-[10px] text-on-surface-variant">Skorsing 3 - 7 Hari</div>
                                             </div>
                                         </div>
-                                        <div class="font-display text-2xl font-bold text-error/80">150</div>
+                                        <div class="font-display text-xl font-bold text-orange-600">150</div>
                                     </div>
                                     <div
-                                        class="flex items-center justify-between p-3.5 rounded-xl border border-error/30 bg-error-container/20">
+                                        class="flex items-center justify-between p-3 rounded-xl border border-error/30 bg-error-container/20">
                                         <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-1.5 h-8 bg-error rounded-full shadow-[0_0_8px_rgba(186,26,26,0.5)]">
-                                            </div>
+                                            <div class="w-1.5 h-7 bg-error rounded-full shadow-[0_0_8px_rgba(186,26,26,0.5)]"></div>
                                             <div>
-                                                <div class="text-sm font-bold text-error">Drop Out (SP 3)</div>
-                                                <div class="text-[11px] text-error/80 mt-0.5">Dikembalikan ke Orang Tua
-                                                </div>
+                                                <div class="text-xs font-bold text-error">Drop Out (SP 3)</div>
+                                                <div class="text-[10px] text-error/80">Dikembalikan ke Orang Tua</div>
                                             </div>
                                         </div>
-                                        <div class="font-display text-2xl font-bold text-error">200</div>
+                                        <div class="font-display text-xl font-bold text-error">200</div>
                                     </div>
                                 </div>
                             </div>
@@ -3925,49 +4117,11 @@
                             <!-- Top Categories Chart -->
                             <div
                                 class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6">
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-5">Kategori Sering
-                                    Terjadi</h3>
-                                <div class="space-y-4">
-                                    <!-- Bar 1 -->
-                                    <div>
-                                        <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                            <span class="text-on-surface-variant">Terlambat Jamaah / Ngaji</span>
-                                            <span class="text-on-surface">45%</span>
-                                        </div>
-                                        <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
-                                            <div class="bg-primary h-2 rounded-full" style="width: 45%"></div>
-                                        </div>
-                                    </div>
-                                    <!-- Bar 2 -->
-                                    <div>
-                                        <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                            <span class="text-on-surface-variant">Keluar Area Tanpa Izin</span>
-                                            <span class="text-on-surface">25%</span>
-                                        </div>
-                                        <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
-                                            <div class="bg-tertiary h-2 rounded-full" style="width: 25%"></div>
-                                        </div>
-                                    </div>
-                                    <!-- Bar 3 -->
-                                    <div>
-                                        <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                            <span class="text-on-surface-variant">Pelanggaran Pakaian</span>
-                                            <span class="text-on-surface">15%</span>
-                                        </div>
-                                        <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
-                                            <div class="bg-outline h-2 rounded-full" style="width: 15%"></div>
-                                        </div>
-                                    </div>
-                                    <!-- Bar 4 -->
-                                    <div>
-                                        <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                            <span class="text-on-surface-variant">Membawa HP / Elektronik</span>
-                                            <span class="text-on-surface">10%</span>
-                                        </div>
-                                        <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
-                                            <div class="bg-error h-2 rounded-full" style="width: 10%"></div>
-                                        </div>
-                                    </div>
+                                <h3 class="font-display text-base font-semibold text-on-surface mb-4 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">bar_chart</span> Kategori Sering Terjadi
+                                </h3>
+                                <div id="container-kategori-sering-terjadi" class="space-y-3.5">
+                                    <!-- Dynamic breakdown rendered by JS -->
                                 </div>
                             </div>
                         </div>
@@ -11018,13 +11172,15 @@
                 pelanggaranContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Mengekspor rekap kedisiplinan...', true)" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">download</span> Export Rekap Kedisiplinan
+                    <button onclick="exportRekapPelanggaran()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> <span class="hidden sm:inline">Export Rekap Kedisiplinan</span>
                     </button>
-                    <button onclick="showToast('Buka formulir pelanggaran', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">add</span> Input Pelanggaran Baru
+                    <button onclick="openModalCatatPelanggaran()" class="bg-error hover:bg-error/90 text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">add</span> Input Pelanggaran Baru
                     </button>
                 `;
+
+                loadPelanggaranData();
 
             } else if (menuId === 'kesantrian' && sub === 'Alumni') {
                 subtitle.innerHTML = 'Kelola data lulusan, penelusuran karir/studi, dan legalisir dokumen.';
@@ -16998,6 +17154,912 @@
             const hh = String(date.getHours()).padStart(2, '0');
             const mm = String(date.getMinutes()).padStart(2, '0');
             return `${y}-${m}-${d} ${hh}:${mm}`;
+        }
+
+        // =====================================================================
+        // MODUL: PELANGGARAN & TATA TERTIB SANTRI (LOGIKA JAVASCRIPT)
+        // =====================================================================
+        let globalPelanggaranData = [];
+        let currentFilterKategoriPlg = 'all';
+        let currentFilterStatusPlg = 'all';
+
+        const presetPelanggaranMap = {
+            'Ringan': [
+                { nama: 'Terlambat Jamaah / Ngaji', poin: 5, sanksi: 'Teguran lisan & dzikir 100x' },
+                { nama: 'Pakaian / Seragam Tidak Sesuai', poin: 5, sanksi: 'Teguran lisan & ganti pakaian' },
+                { nama: 'Tidur Saat Halaqoh / Kelas', poin: 10, sanksi: 'Membaca Al-Qur\'an sambil berdiri' },
+                { nama: 'Piket Asrama / Kamar Tidak Tuntas', poin: 10, sanksi: 'Membersihkan area lorong asrama' },
+                { nama: 'Lainnya (Pelanggaran Ringan)', poin: 5, sanksi: 'Teguran lisan' }
+            ],
+            'Sedang': [
+                { nama: 'Keluar Area Pondok Tanpa Izin', poin: 20, sanksi: 'Hafalan 1 Juz Al-Qur\'an & pembinaan asrama' },
+                { nama: 'Memakai Barang Orang Lain Tanpa Izin', poin: 25, sanksi: 'Minta maaf terbuka & kerja bakti lingkungan' },
+                { nama: 'Merokok / Menggunakan Vape', poin: 35, sanksi: 'Hafalan Surat Yasin & teguran keras' },
+                { nama: 'Lainnya (Pelanggaran Sedang)', poin: 25, sanksi: 'Ta\'zir edukatif keasramaan' }
+            ],
+            'Berat': [
+                { nama: 'Membawa HP / Elektronik Tanpa Izin', poin: 50, sanksi: 'Penyitaan perangkat & surat panggilan orang tua' },
+                { nama: 'Perkelahian / Kekerasan Fisik', poin: 50, sanksi: 'Surat Peringatan 1 (SP 1) & pemanggilan wali' },
+                { nama: 'Kabur / Keluar Malam Tanpa Izin', poin: 75, sanksi: 'Surat Peringatan 2 (SP 2) & skorsing 3 hari' },
+                { nama: 'Tindakan Asusila / Pencurian', poin: 100, sanksi: 'Sidang Mahkamah Pengasuhan & Rekomendasi SP 3 / DO' },
+                { nama: 'Lainnya (Pelanggaran Berat)', poin: 50, sanksi: 'Pemanggilan orang tua / wali santri' }
+            ]
+        };
+
+        const fallbackPelanggaranData = [
+            {
+                'ID Pelanggaran': 'PLG-26-0001',
+                'NIS': '2024001',
+                'Nama Santri': 'Ahmad Fauzi',
+                'Kelas / Asrama': 'Kelas 11 IPA / Asrama Umar',
+                'Tanggal': '2026-08-28',
+                'Kategori': 'Berat',
+                'Jenis Pelanggaran': 'Membawa HP / Elektronik Tanpa Izin',
+                'Poin': 50,
+                'Tindakan / Sanksi': 'Penyitaan HP selama 1 semester & SP 1',
+                'Status': 'Tindak Lanjut',
+                'Pelapor': 'Ust. Rahmat (Keamanan)',
+                'Catatan Khusus': 'Ditemukan saat sidak malam kamar asrama',
+                'Waktu Dibuat': '2026-08-28 22:30'
+            },
+            {
+                'ID Pelanggaran': 'PLG-26-0002',
+                'NIS': '2024002',
+                'Nama Santri': 'Ridwan Anshori',
+                'Kelas / Asrama': 'Kelas 10-A / Asrama Abu Bakar',
+                'Tanggal': '2026-08-27',
+                'Kategori': 'Ringan',
+                'Jenis Pelanggaran': 'Terlambat Jamaah / Ngaji',
+                'Poin': 5,
+                'Tindakan / Sanksi': 'Teguran lisan & membaca istighfar 100x',
+                'Status': 'Selesai',
+                'Pelapor': 'Ust. Hasan',
+                'Catatan Khusus': 'Sudah melaksanakan ta\'zir dengan baik',
+                'Waktu Dibuat': '2026-08-27 05:40'
+            },
+            {
+                'ID Pelanggaran': 'PLG-26-0003',
+                'NIS': '2024003',
+                'Nama Santri': 'Faiz Maulana',
+                'Kelas / Asrama': 'Kelas 12-IPS / Asrama Utsman',
+                'Tanggal': '2026-08-26',
+                'Kategori': 'Sedang',
+                'Jenis Pelanggaran': 'Keluar Area Pondok Tanpa Izin',
+                'Poin': 20,
+                'Tindakan / Sanksi': 'Hafalan Surat Al-Mulk & piket masjid',
+                'Status': 'Dalam Pembinaan',
+                'Pelapor': 'Divisi Keamanan',
+                'Catatan Khusus': 'Sedang menyelesaikan setoran hafalan',
+                'Waktu Dibuat': '2026-08-26 17:15'
+            },
+            {
+                'ID Pelanggaran': 'PLG-26-0004',
+                'NIS': '2024004',
+                'Nama Santri': 'Budi Santoso',
+                'Kelas / Asrama': 'Kelas 10-B / Asrama Ali',
+                'Tanggal': '2026-08-25',
+                'Kategori': 'Berat',
+                'Jenis Pelanggaran': 'Perkelahian / Kekerasan Fisik',
+                'Poin': 50,
+                'Tindakan / Sanksi': 'Surat Panggilan Orang Tua & SP 1',
+                'Status': 'Tindak Lanjut',
+                'Pelapor': 'Ust. Zaid (Pembina Asrama)',
+                'Catatan Khusus': 'Perlu mediasi antara kedua belah pihak',
+                'Waktu Dibuat': '2026-08-25 21:00'
+            }
+        ];
+
+        function getSantriCumulativePoin(nis) {
+            let total = 0;
+            const dataList = globalPelanggaranData.length ? globalPelanggaranData : fallbackPelanggaranData;
+            dataList.forEach(item => {
+                if (String(item['NIS']).trim() === String(nis).trim()) {
+                    total += Number(item['Poin']) || 0;
+                }
+            });
+            return total;
+        }
+
+        function getSPLevelByPoin(poin) {
+            if (poin >= 200) return { label: 'Drop Out (SP 3)', color: 'text-error font-bold bg-error/10 border-error/30' };
+            if (poin >= 150) return { label: 'SP 2 (Skorsing)', color: 'text-orange-600 font-bold bg-orange-50 border-orange-200' };
+            if (poin >= 75) return { label: 'SP 1 (Panggilan Wali)', color: 'text-[#ba8a1a] font-bold bg-[#fffbf0] border-[#ffdf99]' };
+            if (poin >= 30) return { label: 'Peringatan Lisan', color: 'text-on-surface font-semibold bg-surface border-outline-variant' };
+            return { label: 'Normal (Aman)', color: 'text-primary font-bold bg-primary/10 border-primary/20' };
+        }
+
+        function updatePelanggaranStatsLocal(dataList) {
+            let totalKasus = dataList.length;
+            let berat = 0;
+            let pembinaan = 0;
+            const poinMap = {};
+
+            dataList.forEach(item => {
+                const kat = (item['Kategori'] || '').toLowerCase();
+                const st = (item['Status'] || '').toLowerCase();
+                const nis = String(item['NIS'] || '').trim();
+                const nama = item['Nama Santri'] || '-';
+                const poin = Number(item['Poin']) || 0;
+
+                if (kat === 'berat') berat++;
+                if (st.includes('pembinaan') || st.includes('tindak lanjut')) pembinaan++;
+
+                if (nis) {
+                    if (!poinMap[nis]) poinMap[nis] = { nama: nama, poin: 0 };
+                    poinMap[nis].poin += poin;
+                }
+            });
+
+            let maxPoin = 0;
+            let topSantriNama = '-';
+            for (const nis in poinMap) {
+                if (poinMap[nis].poin > maxPoin) {
+                    maxPoin = poinMap[nis].poin;
+                    topSantriNama = `${poinMap[nis].nama} (${maxPoin} Poin)`;
+                }
+            }
+
+            const elTotal = document.getElementById('stat-total-kasus-bulan');
+            const elBerat = document.getElementById('stat-pelanggaran-berat');
+            const elPembinaan = document.getElementById('stat-santri-pembinaan');
+            const elPoin = document.getElementById('stat-poin-terbanyak');
+            const elNamaPoin = document.getElementById('stat-nama-poin-terbanyak');
+
+            if (elTotal) elTotal.innerText = totalKasus;
+            if (elBerat) elBerat.innerText = berat;
+            if (elPembinaan) elPembinaan.innerText = pembinaan;
+            if (elPoin) elPoin.innerText = maxPoin;
+            if (elNamaPoin) elNamaPoin.innerText = topSantriNama !== '-' ? topSantriNama : 'Belum Ada';
+        }
+
+        function loadPelanggaranData() {
+            const tbody = document.getElementById('table-pelanggaran-body');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined animate-spin text-error">progress_activity</span>
+                                <span>Memuat data kedisiplinan santri...</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            // Fetch Stats
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && res.data) {
+                        const elTotal = document.getElementById('stat-total-kasus-bulan');
+                        const elBerat = document.getElementById('stat-pelanggaran-berat');
+                        const elPembinaan = document.getElementById('stat-santri-pembinaan');
+                        const elPoin = document.getElementById('stat-poin-terbanyak');
+                        const elNamaPoin = document.getElementById('stat-nama-poin-terbanyak');
+
+                        if (elTotal) elTotal.innerText = res.data.totalKasusBulanIni || 0;
+                        if (elBerat) elBerat.innerText = res.data.pelanggaranBerat || 0;
+                        if (elPembinaan) elPembinaan.innerText = res.data.santriDalamPembinaan || 0;
+                        if (elPoin) elPoin.innerText = res.data.poinTerbanyakIndividu || 0;
+                        if (elNamaPoin) elNamaPoin.innerText = res.data.santriPoinTerbanyak || '-';
+                    }
+                })
+                .withFailureHandler(err => {
+                    console.warn("Stats fallback calculation for Pelanggaran:", err);
+                    updatePelanggaranStatsLocal(globalPelanggaranData.length ? globalPelanggaranData : fallbackPelanggaranData);
+                })
+                .getPelanggaranStats();
+
+            // Fetch Table Data
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                        globalPelanggaranData = res.data;
+                        renderPelanggaranTable(globalPelanggaranData);
+                        updatePelanggaranStatsLocal(globalPelanggaranData);
+                        renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                    } else if (res && res.success && Array.isArray(res.data)) {
+                        globalPelanggaranData = [];
+                        renderPelanggaranTable([]);
+                        updatePelanggaranStatsLocal([]);
+                    } else {
+                        globalPelanggaranData = [...fallbackPelanggaranData];
+                        renderPelanggaranTable(globalPelanggaranData);
+                        updatePelanggaranStatsLocal(globalPelanggaranData);
+                        renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                    }
+                })
+                .withFailureHandler(err => {
+                    console.warn("Backend unavailable, loading preview data for Pelanggaran:", err);
+                    globalPelanggaranData = [...fallbackPelanggaranData];
+                    renderPelanggaranTable(globalPelanggaranData);
+                    updatePelanggaranStatsLocal(globalPelanggaranData);
+                    renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                })
+                .getPelanggaranData();
+        }
+
+        function renderPelanggaranTable(dataList) {
+            const tbody = document.getElementById('table-pelanggaran-body');
+            const infoCount = document.getElementById('info-count-pelanggaran');
+            if (!tbody) return;
+
+            if (!dataList || dataList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant font-medium">
+                            Belum ada catatan pelanggaran santri.
+                        </td>
+                    </tr>
+                `;
+                if (infoCount) infoCount.innerText = 'Menampilkan 0 data pelanggaran';
+                return;
+            }
+
+            if (infoCount) infoCount.innerText = `Menampilkan ${dataList.length} data pelanggaran`;
+
+            tbody.innerHTML = dataList.map(item => {
+                const idPlg = item['ID Pelanggaran'] || '-';
+                const nama = item['Nama Santri'] || '-';
+                const nis = item['NIS'] || '-';
+                const kelasAsrama = item['Kelas / Asrama'] || '-';
+                const tgl = item['Tanggal'] || '-';
+                const kat = item['Kategori'] || 'Ringan';
+                const jenis = item['Jenis Pelanggaran'] || '-';
+                const poin = Number(item['Poin']) || 0;
+                const sanksi = item['Tindakan / Sanksi'] || '-';
+                const status = item['Status'] || 'Tindak Lanjut';
+
+                const inisial = nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+                let katBadge = '';
+                if (kat === 'Berat') {
+                    katBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ffdad6] text-[#ba1a1a] border border-[#ba1a1a]/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#ba1a1a]"></span> Berat
+                    </span>`;
+                } else if (kat === 'Sedang') {
+                    katBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ffdf99]/30 text-[#ba8a1a] border border-[#ba8a1a]/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#ba8a1a]"></span> Sedang
+                    </span>`;
+                } else {
+                    katBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface-container-high text-on-surface border border-outline-variant/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Ringan
+                    </span>`;
+                }
+
+                let statusBadge = '';
+                if (status === 'Selesai') {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#f5fff7] text-[#006948] border border-[#85f8c4] text-[11px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#006948] mr-1.5"></span> Selesai
+                    </span>`;
+                } else if (status === 'Dalam Pembinaan') {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99] text-[11px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#ba8a1a] mr-1.5"></span> Pembinaan
+                    </span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error/10 text-error border border-error/20 text-[11px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span> Tindak Lanjut
+                    </span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="px-5 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-error/10 text-error font-bold text-xs flex items-center justify-center shrink-0">
+                                    ${inisial}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-on-surface leading-tight">${nama}</div>
+                                    <div class="text-[11px] text-on-surface-variant mt-0.5">NIS: ${nis} • ${kelasAsrama}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3.5 text-xs text-on-surface font-medium whitespace-nowrap">
+                            ${tgl}
+                        </td>
+                        <td class="px-5 py-3.5 max-w-[200px]">
+                            <div class="flex items-center gap-2 mb-1">
+                                ${katBadge}
+                            </div>
+                            <div class="text-xs font-semibold text-on-surface truncate" title="${jenis}">${jenis}</div>
+                            <div class="text-[11px] text-on-surface-variant truncate mt-0.5" title="${sanksi}">Sanksi: ${sanksi}</div>
+                        </td>
+                        <td class="px-5 py-3.5 text-right font-display text-base font-bold text-error">
+                            +${poin}
+                        </td>
+                        <td class="px-5 py-3.5">
+                            ${statusBadge}
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openModalDetailPelanggaran('${idPlg}')"
+                                    class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors"
+                                    title="Detail & Poin Santri">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                                ${status !== 'Selesai' ? `
+                                    <button onclick="actionSelesaikanPelanggaran('${idPlg}')"
+                                        class="w-8 h-8 rounded-full hover:bg-emerald-50 text-emerald-700 flex items-center justify-center transition-colors"
+                                        title="Tandai Selesai">
+                                        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                    </button>
+                                ` : ''}
+                                <button onclick="actionDeletePelanggaran('${idPlg}')"
+                                    class="w-8 h-8 rounded-full hover:bg-error/10 flex items-center justify-center text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                                    title="Hapus Catatan">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderKategoriPelanggaranBreakdown(dataList) {
+            const container = document.getElementById('container-kategori-sering-terjadi');
+            if (!container) return;
+
+            const map = {
+                'Terlambat': 0,
+                'Keluar Area': 0,
+                'Pakaian / Seragam': 0,
+                'HP / Elektronik': 0
+            };
+            const total = dataList.length || 1;
+
+            dataList.forEach(item => {
+                const j = (item['Jenis Pelanggaran'] || '').toLowerCase();
+                if (j.includes('terlambat')) map['Terlambat']++;
+                else if (j.includes('keluar') || j.includes('kabur')) map['Keluar Area']++;
+                else if (j.includes('hp') || j.includes('elektronik')) map['HP / Elektronik']++;
+                else map['Pakaian / Seragam']++;
+            });
+
+            const pct1 = Math.round((map['Terlambat'] / total) * 100);
+            const pct2 = Math.round((map['Keluar Area'] / total) * 100);
+            const pct3 = Math.round((map['Pakaian / Seragam'] / total) * 100);
+            const pct4 = Math.round((map['HP / Elektronik'] / total) * 100);
+
+            container.innerHTML = `
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-on-surface-variant">Terlambat Jamaah / Ngaji</span>
+                        <span class="text-on-surface">${pct1}%</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                        <div class="bg-primary h-2 rounded-full" style="width: ${pct1}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-on-surface-variant">Keluar Area Tanpa Izin</span>
+                        <span class="text-on-surface">${pct2}%</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                        <div class="bg-[#ba8a1a] h-2 rounded-full" style="width: ${pct2}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-on-surface-variant">Pelanggaran Pakaian / Seragam</span>
+                        <span class="text-on-surface">${pct3}%</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                        <div class="bg-outline h-2 rounded-full" style="width: ${pct3}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-on-surface-variant">Membawa HP / Elektronik</span>
+                        <span class="text-on-surface">${pct4}%</span>
+                    </div>
+                    <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                        <div class="bg-error h-2 rounded-full" style="width: ${pct4}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterPelanggaranTable(keyword) {
+            applyCombinedPelanggaranFilter(keyword, currentFilterKategoriPlg, currentFilterStatusPlg);
+        }
+
+        function filterPelanggaranByKategori(kategori) {
+            currentFilterKategoriPlg = kategori;
+            const searchInput = document.getElementById('search-pelanggaran');
+            const kw = searchInput ? searchInput.value : '';
+            applyCombinedPelanggaranFilter(kw, kategori, currentFilterStatusPlg);
+        }
+
+        function filterPelanggaranByStatus(status) {
+            currentFilterStatusPlg = status;
+            const searchInput = document.getElementById('search-pelanggaran');
+            const kw = searchInput ? searchInput.value : '';
+            applyCombinedPelanggaranFilter(kw, currentFilterKategoriPlg, status);
+        }
+
+        function applyCombinedPelanggaranFilter(keyword, katFilter, statusFilter) {
+            let filtered = [...globalPelanggaranData];
+
+            if (katFilter && katFilter !== 'all') {
+                filtered = filtered.filter(item => (item['Kategori'] || '').toLowerCase() === katFilter.toLowerCase());
+            }
+
+            if (statusFilter && statusFilter !== 'all') {
+                filtered = filtered.filter(item => (item['Status'] || '').toLowerCase() === statusFilter.toLowerCase());
+            }
+
+            if (keyword && keyword.trim()) {
+                const q = keyword.toLowerCase().trim();
+                filtered = filtered.filter(item => {
+                    return (item['Nama Santri'] && item['Nama Santri'].toLowerCase().includes(q)) ||
+                           (item['NIS'] && String(item['NIS']).toLowerCase().includes(q)) ||
+                           (item['Jenis Pelanggaran'] && item['Jenis Pelanggaran'].toLowerCase().includes(q)) ||
+                           (item['Kelas / Asrama'] && item['Kelas / Asrama'].toLowerCase().includes(q)) ||
+                           (item['Tindakan / Sanksi'] && item['Tindakan / Sanksi'].toLowerCase().includes(q));
+                });
+            }
+
+            renderPelanggaranTable(filtered);
+        }
+
+        // ==========================================
+        // AUTO SANTRI PICKER UNTUK FORM PELANGGARAN
+        // ==========================================
+        function renderSantriDropdownPelanggaran(list) {
+            const container = document.getElementById('container-items-santri-pelanggaran');
+            if (!container) return;
+
+            if (!list || list.length === 0) {
+                container.innerHTML = `<div class="px-4 py-3 text-center text-xs text-on-surface-variant italic">Santri tidak ditemukan.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(s => {
+                const nis = s['NIS'] || '';
+                const nama = s['Nama Lengkap'] || s.Nama || '-';
+                const kelas = s['Tingkatan Formal'] || s.Tingkatan || '';
+                const asrama = s['Asrama'] || s['Asrama/Kamar'] || '';
+                const detailInfo = [kelas, asrama].filter(Boolean).join(' • ');
+                const inisial = nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+                const totalPoin = getSantriCumulativePoin(nis);
+
+                return `
+                    <div onclick="selectSantriPelanggaran('${nis}')"
+                        class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-error/10 cursor-pointer transition-colors group">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-error/10 text-error font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-error group-hover:text-white transition-colors">
+                                ${inisial}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-sm text-on-surface truncate">${nama}</span>
+                                    <span class="text-[10px] font-bold text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/40">NIS: ${nis}</span>
+                                </div>
+                                <div class="text-[11px] text-on-surface-variant truncate">${detailInfo || 'Santri Aktif'}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${totalPoin > 0 ? 'bg-error/10 text-error' : 'bg-surface-container text-on-surface-variant'}">${totalPoin} Poin</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSantriDropdownPelanggaran() {
+            const dropdown = document.getElementById('dropdown-list-santri-pelanggaran');
+            if (!dropdown) return;
+            ensureDataSantriKesehatan(list => {
+                renderSantriDropdownPelanggaran(list);
+                dropdown.classList.remove('hidden');
+            });
+        }
+
+        function toggleSantriDropdownPelanggaran() {
+            const dropdown = document.getElementById('dropdown-list-santri-pelanggaran');
+            if (!dropdown) return;
+            if (dropdown.classList.contains('hidden')) {
+                openSantriDropdownPelanggaran();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        }
+
+        function filterSantriDropdownPelanggaran(keyword) {
+            const dropdown = document.getElementById('dropdown-list-santri-pelanggaran');
+            if (dropdown) dropdown.classList.remove('hidden');
+
+            const source = getSantriListSource();
+            if (!keyword || !keyword.trim()) {
+                renderSantriDropdownPelanggaran(source);
+                return;
+            }
+
+            const q = keyword.toLowerCase().trim();
+            const filtered = source.filter(s => {
+                const nama = (s['Nama Lengkap'] || s.Nama || '').toLowerCase();
+                const nis = String(s['NIS'] || '').toLowerCase();
+                const kelas = (s['Tingkatan Formal'] || s.Tingkatan || '').toLowerCase();
+                const asrama = (s['Asrama'] || s['Asrama/Kamar'] || '').toLowerCase();
+                return nama.includes(q) || nis.includes(q) || kelas.includes(q) || asrama.includes(q);
+            });
+            renderSantriDropdownPelanggaran(filtered);
+        }
+
+        function selectSantriPelanggaran(nis) {
+            const source = getSantriListSource();
+            const santri = source.find(s => String(s['NIS']).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const nama = santri['Nama Lengkap'] || santri.Nama || '';
+            const kelas = santri['Tingkatan Formal'] || santri.Tingkatan || '';
+            const asrama = santri['Asrama'] || santri['Asrama/Kamar'] || '';
+            const kelasAsramaStr = [kelas, asrama].filter(Boolean).join(' / ');
+
+            document.getElementById('pelanggaran-santri-search').value = `${nama} (NIS: ${santri['NIS']})`;
+            document.getElementById('pelanggaran-nis').value = santri['NIS'] || '';
+            document.getElementById('pelanggaran-nama-santri').value = nama;
+            document.getElementById('pelanggaran-kelas-asrama').value = kelasAsramaStr;
+
+            // Update Badge Poin Eksisting & Status SP
+            const cumulativePoin = getSantriCumulativePoin(santri['NIS']);
+            const spLevel = getSPLevelByPoin(cumulativePoin);
+
+            document.getElementById('badge-santri-nama-pelanggaran').innerText = nama;
+            document.getElementById('badge-santri-detail-pelanggaran').innerText = `NIS: ${santri['NIS']} • ${kelasAsramaStr}`;
+            document.getElementById('badge-santri-poin-pelanggaran').innerText = `${cumulativePoin} Poin (${spLevel.label})`;
+
+            const badge = document.getElementById('pelanggaran-santri-badge');
+            if (badge) badge.classList.remove('hidden');
+
+            const dropdown = document.getElementById('dropdown-list-santri-pelanggaran');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('wrapper-santri-pelanggaran');
+            const dropdown = document.getElementById('dropdown-list-santri-pelanggaran');
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function populatePresetPelanggaran(kategori) {
+            const presetSelect = document.getElementById('pelanggaran-preset-jenis');
+            if (!presetSelect) return;
+
+            const presets = presetPelanggaranMap[kategori] || presetPelanggaranMap['Ringan'];
+            presetSelect.innerHTML = presets.map((p, idx) => `
+                <option value="${p.nama}">${p.nama} (+${p.poin} Poin)</option>
+            `).join('');
+
+            // Set default from first item
+            if (presets.length > 0) {
+                document.getElementById('pelanggaran-jenis').value = presets[0].nama;
+                document.getElementById('pelanggaran-poin').value = presets[0].poin;
+                document.getElementById('pelanggaran-sanksi').value = presets[0].sanksi;
+            }
+        }
+
+        function onKategoriPelanggaranChange(kategori) {
+            populatePresetPelanggaran(kategori);
+        }
+
+        function onJenisPelanggaranChange(jenisNama) {
+            const kategori = document.getElementById('pelanggaran-kategori').value;
+            const presets = presetPelanggaranMap[kategori] || [];
+            const selected = presets.find(p => p.nama === jenisNama);
+
+            if (selected) {
+                document.getElementById('pelanggaran-jenis').value = selected.nama;
+                document.getElementById('pelanggaran-poin').value = selected.poin;
+                if (selected.sanksi) {
+                    document.getElementById('pelanggaran-sanksi').value = selected.sanksi;
+                }
+            } else {
+                document.getElementById('pelanggaran-jenis').value = jenisNama;
+            }
+        }
+
+        function openModalCatatPelanggaran(idPelanggaran = null) {
+            const form = document.getElementById('form-catat-pelanggaran');
+            if (!form) return;
+            form.reset();
+
+            ensureDataSantriKesehatan();
+
+            const badge = document.getElementById('pelanggaran-santri-badge');
+            if (badge) badge.classList.add('hidden');
+
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            document.getElementById('pelanggaran-id').value = '';
+            document.getElementById('pelanggaran-santri-search').value = '';
+            document.getElementById('pelanggaran-nis').value = '';
+            document.getElementById('pelanggaran-nama-santri').value = '';
+            document.getElementById('pelanggaran-kelas-asrama').value = '';
+            document.getElementById('pelanggaran-tanggal').value = todayStr;
+            document.getElementById('pelanggaran-kategori').value = 'Ringan';
+            document.getElementById('pelanggaran-pelapor').value = 'Ust. Keamanan / Pembina';
+            document.getElementById('pelanggaran-catatan').value = '';
+
+            populatePresetPelanggaran('Ringan');
+
+            document.getElementById('modal-catat-pelanggaran').classList.remove('hidden');
+        }
+
+        function submitPelanggaran(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const data = {
+                'ID Pelanggaran': formData.get('ID_PELANGGARAN') || '',
+                'NIS': formData.get('NIS') || '',
+                'Nama Santri': formData.get('NAMA_SANTRI') || document.getElementById('pelanggaran-santri-search').value.replace(/\s*\(NIS:.*\)/i, '').trim() || '',
+                'Kelas / Asrama': formData.get('KELAS_ASRAMA') || '',
+                'Tanggal': formData.get('TANGGAL') || '',
+                'Kategori': formData.get('KATEGORI') || 'Ringan',
+                'Jenis Pelanggaran': formData.get('JENIS_PELANGGARAN') || '',
+                'Poin': Number(formData.get('POIN')) || 5,
+                'Tindakan / Sanksi': formData.get('TINDAKAN_SANKSI') || '',
+                'Status': formData.get('STATUS') || 'Tindak Lanjut',
+                'Pelapor': formData.get('PELAPOR') || 'Ust. Keamanan',
+                'Catatan Khusus': formData.get('CATATAN_KHUSUS') || ''
+            };
+
+            showToast("Menyimpan data pelanggaran santri...", true);
+            closeModal('modal-catat-pelanggaran');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) {
+                        loadPelanggaranData();
+                    }
+                })
+                .withFailureHandler(err => {
+                    showToast("Simulasi data pelanggaran berhasil disimpan.", true);
+                    const count = globalPelanggaranData.length + 1;
+                    const newRecord = {
+                        ...data,
+                        'ID Pelanggaran': `PLG-26-000${count}`,
+                        'Waktu Dibuat': `${data.Tanggal} (Preview)`
+                    };
+                    globalPelanggaranData.unshift(newRecord);
+                    renderPelanggaranTable(globalPelanggaranData);
+                    updatePelanggaranStatsLocal(globalPelanggaranData);
+                    renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                })
+                .savePelanggaran(data);
+        }
+
+        function openModalDetailPelanggaran(idPelanggaran) {
+            const record = globalPelanggaranData.find(x => x['ID Pelanggaran'] === idPelanggaran);
+            if (!record) return;
+
+            const nis = record['NIS'];
+            const cumulativePoin = getSantriCumulativePoin(nis);
+            const spLevel = getSPLevelByPoin(cumulativePoin);
+
+            document.getElementById('detail-plg-id').innerText = record['ID Pelanggaran'] || '-';
+            document.getElementById('detail-plg-nama').innerText = record['Nama Santri'] || '-';
+            document.getElementById('detail-plg-sub').innerText = `NIS: ${record['NIS'] || '-'} • ${record['Kelas / Asrama'] || '-'}`;
+            document.getElementById('detail-plg-tanggal').innerText = record['Tanggal'] || '-';
+            document.getElementById('detail-plg-kategori').innerText = record['Kategori'] || 'Ringan';
+            document.getElementById('detail-plg-kategori').className = `font-bold ${record['Kategori'] === 'Berat' ? 'text-error' : record['Kategori'] === 'Sedang' ? 'text-[#ba8a1a]' : 'text-on-surface'}`;
+            document.getElementById('detail-plg-jenis').innerText = record['Jenis Pelanggaran'] || '-';
+            document.getElementById('detail-plg-poin-kasus').innerText = `+${record['Poin']} Poin`;
+            document.getElementById('detail-plg-sanksi').innerText = record['Tindakan / Sanksi'] || '-';
+            document.getElementById('detail-plg-pelapor').innerText = record['Pelapor'] || '-';
+            document.getElementById('detail-plg-catatan').innerText = record['Catatan Khusus'] || '-';
+
+            // Poin & SP Progress Bar
+            document.getElementById('detail-plg-total-poin').innerText = cumulativePoin;
+            document.getElementById('detail-plg-sp-status').innerHTML = `Status Akumulasi: <b class="${spLevel.color} px-2 py-0.5 rounded text-xs">${spLevel.label}</b>`;
+
+            const pct = Math.min(Math.round((cumulativePoin / 200) * 100), 100);
+            const progressBar = document.getElementById('detail-plg-progress-bar');
+            if (progressBar) {
+                progressBar.style.width = `${pct}%`;
+            }
+
+            // Status Badge
+            const status = record['Status'] || 'Tindak Lanjut';
+            const statusBadge = document.getElementById('detail-plg-status-badge');
+            if (statusBadge) {
+                if (status === 'Selesai') {
+                    statusBadge.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-[#f5fff7] text-[#006948] border border-[#85f8c4] text-xs font-bold">Selesai</span>`;
+                } else if (status === 'Dalam Pembinaan') {
+                    statusBadge.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99] text-xs font-bold">Pembinaan</span>`;
+                } else {
+                    statusBadge.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-error/10 text-error border border-error/20 text-xs font-bold">Tindak Lanjut</span>`;
+                }
+            }
+
+            // Footer Actions
+            const footerActions = document.getElementById('detail-plg-footer-actions');
+            footerActions.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="actionPrintSuratSP('${idPelanggaran}')"
+                        class="px-4 py-2 text-xs font-semibold bg-surface border border-outline-variant hover:bg-surface-container rounded-xl flex items-center gap-1.5 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">print</span> Cetak Surat Peringatan (SP)
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    ${status !== 'Selesai' ? `
+                        <button type="button" onclick="actionSelesaikanPelanggaran('${idPelanggaran}')"
+                            class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-1.5 shadow-sm transition-all">
+                            <span class="material-symbols-outlined text-[16px]">check_circle</span> Tandai Selesai
+                        </button>
+                    ` : ''}
+                    <button type="button" onclick="closeModal('modal-detail-pelanggaran')"
+                        class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors">Tutup</button>
+                </div>
+            `;
+
+            document.getElementById('modal-detail-pelanggaran').classList.remove('hidden');
+        }
+
+        function actionSelesaikanPelanggaran(idPelanggaran) {
+            showToast("Memperbarui status sanksi menjadi Selesai...", true);
+            closeModal('modal-detail-pelanggaran');
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadPelanggaranData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Status sanksi diperbarui (Selesai).", true);
+                    const item = globalPelanggaranData.find(x => x['ID Pelanggaran'] === idPelanggaran);
+                    if (item) item['Status'] = 'Selesai';
+                    renderPelanggaranTable(globalPelanggaranData);
+                    updatePelanggaranStatsLocal(globalPelanggaranData);
+                })
+                .updateStatusPelanggaran(idPelanggaran, 'Selesai', 'Ta\'zir telah dilaksanakan tuntas');
+        }
+
+        function actionDeletePelanggaran(idPelanggaran) {
+            if (!confirm(`Hapus catatan pelanggaran ${idPelanggaran}?`)) return;
+            showToast("Menghapus catatan pelanggaran...", true);
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) loadPelanggaranData();
+                })
+                .withFailureHandler(err => {
+                    showToast("Catatan pelanggaran dihapus (Local).", true);
+                    globalPelanggaranData = globalPelanggaranData.filter(x => x['ID Pelanggaran'] !== idPelanggaran);
+                    renderPelanggaranTable(globalPelanggaranData);
+                    updatePelanggaranStatsLocal(globalPelanggaranData);
+                    renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                })
+                .deletePelanggaran(idPelanggaran);
+        }
+
+        function actionPrintSuratSP(idPelanggaran) {
+            const item = globalPelanggaranData.find(x => x['ID Pelanggaran'] === idPelanggaran);
+            if (!item) return;
+
+            const nis = item['NIS'];
+            const cumulativePoin = getSantriCumulativePoin(nis);
+            const spLevel = getSPLevelByPoin(cumulativePoin);
+
+            const printWindow = window.open('', '_blank', 'width=750,height=650');
+            if (!printWindow) {
+                showToast("Pop-up diblokir browser. Izinkan pop-up untuk mencetak surat.", false);
+                return;
+            }
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Surat Peringatan Kedisiplinan - ${item['Nama Santri']}</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; }
+                        .kop { text-align: center; border-bottom: 2px double #ba1a1a; padding-bottom: 12px; margin-bottom: 20px; }
+                        .kop h2 { margin: 0; color: #ba1a1a; font-size: 20px; text-transform: uppercase; }
+                        .kop p { margin: 3px 0 0; font-size: 12px; color: #555; }
+                        .title { text-align: center; font-size: 15px; font-weight: bold; margin: 20px 0 15px; text-decoration: underline; }
+                        .table-info { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+                        .table-info td { padding: 6px 4px; vertical-align: top; }
+                        .table-info td:first-child { width: 190px; font-weight: 600; color: #333; }
+                        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; background: #ffdad6; color: #ba1a1a; }
+                        .ttd-box { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; text-align: center; }
+                        .ttd-col { width: 30%; }
+                        .ttd-space { height: 65px; }
+                        @media print { button { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="kop">
+                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.id</p>
+                    </div>
+                    <div class="title">SURAT PERINGATAN KEDISIPLINAN SANTRI (${spLevel.label})</div>
+                    <table class="table-info">
+                        <tr><td>Nomor Kasus</td><td>: <b>${item['ID Pelanggaran']}</b></td></tr>
+                        <tr><td>Nama Santri</td><td>: <b>${item['Nama Santri']}</b></td></tr>
+                        <tr><td>NIS / Kelas / Asrama</td><td>: ${item['NIS']} • ${item['Kelas / Asrama']}</td></tr>
+                        <tr><td>Tanggal Kejadian</td><td>: ${item['Tanggal']}</td></tr>
+                        <tr><td>Kategori Pelanggaran</td><td>: <span class="badge">${item['Kategori']} (+${item['Poin']} Poin)</span></td></tr>
+                        <tr><td>Deskripsi Pelanggaran</td><td>: <b>${item['Jenis Pelanggaran']}</b></td></tr>
+                        <tr><td>Sanksi / Ta'zir Ditetapkan</td><td>: ${item['Tindakan / Sanksi']}</td></tr>
+                        <tr><td>Total Akumulasi Poin</td><td>: <b style="color: #ba1a1a;">${cumulativePoin} Poin</b> (Batas Maksimal SP3: 200 Poin)</td></tr>
+                        <tr><td>Status Penanganan</td><td>: <b>${item['Status']}</b></td></tr>
+                        <tr><td>Petugas / Pelapor</td><td>: ${item['Pelapor']}</td></tr>
+                    </table>
+                    <div style="font-size: 11px; color: #555; background: #fff8f7; padding: 12px; border-radius: 8px; border: 1px solid #ffdad6; line-height: 1.5;">
+                        <b>Peringatan & Komitmen:</b> Santri yang bersangkutan diharapkan segera menyelesaikan sanksi/ta'zir yang ditetapkan serta tidak mengulangi pelanggaran serupa. Apabila akumulasi poin mencapai 200 poin, maka santri akan dikembalikan kepada orang tua/wali (Drop Out).
+                    </div>
+                    <div class="ttd-box">
+                        <div class="ttd-col">
+                            <div>Santri Bersangkutan</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>${item['Nama Santri']}</b> )</div>
+                        </div>
+                        <div class="ttd-col">
+                            <div>Divisi Keamanan / Pembina</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>${item['Pelapor']}</b> )</div>
+                        </div>
+                        <div class="ttd-col">
+                            <div>Kepala Biro Pengasuhan</div>
+                            <div class="ttd-space"></div>
+                            <div>( <b>Ust. Rahmat, M.Pd.</b> )</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="window.print()" style="padding: 8px 18px; font-weight: bold; background: #ba1a1a; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Cetak Surat Peringatan</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function exportRekapPelanggaran() {
+            const dataList = globalPelanggaranData.length ? globalPelanggaranData : fallbackPelanggaranData;
+            if (!dataList || dataList.length === 0) {
+                showToast("Tidak ada data pelanggaran untuk diekspor.", false);
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID Pelanggaran,NIS,Nama Santri,Kelas / Asrama,Tanggal,Kategori,Jenis Pelanggaran,Poin,Sanksi,Status,Pelapor\n";
+
+            dataList.forEach(row => {
+                const r = [
+                    `"${row['ID Pelanggaran'] || ''}"`,
+                    `"${row['NIS'] || ''}"`,
+                    `"${row['Nama Santri'] || ''}"`,
+                    `"${row['Kelas / Asrama'] || ''}"`,
+                    `"${row['Tanggal'] || ''}"`,
+                    `"${row['Kategori'] || ''}"`,
+                    `"${row['Jenis Pelanggaran'] || ''}"`,
+                    `"${row['Poin'] || ''}"`,
+                    `"${row['Tindakan / Sanksi'] || ''}"`,
+                    `"${row['Status'] || ''}"`,
+                    `"${row['Pelapor'] || ''}"`
+                ];
+                csvContent += r.join(",") + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Kedisiplinan_Santri_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Rekap kedisiplinan santri berhasil diunduh.", true);
         }
     </script>
 </body>
