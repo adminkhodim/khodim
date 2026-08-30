@@ -2413,31 +2413,27 @@ function getTahfidzData() {
 }
 
 /**
- * Menyiapkan sheet DB_Tahfidz_Settings & DB_Tahfidz_Target
+ * Menyiapkan sheet DB_Tahfidz_Halaqah, DB_Tahfidz_Settings & DB_Tahfidz_Target
  */
 function setupTahfidzSettingsSheet() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     
-    // 1. Sheet Settings (Halaqah & Muhafiz)
-    let sheetSettings = ss.getSheetByName('DB_Tahfidz_Settings');
-    if (!sheetSettings) {
-      sheetSettings = ss.insertSheet('DB_Tahfidz_Settings');
-      sheetSettings.getRange(1, 1, 1, 2).setValues([['TIPE_SETTING', 'NAMA_ITEM']]);
-      sheetSettings.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    // 1. Sheet Halaqah Terstruktur (Kategori & Muhafiz)
+    let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+    if (!sheetHalaqah) {
+      sheetHalaqah = ss.insertSheet('DB_Tahfidz_Halaqah');
+      const headers = ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI'];
+      sheetHalaqah.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheetHalaqah.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
       
-      const defaultSettings = [
-        ['HALAQAH', 'Halaqah Al-Fatih'],
-        ['HALAQAH', 'Halaqah Al-Ikhlas'],
-        ['HALAQAH', 'Halaqah Al-Furqan'],
-        ['HALAQAH', 'Halaqah An-Nur'],
-        ['MUHAFIZ', 'Ustadz Ahmad Fauzan'],
-        ['MUHAFIZ', 'Ustadz Hamzah Fansuri'],
-        ['MUHAFIZ', 'Ustadz Abdul Somad'],
-        ['MUHAFIZ', 'Ustadz Adi Hidayat'],
-        ['MUHAFIZ', 'Ustadz Salim A. Fillah']
+      const defaultHalaqah = [
+        ['HLQ-001', 'Halaqah Al-Fatih', 'Tahfidz Anak', 'PGW-004', 'Ustadz Ahmad Fauzan, Al-Hafidz', 'Juz 30 (Juz \'Amma) Mutqin', '10293, 10294, 10295'],
+        ['HLQ-002', 'Halaqah Al-Ikhlas', 'Tahfidz Anak', 'PGW-006', 'Ustadz Muhammad Ridwan, S.H.', 'Juz 29 - 30 & Tahsin Dasar', '2025004'],
+        ['HLQ-003', 'Halaqah Al-Furqan', 'Tahfidz Dewasa', 'PGW-001', 'Ustadz Abdul Somad, Lc., M.A.', 'Ziyadah 30 Juz Berkelanjutan', '10291, 10292'],
+        ['HLQ-004', 'Halaqah An-Nur', 'Tahfidz Dewasa', 'PGW-007', 'Drs. H. Khamid Hidayat, M.Ag', 'Muraja\'ah Akbar & Mutqin 30 Juz', '']
       ];
-      sheetSettings.getRange(2, 1, defaultSettings.length, 2).setValues(defaultSettings);
+      sheetHalaqah.getRange(2, 1, defaultHalaqah.length, headers.length).setValues(defaultHalaqah);
     }
     
     // 2. Sheet Target Capaian Santri
@@ -2455,37 +2451,73 @@ function setupTahfidzSettingsSheet() {
 }
 
 /**
- * Mengambil daftar Halaqah & Muhafiz dari DB_Tahfidz_Settings
+ * Mengambil konfigurasi lengkap halaqah, kategori, muhafiz dari DB_Pegawai & santri mapping
  */
-function getTahfidzSettings() {
+function getTahfidzFullSettings() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName('DB_Tahfidz_Settings');
-    if (!sheet) {
+    let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+    if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
-      sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+      sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     }
-    const data = sheet.getDataRange().getValues();
+    
+    const data = sheetHalaqah.getDataRange().getValues();
     const halaqahList = [];
-    const muhafizList = [];
     
     for (var i = 1; i < data.length; i++) {
-      const tipe = String(data[i][0] || '').trim().toUpperCase();
+      const id = String(data[i][0] || '').trim();
       const nama = String(data[i][1] || '').trim();
       if (!nama) continue;
       
-      if (tipe === 'HALAQAH' && !halaqahList.includes(nama)) {
-        halaqahList.push(nama);
-      } else if (tipe === 'MUHAFIZ' && !muhafizList.includes(nama)) {
-        muhafizList.push(nama);
+      const rawNis = String(data[i][6] || '');
+      const santriNis = rawNis ? rawNis.split(',').map(n => n.trim()).filter(Boolean) : [];
+      
+      halaqahList.push({
+        id: id || `HLQ-${String(i).padStart(3, '0')}`,
+        nama: nama,
+        kategori: String(data[i][2] || 'Tahfidz Anak').trim(),
+        idMuhafiz: String(data[i][3] || '').trim(),
+        namaMuhafiz: String(data[i][4] || '').trim(),
+        target: String(data[i][5] || '1 Halaman / Setor').trim(),
+        santriNis: santriNis
+      });
+    }
+    
+    // Ambil daftar pegawai aktif dari DB_Pegawai untuk daftar muhafiz
+    let ustadzList = [];
+    try {
+      const sheetPegawai = ss.getSheetByName('DB_Pegawai');
+      if (sheetPegawai) {
+        const pData = sheetPegawai.getDataRange().getValues();
+        for (var p = 1; p < pData.length; p++) {
+          const stAktif = String(pData[p][12] || 'Aktif').toLowerCase();
+          if (stAktif !== 'non-aktif') {
+            const rawNama = String(pData[p][2] || '');
+            const gDepan = String(pData[p][3] || '').trim();
+            const gBelakang = String(pData[p][4] || '').trim();
+            const fullNama = `${gDepan ? gDepan + ' ' : ''}${rawNama}${gBelakang ? ', ' + gBelakang : ''}`.trim();
+            
+            ustadzList.push({
+              id: String(pData[p][0] || ''),
+              nip: String(pData[p][1] || ''),
+              nama: fullNama,
+              jabatan: String(pData[p][7] || ''),
+              unit: String(pData[p][8] || '')
+            });
+          }
+        }
       }
+    } catch (pErr) {
+      console.warn("Could not query DB_Pegawai: " + pErr);
     }
     
     return {
       success: true,
       data: {
-        halaqahList: halaqahList.length > 0 ? halaqahList : ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'],
-        muhafizList: muhafizList.length > 0 ? muhafizList : ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah']
+        halaqahList: halaqahList,
+        ustadzList: ustadzList,
+        categories: ['Tahfidz Anak', 'Tahfidz Dewasa']
       }
     };
   } catch (error) {
@@ -2494,38 +2526,95 @@ function getTahfidzSettings() {
 }
 
 /**
- * Menyimpan konfigurasi daftar Halaqah & Muhafiz
+ * Backward-compatible getTahfidzSettings
+ */
+function getTahfidzSettings() {
+  const fullRes = getTahfidzFullSettings();
+  if (fullRes.success) {
+    const halaqahNames = fullRes.data.halaqahList.map(h => h.nama);
+    const muhafizNames = fullRes.data.halaqahList.map(h => h.namaMuhafiz).filter(Boolean);
+    return {
+      success: true,
+      data: {
+        halaqahList: halaqahNames.length > 0 ? halaqahNames : ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'],
+        muhafizList: muhafizNames.length > 0 ? muhafizNames : ['Ustadz Ahmad Fauzan', 'Ustadz Muhammad Ridwan', 'Ustadz Abdul Somad']
+      }
+    };
+  }
+  return fullRes;
+}
+
+/**
+ * Menyimpan seluruh struktur Halaqah & Plotting Santri
  */
 function saveTahfidzSettings(settingsData) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName('DB_Tahfidz_Settings');
-    if (!sheet) {
+    let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+    if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
-      sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+      sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     }
     
     const halaqahList = settingsData.halaqahList || [];
-    const muhafizList = settingsData.muhafizList || [];
     
-    // Clear rows
-    sheet.clearContents();
-    sheet.getRange(1, 1, 1, 2).setValues([['TIPE_SETTING', 'NAMA_ITEM']]);
-    sheet.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetHalaqah.clearContents();
+    const headers = ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI'];
+    sheetHalaqah.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetHalaqah.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
     
     const rows = [];
-    halaqahList.forEach(h => {
-      if (String(h).trim()) rows.push(['HALAQAH', String(h).trim()]);
-    });
-    muhafizList.forEach(m => {
-      if (String(m).trim()) rows.push(['MUHAFIZ', String(m).trim()]);
+    halaqahList.forEach((h, idx) => {
+      const id = h.id || `HLQ-${String(idx + 1).padStart(3, '0')}`;
+      const nama = String(h.nama || '').trim();
+      const kat = String(h.kategori || 'Tahfidz Anak').trim();
+      const idMuhafiz = String(h.idMuhafiz || '').trim();
+      const namaMuhafiz = String(h.namaMuhafiz || '').trim();
+      const target = String(h.target || '1 Halaman / Setor').trim();
+      const santriNis = Array.isArray(h.santriNis) ? h.santriNis.join(', ') : (h.santriNis || '');
+      
+      if (nama) {
+        rows.push([id, nama, kat, idMuhafiz, namaMuhafiz, target, santriNis]);
+      }
     });
     
     if (rows.length > 0) {
-      sheet.getRange(2, 1, rows.length, 2).setValues(rows);
+      sheetHalaqah.getRange(2, 1, rows.length, headers.length).setValues(rows);
     }
     
-    return { success: true, message: 'Daftar halaqah dan muhafiz berhasil diperbarui.' };
+    return { success: true, message: 'Struktur kelompok halaqah dan alokasi santri berhasil disimpan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Plotting / Alokasi Santri ke Halaqah Tertentu
+ */
+function assignSantriToHalaqah(idHalaqah, nisList) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+    if (!sheetHalaqah) {
+      setupTahfidzSettingsSheet();
+      sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+    }
+    
+    const data = sheetHalaqah.getDataRange().getValues();
+    let rowIndex = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idHalaqah).trim() || String(data[i][1]).trim() === String(idHalaqah).trim()) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+    
+    const nisStr = Array.isArray(nisList) ? nisList.join(', ') : String(nisList || '');
+    if (rowIndex > 0) {
+      sheetHalaqah.getRange(rowIndex, 7).setValue(nisStr);
+      return { success: true, message: 'Santri binaan berhasil diperbarui.' };
+    }
+    return { success: false, message: 'Halaqah tidak ditemukan.' };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
