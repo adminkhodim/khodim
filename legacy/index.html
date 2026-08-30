@@ -279,6 +279,43 @@
         .dash-d-5 { animation-delay: 0.28s; }
         .dash-d-6 { animation-delay: 0.36s; }
         .dash-d-7 { animation-delay: 0.44s; }
+
+        /* Soft Cascade Stagger Animation from Right for Submenus */
+        @keyframes subMenuFadeInRightSoft {
+            0% {
+                opacity: 0;
+                transform: translateX(45px) scale(0.98);
+            }
+            65% {
+                opacity: 0.95;
+                transform: translateX(-3px) scale(1.002);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .submenu-anim-item {
+            opacity: 0;
+            animation: subMenuFadeInRightSoft 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .sub-d-1 { animation-delay: 0.03s; }
+        .sub-d-2 { animation-delay: 0.07s; }
+        .sub-d-3 { animation-delay: 0.11s; }
+        .sub-d-4 { animation-delay: 0.15s; }
+        .sub-d-5 { animation-delay: 0.19s; }
+        .sub-d-6 { animation-delay: 0.23s; }
+        .sub-d-7 { animation-delay: 0.27s; }
+        .sub-d-8 { animation-delay: 0.31s; }
+        .sub-d-9 { animation-delay: 0.35s; }
+        .sub-d-10 { animation-delay: 0.39s; }
+        .sub-d-11 { animation-delay: 0.43s; }
+        .sub-d-12 { animation-delay: 0.47s; }
+        .sub-d-13 { animation-delay: 0.51s; }
+        .sub-d-14 { animation-delay: 0.55s; }
     </style>
 </head>
 
@@ -12601,11 +12638,30 @@
 
                 <!-- 4. SUBMENU GRID CONTENT (Muncul saat Menu Utama diklik) -->
                 <div id="submenu-grid-content" style="display: none;" class="space-y-6">
-                    <div
-                        class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6 md:p-8">
-                        <div id="submenu-grid-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4">
-                            <!-- Kartu sub-menu akan di-inject ke sini oleh JS -->
+                    <!-- Module Hero Header Card -->
+                    <div id="submenu-module-header" class="submenu-anim-item sub-d-1 bg-gradient-to-r from-[#006948] via-[#005137] to-[#01402c] rounded-2xl p-5 md:p-6 text-white shadow-md relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
+                        <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+                                <span id="submenu-header-icon" class="material-symbols-outlined text-[28px]">group</span>
+                            </div>
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[#85f8c4] text-[11px] font-semibold mb-1 border border-white/15">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#85f8c4] animate-pulse"></span>
+                                    <span id="submenu-header-badge">Modul Terintegrasi</span>
+                                </div>
+                                <h3 id="submenu-header-title" class="font-display text-xl md:text-2xl font-bold tracking-tight">Modul Kesantrian</h3>
+                                <p id="submenu-header-desc" class="text-white/80 text-xs md:text-sm mt-0.5 max-w-xl">Pilih salah satu sub-menu di bawah untuk mulai mengelola operasional santri, asrama, dan perizinan.</p>
+                            </div>
                         </div>
+                        <div class="relative z-10 hidden sm:flex items-center gap-2 shrink-0">
+                            <span id="submenu-count-badge" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold border border-white/20 backdrop-blur-sm shadow-sm">12 Sub-menu Aktif</span>
+                        </div>
+                    </div>
+
+                    <!-- Submenu Bento Cards Grid -->
+                    <div id="submenu-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4">
+                        <!-- Submenu cards injected by JS -->
                     </div>
                 </div>
 
@@ -13215,6 +13271,89 @@
             console.log("Berjalan di mode Vercel. Polyfill google.script.run (JSONP + IFrame POST) diaktifkan.");
         }
         // --- END POLYFILL ---
+
+        // Submenu Metadata Dictionary untuk Tampilan Bento Rich
+        const submenuMetaMap = {
+            // Kesantrian
+            'Data Santri': { icon: 'groups', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Buku Induk', desc: 'Buku induk data santri aktif, NIS, profil, dan data wali.' },
+            'Penerimaan Santri Baru': { icon: 'person_add', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'PPDB / PSB', desc: 'Pendaftaran calon santri baru, seleksi masuk, dan kelulusan.' },
+            'Kamar & Asrama': { icon: 'bed', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Kapasitas', desc: 'Penempatan kamar asrama, kapasitas kasur, dan gedung.' },
+            'Mutasi & Kenaikan Kelas': { icon: 'swap_vert', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kenaikan', desc: 'Mutasi kelas santri, promosi jenjang, dan registrasi ulang.' },
+            'Jadwal Kegiatan': { icon: 'calendar_month', color: 'cyan', bg: 'bg-cyan-50 text-cyan-800 border-cyan-200/60', badge: 'Agenda Harian', desc: 'Jadwal sholat, taklim, halaqah Qur\'an, dan agenda rutin santri.' },
+            'Absensi Santri': { icon: 'fact_check', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi', desc: 'Pencatatan kehadiran sesi shubuh, kbm, dan kalkulasi alfa.' },
+            'Kesehatan Santri': { icon: 'medical_services', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Klinik UKS', desc: 'Rekam medis pemeriksaan kesehatan santri dan rawat inap.' },
+            'Izin Keluar / Perpulangan': { icon: 'door_sliding', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Perizinan', desc: 'Kelola izin keluar, kepulangan libur, dan validasi gerbang.' },
+            'Kedisiplinan': { icon: 'gavel', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Poin & SP', desc: 'Catat pelanggaran tata tertib, akumulasi poin, dan surat teguran.' },
+            'Tata Tertib & UUD': { icon: 'menu_book', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Buku Saku', desc: 'Pasal peraturan pesantren, kategori pelanggaran, dan ambang sanksi.' },
+            'Alumni': { icon: 'school', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Database Alumni', desc: 'Jejaring lulusan santri, tahun angkatan, dan rekam jejak karir.' },
+            'Laporan Kesantrian': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Executive Cockpit', desc: 'Rekapitulasi lengkap 6 modul kesantrian, analitik visual, dan ekspor CSV.' },
+
+            // Kepegawaian
+            'Data Ustadz & Pegawai': { icon: 'badge', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'SDM', desc: 'Database profil ustadz, musyrif, dan staf pesantren.' },
+            'Jabatan & Struktur Org': { icon: 'account_tree', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Bagan', desc: 'Struktur organisasi dan hirarki penugasan pesantren.' },
+            'Absensi Pegawai': { icon: 'fingerprint', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi', desc: 'Rekap presensi mengajar dan kehadiran staf harian.' },
+            'Cuti & Izin Pegawai': { icon: 'event_busy', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Cuti', desc: 'Pengajuan cuti tahunan, sakit, dan izin pegawai.' },
+            'Laporan Kepegawaian': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap SDM', desc: 'Laporan kinerja ustadz, beban mengajar, dan absensi.' },
+
+            // Akademik
+            'Tahfidz': { icon: 'auto_stories', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Hafalan', desc: 'Setoran ziyadah, muraja\'ah, dan target hafalan Qur\'an.' },
+            'Sorogan Al-Qur\'an': { icon: 'menu_book', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Tajwid', desc: 'Bimbingan tilawah, makharijul huruf, dan sorogan kitab.' },
+            'Madrasah Diniyah': { icon: 'mosque', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kurikulum', desc: 'KBM kitab kuning, mata pelajaran diniyah, dan kelas.' },
+            'Ujian & Evaluasi': { icon: 'quiz', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Imtihan', desc: 'Jadwal imtihan syafahi, tahriri, dan evaluasi berkala.' },
+            'Penilaian & Rapor': { icon: 'military_tech', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Rapor Digital', desc: 'Input nilai santri, cetak rapor semester, dan mutaba\'ah.' },
+            'Laporan Akademik': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap Nilai', desc: 'Laporan capaian tahfidz dan prestasi akademik santri.' },
+
+            // Keuangan
+            'Tagihan Santri': { icon: 'payments', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'SPP & Tagihan', desc: 'Tagihan SPP bulanan, daftar ulang, dan status lunas.' },
+            'Uang Saku Santri': { icon: 'wallet', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Digital Wallet', desc: 'Tabungan santri, deposit uang saku, dan limit harian.' },
+            'Donasi & Infaq': { icon: 'volunteer_activism', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Wakaf', desc: 'Penerimaan donasi, infaq operasional, dan wakaf umat.' },
+            'Penggajian': { icon: 'receipt_long', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Payroll', desc: 'Honorarium ustadz, tunjangan, dan slip gaji pegawai.' },
+            'Pengeluaran Operasional': { icon: 'shopping_bag', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Biaya', desc: 'Beban dapur, listrik, ATK, dan pemeliharaan pondok.' },
+            'Laporan Keuangan': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap Kas', desc: 'Laporan arus kas masuk keluar dan realisasi anggaran.' },
+
+            // Akuntansi
+            'Jurnal Umum': { icon: 'menu_book', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Pembukuan', desc: 'Pencatatan transaksi debit kredit berstandar akuntansi.' },
+            'Buku Besar': { icon: 'library_books', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Akun COA', desc: 'Posting transaksi ke masing-masing rekening perkiraan.' },
+            'Laporan Laba Rugi': { icon: 'trending_up', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Finansial', desc: 'Ikhtisar pendapatan dan beban surplus/defisit periode berjalan.' },
+            'Neraca Keuangan': { icon: 'account_balance', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas institusi pesantren.' },
+            'Arus Kas': { icon: 'currency_exchange', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Cashflow', desc: 'Laporan arus kas operasional, investasi, dan pendanaan.' },
+
+            // Pengumuman
+            'Buat Pengumuman': { icon: 'campaign', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Broadcast', desc: 'Publikasi maklumat resmi ke santri, wali, dan asatidz.' },
+            'Notifikasi ke Wali': { icon: 'send', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'WhatsApp Gateway', desc: 'Kirim notifikasi tagihan dan presensi langsung ke nomor wali.' },
+            'Template Pesan': { icon: 'description', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Template', desc: 'Master template pesan otomatis dan variabel dinamis.' },
+            'Riwayat Pemberitahuan': { icon: 'history', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Log Pesan', desc: 'Arsip dan status keterkiriman pesan siaran.' },
+
+            // Laporan Admin
+            'Rekap Kesantrian': { icon: 'groups', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap', desc: 'Laporan santri aktif, pelanggaran, dan presensi pondok.' },
+            'Rekap Akademik': { icon: 'school', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Rekap', desc: 'Laporan nilai rapor, capaian hafalan juz, dan KBM.' },
+            'Rekap Keuangan': { icon: 'payments', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Rekap', desc: 'Laporan penerimaan SPP, infaq, dan pengeluaran.' },
+            'Rekap Kepegawaian': { icon: 'badge', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Rekap', desc: 'Laporan presensi mengajar dan daftar ustaz aktif.' },
+            'Laporan Komprehensif': { icon: 'summarize', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Eksekutif', desc: 'Ikhtisar performa menyeluruh seluruh unit pesantren.' },
+            'Ekspor PDF / Excel': { icon: 'file_download', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Download', desc: 'Unduh rekapitulasi data dalam format PDF atau spreadsheet Excel.' },
+
+            // Pimpinan
+            'Dasbor Eksekutif': { icon: 'stars', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Eksekutif', desc: 'Ringkasan metrik strategis untuk pengasuh dan mudir pondok.' },
+            'Laporan (Hanya Baca)': { icon: 'visibility', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Read-only', desc: 'Akses membaca seluruh arsip laporan tanpa hak edit.' },
+            'Persetujuan Izin Perpulangan': { icon: 'verified_user', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Approval', desc: 'Validasi akhir izin pulang santri untuk pengasuh.' },
+
+            // Pengaturan
+            'Manajemen Pengguna': { icon: 'manage_accounts', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Akun', desc: 'Kelola data login, username, password, dan status aktif staf.' },
+            'Manajemen Peran (Role)': { icon: 'shield_person', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'RBAC', desc: 'Konfigurasi hak akses modul untuk Superadmin, Ustadz, Bendahara.' },
+            'Data Pesantren': { icon: 'holiday_village', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Profil', desc: 'Profil resmi nama pondok, logo, alamat, dan legalitas.' },
+            'Paket & Langganan': { icon: 'workspace_premium', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Lisensi', desc: 'Status langganan Khodim.id, kuota santri, dan upgrade fitur.' },
+            'Backup & Keamanan': { icon: 'security', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Keamanan', desc: 'Pencadangan database spreadsheet otomatis dan proteksi akun.' }
+        };
+
+        function animateSubmenuStagger() {
+            const items = document.querySelectorAll('#submenu-grid-content .submenu-anim-item');
+            items.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // force reflow
+                el.style.animation = '';
+            });
+        }
+
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
@@ -14069,23 +14208,78 @@
                 subtitle.innerHTML = `Pilih sub-menu untuk mengelola modul ${menuLabel}.`;
                 submenuGridContent.style.display = 'block';
 
+                // Update Module Hero Header
+                const headerTitle = document.getElementById('submenu-header-title');
+                const headerDesc = document.getElementById('submenu-header-desc');
+                const headerIcon = document.getElementById('submenu-header-icon');
+                const headerBadge = document.getElementById('submenu-header-badge');
+                const countBadge = document.getElementById('submenu-count-badge');
+
+                if (headerTitle) headerTitle.textContent = `Modul ${menuLabel}`;
+                if (headerDesc) headerDesc.textContent = `Pusat operasional dan tata kelola aktivitas ${menuLabel.toLowerCase()} pesantren secara terpadu.`;
+                if (headerIcon) headerIcon.textContent = menuObj.icon || 'folder';
+                if (headerBadge) headerBadge.textContent = `Modul Terintegrasi`;
+                if (countBadge) countBadge.textContent = `${menuObj.sub.length} Sub-menu Tersedia`;
+
                 const gridContainer = document.getElementById('submenu-grid-container');
-                gridContainer.innerHTML = menuObj.sub.map(s => {
+                gridContainer.innerHTML = menuObj.sub.map((s, idx) => {
                     const subLabel = typeof s === 'string' ? s : s.label;
                     const isReportSub = typeof s === 'object' && s.isReport;
+                    const delayIndex = Math.min(idx + 1, 14);
 
-                    const icon = isReportSub ? 'bar_chart' : 'radio_button_unchecked';
-                    const bgClass = isReportSub ? 'bg-[#f5fff7] border-[#85f8c4] hover:bg-[#e9efe9]' : 'bg-white border-outline-variant/60 hover:bg-surface-container-low';
-                    const textClass = isReportSub ? 'text-[#006948] font-semibold' : 'text-on-surface font-medium';
-                    const iconColor = isReportSub ? 'text-[#006948]' : 'text-on-surface-variant/40';
+                    const meta = (typeof submenuMetaMap !== 'undefined' && submenuMetaMap[subLabel]) ? submenuMetaMap[subLabel] : {
+                        icon: isReportSub ? 'analytics' : 'arrow_right',
+                        color: isReportSub ? 'emerald' : 'primary',
+                        bg: isReportSub ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60' : 'bg-primary/10 text-primary border-primary/20',
+                        badge: isReportSub ? 'Laporan' : 'Fitur',
+                        desc: `Akses dan kelola modul ${subLabel} pada sistem pesantren.`
+                    };
+
+                    const isHighlight = isReportSub;
+                    const cardBg = isHighlight
+                        ? 'bg-gradient-to-br from-[#f5fff7] via-surface-container-lowest to-[#f0faf4] border-[#85f8c4] hover:border-primary shadow-sm hover:shadow-md'
+                        : 'bg-surface-container-lowest border-outline-variant/70 hover:border-primary/50 hover:bg-surface-container-low/40 shadow-sm hover:shadow-md';
 
                     return `
-                    <button onclick="clickSub('${menuId}', '${menuLabel}', '${subLabel.replace(/'/g, "\\'")}', ${isReportSub})" class="flex items-center gap-3 px-4 py-3.5 rounded-xl border transition-colors outline-none text-left shadow-sm ${bgClass}">
-                        <span class="material-symbols-outlined text-[18px] shrink-0 ${iconColor}">${icon}</span>
-                        <span class="text-[13px] ${textClass} tracking-wide truncate">${subLabel}</span>
-                    </button>
+                    <div onclick="clickSub('${menuId}', '${menuLabel}', '${subLabel.replace(/'/g, "\\'")}', ${isReportSub})"
+                        class="submenu-anim-item sub-d-${delayIndex} ${cardBg} p-4 sm:p-5 rounded-2xl border transition-all duration-300 cursor-pointer group flex flex-col justify-between relative overflow-hidden active:scale-[0.98]">
+                        
+                        <div class="absolute -right-8 -top-8 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
+
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3 relative z-10">
+                                <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0 border group-hover:scale-110 transition-transform duration-300 shadow-sm">
+                                    <span class="material-symbols-outlined text-[24px]">${meta.icon}</span>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${isHighlight ? 'bg-[#85f8c4]/40 text-[#005137] border-[#85f8c4]' : 'bg-surface-container text-on-surface-variant border-outline-variant/50'}">
+                                    ${meta.badge}
+                                </span>
+                            </div>
+
+                            <div class="relative z-10">
+                                <h4 class="font-display text-[15px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                                    ${subLabel}
+                                </h4>
+                                <p class="text-xs text-on-surface-variant mt-1 line-clamp-2 leading-relaxed font-normal">
+                                    ${meta.desc}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3.5 mt-3.5 border-t border-outline-variant/30 flex items-center justify-between relative z-10">
+                            <span class="text-[11px] font-bold text-primary group-hover:underline flex items-center gap-1">
+                                <span>Buka Modul</span>
+                            </span>
+                            <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white group-hover:translate-x-1 transition-all duration-300">
+                                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </div>
+                        </div>
+                    </div>
                     `;
                 }).join('');
+
+                // Trigger soft cascade animation from right
+                animateSubmenuStagger();
 
 
             } else {
