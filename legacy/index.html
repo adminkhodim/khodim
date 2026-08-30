@@ -1031,7 +1031,7 @@
                     <div class="flex-1 w-full flex flex-col">
 
                         <!-- Toolbar: Filters & Search -->
-                        <div class="flex flex-col sm:flex-row gap-4 justify-between items-center mb-6">
+                        <div class="dash-anim-item dash-d-1 flex flex-col sm:flex-row gap-4 justify-between items-center mb-6">
                             <div class="relative w-full sm:max-w-md">
                                 <span
                                     class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 text-[20px]">search</span>
@@ -1071,7 +1071,7 @@
 
                         <!-- Data Table Container -->
                         <div
-                            class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-sm flex-1 flex flex-col overflow-hidden">
+                            class="dash-anim-item dash-d-2 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-sm flex-1 flex flex-col overflow-hidden">
                             <div class="overflow-x-auto flex-1 custom-scrollbar">
                                 <table class="w-full text-left border-collapse whitespace-nowrap">
                                     <thead
@@ -1743,7 +1743,7 @@
                 <!-- B.3. KAMAR & ASRAMA CONTENT -->
                 <div id="kamar-asrama-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5">
                     <!-- Top Metrics Grid (Dynamic) -->
-                    <div id="kamar-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div id="kamar-stats-grid" class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Rendered by JS -->
                     </div>
 
@@ -1751,7 +1751,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
 
                         <!-- Left Column: Gedung Overview -->
-                        <div class="lg:col-span-1 space-y-3">
+                        <div class="dash-anim-item dash-d-2 lg:col-span-1 space-y-3">
                             <div class="flex items-center justify-between mb-1">
                                 <h3 class="font-display text-lg font-semibold text-on-surface">Gedung Asrama</h3>
                                 <button onclick="openTambahGedungModal()"
@@ -1772,7 +1772,7 @@
 
                         <!-- Right Column: Room Management Table -->
                         <div
-                            class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl flex flex-col overflow-hidden min-h-0">
+                            class="dash-anim-item dash-d-3 lg:col-span-2 bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl flex flex-col overflow-hidden min-h-0">
                             <!-- Table Header Tools -->
                             <div
                                 class="p-3 md:p-4 border-b border-outline-variant/50 flex flex-wrap items-center justify-between gap-3 bg-surface-bright">
@@ -1849,7 +1849,7 @@
                 <!-- B.3.1. MUTASI & KENAIKAN KELAS CONTENT -->
                 <div id="mutasi-kenaikan-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Top Metric Cards -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Mutasi</span>
@@ -1912,7 +1912,7 @@
                     </div>
 
                     <!-- Main Navigation Tabs -->
-                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft overflow-hidden">
+                    <div class="dash-anim-item dash-d-2 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft overflow-hidden">
                         <div class="border-b border-outline-variant/50 bg-surface-bright pt-2 px-4 flex overflow-x-auto gap-2 no-scrollbar">
                             <button id="tab-btn-mutasi-matriks" onclick="switchMutasiTab('matriks')"
                                 class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary flex items-center gap-2 whitespace-nowrap transition-all">
@@ -2113,7 +2113,7 @@
                 <!-- B.3.2. LAPORAN KESANTRIAN CONTENT -->
                 <div id="laporan-kesantrian-content" style="display: none;" class="flex flex-col gap-4 lg:gap-6 w-full">
                     <!-- Print & Export Toolbar -->
-                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
+                    <div class="dash-anim-item dash-d-1 bg-surface-container-lowest rounded-2xl border border-outline-variant p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3 flex-wrap">
                             <div class="flex items-center gap-2">
                                 <span class="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
@@ -2157,7 +2157,7 @@
                     </div>
 
                     <!-- Executive KPI Cards (6 Cards Interaktif 1 Baris Horizontal) -->
-                    <div>
+                    <div class="dash-anim-item dash-d-2">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-[16px] text-primary">touch_app</span>
@@ -2208,62 +2208,59 @@
                                 <div>
                                     <div class="flex items-baseline gap-1">
                                         <h3 id="lap-stat-okupansi-persen" class="font-display text-2xl font-bold text-on-surface leading-none">0%</h3>
-                                        <span class="text-[10px] text-on-surface-variant">Kasur</span>
+                                        <span id="lap-stat-okupansi-detail" class="text-[10px] text-on-surface-variant font-semibold">(0 / 0)</span>
                                     </div>
-                                    <div class="w-full bg-surface-container-high rounded-full h-1.5 mt-1.5 overflow-hidden">
-                                        <div id="lap-bar-okupansi" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                    <div class="w-full bg-surface-container-high h-1.5 rounded-full mt-2 overflow-hidden">
+                                        <div id="lap-stat-okupansi-bar" class="bg-[#306d58] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                                     </div>
-                                    <p class="text-[9px] text-on-surface-variant mt-1"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Terisi</p>
                                 </div>
-                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-primary">
-                                    <span>Detail Kamar</span>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-[#306d58]">
+                                    <span>Kapasitas Kamar</span>
                                     <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
 
-                            <!-- KPI 3: Kedisiplinan -->
+                            <!-- KPI 3: Mutasi & Kenaikan -->
+                            <div id="lap-card-mutasi" onclick="switchLaporanTab('mutasi')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Mutasi</span>
+                                    <div class="w-7 h-7 rounded-full bg-[#ffdf99]/40 flex items-center justify-center text-[#ba8a1a] group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">published_with_changes</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="lap-stat-mutasi-count" class="font-display text-2xl font-bold text-[#ba8a1a] leading-none">0</h3>
+                                    <p class="text-[10px] text-on-surface-variant mt-1">Perpindahan & Promosi</p>
+                                    <p class="text-[9px] text-[#ba8a1a] font-semibold mt-0.5">Penempatan Santri</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-[#ba8a1a]">
+                                    <span>Matriks & Riwayat</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
+                                </div>
+                            </div>
+
+                            <!-- KPI 4: Kedisiplinan -->
                             <div id="lap-card-disiplin" onclick="switchLaporanTab('disiplin')"
                                 class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Kedisiplinan</span>
-                                    <div class="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-700 group-hover:scale-110 transition-transform">
+                                    <div class="w-7 h-7 rounded-full bg-error/10 flex items-center justify-center text-error group-hover:scale-110 transition-transform">
                                         <span class="material-symbols-outlined text-[16px]">gavel</span>
                                     </div>
                                 </div>
                                 <div>
-                                    <h3 id="lap-stat-bebas-sp" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
-                                    <p class="text-[10px] text-on-surface-variant mt-1">Santri Bebas SP</p>
-                                    <p class="text-[9px] text-error font-semibold mt-0.5"><span id="lap-stat-kasus-pelanggaran">0</span> Kasus Pelanggaran</p>
+                                    <h3 id="lap-stat-pelanggaran-count" class="font-display text-2xl font-bold text-error leading-none">0</h3>
+                                    <p class="text-[10px] text-on-surface-variant mt-1">Kasus Pelanggaran</p>
+                                    <p class="text-[9px] text-error font-semibold mt-0.5" id="lap-stat-sp-count">0 Surat Peringatan (SP)</p>
                                 </div>
-                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-amber-700">
-                                    <span>Audit Poin & SP</span>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-error">
+                                    <span>Poin & Ta'zir</span>
                                     <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
 
-                            <!-- KPI 4: Presensi -->
-                            <div id="lap-card-presensi" onclick="switchLaporanTab('presensi')"
-                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Presensi</span>
-                                    <div class="w-7 h-7 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                                        <span class="material-symbols-outlined text-[16px]">verified</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <h3 id="lap-stat-kehadiran-persen" class="font-display text-2xl font-bold text-emerald-700 leading-none">96.4%</h3>
-                                    <div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium">
-                                        <span class="material-symbols-outlined text-[12px]">trending_up</span> Sangat Baik
-                                    </div>
-                                    <p class="text-[9px] text-on-surface-variant mt-0.5">Seluruh Aktivitas</p>
-                                </div>
-                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-emerald-700">
-                                    <span>Rekap Absensi</span>
-                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
-                                </div>
-                            </div>
-
-                            <!-- KPI 5: Kesehatan -->
+                            <!-- KPI 5: Kesehatan Medis -->
                             <div id="lap-card-kesehatan" onclick="switchLaporanTab('kesehatan')"
                                 class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
                                 <div class="flex items-center justify-between mb-1.5">
@@ -2308,7 +2305,7 @@
                     <!-- ======================================================== -->
                     <!-- DYNAMIC DRILL-DOWN ANALYTICS PANELS CONTAINER            -->
                     <!-- ======================================================== -->
-                    <div id="lap-dynamic-panels-container" class="space-y-4">
+                    <div id="lap-dynamic-panels-container" class="dash-anim-item dash-d-3 space-y-4">
 
                         <!-- ================= PANEL 0: OVERVIEW SEMUA METRIK (DEFAULT) ================= -->
                         <div id="lap-panel-all" class="space-y-4 animate-fade-in">
@@ -5357,7 +5354,7 @@
                     <!-- ===================== VIEW HARIAN ===================== -->
                     <div id="view-harian" class="view-section fade-in hidden">
                         <div
-                            class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-5 mb-4">
+                            class="dash-anim-item dash-d-1 bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-5 mb-4">
                             <div class="flex items-center justify-between mb-4 px-2">
                                 <div>
                                     <h3 id="harian-month-title"
@@ -5385,7 +5382,7 @@
                         </div>
 
                         <div class="grid grid-cols-12 gap-6 lg:gap-8">
-                            <div class="col-span-12 lg:col-span-8 space-y-3">
+                            <div class="dash-anim-item dash-d-2 col-span-12 lg:col-span-8 space-y-3">
                                 <div class="flex items-center justify-between mb-2">
                                     <h3 class="font-display text-lg font-semibold text-on-surface">Rincian Kegiatan Hari
                                         Ini</h3>
@@ -5406,7 +5403,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-span-12 lg:col-span-4 space-y-4 lg:space-y-6">
+                            <div class="dash-anim-item dash-d-3 col-span-12 lg:col-span-4 space-y-4 lg:space-y-6">
                                 <div
                                     class="bg-gradient-to-br from-primary-container to-primary text-white rounded-2xl p-5 relative overflow-hidden shadow-md">
                                     <span
@@ -5661,7 +5658,7 @@
                 <!-- B.5. ABSENSI SANTRI CONTENT -->
                 <div id="absensi-santri-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5">
                     <!-- Top Metrics Grid (Minimalist Bento) -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Kehadiran -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -5730,7 +5727,7 @@
                     <!-- Main Content Area: Chart + Table -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Left Col: Filters & Table -->
-                        <div class="lg:col-span-2 space-y-4">
+                        <div class="dash-anim-item dash-d-2 lg:col-span-2 space-y-4">
                             <div
                                 class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl flex flex-col overflow-hidden">
                                 <!-- Filters -->
@@ -5828,7 +5825,7 @@
                         </div>
 
                         <!-- Right Col: Summary Chart & Quick Actions -->
-                        <div class="space-y-4">
+                        <div class="dash-anim-item dash-d-3 space-y-4">
                             <!-- Tren Kehadiran Chart (Compact Minimalist) -->
                             <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4">
                                 <div class="flex justify-between items-center mb-3">
@@ -5900,8 +5897,9 @@
                 </div>
 
                 <!-- B.6. KESEHATAN SANTRI CONTENT -->
+                <!-- B.6. KESEHATAN SANTRI CONTENT -->
                 <div id="kesehatan-santri-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
-                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-3.5">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-3.5">
                         <!-- Stat 1: Santri Sakit -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -6001,7 +5999,7 @@
 
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <div
-                            class="xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col">
+                            class="dash-anim-item dash-d-2 xl:col-span-2 bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col">
                             <div
                                 class="p-5 border-b border-outline-variant/50 bg-surface-bright flex justify-between items-center flex-wrap gap-4">
                                 <h3 class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
@@ -6051,7 +6049,7 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col gap-6">
+                        <div class="dash-anim-item dash-d-3 flex flex-col gap-6">
                             <div
                                 class="bg-surface-container-lowest rounded-2xl p-6 shadow-soft border border-outline-variant">
                                 <h3
@@ -6107,7 +6105,7 @@
                 <!-- B.7. IZIN KELUAR CONTENT -->
                 <div id="izin-keluar-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Pengajuan -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -6134,7 +6132,7 @@
                             </div>
                             <div>
                                 <h3 class="font-display text-2xl font-bold text-on-surface leading-none" id="stat-menunggu-izin">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-[#ba8a1a] text-xs font-semibold">
+                                <div class="flex items-center gap-1 mt-1 text-semibold text-[#ba8a1a] text-xs font-semibold">
                                     Perlu Review
                                 </div>
                             </div>
@@ -6177,7 +6175,7 @@
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Main Table Area (Span 2) -->
                         <div
-                            class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
+                            class="dash-anim-item dash-d-2 xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
                             <div
                                 class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
                                 <div>
@@ -6250,7 +6248,7 @@
                         </div>
 
                         <!-- Right Sidebar Widgets -->
-                        <div class="flex flex-col gap-6 lg:gap-8">
+                        <div class="dash-anim-item dash-d-3 flex flex-col gap-6 lg:gap-8">
                             <!-- Activity Widget -->
                             <div
                                 class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-soft">
@@ -6289,9 +6287,10 @@
                 </div>
 
                 <!-- B.8. PELANGGARAN & TATA TERTIB CONTENT -->
+                <!-- B.8. KEDISIPLINAN / PELANGGARAN CONTENT -->
                 <div id="pelanggaran-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Kasus -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -6362,7 +6361,7 @@
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
                         <!-- Main Table Area (Span 2) -->
                         <div
-                            class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
+                            class="dash-anim-item dash-d-2 xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
                             <div
                                 class="p-5 md:p-6 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
                                 <div>
@@ -6438,7 +6437,7 @@
                         </div>
 
                         <!-- Right Sidebar Widgets -->
-                        <div class="flex flex-col gap-6 lg:gap-8">
+                        <div class="dash-anim-item dash-d-3 flex flex-col gap-6 lg:gap-8">
                             <!-- Point System Overview -->
                             <div
                                 class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6 relative overflow-hidden">
@@ -6513,7 +6512,7 @@
                 <!-- B.8.b. TATA TERTIB & UUD PESANTREN CONTENT -->
                 <div id="uud-pesantren-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <!-- Stats Grid -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Pasal -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -6580,7 +6579,7 @@
                     </div>
 
                     <!-- Navigation Tabs -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/50 pb-3">
+                    <div class="dash-anim-item dash-d-2 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/50 pb-3">
                         <div class="flex items-center gap-2 p-1 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-x-auto no-scrollbar">
                             <button type="button" onclick="switchTabUUD('peraturan')" id="tab-btn-uud-peraturan"
                                 class="px-4 py-2 text-xs font-bold text-primary bg-primary/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
@@ -6588,7 +6587,7 @@
                             </button>
                             <button type="button" onclick="switchTabUUD('absensi')" id="tab-btn-uud-absensi"
                                 class="px-4 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
-                                <span class="material-symbols-outlined text-[16px]">timer</span> Kebijakan Sesi Absensi
+                                <span class="material-symbols-outlined text-[16px]">timer</span> Kebijakan Sesi Presensi
                             </button>
                             <button type="button" onclick="switchTabUUD('ambang-sp')" id="tab-btn-uud-ambang-sp"
                                 class="px-4 py-2 text-xs font-medium text-on-surface-variant hover:text-on-surface rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
@@ -6601,7 +6600,7 @@
                     </div>
 
                     <!-- TAB PANE 1: MASTER PERATURAN & POIN -->
-                    <div id="pane-uud-peraturan" class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
+                    <div id="pane-uud-peraturan" class="dash-anim-item dash-d-3 flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
                         <div class="p-5 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
                             <div>
                                 <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
@@ -6656,7 +6655,7 @@
                     </div>
 
                     <!-- TAB PANE 2: MASTER KEBIJAKAN ABSENSI -->
-                    <div id="pane-uud-absensi" style="display: none;" class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
+                    <div id="pane-uud-absensi" style="display: none;" class="dash-anim-item dash-d-3 flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-soft border border-outline-variant">
                         <div class="p-5 border-b border-outline-variant/50 flex justify-between items-center bg-surface-bright flex-wrap gap-3">
                             <div>
                                 <h3 class="font-display text-base font-semibold text-on-surface flex items-center gap-2">
@@ -6696,7 +6695,7 @@
                     </div>
 
                     <!-- TAB PANE 3: AMBANG BATAS SP & SANKSI FINAL -->
-                    <div id="pane-uud-ambang-sp" style="display: none;" class="flex flex-col gap-6">
+                    <div id="pane-uud-ambang-sp" style="display: none;" class="dash-anim-item dash-d-3 flex flex-col gap-6">
                         <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft">
                             <div class="flex justify-between items-center mb-4">
                                 <div>
@@ -6731,7 +6730,7 @@
 
                 <!-- B.9. DATA ALUMNI CONTENT -->
                 <div id="data-alumni-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div class="dash-anim-item dash-d-1 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Alumni -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -6798,7 +6797,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
-                        <div class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
+                        <div class="dash-anim-item dash-d-2 xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
 
                             <!-- Angkatan Tab Navigation -->
                             <div class="border-b border-outline-variant/50 bg-surface-bright pt-2 px-2">
@@ -6868,7 +6867,7 @@
                         </div>
 
                         <!-- Right Widgets -->
-                        <div class="flex flex-col gap-6 lg:gap-8">
+                        <div class="dash-anim-item dash-d-3 flex flex-col gap-6 lg:gap-8">
 
                             <!-- Sebaran Universitas Donut Chart -->
                             <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6">
@@ -13314,13 +13313,19 @@
             });
         }
 
-        function animatePSBStagger() {
-            const items = document.querySelectorAll('#penerimaan-santri-content .dash-anim-item');
+        function triggerContentStagger(containerId) {
+            const container = typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
+            if (!container) return;
+            const items = container.querySelectorAll('.dash-anim-item');
             items.forEach(el => {
                 el.style.animation = 'none';
                 el.offsetHeight; // force reflow
                 el.style.animation = '';
             });
+        }
+
+        function animatePSBStagger() {
+            triggerContentStagger('penerimaan-santri-content');
         }
 
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
@@ -13772,6 +13777,7 @@
                 // Pastikan panel selalu tertutup saat berpindah halaman agar lebih rapi (opsional)
                 document.getElementById('santri-detail-panel').classList.add('hidden');
 
+                triggerContentStagger('data-santri-content');
                 // Load Data Santri (Instant render from cache + SWR background fetch)
                 loadDataSantri();
 
@@ -13801,6 +13807,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('kamar-asrama-content');
                 loadKamarAsramaData();
 
             } else if (menuId === 'kesantrian' && sub === 'Mutasi & Kenaikan Kelas') {
@@ -13816,6 +13823,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('mutasi-kenaikan-content');
                 loadMutasiData();
 
             } else if (menuId === 'kesantrian' && sub === 'Jadwal Kegiatan') {
@@ -13838,6 +13846,7 @@
                     </div>
                 `;
 
+                triggerContentStagger('jadwal-kegiatan-content');
                 // --- Muat data jadwal dari backend dan render tab harian ---
                 switchTab('harian');
                 loadJadwalData();
@@ -13855,6 +13864,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('absensi-santri-content');
                 loadAbsensiData();
 
             } else if (menuId === 'kesantrian' && sub === 'Kesehatan Santri') {
@@ -13867,6 +13877,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('kesehatan-santri-content');
                 loadKesehatanData();
 
             } else if (menuId === 'kesantrian' && sub === 'Izin Keluar / Perpulangan') {
@@ -13879,6 +13890,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('izin-keluar-content');
                 loadIzinKeluarData();
 
             } else if (menuId === 'kesantrian' && (sub === 'Kedisiplinan' || sub === 'Pelanggaran & Tata Tertib')) {
@@ -13894,6 +13906,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('pelanggaran-content');
                 loadPelanggaranData();
 
             } else if (menuId === 'kesantrian' && sub === 'Tata Tertib & UUD') {
@@ -13909,6 +13922,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('uud-pesantren-content');
                 loadUUDPesantrenData();
 
             } else if (menuId === 'kesantrian' && sub === 'Alumni') {
@@ -13927,6 +13941,7 @@
                     </button>
                 `;
 
+                triggerContentStagger('data-alumni-content');
                 loadAlumniData();
 
             } else if ((menuId === 'kesantrian' && (sub === 'Laporan Kesantrian' || isReport)) || (menuId === 'laporan' && sub === 'Rekap Kesantrian')) {
@@ -13934,6 +13949,7 @@
                 if (laporanKesantrianContent) laporanKesantrianContent.style.display = 'flex';
                 pageActions.innerHTML = '';
 
+                triggerContentStagger('laporan-kesantrian-content');
                 loadLaporanKesantrianData();
 
             } else if (menuId === 'kepegawaian' && sub === 'Data Ustadz & Pegawai') {
