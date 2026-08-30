@@ -249,6 +249,36 @@
                 transform: translateY(0);
             }
         }
+
+        /* Soft Cascade Stagger Animation for Dashboard */
+        @keyframes dashSoftFadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.985);
+            }
+            65% {
+                opacity: 0.95;
+                transform: translateY(-2px) scale(1.002);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dash-anim-item {
+            opacity: 0;
+            animation: dashSoftFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .dash-d-1 { animation-delay: 0.04s; }
+        .dash-d-2 { animation-delay: 0.10s; }
+        .dash-d-3 { animation-delay: 0.16s; }
+        .dash-d-4 { animation-delay: 0.22s; }
+        .dash-d-5 { animation-delay: 0.28s; }
+        .dash-d-6 { animation-delay: 0.36s; }
+        .dash-d-7 { animation-delay: 0.44s; }
     </style>
 </head>
 
@@ -534,7 +564,7 @@
                             class="font-display text-[22px] md:text-[24px] font-bold text-on-surface tracking-tight leading-tight">
                             Dashboard Utama</h2>
                         <p id="page-subtitle" class="text-on-surface-variant mt-0.5 text-sm max-w-2xl leading-relaxed">
-                            Ringkasan aktivitas pesantren hari ini (Terhubung ke Spreadsheet).</p>
+                            Ringkasan metrik eksekutif, presensi, keuangan, dan aktivitas santri hari ini.</p>
                     </div>
                     <!-- Dynamic Action Area -->
                     <div id="page-actions" class="empty:hidden flex flex-wrap items-center gap-3"></div>
@@ -542,170 +572,419 @@
 
                 <!-- A1. DASHBOARD CONTENT -->
                 <div id="dashboard-content" class="space-y-6 lg:space-y-8">
-                    <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-sm hover:shadow hover:border-primary/50 relative overflow-hidden group transition-all duration-300">
-                            <div
-                                class="absolute -right-6 -top-6 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500">
+
+                    <!-- 1. Hero Greeting Banner (Soft Stagger 1) -->
+                    <div class="dash-anim-item dash-d-1 bg-gradient-to-r from-[#006948] via-[#005137] to-[#01402c] rounded-2xl p-5 md:p-6 text-white shadow-md relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
+                        <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="absolute left-1/3 top-0 w-32 h-32 bg-[#85f8c4]/10 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#85f8c4] text-xs font-semibold mb-2 border border-white/15 backdrop-blur-sm">
+                                <span class="w-2 h-2 rounded-full bg-[#85f8c4] animate-pulse"></span>
+                                <span>Sistem Manajemen Pesantren Terintegrasi</span>
                             </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-primary text-[26px]">groups</span>
-                                </div>
-                            </div>
-                            <p class="text-sm text-on-surface-variant font-medium mb-1">Total Santri</p>
-                            <h3 id="val-total-santri"
-                                class="font-display text-[32px] font-bold text-on-surface leading-none skeleton text-transparent w-20">
-                                000</h3>
+                            <h3 class="font-display text-xl md:text-2xl font-bold tracking-tight">
+                                Ahlan wa Sahlan, <span id="dash-greeting-name" class="text-[#85f8c4]">Administrator</span>!
+                            </h3>
+                            <p class="text-white/80 text-xs md:text-sm mt-1 max-w-xl leading-relaxed">
+                                Pantau kehadiran santri, status pembayaran tagihan, perizinan, dan aktivitas harian pesantren dalam satu kendali terpadu.
+                            </p>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-sm hover:shadow hover:border-primary/50 relative overflow-hidden group transition-all duration-300">
-                            <div
-                                class="absolute -right-6 -top-6 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-primary text-[26px]">mosque</span>
+                        <div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button onclick="clickSub('kesantrian', 'Kesantrian', 'Data Santri')"
+                                class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-all flex items-center gap-1.5 border border-white/20 active:scale-95 shadow-sm">
+                                <span class="material-symbols-outlined text-[17px]">person_add</span>
+                                <span>Santri</span>
+                            </button>
+                            <button onclick="clickSub('kesantrian', 'Kesantrian', 'Absensi Santri')"
+                                class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-all flex items-center gap-1.5 border border-white/20 active:scale-95 shadow-sm">
+                                <span class="material-symbols-outlined text-[17px]">edit_calendar</span>
+                                <span>Presensi</span>
+                            </button>
+                            <button onclick="clickSub('kesantrian', 'Kesantrian', 'Laporan Kesantrian', true)"
+                                class="px-4 py-2 rounded-xl bg-[#85f8c4] hover:bg-[#a1fbd1] text-[#005137] text-xs font-bold transition-all flex items-center gap-1.5 shadow-md active:scale-95">
+                                <span class="material-symbols-outlined text-[17px]">analytics</span>
+                                <span>Laporan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. 4 Top KPI Metrics Bento Cards (Soft Stagger 2, 3, 4, 5) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+                        <!-- Total Santri -->
+                        <div onclick="clickSub('kesantrian', 'Kesantrian', 'Data Santri')"
+                            class="dash-anim-item dash-d-2 bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/70 shadow-sm hover:shadow-md hover:border-primary/50 relative overflow-hidden group transition-all duration-300 cursor-pointer">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                            <div class="flex items-center justify-between mb-3 relative z-10">
+                                <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300 shadow-sm">
+                                    <span class="material-symbols-outlined text-[24px]">groups</span>
                                 </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                                    <span class="material-symbols-outlined text-[12px]">check_circle</span> Buku Induk
+                                </span>
                             </div>
-                            <p class="text-sm text-on-surface-variant font-medium mb-1">Kehadiran Subuh</p>
-                            <div class="flex items-baseline gap-1">
-                                <h3 id="val-kehadiran"
-                                    class="font-display text-[32px] font-bold text-on-surface leading-none skeleton text-transparent w-16">
-                                    00</h3>
-                                <span class="font-display text-xl font-semibold text-on-surface">%</span>
+                            <p class="text-xs text-on-surface-variant font-medium mb-1">Total Santri Aktif</p>
+                            <div class="flex items-baseline justify-between relative z-10">
+                                <h3 id="val-total-santri" class="font-display text-[30px] font-bold text-on-surface leading-none skeleton text-transparent w-20">000</h3>
+                                <span class="text-[11px] text-primary font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-0.5">Detail <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
                             </div>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-sm hover:shadow hover:border-primary/50 relative overflow-hidden group transition-all duration-300">
-                            <div
-                                class="absolute -right-6 -top-6 w-24 h-24 bg-[#ba8a1a]/5 rounded-full group-hover:scale-125 transition-transform duration-500">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <div class="w-12 h-12 rounded-xl bg-[#ba8a1a]/10 flex items-center justify-center">
-                                    <span class="material-symbols-outlined text-[#ba8a1a] text-[26px]">payments</span>
+                        <!-- Kehadiran Subuh -->
+                        <div onclick="clickSub('kesantrian', 'Kesantrian', 'Absensi Santri')"
+                            class="dash-anim-item dash-d-3 bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/70 shadow-sm hover:shadow-md hover:border-primary/50 relative overflow-hidden group transition-all duration-300 cursor-pointer">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 bg-teal-500/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                            <div class="flex items-center justify-between mb-3 relative z-10">
+                                <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center group-hover:bg-teal-700 group-hover:text-white transition-colors duration-300 shadow-sm">
+                                    <span class="material-symbols-outlined text-[24px]">mosque</span>
                                 </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200/60">
+                                    <span class="material-symbols-outlined text-[12px]">trending_up</span> Sesuai Target
+                                </span>
                             </div>
-                            <p class="text-sm text-on-surface-variant font-medium mb-1">Tagihan Lunas</p>
-                            <div class="flex items-baseline gap-1">
-                                <h3 id="val-tagihan"
-                                    class="font-display text-[32px] font-bold text-on-surface leading-none skeleton text-transparent w-16">
-                                    00</h3>
-                                <span class="font-display text-xl font-semibold text-on-surface">%</span>
+                            <p class="text-xs text-on-surface-variant font-medium mb-1">Presensi Shalat &amp; Halaqah</p>
+                            <div class="flex items-baseline justify-between relative z-10">
+                                <div class="flex items-baseline gap-1">
+                                    <h3 id="val-kehadiran" class="font-display text-[30px] font-bold text-on-surface leading-none skeleton text-transparent w-16">00</h3>
+                                    <span class="font-display text-lg font-bold text-on-surface">%</span>
+                                </div>
+                                <span class="text-[11px] text-teal-700 font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-0.5">Presensi <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+                            </div>
+                            <!-- Mini Progress bar -->
+                            <div class="w-full h-1.5 bg-surface-container-high rounded-full mt-2.5 overflow-hidden">
+                                <div class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 93%;"></div>
                             </div>
                         </div>
 
-                        <div
-                            class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-sm hover:shadow hover:border-error/50 relative overflow-hidden group transition-all duration-300">
-                            <div
-                                class="absolute -right-6 -top-6 w-24 h-24 bg-error/5 rounded-full group-hover:scale-125 transition-transform duration-500">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <div class="w-12 h-12 rounded-xl bg-error/10 flex items-center justify-center">
-                                    <span
-                                        class="material-symbols-outlined text-error text-[26px]">directions_walk</span>
+                        <!-- Tagihan Lunas -->
+                        <div onclick="clickSub('keuangan', 'Keuangan', 'Tagihan Santri')"
+                            class="dash-anim-item dash-d-4 bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/70 shadow-sm hover:shadow-md hover:border-[#ba8a1a]/50 relative overflow-hidden group transition-all duration-300 cursor-pointer">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 bg-[#ba8a1a]/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                            <div class="flex items-center justify-between mb-3 relative z-10">
+                                <div class="w-11 h-11 rounded-xl bg-[#ba8a1a]/10 text-[#ba8a1a] flex items-center justify-center group-hover:bg-[#ba8a1a] group-hover:text-white transition-colors duration-300 shadow-sm">
+                                    <span class="material-symbols-outlined text-[24px]">payments</span>
                                 </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                                    <span class="material-symbols-outlined text-[12px]">account_balance_wallet</span> 87% Terbayar
+                                </span>
                             </div>
-                            <p class="text-sm text-on-surface-variant font-medium mb-1">Izin Pending</p>
-                            <div class="flex items-baseline gap-2">
-                                <h3 id="val-izin"
-                                    class="font-display text-[32px] font-bold text-on-surface leading-none skeleton text-transparent w-10">
-                                    0</h3>
-                                <span class="text-sm text-on-surface-variant">Pending</span>
+                            <p class="text-xs text-on-surface-variant font-medium mb-1">Realisasi Tagihan &amp; SPP</p>
+                            <div class="flex items-baseline justify-between relative z-10">
+                                <div class="flex items-baseline gap-1">
+                                    <h3 id="val-tagihan" class="font-display text-[30px] font-bold text-on-surface leading-none skeleton text-transparent w-16">00</h3>
+                                    <span class="font-display text-lg font-bold text-on-surface">%</span>
+                                </div>
+                                <span class="text-[11px] text-[#ba8a1a] font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-0.5">Keuangan <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+                            </div>
+                            <!-- Mini Progress bar -->
+                            <div class="w-full h-1.5 bg-surface-container-high rounded-full mt-2.5 overflow-hidden">
+                                <div class="h-full bg-[#ba8a1a] rounded-full transition-all duration-500" style="width: 87%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Izin Pending -->
+                        <div onclick="clickSub('kesantrian', 'Kesantrian', 'Izin Keluar / Perpulangan')"
+                            class="dash-anim-item dash-d-5 bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/70 shadow-sm hover:shadow-md hover:border-error/50 relative overflow-hidden group transition-all duration-300 cursor-pointer">
+                            <div class="absolute -right-6 -top-6 w-24 h-24 bg-error/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                            <div class="flex items-center justify-between mb-3 relative z-10">
+                                <div class="w-11 h-11 rounded-xl bg-error/10 text-error flex items-center justify-center group-hover:bg-error group-hover:text-white transition-colors duration-300 shadow-sm">
+                                    <span class="material-symbols-outlined text-[24px]">directions_walk</span>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200/60 animate-pulse">
+                                    <span class="material-symbols-outlined text-[12px]">pending_actions</span> Perlu Respon
+                                </span>
+                            </div>
+                            <p class="text-xs text-on-surface-variant font-medium mb-1">Izin Keluar / Pulang</p>
+                            <div class="flex items-baseline justify-between relative z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <h3 id="val-izin" class="font-display text-[30px] font-bold text-error leading-none skeleton text-transparent w-10">0</h3>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Menunggu</span>
+                                </div>
+                                <span class="text-[11px] text-error font-semibold group-hover:translate-x-1 transition-transform flex items-center gap-0.5">Verifikasi <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
                             </div>
                         </div>
                     </div>
 
+                    <!-- 3. Main Grid (Interactive Charts & Quick Actions on Left, Approval & Activity on Right) -->
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8">
-                        <!-- Left Column -->
-                        <div class="xl:col-span-2 flex flex-col gap-6 lg:gap-8">
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-sm h-[300px] flex items-center justify-center relative overflow-hidden">
-                                <div class="absolute inset-0 opacity-10 flex flex-col justify-end p-8">
-                                    <div class="w-full border-b border-outline-variant/30 mb-6"></div>
-                                    <div class="w-full border-b border-outline-variant/30 mb-6"></div>
-                                </div>
-                                <div class="text-center relative z-10">
-                                    <div
-                                        class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                                        <span
-                                            class="material-symbols-outlined text-primary text-[32px]">bar_chart</span>
+                        
+                        <!-- Left Column: Visual Analytics + Quick Action Dock (Soft Stagger 6) -->
+                        <div class="xl:col-span-2 flex flex-col gap-6 dash-anim-item dash-d-6">
+                            
+                            <!-- Main Visual Analytics Card -->
+                            <div class="bg-surface-container-lowest rounded-2xl p-5 md:p-6 border border-outline-variant/70 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                                <!-- Card Header with Interactive Tab Switcher -->
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-outline-variant/40">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-primary text-[20px]">query_stats</span>
+                                            <h3 class="font-display text-base font-bold text-on-surface">Analitik Tren Operasional</h3>
+                                        </div>
+                                        <p class="text-xs text-on-surface-variant mt-0.5">Monitoring stabilitas kehadiran &amp; kesehatan finansial pesantren</p>
                                     </div>
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Area Grafik Dinamis
-                                    </h3>
-                                    <p class="text-on-surface-variant text-sm mt-1">Dapat dihubungkan ke Chart.js yang
-                                        menarik data dari Spreadsheet</p>
+                                    <div class="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/50 self-start sm:self-auto shadow-inner">
+                                        <button id="dash-tab-btn-trend" onclick="switchDashboardChartTab('trend')"
+                                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-white shadow-sm transition-all flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[15px]">bar_chart</span>
+                                            <span>Tren Presensi</span>
+                                        </button>
+                                        <button id="dash-tab-btn-finance" onclick="switchDashboardChartTab('finance')"
+                                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[15px]">pie_chart</span>
+                                            <span>Keuangan SPP</span>
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
 
-                        <!-- Right Column: Actions & Activity -->
-                        <div class="flex flex-col gap-6 lg:gap-8">
-                            <div
-                                class="rounded-2xl p-px bg-gradient-to-b from-primary/20 via-primary/5 to-surface-container-lowest shadow-sm">
-                                <div
-                                    class="bg-surface-container-lowest rounded-[15px] p-6 h-full relative overflow-hidden">
-                                    <div class="flex items-center gap-2.5 mb-5 relative z-10">
-                                        <span
-                                            class="material-symbols-outlined text-amber-600 text-[20px]">warning</span>
-                                        <h3 class="font-display text-lg font-semibold text-on-surface">Butuh Persetujuan
-                                        </h3>
+                                <!-- View 1: 7-Day Attendance Trend Chart -->
+                                <div id="dash-chart-panel-trend" class="pt-5 space-y-4">
+                                    <!-- Dynamic Bar Chart Graphic (Senin - Ahad) -->
+                                    <div class="h-44 flex items-end justify-between gap-2 sm:gap-4 px-2 pt-4 pb-1 border-b border-outline-variant/30">
+                                        <!-- Senin (94%) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-on-surface-variant group-hover:text-primary transition-colors">94%</span>
+                                            <div class="w-full max-w-[36px] bg-primary/20 hover:bg-primary rounded-t-lg transition-all duration-300 relative" style="height: 94%;">
+                                                <div class="absolute inset-0 bg-primary/70 rounded-t-lg group-hover:bg-primary transition-colors"></div>
+                                            </div>
+                                            <span class="text-[11px] font-medium text-on-surface-variant">Sen</span>
+                                        </div>
+                                        <!-- Selasa (96%) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-on-surface-variant group-hover:text-primary transition-colors">96%</span>
+                                            <div class="w-full max-w-[36px] bg-primary/20 hover:bg-primary rounded-t-lg transition-all duration-300 relative" style="height: 96%;">
+                                                <div class="absolute inset-0 bg-primary/70 rounded-t-lg group-hover:bg-primary transition-colors"></div>
+                                            </div>
+                                            <span class="text-[11px] font-medium text-on-surface-variant">Sel</span>
+                                        </div>
+                                        <!-- Rabu (91%) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-on-surface-variant group-hover:text-primary transition-colors">91%</span>
+                                            <div class="w-full max-w-[36px] bg-primary/20 hover:bg-primary rounded-t-lg transition-all duration-300 relative" style="height: 91%;">
+                                                <div class="absolute inset-0 bg-primary/60 rounded-t-lg group-hover:bg-primary transition-colors"></div>
+                                            </div>
+                                            <span class="text-[11px] font-medium text-on-surface-variant">Rab</span>
+                                        </div>
+                                        <!-- Kamis (95%) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-on-surface-variant group-hover:text-primary transition-colors">95%</span>
+                                            <div class="w-full max-w-[36px] bg-primary/20 hover:bg-primary rounded-t-lg transition-all duration-300 relative" style="height: 95%;">
+                                                <div class="absolute inset-0 bg-primary/70 rounded-t-lg group-hover:bg-primary transition-colors"></div>
+                                            </div>
+                                            <span class="text-[11px] font-medium text-on-surface-variant">Kam</span>
+                                        </div>
+                                        <!-- Jumat (98% - Peak) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 rounded border border-emerald-200">98% ★</span>
+                                            <div class="w-full max-w-[36px] bg-emerald-600 rounded-t-lg transition-all duration-300 relative shadow-sm" style="height: 98%;">
+                                                <div class="absolute top-0 left-0 right-0 h-1.5 bg-[#85f8c4] rounded-t-lg"></div>
+                                            </div>
+                                            <span class="text-[11px] font-bold text-emerald-700">Jum</span>
+                                        </div>
+                                        <!-- Sabtu (92%) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-on-surface-variant group-hover:text-primary transition-colors">92%</span>
+                                            <div class="w-full max-w-[36px] bg-primary/20 hover:bg-primary rounded-t-lg transition-all duration-300 relative" style="height: 92%;">
+                                                <div class="absolute inset-0 bg-primary/65 rounded-t-lg group-hover:bg-primary transition-colors"></div>
+                                            </div>
+                                            <span class="text-[11px] font-medium text-on-surface-variant">Sab</span>
+                                        </div>
+                                        <!-- Ahad (93% - Hari ini) -->
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
+                                            <span class="text-[11px] font-bold text-primary bg-primary/10 px-1.5 rounded border border-primary/20">93%</span>
+                                            <div class="w-full max-w-[36px] bg-primary rounded-t-lg transition-all duration-300 relative shadow-sm" style="height: 93%;">
+                                                <div class="absolute top-0 left-0 right-0 h-1.5 bg-[#85f8c4] rounded-t-lg"></div>
+                                            </div>
+                                            <span class="text-[11px] font-bold text-primary">Ahad</span>
+                                        </div>
                                     </div>
 
-                                    <div
-                                        class="bg-surface-container-low border border-outline-variant/60 rounded-xl p-5 mb-5 shadow-sm relative z-10">
-                                        <div class="flex justify-between items-start mb-3">
-                                            <div>
-                                                <p
-                                                    class="text-[11px] font-bold text-primary uppercase tracking-wider mb-1">
-                                                    Izin Perpulangan</p>
-                                                <h4 id="approval-nama"
-                                                    class="text-base font-semibold text-on-surface skeleton text-transparent w-32 rounded">
-                                                    Memuat...</h4>
-                                                <p id="approval-kelas"
-                                                    class="text-xs text-on-surface-variant mt-0.5 skeleton text-transparent w-40 rounded mt-1">
-                                                    Memuat...</p>
+                                    <!-- Trend Metrics Summary Chips -->
+                                    <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-1 text-center">
+                                        <div class="p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                                            <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold">Rata-Rata Kehadiran</div>
+                                            <div class="text-sm font-bold text-primary mt-0.5">94.1%</div>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                                            <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold">Puncak Kehadiran</div>
+                                            <div class="text-sm font-bold text-emerald-700 mt-0.5">98% (Jum'at)</div>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                                            <div class="text-[10px] uppercase tracking-wider text-on-surface-variant font-bold">Target Minimum</div>
+                                            <div class="text-sm font-bold text-on-surface mt-0.5">&ge; 90.0% (Tercapai)</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- View 2: Financial Realization Breakdown (Hidden by Default) -->
+                                <div id="dash-chart-panel-finance" class="pt-5 space-y-4 hidden">
+                                    <div class="space-y-3">
+                                        <div>
+                                            <div class="flex justify-between text-xs font-semibold text-on-surface mb-1">
+                                                <span>SPP &amp; Madrasah Diniyah</span>
+                                                <span class="text-primary font-bold">88% (Rp 44.200.000 / Rp 50.000.000)</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+                                                <div class="h-full bg-primary rounded-full" style="width: 88%;"></div>
                                             </div>
                                         </div>
-                                        <div class="bg-surface-container p-3 rounded-lg border-l-2 border-primary mt-3">
-                                            <p id="approval-alasan"
-                                                class="text-sm text-on-surface-variant italic skeleton text-transparent w-full rounded h-10">
-                                                Memuat alasan...
-                                            </p>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-semibold text-on-surface mb-1">
+                                                <span>Uang Makan &amp; Konsumsi Asrama</span>
+                                                <span class="text-[#ba8a1a] font-bold">85% (Rp 34.000.000 / Rp 40.000.000)</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+                                                <div class="h-full bg-[#ba8a1a] rounded-full" style="width: 85%;"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-semibold text-on-surface mb-1">
+                                                <span>Infaq &amp; Donasi Pengembangan</span>
+                                                <span class="text-emerald-700 font-bold">92% (Rp 18.400.000 / Rp 20.000.000)</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+                                                <div class="h-full bg-emerald-600 rounded-full" style="width: 92%;"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-xs font-semibold text-on-surface mb-1">
+                                                <span>Ekstrakurikuler &amp; Pelatihan Santri</span>
+                                                <span class="text-teal-700 font-bold">78% (Rp 7.800.000 / Rp 10.000.000)</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+                                                <div class="h-full bg-teal-600 rounded-full" style="width: 78%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Action Dock (4 Shortcut Bento Cards) -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <button onclick="clickSub('kesantrian', 'Kesantrian', 'Jadwal Kegiatan')"
+                                    class="p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/60 hover:border-primary/50 text-left transition-all group shadow-sm hover:shadow active:scale-95 flex flex-col justify-between">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-on-surface leading-tight">Jadwal Agenda</h4>
+                                        <p class="text-[10px] text-on-surface-variant mt-0.5">Rutin &amp; Spesial</p>
+                                    </div>
+                                </button>
+
+                                <button onclick="clickSub('kesantrian', 'Kesantrian', 'Kesehatan Santri')"
+                                    class="p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/60 hover:border-primary/50 text-left transition-all group shadow-sm hover:shadow active:scale-95 flex flex-col justify-between">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[20px]">medical_services</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-on-surface leading-tight">Kesehatan UKS</h4>
+                                        <p class="text-[10px] text-on-surface-variant mt-0.5">Rekam Medis</p>
+                                    </div>
+                                </button>
+
+                                <button onclick="clickSub('kesantrian', 'Kesantrian', 'Tata Tertib & UUD')"
+                                    class="p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/60 hover:border-primary/50 text-left transition-all group shadow-sm hover:shadow active:scale-95 flex flex-col justify-between">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[20px]">gavel</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-on-surface leading-tight">Buku Saku UUD</h4>
+                                        <p class="text-[10px] text-on-surface-variant mt-0.5">Aturan &amp; Poin</p>
+                                    </div>
+                                </button>
+
+                                <button onclick="clickSub('kesantrian', 'Kesantrian', 'Laporan Kesantrian', true)"
+                                    class="p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/60 hover:border-primary/50 text-left transition-all group shadow-sm hover:shadow active:scale-95 flex flex-col justify-between">
+                                    <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[20px]">bar_chart</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-on-surface leading-tight">Kokpit Laporan</h4>
+                                        <p class="text-[10px] text-on-surface-variant mt-0.5">6 Modul Rekap</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Approval Center & Activity Timeline (Soft Stagger 7) -->
+                        <div class="flex flex-col gap-6 dash-anim-item dash-d-7">
+                            
+                            <!-- Approval Box -->
+                            <div class="rounded-2xl p-px bg-gradient-to-b from-amber-400/30 via-primary/10 to-surface-container-lowest shadow-sm">
+                                <div class="bg-surface-container-lowest rounded-[15px] p-5 md:p-6 h-full relative overflow-hidden flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                                                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                                                </div>
+                                                <h3 class="font-display text-base font-bold text-on-surface">Persetujuan Izin</h3>
+                                            </div>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Perlu Aksi</span>
+                                        </div>
+
+                                        <div class="bg-surface-container-low border border-outline-variant/60 rounded-xl p-4 mb-4 shadow-sm">
+                                            <div class="flex items-start gap-3 mb-2.5">
+                                                <div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20">
+                                                    AF
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <h4 id="approval-nama" class="text-sm font-bold text-on-surface truncate skeleton text-transparent w-28 rounded">Ahmad Fauzi</h4>
+                                                    <p id="approval-kelas" class="text-[11px] text-on-surface-variant mt-0.5 truncate skeleton text-transparent w-36 rounded">Kelas 11 IPA &bull; Asrama Umar</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="bg-surface-container p-3 rounded-lg border-l-2 border-primary">
+                                                <p id="approval-alasan" class="text-xs text-on-surface-variant italic line-clamp-2 skeleton text-transparent w-full rounded">
+                                                    "Menghadiri acara pernikahan kakak kandung di luar kota."
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div class="flex gap-3 relative z-10">
+                                    <div class="flex gap-2.5 pt-1">
                                         <button onclick="prosesIzin(false)"
-                                            class="flex-1 bg-surface hover:bg-surface-container-low text-on-surface font-medium text-sm py-2.5 rounded-lg transition-colors border border-outline-variant shadow-sm">
-                                            Tolak
+                                            class="flex-1 bg-surface hover:bg-error/10 text-on-surface-variant hover:text-error font-semibold text-xs py-2.5 rounded-xl transition-colors border border-outline-variant shadow-sm active:scale-95 flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">close</span> Tolak
                                         </button>
                                         <button onclick="prosesIzin(true)"
-                                            class="flex-1 bg-primary hover:bg-primary-container text-white font-medium text-sm py-2.5 rounded-lg transition-all shadow-md">
-                                            Setujui
+                                            class="flex-1 bg-primary hover:bg-primary-container text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-sm hover:shadow active:scale-95 flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">check</span> Setujui
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm flex flex-col flex-1">
-                                <div
-                                    class="p-6 border-b border-outline-variant/60 flex justify-between items-center bg-surface-container-low rounded-t-2xl">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Aktivitas Terkini
-                                    </h3>
+                            <!-- Real-time Activity Timeline -->
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/70 shadow-sm flex flex-col flex-1 overflow-hidden">
+                                <div class="p-4 px-5 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/60">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary text-[18px]">history</span>
+                                        <h3 class="font-display text-sm font-bold text-on-surface">Aktivitas Terkini</h3>
+                                    </div>
+                                    <span class="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span> Real-time
+                                    </span>
                                 </div>
-                                <div id="activity-container" class="flex-1 overflow-y-auto p-2">
-                                    <p class="p-4 text-sm text-center text-on-surface-variant italic">Memuat aktivitas
-                                        dari Spreadsheet...</p>
+                                <div id="activity-container" class="flex-1 overflow-y-auto p-3 divide-y divide-outline-variant/30">
+                                    <!-- Populated via JavaScript populateDashboard() -->
+                                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-surface-container-low transition-colors group cursor-default">
+                                        <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                                            <span class="material-symbols-outlined text-[16px]">person_add</span>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-on-surface leading-snug">
+                                                <span class="font-bold">Pendaftaran Baru</span> - Muhammad Yusuf
+                                            </p>
+                                            <p class="text-[10px] text-on-surface-variant mt-0.5 font-medium">10 menit yang lalu</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>          </div>
 
                 <!-- B.1. DATA SANTRI CONTENT (Tabel & Detail Profil) -->
                 <div id="data-santri-content" style="display: none;"
@@ -13294,8 +13573,9 @@
             const menuObj = menus.find(x => x.id === menuId);
 
             if (menuId === 'dashboard' && !sub) {
-                subtitle.innerHTML = 'Ringkasan aktivitas pesantren hari ini (Terhubung ke Spreadsheet).';
+                subtitle.innerHTML = 'Ringkasan metrik eksekutif, presensi, keuangan, dan aktivitas santri hari ini.';
                 dashboardContent.style.display = 'block';
+                animateDashboardStagger();
             } else if (menuId === 'kesantrian' && sub === 'Data Santri') {
                 subtitle.innerHTML = 'Kelola data seluruh santri aktif, perizinan, dan riwayat akademik.';
                 dataSantriContent.style.display = 'flex'; // Gunakan flex untuk layout master-detail
@@ -13987,6 +14267,39 @@
             }
         }
 
+        function animateDashboardStagger() {
+            const items = document.querySelectorAll('#dashboard-content .dash-anim-item');
+            items.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // trigger browser reflow
+                el.style.animation = '';
+            });
+        }
+
+        function switchDashboardChartTab(tab) {
+            const btnTrend = document.getElementById('dash-tab-btn-trend');
+            const btnFinance = document.getElementById('dash-tab-btn-finance');
+            const panelTrend = document.getElementById('dash-chart-panel-trend');
+            const panelFinance = document.getElementById('dash-chart-panel-finance');
+
+            if (!btnTrend || !btnFinance || !panelTrend || !panelFinance) return;
+
+            const activeClass = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-white shadow-sm transition-all flex items-center gap-1.5";
+            const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5";
+
+            if (tab === 'trend') {
+                btnTrend.className = activeClass;
+                btnFinance.className = inactiveClass;
+                panelTrend.classList.remove('hidden');
+                panelFinance.classList.add('hidden');
+            } else {
+                btnFinance.className = activeClass;
+                btnTrend.className = inactiveClass;
+                panelFinance.classList.remove('hidden');
+                panelTrend.classList.add('hidden');
+            }
+        }
+
         function populateDashboard(data) {
             if (data.error) { showError(data.error); return; }
 
@@ -13994,6 +14307,18 @@
             updateMetric('val-kehadiran', data.stats.kehadiranSubuh);
             updateMetric('val-tagihan', data.stats.tagihanLunas);
             updateMetric('val-izin', data.stats.izinPending);
+
+            // Update nama user pada Greeting Banner jika tersedia
+            const greetingEl = document.getElementById('dash-greeting-name');
+            if (greetingEl) {
+                const sessionStr = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                if (sessionStr) {
+                    try {
+                        const sess = JSON.parse(sessionStr);
+                        if (sess && sess.nama) greetingEl.textContent = sess.nama;
+                    } catch (e) {}
+                }
+            }
 
             if (data.approval) {
                 currentApprovalId = data.approval.id;
@@ -14003,21 +14328,23 @@
             }
 
             const activityContainer = document.getElementById('activity-container');
-            activityContainer.innerHTML = '';
-            data.activities.forEach(act => {
-                activityContainer.innerHTML += `
-                <div class="flex items-start gap-4 p-4 rounded-xl hover:bg-surface-container-low transition-colors group cursor-default">
-                    <div class="w-9 h-9 rounded-full ${act.bgClass} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined ${act.textClass} text-[18px]">${act.type}</span>
-                    </div>
-                    <div>
-                        <p class="text-sm text-on-surface leading-snug">
-                            <span class="font-semibold">${act.title}</span> - ${act.desc}
-                        </p>
-                        <p class="text-xs text-on-surface-variant mt-1 font-medium">${act.time}</p>
-                    </div>
-                </div>`;
-            });
+            if (activityContainer && data.activities && Array.isArray(data.activities)) {
+                activityContainer.innerHTML = '';
+                data.activities.forEach(act => {
+                    activityContainer.innerHTML += `
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-surface-container-low transition-colors group cursor-default">
+                        <div class="w-8 h-8 rounded-full ${act.bgClass || 'bg-primary/10'} ${act.textClass || 'text-primary'} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-[16px]">${act.type || 'notifications'}</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-on-surface leading-snug">
+                                <span class="font-bold">${act.title}</span> - ${act.desc}
+                            </p>
+                            <p class="text-[10px] text-on-surface-variant mt-0.5 font-medium">${act.time}</p>
+                        </div>
+                    </div>`;
+                });
+            }
         }
 
         // Helpers UI
