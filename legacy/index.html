@@ -594,7 +594,7 @@
             <div class="max-w-[1440px] mx-auto space-y-6">
 
                 <!-- Dynamic Page Title Area -->
-                <div
+                <div id="page-header-area"
                     class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-outline-variant/60 pb-3">
                     <div class="flex-1">
                         <h2 id="page-title"
@@ -12637,30 +12637,31 @@
                 </div>
 
                 <!-- 4. SUBMENU GRID CONTENT (Muncul saat Menu Utama diklik) -->
-                <div id="submenu-grid-content" style="display: none;" class="space-y-6">
-                    <!-- Module Hero Header Card -->
-                    <div id="submenu-module-header" class="submenu-anim-item sub-d-1 bg-gradient-to-r from-[#006948] via-[#005137] to-[#01402c] rounded-2xl p-5 md:p-6 text-white shadow-md relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
-                        <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
-                        <div class="relative z-10 flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
-                                <span id="submenu-header-icon" class="material-symbols-outlined text-[28px]">group</span>
+                <div id="submenu-grid-content" style="display: none;" class="space-y-4">
+                    <!-- Module Hero Header Card (Compact & Minimalist) -->
+                    <div id="submenu-module-header" class="submenu-anim-item sub-d-1 bg-gradient-to-r from-[#006948] via-[#005137] to-[#01402c] rounded-xl px-4 py-3 sm:px-5 sm:py-3 text-white shadow-sm relative overflow-hidden flex items-center justify-between gap-3 border border-white/10">
+                        <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-white/5 rounded-full blur-xl pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+                                <span id="submenu-header-icon" class="material-symbols-outlined text-[22px]">group</span>
                             </div>
-                            <div>
-                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[#85f8c4] text-[11px] font-semibold mb-1 border border-white/15">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#85f8c4] animate-pulse"></span>
-                                    <span id="submenu-header-badge">Modul Terintegrasi</span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h3 id="submenu-header-title" class="font-display text-base sm:text-lg font-bold tracking-tight truncate leading-tight">Modul Kesantrian</h3>
+                                    <span id="submenu-header-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[#85f8c4] text-[10px] font-semibold border border-white/15">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#85f8c4] animate-pulse"></span> Terpadu
+                                    </span>
                                 </div>
-                                <h3 id="submenu-header-title" class="font-display text-xl md:text-2xl font-bold tracking-tight">Modul Kesantrian</h3>
-                                <p id="submenu-header-desc" class="text-white/80 text-xs md:text-sm mt-0.5 max-w-xl">Pilih salah satu sub-menu di bawah untuk mulai mengelola operasional santri, asrama, dan perizinan.</p>
+                                <p id="submenu-header-desc" class="text-white/80 text-[11px] sm:text-xs truncate max-w-xl font-normal mt-0.5">Pusat operasional dan tata kelola aktivitas kesantrian pesantren secara terpadu.</p>
                             </div>
                         </div>
-                        <div class="relative z-10 hidden sm:flex items-center gap-2 shrink-0">
-                            <span id="submenu-count-badge" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold border border-white/20 backdrop-blur-sm shadow-sm">12 Sub-menu Aktif</span>
+                        <div class="relative z-10 shrink-0">
+                            <span id="submenu-count-badge" class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm shadow-sm">12 Sub-menu</span>
                         </div>
                     </div>
 
-                    <!-- Submenu Bento Cards Grid -->
-                    <div id="submenu-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4">
+                    <!-- Submenu Minimalist Grid (4 Cols on LG, 3 on MD, 2 on SM) -->
+                    <div id="submenu-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
                         <!-- Submenu cards injected by JS -->
                     </div>
                 </div>
@@ -13707,6 +13708,8 @@
             placeholderContent.style.display = 'none';
             submenuGridContent.style.display = 'none';
             pageActions.innerHTML = ''; // Bersihkan action button
+            const pageHeaderArea = document.getElementById('page-header-area');
+            if (pageHeaderArea) pageHeaderArea.style.display = 'flex';
 
             // Logika Penampilan
             const menuObj = menus.find(x => x.id === menuId);
@@ -14204,22 +14207,22 @@
                 `;
 
             } else if (!sub && menuObj && menuObj.sub.length > 0) {
-                // Tampilkan Grid Sub-menu jika menu utama diklik
-                subtitle.innerHTML = `Pilih sub-menu untuk mengelola modul ${menuLabel}.`;
+                // Sembunyikan Header Area standar agar tidak terjadi judul ganda (hanya card hijau modul)
+                const pageHeaderArea = document.getElementById('page-header-area');
+                if (pageHeaderArea) pageHeaderArea.style.display = 'none';
+
                 submenuGridContent.style.display = 'block';
 
                 // Update Module Hero Header
                 const headerTitle = document.getElementById('submenu-header-title');
                 const headerDesc = document.getElementById('submenu-header-desc');
                 const headerIcon = document.getElementById('submenu-header-icon');
-                const headerBadge = document.getElementById('submenu-header-badge');
                 const countBadge = document.getElementById('submenu-count-badge');
 
                 if (headerTitle) headerTitle.textContent = `Modul ${menuLabel}`;
                 if (headerDesc) headerDesc.textContent = `Pusat operasional dan tata kelola aktivitas ${menuLabel.toLowerCase()} pesantren secara terpadu.`;
                 if (headerIcon) headerIcon.textContent = menuObj.icon || 'folder';
-                if (headerBadge) headerBadge.textContent = `Modul Terintegrasi`;
-                if (countBadge) countBadge.textContent = `${menuObj.sub.length} Sub-menu Tersedia`;
+                if (countBadge) countBadge.textContent = `${menuObj.sub.length} Sub-menu`;
 
                 const gridContainer = document.getElementById('submenu-grid-container');
                 gridContainer.innerHTML = menuObj.sub.map((s, idx) => {
@@ -14237,42 +14240,32 @@
 
                     const isHighlight = isReportSub;
                     const cardBg = isHighlight
-                        ? 'bg-gradient-to-br from-[#f5fff7] via-surface-container-lowest to-[#f0faf4] border-[#85f8c4] hover:border-primary shadow-sm hover:shadow-md'
-                        : 'bg-surface-container-lowest border-outline-variant/70 hover:border-primary/50 hover:bg-surface-container-low/40 shadow-sm hover:shadow-md';
+                        ? 'bg-gradient-to-r from-[#f5fff7] via-surface-container-lowest to-[#f0faf4] border-[#85f8c4] hover:border-primary shadow-xs hover:shadow-sm'
+                        : 'bg-surface-container-lowest border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container-low/40 shadow-xs hover:shadow-sm';
 
                     return `
                     <div onclick="clickSub('${menuId}', '${menuLabel}', '${subLabel.replace(/'/g, "\\'")}', ${isReportSub})"
-                        class="submenu-anim-item sub-d-${delayIndex} ${cardBg} p-4 sm:p-5 rounded-2xl border transition-all duration-300 cursor-pointer group flex flex-col justify-between relative overflow-hidden active:scale-[0.98]">
+                        class="submenu-anim-item sub-d-${delayIndex} ${cardBg} px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-xl border transition-all duration-200 cursor-pointer group flex items-center justify-between gap-2.5 active:scale-[0.98]">
                         
-                        <div class="absolute -right-8 -top-8 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500 pointer-events-none"></div>
-
-                        <div>
-                            <div class="flex items-start justify-between gap-3 mb-3 relative z-10">
-                                <div class="w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center shrink-0 border group-hover:scale-110 transition-transform duration-300 shadow-sm">
-                                    <span class="material-symbols-outlined text-[24px]">${meta.icon}</span>
-                                </div>
-                                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${isHighlight ? 'bg-[#85f8c4]/40 text-[#005137] border-[#85f8c4]' : 'bg-surface-container text-on-surface-variant border-outline-variant/50'}">
-                                    ${meta.badge}
-                                </span>
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div class="w-8 h-8 rounded-lg ${meta.bg} flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform">
+                                <span class="material-symbols-outlined text-[19px]">${meta.icon}</span>
                             </div>
-
-                            <div class="relative z-10">
-                                <h4 class="font-display text-[15px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
-                                    ${subLabel}
-                                </h4>
-                                <p class="text-xs text-on-surface-variant mt-1 line-clamp-2 leading-relaxed font-normal">
-                                    ${meta.desc}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="text-[12.5px] font-bold text-on-surface group-hover:text-primary transition-colors truncate leading-tight">
+                                        ${subLabel}
+                                    </h4>
+                                    ${isHighlight ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#85f8c4] text-[#005137] shrink-0">Rekap</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-on-surface-variant truncate font-normal mt-0.5 leading-none">
+                                    ${meta.badge} • ${meta.desc}
                                 </p>
                             </div>
                         </div>
 
-                        <div class="pt-3.5 mt-3.5 border-t border-outline-variant/30 flex items-center justify-between relative z-10">
-                            <span class="text-[11px] font-bold text-primary group-hover:underline flex items-center gap-1">
-                                <span>Buka Modul</span>
-                            </span>
-                            <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white group-hover:translate-x-1 transition-all duration-300">
-                                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                            </div>
+                        <div class="w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:bg-primary group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0">
+                            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
                         </div>
                     </div>
                     `;
