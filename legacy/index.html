@@ -595,7 +595,7 @@
 
                 <!-- Dynamic Page Title Area -->
                 <div id="page-header-area"
-                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-outline-variant/60 pb-3">
+                    class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-outline-variant/60 pb-3" style="display: none;">
                     <div class="flex-1">
                         <h2 id="page-title"
                             class="font-display text-[22px] md:text-[24px] font-bold text-on-surface tracking-tight leading-tight">
@@ -13717,7 +13717,7 @@
             const menuObj = menus.find(x => x.id === menuId);
 
             if (menuId === 'dashboard' && !sub) {
-                subtitle.innerHTML = 'Ringkasan metrik eksekutif, presensi, keuangan, dan aktivitas santri hari ini.';
+                if (pageHeaderArea) pageHeaderArea.style.display = 'none';
                 dashboardContent.style.display = 'block';
                 animateDashboardStagger();
             } else if (menuId === 'kesantrian' && sub === 'Data Santri') {
