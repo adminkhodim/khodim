@@ -8232,6 +8232,13 @@
                                     <option value="Khatam">Khatam 30 Juz</option>
                                 </select>
 
+                                <!-- Tombol Kelola Halaqah & Muhafiz -->
+                                <button onclick="openTahfidzSettingsModal()" title="Kelola Master Halaqah & Ustadz Muhafiz"
+                                    class="px-3 py-2 bg-surface border border-outline-variant/60 hover:bg-surface-container-low text-primary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
+                                    <span class="material-symbols-outlined text-[17px]">settings</span>
+                                    <span class="hidden md:inline">Kelola Halaqah</span>
+                                </button>
+
                                 <!-- Export & Print Actions -->
                                 <button onclick="exportTahfidzCSV()" title="Ekspor Data Rekap CSV"
                                     class="p-2 border border-outline-variant/60 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors flex items-center gap-1.5 text-xs font-semibold">
@@ -8248,14 +8255,15 @@
 
                         <!-- Table -->
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[900px]">
+                            <table class="w-full text-left border-collapse min-w-[960px]">
                                 <thead class="bg-surface-container-low border-b border-outline-variant/50">
                                     <tr>
-                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[26%]">Santri & Halaqah</th>
-                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[22%]">Setoran Terakhir</th>
-                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[14%]">Status & Nilai</th>
-                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[24%]">Progress (0-30 Juz)</th>
-                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right w-[14%]">Aksi</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[24%]">Santri & Halaqah</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[18%]">Target Capaian</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[18%]">Setoran Terakhir</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[12%]">Status & Nilai</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[16%]">Progress (0-30 Juz)</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right w-[12%]">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tahfidz-table-body" class="divide-y divide-outline-variant/30 text-sm">
@@ -12848,11 +12856,18 @@
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
                 <form id="form-catat-tahfidz" class="space-y-5" onsubmit="submitCatatTahfidz(event)">
 
-                    <!-- Santri Select & Halaqah -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2">
+                    <!-- Filter Halaqah & Pilih Santri (Cascading Selector) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                        <div class="sm:col-span-5">
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Kelompok Halaqah</label>
+                            <select id="tahfidz-filter-halaqah-form" onchange="onTahfidzFormHalaqahChange()"
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="">-- Semua Halaqah --</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-7">
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Pilih Santri <span class="text-error">*</span></label>
-                            <select id="tahfidz-select-santri" name="nis" required
+                            <select id="tahfidz-select-santri" name="nis" required onchange="onTahfidzSantriSelectChange()"
                                 class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
                                 <option value="">-- Pilih Santri --</option>
                             </select>
@@ -12897,13 +12912,12 @@
                         </div>
                     </div>
 
-                    <!-- Juz, Surah, Ayat/Halaman -->
+                    <!-- Juz, Surah (Dynamic Dropdown per Juz), Ayat/Halaman -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
                         <div class="sm:col-span-3">
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Juz <span class="text-error">*</span></label>
-                            <select id="tahfidz-input-juz" name="juz" required
+                            <select id="tahfidz-input-juz" name="juz" required onchange="onTahfidzJuzChange()"
                                 class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <!-- Options 1-30 -->
                                 <option value="1">Juz 1</option>
                                 <option value="2">Juz 2</option>
                                 <option value="3">Juz 3</option>
@@ -12938,125 +12952,10 @@
                         </div>
                         <div class="sm:col-span-5">
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Surah <span class="text-error">*</span></label>
-                            <input list="daftar-surah-quran" type="text" id="tahfidz-input-surah" name="surah" required
-                                placeholder="Pilih/Ketik Surah..."
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
-                            <datalist id="daftar-surah-quran">
-                                <option value="Al-Fatihah">1. Al-Fatihah</option>
-                                <option value="Al-Baqarah">2. Al-Baqarah</option>
-                                <option value="Ali 'Imran">3. Ali 'Imran</option>
-                                <option value="An-Nisa'">4. An-Nisa'</option>
-                                <option value="Al-Ma'idah">5. Al-Ma'idah</option>
-                                <option value="Al-An'am">6. Al-An'am</option>
-                                <option value="Al-A'raf">7. Al-A'raf</option>
-                                <option value="Al-Anfal">8. Al-Anfal</option>
-                                <option value="At-Taubah">9. At-Taubah</option>
-                                <option value="Yunus">10. Yunus</option>
-                                <option value="Hud">11. Hud</option>
-                                <option value="Yusuf">12. Yusuf</option>
-                                <option value="Ar-Ra'd">13. Ar-Ra'd</option>
-                                <option value="Ibrahim">14. Ibrahim</option>
-                                <option value="Al-Hijr">15. Al-Hijr</option>
-                                <option value="An-Nahl">16. An-Nahl</option>
-                                <option value="Al-Isra'">17. Al-Isra'</option>
-                                <option value="Al-Kahf">18. Al-Kahf</option>
-                                <option value="Maryam">19. Maryam</option>
-                                <option value="Ta-Ha">20. Ta-Ha</option>
-                                <option value="Al-Anbiya">21. Al-Anbiya</option>
-                                <option value="Al-Hajj">22. Al-Hajj</option>
-                                <option value="Al-Mu'minun">23. Al-Mu'minun</option>
-                                <option value="An-Nur">24. An-Nur</option>
-                                <option value="Al-Furqan">25. Al-Furqan</option>
-                                <option value="Asy-Syu'ara'">26. Asy-Syu'ara'</option>
-                                <option value="An-Naml">27. An-Naml</option>
-                                <option value="Al-Qasas">28. Al-Qasas</option>
-                                <option value="Al-'Ankabut">29. Al-'Ankabut</option>
-                                <option value="Ar-Rum">30. Ar-Rum</option>
-                                <option value="Luqman">31. Luqman</option>
-                                <option value="As-Sajdah">32. As-Sajdah</option>
-                                <option value="Al-Ahzab">33. Al-Ahzab</option>
-                                <option value="Saba'">34. Saba'</option>
-                                <option value="Fatir">35. Fatir</option>
-                                <option value="Ya-Sin">36. Ya-Sin</option>
-                                <option value="As-Saffat">37. As-Saffat</option>
-                                <option value="Sad">38. Sad</option>
-                                <option value="Az-Zumar">39. Az-Zumar</option>
-                                <option value="Ghafir">40. Ghafir</option>
-                                <option value="Fussilat">41. Fussilat</option>
-                                <option value="Asy-Syura">42. Asy-Syura</option>
-                                <option value="Az-Zukhruf">43. Az-Zukhruf</option>
-                                <option value="Ad-Dukhan">44. Ad-Dukhan</option>
-                                <option value="Al-Jasiyah">45. Al-Jasiyah</option>
-                                <option value="Al-Ahqaf">46. Al-Ahqaf</option>
-                                <option value="Muhammad">47. Muhammad</option>
-                                <option value="Al-Fath">48. Al-Fath</option>
-                                <option value="Al-Hujurat">49. Al-Hujurat</option>
-                                <option value="Qaf">50. Qaf</option>
-                                <option value="Az-Zariyat">51. Az-Zariyat</option>
-                                <option value="At-Tur">52. At-Tur</option>
-                                <option value="An-Najm">53. An-Najm</option>
-                                <option value="Al-Qamar">54. Al-Qamar</option>
-                                <option value="Ar-Rahman">55. Ar-Rahman</option>
-                                <option value="Al-Waqi'ah">56. Al-Waqi'ah</option>
-                                <option value="Al-Hadid">57. Al-Hadid</option>
-                                <option value="Al-Mujadilah">58. Al-Mujadilah</option>
-                                <option value="Al-Hasyr">59. Al-Hasyr</option>
-                                <option value="Al-Mumtahanah">60. Al-Mumtahanah</option>
-                                <option value="As-Saff">61. As-Saff</option>
-                                <option value="Al-Jumu'ah">62. Al-Jumu'ah</option>
-                                <option value="Al-Munafiqun">63. Al-Munafiqun</option>
-                                <option value="At-Taghabun">64. At-Taghabun</option>
-                                <option value="At-Talaq">65. At-Talaq</option>
-                                <option value="At-Tahrim">66. At-Tahrim</option>
-                                <option value="Al-Mulk">67. Al-Mulk</option>
-                                <option value="Al-Qalam">68. Al-Qalam</option>
-                                <option value="Al-Haqqah">69. Al-Haqqah</option>
-                                <option value="Al-Ma'arij">70. Al-Ma'arij</option>
-                                <option value="Nuh">71. Nuh</option>
-                                <option value="Al-Jinn">72. Al-Jinn</option>
-                                <option value="Al-Muzzammil">73. Al-Muzzammil</option>
-                                <option value="Al-Muddassir">74. Al-Muddassir</option>
-                                <option value="Al-Qiyamah">75. Al-Qiyamah</option>
-                                <option value="Al-Insan">76. Al-Insan</option>
-                                <option value="Al-Mursalat">77. Al-Mursalat</option>
-                                <option value="An-Naba'">78. An-Naba'</option>
-                                <option value="An-Nazi'at">79. An-Nazi'at</option>
-                                <option value="'Abasa">80. 'Abasa</option>
-                                <option value="At-Takwir">81. At-Takwir</option>
-                                <option value="Al-Infitar">82. Al-Infitar</option>
-                                <option value="Al-Mutaffifin">83. Al-Mutaffifin</option>
-                                <option value="Al-Insyiqaq">84. Al-Insyiqaq</option>
-                                <option value="Al-Buruj">85. Al-Buruj</option>
-                                <option value="At-Tariq">86. At-Tariq</option>
-                                <option value="Al-A'la">87. Al-A'la</option>
-                                <option value="Al-Ghasyiyah">88. Al-Ghasyiyah</option>
-                                <option value="Al-Fajr">89. Al-Fajr</option>
-                                <option value="Al-Balad">90. Al-Balad</option>
-                                <option value="Asy-Syams">91. Asy-Syams</option>
-                                <option value="Al-Lail">92. Al-Lail</option>
-                                <option value="Ad-Duha">93. Ad-Duha</option>
-                                <option value="Asy-Syarh">94. Asy-Syarh</option>
-                                <option value="At-Tin">95. At-Tin</option>
-                                <option value="Al-'Alaq">96. Al-'Alaq</option>
-                                <option value="Al-Qadr">97. Al-Qadr</option>
-                                <option value="Al-Bayyinah">98. Al-Bayyinah</option>
-                                <option value="Az-Zalzalah">99. Az-Zalzalah</option>
-                                <option value="Al-'Adiyat">100. Al-'Adiyat</option>
-                                <option value="Al-Qari'ah">101. Al-Qari'ah</option>
-                                <option value="At-Takasur">102. At-Takasur</option>
-                                <option value="Al-'Asr">103. Al-'Asr</option>
-                                <option value="Al-Humazah">104. Al-Humazah</option>
-                                <option value="Al-Fil">105. Al-Fil</option>
-                                <option value="Quraisy">106. Quraisy</option>
-                                <option value="Al-Ma'un">107. Al-Ma'un</option>
-                                <option value="Al-Kausar">108. Al-Kausar</option>
-                                <option value="Al-Kafirun">109. Al-Kafirun</option>
-                                <option value="An-Nasr">110. An-Nasr</option>
-                                <option value="Al-Lahab">111. Al-Lahab</option>
-                                <option value="Al-Ikhlas">112. Al-Ikhlas</option>
-                                <option value="Al-Falaq">113. Al-Falaq</option>
-                                <option value="An-Nas">114. An-Nas</option>
-                            </datalist>
+                            <select id="tahfidz-input-surah" name="surah" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="">-- Pilih Surah --</option>
+                            </select>
                         </div>
                         <div class="sm:col-span-4">
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Ayat / Halaman <span class="text-error">*</span></label>
@@ -13090,7 +12989,7 @@
                         </div>
                     </div>
 
-                    <!-- Muhafiz & Catatan -->
+                    <!-- Muhafiz & Halaqah -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Muhafiz Penguji <span class="text-error">*</span></label>
@@ -13104,9 +13003,9 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Halaqah / Kelompok</label>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Halaqah Tercatat</label>
                             <input type="text" id="tahfidz-input-halaqah" name="halaqah" placeholder="Misal: Halaqah Al-Fatih"
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none" readonly>
                         </div>
                     </div>
 
@@ -13139,7 +13038,7 @@
     <!-- Modal Pop-up: Timeline & Kartu Mutaba'ah Tahfidz Santri -->
     <aside id="tahfidz-history-modal"
         class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
-        <div class="w-full max-w-[700px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+        <div class="w-full max-w-[720px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
             
             <!-- Modal Header -->
             <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
@@ -13167,19 +13066,23 @@
                 </div>
             </div>
 
-            <!-- Santri Summary Cards -->
-            <div class="px-6 py-4 bg-surface-container-low/30 border-b border-outline-variant/30 grid grid-cols-3 gap-3 text-center">
+            <!-- Santri Summary Cards (4 Bento Stats) -->
+            <div class="px-6 py-4 bg-surface-container-low/30 border-b border-outline-variant/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Capaian Saat Ini</p>
-                    <p id="tahfidz-modal-juz" class="text-base font-bold text-primary mt-0.5">Juz 5 <span class="text-xs font-normal text-on-surface-variant">(16.6%)</span></p>
+                    <p id="tahfidz-modal-juz" class="text-sm sm:text-base font-bold text-primary mt-0.5">Juz 5</p>
+                </div>
+                <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Target Capaian</p>
+                    <p id="tahfidz-modal-target" class="text-xs sm:text-sm font-bold text-[#ba8a1a] mt-0.5 truncate">1 Halaman / Setor</p>
                 </div>
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Total Setoran</p>
-                    <p id="tahfidz-modal-count" class="text-base font-bold text-on-surface mt-0.5">14 Kali</p>
+                    <p id="tahfidz-modal-count" class="text-sm sm:text-base font-bold text-on-surface mt-0.5">14 Kali</p>
                 </div>
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Rata-rata Nilai</p>
-                    <p id="tahfidz-modal-grade" class="text-base font-bold text-[#006948] mt-0.5">Mumtaz (A)</p>
+                    <p id="tahfidz-modal-grade" class="text-sm sm:text-base font-bold text-[#006948] mt-0.5">Mumtaz (A)</p>
                 </div>
             </div>
 
@@ -13210,13 +13113,184 @@
 
             <!-- Modal Footer -->
             <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl">
-                <button type="button" onclick="openQuickCatatFromModal()"
-                    class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
-                    <span class="material-symbols-outlined text-[16px]">add</span> + Catat Setoran Baru
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openQuickCatatFromModal()"
+                        class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">add</span> + Setor Baru
+                    </button>
+                    <button type="button" onclick="openEditTargetFromModal()"
+                        class="px-3.5 py-2 bg-surface hover:bg-surface-container text-on-surface border border-outline-variant/60 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <span class="material-symbols-outlined text-[16px] text-[#ba8a1a]">flag</span> Edit Target
+                    </button>
+                </div>
                 <button type="button" onclick="document.getElementById('tahfidz-history-modal').classList.add('hidden')"
                     class="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface transition-colors">
                     Tutup
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Kelola Master Halaqah & Muhafiz -->
+    <aside id="tahfidz-settings-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[24px]">settings</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-on-surface">Kelola Halaqah & Muhafiz</h3>
+                        <p class="text-xs text-on-surface-variant">Atur daftar kelompok halaqah dan ustadz pembina tahfidz</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('tahfidz-settings-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="px-6 pt-4 border-b border-outline-variant/40 flex gap-4 bg-surface">
+                <button type="button" id="tab-settings-halaqah" onclick="switchTahfidzSettingsTab('halaqah')"
+                    class="pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">groups</span> Kelompok Halaqah
+                </button>
+                <button type="button" id="tab-settings-muhafiz" onclick="switchTahfidzSettingsTab('muhafiz')"
+                    class="pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">person</span> Ustadz Muhafiz
+                </button>
+            </div>
+
+            <!-- Modal Body Lists -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-6">
+                
+                <!-- Section 1: Halaqah Panel -->
+                <div id="settings-panel-halaqah" class="space-y-4">
+                    <!-- Add Halaqah Input -->
+                    <div class="flex gap-2">
+                        <input type="text" id="tahfidz-input-new-halaqah" placeholder="Nama Halaqah baru (Misal: Halaqah Abu Ubaidah)..."
+                            class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                        <button type="button" onclick="addHalaqahItem()"
+                            class="px-4 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs transition-all">
+                            <span class="material-symbols-outlined text-[18px]">add</span> Tambah
+                        </button>
+                    </div>
+
+                    <!-- Halaqah List -->
+                    <div class="space-y-2" id="tahfidz-halaqah-list-container">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+
+                <!-- Section 2: Muhafiz Panel -->
+                <div id="settings-panel-muhafiz" class="hidden space-y-4">
+                    <!-- Add Muhafiz Input -->
+                    <div class="flex gap-2">
+                        <input type="text" id="tahfidz-input-new-muhafiz" placeholder="Nama Muhafiz baru (Misal: Ustadz Zaidul Akbar)..."
+                            class="flex-1 bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                        <button type="button" onclick="addMuhafizItem()"
+                            class="px-4 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs transition-all">
+                            <span class="material-symbols-outlined text-[18px]">add</span> Tambah
+                        </button>
+                    </div>
+
+                    <!-- Muhafiz List -->
+                    <div class="space-y-2" id="tahfidz-muhafiz-list-container">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl">
+                <span class="text-xs text-on-surface-variant font-medium">Perubahan langsung tersimpan ke database.</span>
+                <button type="button" onclick="saveTahfidzSettings()" id="btn-save-tahfidz-settings"
+                    class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Edit Target Capaian Santri -->
+    <aside id="tahfidz-target-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[500px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[90vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#fffbf0] text-[#ba8a1a] flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[24px]">flag</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri</h3>
+                        <p id="tahfidz-target-santri-sub" class="text-xs text-on-surface-variant">Ahmad Fauzi &bull; NIS: 10293</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-4">
+                <form id="form-edit-tahfidz-target" onsubmit="saveSantriTarget(event)">
+                    <input type="hidden" id="tahfidz-target-nis" name="nis">
+
+                    <!-- Custom Target Input -->
+                    <div>
+                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Target Kustom Santri <span class="text-error">*</span></label>
+                        <input type="text" id="tahfidz-target-input-text" name="targetText" required
+                            placeholder="Misal: 1 Halaman / Setor atau 1/2 Juz / Pekan..."
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                    </div>
+
+                    <!-- Preset Target Chips -->
+                    <div class="mt-3">
+                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-2">Pilih Template Target Cepat:</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setTargetPreset('1 Halaman / Setor')"
+                                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors">
+                                1 Halaman / Setor
+                            </button>
+                            <button type="button" onclick="setTargetPreset('2 Halaman / Hari')"
+                                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors">
+                                2 Halaman / Hari
+                            </button>
+                            <button type="button" onclick="setTargetPreset('1/2 Juz / Pekan')"
+                                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors">
+                                1/2 Juz / Pekan
+                            </button>
+                            <button type="button" onclick="setTargetPreset('1 Juz / Bulan')"
+                                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors">
+                                1 Juz / Bulan
+                            </button>
+                            <button type="button" onclick="setTargetPreset('Khatam 30 Juz Tahun Ini')"
+                                class="px-2.5 py-1 rounded-lg bg-surface border border-outline-variant/60 text-xs font-semibold text-on-surface hover:border-primary hover:text-primary transition-colors">
+                                Khatam 30 Juz Tahun Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="hidden-submit-target" class="hidden"></button>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-end gap-2.5 rounded-b-3xl">
+                <button type="button" onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
+                    class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface transition-colors rounded-xl">
+                    Batal
+                </button>
+                <button type="button" onclick="document.getElementById('hidden-submit-target').click()" id="btn-save-santri-target"
+                    class="px-5 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan Target
                 </button>
             </div>
         </div>
@@ -17862,12 +17936,61 @@
         let tahfidzCurrentPage = 1;
         const tahfidzPageSize = 8;
         let currentActiveTahfidzNis = '';
+        let tahfidzCustomHalaqahList = ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan', 'Halaqah An-Nur'];
+        let tahfidzCustomMuhafizList = ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah'];
+        let tahfidzSantriTargets = {};
+
+        // Kamus Pemetaan 30 Juz ke 114 Surah Al-Qur'an
+        const JUZ_SURAH_MAP = {
+            1: ['1. Al-Fatihah', '2. Al-Baqarah (Ayat 1-141)'],
+            2: ['2. Al-Baqarah (Ayat 142-252)'],
+            3: ['2. Al-Baqarah (Ayat 253-286)', '3. Ali \'Imran (Ayat 1-92)'],
+            4: ['3. Ali \'Imran (Ayat 93-200)', '4. An-Nisa\' (Ayat 1-23)'],
+            5: ['4. An-Nisa\' (Ayat 24-147)'],
+            6: ['4. An-Nisa\' (Ayat 148-176)', '5. Al-Ma\'idah (Ayat 1-81)'],
+            7: ['5. Al-Ma\'idah (Ayat 82-120)', '6. Al-An\'am (Ayat 1-110)'],
+            8: ['6. Al-An\'am (Ayat 111-165)', '7. Al-A\'raf (Ayat 1-87)'],
+            9: ['7. Al-A\'raf (Ayat 88-206)', '8. Al-Anfal (Ayat 1-40)'],
+            10: ['8. Al-Anfal (Ayat 41-75)', '9. At-Taubah (Ayat 1-92)'],
+            11: ['9. At-Taubah (Ayat 93-129)', '10. Yunus', '11. Hud (Ayat 1-5)'],
+            12: ['11. Hud (Ayat 6-123)', '12. Yusuf (Ayat 1-52)'],
+            13: ['12. Yusuf (Ayat 53-111)', '13. Ar-Ra\'d', '14. Ibrahim'],
+            14: ['15. Al-Hijr', '16. An-Nahl'],
+            15: ['17. Al-Isra\'', '18. Al-Kahf (Ayat 1-74)'],
+            16: ['18. Al-Kahf (Ayat 75-110)', '19. Maryam', '20. Ta-Ha'],
+            17: ['21. Al-Anbiya\'', '22. Al-Hajj'],
+            18: ['23. Al-Mu\'minun', '24. An-Nur', '25. Al-Furqan (Ayat 1-20)'],
+            19: ['25. Al-Furqan (Ayat 21-77)', '26. Asy-Syu\'ara\'', '27. An-Naml (Ayat 1-55)'],
+            20: ['27. An-Naml (Ayat 56-93)', '28. Al-Qasas', '29. Al-\'Ankabut (Ayat 1-45)'],
+            21: ['29. Al-\'Ankabut (Ayat 46-69)', '30. Ar-Rum', '31. Luqman', '32. As-Sajdah', '33. Al-Ahzab (Ayat 1-30)'],
+            22: ['33. Al-Ahzab (Ayat 31-73)', '34. Saba\'', '35. Fatir', '36. Ya-Sin (Ayat 1-27)'],
+            23: ['36. Ya-Sin (Ayat 28-83)', '37. As-Saffat', '38. Sad', '39. Az-Zumar (Ayat 1-31)'],
+            24: ['39. Az-Zumar (Ayat 32-75)', '40. Ghafir', '41. Fussilat (Ayat 1-46)'],
+            25: ['41. Fussilat (Ayat 47-54)', '42. Asy-Syura', '43. Az-Zukhruf', '44. Ad-Dukhan', '45. Al-Jasiyah'],
+            26: ['46. Al-Ahqaf', '47. Muhammad', '48. Al-Fath', '49. Al-Hujurat', '50. Qaf', '51. Az-Zariyat (Ayat 1-30)'],
+            27: ['51. Az-Zariyat (Ayat 31-60)', '52. At-Tur', '53. An-Najm', '54. Al-Qamar', '55. Ar-Rahman', '56. Al-Waqi\'ah', '57. Al-Hadid'],
+            28: ['58. Al-Mujadilah', '59. Al-Hasyr', '60. Al-Mumtahanah', '61. As-Saff', '62. Al-Jumu\'ah', '63. Al-Munafiqun', '64. At-Taghabun', '65. At-Talaq', '66. At-Tahrim'],
+            29: ['67. Al-Mulk', '68. Al-Qalam', '69. Al-Haqqah', '70. Al-Ma\'arij', '71. Nuh', '72. Al-Jinn', '73. Al-Muzzammil', '74. Al-Muddassir', '75. Al-Qiyamah', '76. Al-Insan', '77. Al-Mursalat'],
+            30: [
+                '78. An-Naba\'', '79. An-Nazi\'at', '80. \'Abasa', '81. At-Takwir', '82. Al-Infitar',
+                '83. Al-Mutaffifin', '84. Al-Insyiqaq', '85. Al-Buruj', '86. At-Tariq', '87. Al-A\'la',
+                '88. Al-Ghasyiyah', '89. Al-Fajr', '90. Al-Balad', '91. Asy-Syams', '92. Al-Lail',
+                '93. Ad-Duha', '94. Asy-Syarh', '95. At-Tin', '96. Al-\'Alaq', '97. Al-Qadr',
+                '98. Al-Bayyinah', '99. Az-Zalzalah', '100. Al-\'Adiyat', '101. Al-Qari\'ah', '102. At-Takasur',
+                '103. Al-\'Asr', '104. Al-Humazah', '105. Al-Fil', '106. Quraisy', '107. Al-Ma\'un',
+                '108. Al-Kausar', '109. Al-Kafirun', '110. An-Nasr', '111. Al-Lahab', '112. Al-Ikhlas',
+                '113. Al-Falaq', '114. An-Nas'
+            ]
+        };
 
         function loadTahfidzData() {
             // Set default tanggal hari ini di form
             const todayStr = new Date().toISOString().split('T')[0];
             const tglInput = document.getElementById('tahfidz-input-tanggal');
             if (tglInput) tglInput.value = todayStr;
+
+            // Inisialisasi dropdown surah sesuai Juz default (Juz 1)
+            onTahfidzJuzChange();
 
             // Panggil endpoint batch getTahfidzFullData() jika GAS aktif
             if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -17876,9 +17999,12 @@
                         const data = response.data;
                         allTahfidzRecords = data.records || [];
                         allTahfidzSantriList = data.santriList || [];
+                        tahfidzCustomHalaqahList = data.halaqahList || tahfidzCustomHalaqahList;
+                        tahfidzCustomMuhafizList = data.muhafizList || tahfidzCustomMuhafizList;
+                        tahfidzSantriTargets = data.targets || {};
                         
                         populateTahfidzSantriDropdown(allTahfidzSantriList);
-                        populateTahfidzFilterDropdowns(data.halaqahList, data.muhafizList);
+                        populateTahfidzFilterDropdowns(tahfidzCustomHalaqahList, tahfidzCustomMuhafizList);
                         processAndRenderTahfidzData();
                     } else {
                         fallbackTahfidzMockData();
@@ -17909,13 +18035,27 @@
                 ];
             }
 
+            // Mock Targets
+            tahfidzSantriTargets = {
+                '10293': '1 Halaman / Setor',
+                '10294': '2 Halaman / Hari',
+                '10295': '1/2 Juz / Pekan',
+                '10296': 'Khatam 30 Juz Mutqin',
+                '10297': '1 Halaman / Setor',
+                '10298': '1 Juz / Bulan',
+                '10299': '1/2 Juz / Pekan',
+                '10300': '1 Halaman / Setor',
+                '10301': 'Khatam 30 Juz Mutqin',
+                '10302': '1 Halaman / Setor'
+            };
+
             // Mock data setoran riwayat
             if (!allTahfidzRecords || allTahfidzRecords.length === 0) {
                 allTahfidzRecords = [
                     { 'ID_RECORD': 'TF-001', 'TANGGAL': '2026-08-28', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10293', 'NAMA_SANTRI': 'Ahmad Fauzi', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 5, 'SURAH': 'Al-Ma\'idah', 'AYAT_HALAMAN': 'Hal 108', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadz Ahmad Fauzan', 'CATATAN': 'Makhraj huruf jim dan qaf sudah bagus dan tartil.' },
                     { 'ID_RECORD': 'TF-002', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10294', 'NAMA_SANTRI': 'Budi Santoso', 'KELAS': 'Kelas 11 IPS', 'HALAQAH': 'Halaqah Al-Ikhlas', 'JUZ': 29, 'SURAH': 'Al-Mulk', 'AYAT_HALAMAN': 'Hal 562', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadz Hamzah Fansuri', 'CATATAN': 'Hafalan sangat lancar, terus pertahankan mutqin.' },
                     { 'ID_RECORD': 'TF-003', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10295', 'NAMA_SANTRI': 'Muhammad Zaki', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 12, 'SURAH': 'Yusuf', 'AYAT_HALAMAN': 'Ayat 1-25', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'B+', 'MUHAFIZ': 'Ustadz Abdul Somad', 'CATATAN': 'Perhatikan panjang mad wajib muttashil.' },
-                    { 'ID_RECORD': 'TF-004', 'TANGGAL': '2026-08-26', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10296', 'NAMA_SANTRI': 'Fathir Ahmad', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 30, 'SURAH': 'An-Naba', 'AYAT_HALAMAN': 'Lengkap 1 Juz', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Ustadz Adi Hidayat', 'CATATAN': 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.' },
+                    { 'ID_RECORD': 'TF-004', 'TANGGAL': '2026-08-26', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10296', 'NAMA_SANTRI': 'Fathir Ahmad', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 30, 'SURAH': 'An-Naba\'', 'AYAT_HALAMAN': 'Lengkap 1 Juz', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Ustadz Adi Hidayat', 'CATATAN': 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.' },
                     { 'ID_RECORD': 'TF-005', 'TANGGAL': '2026-08-25', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10297', 'NAMA_SANTRI': 'Rayhan Pratama', 'KELAS': 'Kelas 10 IPS', 'HALAQAH': 'Halaqah Al-Ikhlas', 'JUZ': 3, 'SURAH': 'Ali \'Imran', 'AYAT_HALAMAN': 'Hal 50-52', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Cukup (Jayyid)', 'NILAI_TAJWID': 'B', 'MUHAFIZ': 'Ustadz Salim A. Fillah', 'CATATAN': 'Perlu murojaah mandiri 2x lagi sebelum lanjut juz berikutnya.' },
                     { 'ID_RECORD': 'TF-006', 'TANGGAL': '2026-08-25', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10298', 'NAMA_SANTRI': 'Abdullah Karim', 'KELAS': 'Kelas 11 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 18, 'SURAH': 'Al-Mu\'minun', 'AYAT_HALAMAN': 'Ayat 1-50', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadz Ahmad Fauzan', 'CATATAN': 'Bagus, fashahah dan tajwid sangat baik.' },
                     { 'ID_RECORD': 'TF-007', 'TANGGAL': '2026-08-24', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10299', 'NAMA_SANTRI': 'Farhan Ramadhan', 'KELAS': 'Kelas 12 IPS', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 24, 'SURAH': 'Fussilat', 'AYAT_HALAMAN': 'Hal 477', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadz Hamzah Fansuri', 'CATATAN': 'Mutqin.' },
@@ -17926,11 +18066,65 @@
             }
 
             populateTahfidzSantriDropdown(allTahfidzSantriList);
-            populateTahfidzFilterDropdowns(
-                ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'],
-                ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah']
-            );
+            populateTahfidzFilterDropdowns(tahfidzCustomHalaqahList, tahfidzCustomMuhafizList);
             processAndRenderTahfidzData();
+        }
+
+        // ================= DROPDOWN SURAH & FILTER FORM =================
+        function onTahfidzJuzChange() {
+            const juzSelect = document.getElementById('tahfidz-input-juz');
+            const surahSelect = document.getElementById('tahfidz-input-surah');
+            if (!juzSelect || !surahSelect) return;
+
+            const selectedJuz = parseInt(juzSelect.value) || 1;
+            const surahs = JUZ_SURAH_MAP[selectedJuz] || [];
+
+            surahSelect.innerHTML = '';
+            surahs.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.split(' (')[0]; // Ambil nama surah murni
+                opt.textContent = s;
+                surahSelect.appendChild(opt);
+            });
+        }
+
+        function onTahfidzFormHalaqahChange() {
+            const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
+            const selectEl = document.getElementById('tahfidz-select-santri');
+            if (!selectEl) return;
+
+            const selectedHalaqah = halaqahForm ? halaqahForm.value.toLowerCase().trim() : '';
+
+            let filteredList = allTahfidzSantriList;
+            if (selectedHalaqah) {
+                filteredList = allTahfidzSantriList.filter(s => {
+                    const h = (s['Halaqah'] || s.halaqah || '').toLowerCase().trim();
+                    return h.includes(selectedHalaqah);
+                });
+            }
+
+            populateTahfidzSantriDropdown(filteredList);
+
+            // Reset Halaqah input
+            const halaqahInput = document.getElementById('tahfidz-input-halaqah');
+            if (halaqahInput) halaqahInput.value = halaqahForm && halaqahForm.value ? halaqahForm.value : '';
+        }
+
+        function onTahfidzSantriSelectChange() {
+            const selectEl = document.getElementById('tahfidz-select-santri');
+            if (!selectEl) return;
+
+            const opt = selectEl.options[selectEl.selectedIndex];
+            if (opt && opt.dataset.halaqah) {
+                const halaqahInput = document.getElementById('tahfidz-input-halaqah');
+                if (halaqahInput) halaqahInput.value = opt.dataset.halaqah;
+
+                // Sync filter halaqah form
+                const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
+                if (halaqahForm && !halaqahForm.value) {
+                    halaqahForm.value = opt.dataset.halaqah;
+                }
+            }
         }
 
         function populateTahfidzSantriDropdown(santriList) {
@@ -17963,6 +18157,7 @@
         }
 
         function populateTahfidzFilterDropdowns(halaqahList, muhafizList) {
+            // 1. Filter Halaqah di Toolbar Tabel
             const hFilter = document.getElementById('tahfidz-filter-halaqah');
             if (hFilter) {
                 const cur = hFilter.value;
@@ -17978,6 +18173,23 @@
                 hFilter.value = cur || '';
             }
 
+            // 2. Filter Halaqah di Form Catat Setoran
+            const hFormFilter = document.getElementById('tahfidz-filter-halaqah-form');
+            if (hFormFilter) {
+                const cur = hFormFilter.value;
+                hFormFilter.innerHTML = '<option value="">-- Semua Halaqah --</option>';
+                if (halaqahList) {
+                    halaqahList.forEach(h => {
+                        const opt = document.createElement('option');
+                        opt.value = h;
+                        opt.textContent = h;
+                        hFormFilter.appendChild(opt);
+                    });
+                }
+                hFormFilter.value = cur || '';
+            }
+
+            // 3. Filter Muhafiz di Toolbar Tabel
             const mFilter = document.getElementById('tahfidz-filter-muhafiz');
             if (mFilter) {
                 const cur = mFilter.value;
@@ -17993,6 +18205,7 @@
                 mFilter.value = cur || '';
             }
 
+            // 4. Select Muhafiz di Form Catat Setoran
             const mSelect = document.getElementById('tahfidz-select-muhafiz');
             if (mSelect && muhafizList && muhafizList.length > 0) {
                 const cur = mSelect.value;
@@ -18021,6 +18234,7 @@
                     kelas: s['Tingkatan Formal'] || s.kelas || '',
                     kamar: s['Asrama/Kamar'] || s.kamar || '',
                     halaqah: s['Halaqah'] || s.halaqah || 'Halaqah Utama',
+                    targetCapaian: tahfidzSantriTargets[nis] || '1 Halaman / Setor',
                     maxJuz: 0,
                     totalSetoran: 0,
                     lastRecord: null,
@@ -18041,6 +18255,7 @@
                         kelas: r.KELAS || '',
                         kamar: '',
                         halaqah: r.HALAQAH || 'Halaqah Utama',
+                        targetCapaian: tahfidzSantriTargets[nis] || '1 Halaman / Setor',
                         maxJuz: 0,
                         totalSetoran: 0,
                         lastRecord: null,
@@ -18128,7 +18343,8 @@
                     s.nis.toLowerCase().includes(searchVal) || 
                     s.kelas.toLowerCase().includes(searchVal) ||
                     s.kamar.toLowerCase().includes(searchVal) ||
-                    s.halaqah.toLowerCase().includes(searchVal);
+                    s.halaqah.toLowerCase().includes(searchVal) ||
+                    (s.targetCapaian && s.targetCapaian.toLowerCase().includes(searchVal));
 
                 if (!matchSearch) return false;
 
@@ -18206,7 +18422,7 @@
             if (total === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="px-6 py-12 text-center text-on-surface-variant">
+                        <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">
                             <div class="flex flex-col items-center justify-center gap-2">
                                 <span class="material-symbols-outlined text-outline text-[40px]">search_off</span>
                                 <p class="font-semibold text-sm text-on-surface">Tidak ada data santri yang cocok</p>
@@ -18225,6 +18441,7 @@
                 const rec = s.lastRecord;
                 const progressPercent = Math.min(100, Math.round((s.maxJuz / 30) * 100));
                 const initials = s.nama.substring(0, 2).toUpperCase();
+                const targetText = s.targetCapaian || tahfidzSantriTargets[s.nis] || '1 Halaman / Setor';
 
                 let tipeClass = 'bg-primary/10 text-primary border-primary/20';
                 let tipeText = rec ? rec.TIPE_SETORAN : 'Belum Ada';
@@ -18268,6 +18485,17 @@
                                 </div>
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">NIS: ${s.nis} &bull; <span class="font-medium text-primary">${s.halaqah}</span></p>
                             </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#fffbf0] text-[#7a5a00] border border-[#ffdf99] text-xs font-semibold">
+                                <span class="material-symbols-outlined text-[14px]">flag</span> ${targetText}
+                            </span>
+                            <button onclick="openEditTargetModal('${s.nis}')" title="Ubah Target Capaian"
+                                class="p-1 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">edit</span>
+                            </button>
                         </div>
                     </td>
                     <td class="px-6 py-4">
@@ -18315,7 +18543,251 @@
             });
         }
 
+        // ================= MANAJEMEN HALAQAH & MUHAFIZ =================
+        function openTahfidzSettingsModal() {
+            renderTahfidzSettingsLists();
+            switchTahfidzSettingsTab('halaqah');
+            document.getElementById('tahfidz-settings-modal').classList.remove('hidden');
+        }
+
+        function switchTahfidzSettingsTab(tab) {
+            const btnHalaqah = document.getElementById('tab-settings-halaqah');
+            const btnMuhafiz = document.getElementById('tab-settings-muhafiz');
+            const panelHalaqah = document.getElementById('settings-panel-halaqah');
+            const panelMuhafiz = document.getElementById('settings-panel-muhafiz');
+
+            if (tab === 'halaqah') {
+                if (btnHalaqah) btnHalaqah.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5';
+                if (btnMuhafiz) btnMuhafiz.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (panelHalaqah) panelHalaqah.classList.remove('hidden');
+                if (panelMuhafiz) panelMuhafiz.classList.add('hidden');
+            } else {
+                if (btnMuhafiz) btnMuhafiz.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5';
+                if (btnHalaqah) btnHalaqah.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (panelMuhafiz) panelMuhafiz.classList.remove('hidden');
+                if (panelHalaqah) panelHalaqah.classList.add('hidden');
+            }
+        }
+
+        function renderTahfidzSettingsLists() {
+            // 1. Halaqah List
+            const halaqahContainer = document.getElementById('tahfidz-halaqah-list-container');
+            if (halaqahContainer) {
+                halaqahContainer.innerHTML = '';
+                tahfidzCustomHalaqahList.forEach((h, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-3 bg-surface-container-low rounded-xl border border-outline-variant/40';
+                    div.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] text-primary">groups</span>
+                            <span class="text-sm font-semibold text-on-surface">${h}</span>
+                        </div>
+                        <button type="button" onclick="deleteHalaqahItem(${idx})" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-surface rounded-lg transition-colors" title="Hapus Halaqah">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    `;
+                    halaqahContainer.appendChild(div);
+                });
+            }
+
+            // 2. Muhafiz List
+            const muhafizContainer = document.getElementById('tahfidz-muhafiz-list-container');
+            if (muhafizContainer) {
+                muhafizContainer.innerHTML = '';
+                tahfidzCustomMuhafizList.forEach((m, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-3 bg-surface-container-low rounded-xl border border-outline-variant/40';
+                    div.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-[18px] text-primary">person</span>
+                            <span class="text-sm font-semibold text-on-surface">${m}</span>
+                        </div>
+                        <button type="button" onclick="deleteMuhafizItem(${idx})" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-surface rounded-lg transition-colors" title="Hapus Muhafiz">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    `;
+                    muhafizContainer.appendChild(div);
+                });
+            }
+        }
+
+        function addHalaqahItem() {
+            const input = document.getElementById('tahfidz-input-new-halaqah');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) {
+                showToast("Masukkan nama halaqah terlebih dahulu", true);
+                return;
+            }
+            if (tahfidzCustomHalaqahList.includes(val)) {
+                showToast("Nama halaqah sudah ada", true);
+                return;
+            }
+            tahfidzCustomHalaqahList.push(val);
+            input.value = '';
+            renderTahfidzSettingsLists();
+        }
+
+        function deleteHalaqahItem(idx) {
+            if (tahfidzCustomHalaqahList.length <= 1) {
+                showToast("Minimal harus ada 1 halaqah", true);
+                return;
+            }
+            tahfidzCustomHalaqahList.splice(idx, 1);
+            renderTahfidzSettingsLists();
+        }
+
+        function addMuhafizItem() {
+            const input = document.getElementById('tahfidz-input-new-muhafiz');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) {
+                showToast("Masukkan nama muhafiz terlebih dahulu", true);
+                return;
+            }
+            if (tahfidzCustomMuhafizList.includes(val)) {
+                showToast("Nama muhafiz sudah ada", true);
+                return;
+            }
+            tahfidzCustomMuhafizList.push(val);
+            input.value = '';
+            renderTahfidzSettingsLists();
+        }
+
+        function deleteMuhafizItem(idx) {
+            if (tahfidzCustomMuhafizList.length <= 1) {
+                showToast("Minimal harus ada 1 muhafiz pembina", true);
+                return;
+            }
+            tahfidzCustomMuhafizList.splice(idx, 1);
+            renderTahfidzSettingsLists();
+        }
+
+        function saveTahfidzSettings() {
+            const btn = document.getElementById('btn-save-tahfidz-settings');
+            const orig = btn ? btn.innerHTML : 'Simpan Perubahan';
+            if (btn) {
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Menyimpan...';
+                btn.disabled = true;
+            }
+
+            function handleSettingsSaved() {
+                if (btn) {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                }
+                populateTahfidzFilterDropdowns(tahfidzCustomHalaqahList, tahfidzCustomMuhafizList);
+                showToast("Daftar Halaqah & Muhafiz berhasil disimpan!", false);
+                document.getElementById('tahfidz-settings-modal').classList.add('hidden');
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (res) {
+                    handleSettingsSaved();
+                }).withFailureHandler(function (err) {
+                    if (btn) {
+                        btn.innerHTML = orig;
+                        btn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan ke Google Sheets: " + err, true);
+                }).saveTahfidzSettings({
+                    halaqahList: tahfidzCustomHalaqahList,
+                    muhafizList: tahfidzCustomMuhafizList
+                });
+            } else {
+                setTimeout(handleSettingsSaved, 300);
+            }
+        }
+
+        // ================= TARGET CAPAIAN SANTRI =================
+        function openEditTargetModal(nis) {
+            const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const nisInput = document.getElementById('tahfidz-target-nis');
+            if (nisInput) nisInput.value = santri.nis;
+
+            const subText = document.getElementById('tahfidz-target-santri-sub');
+            if (subText) subText.textContent = `${santri.nama} • NIS: ${santri.nis}`;
+
+            const textInput = document.getElementById('tahfidz-target-input-text');
+            if (textInput) textInput.value = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
+
+            document.getElementById('tahfidz-target-modal').classList.remove('hidden');
+        }
+
+        function openEditTargetFromModal() {
+            if (currentActiveTahfidzNis) {
+                openEditTargetModal(currentActiveTahfidzNis);
+            }
+        }
+
+        function setTargetPreset(val) {
+            const textInput = document.getElementById('tahfidz-target-input-text');
+            if (textInput) textInput.value = val;
+        }
+
+        function saveSantriTarget(event) {
+            event.preventDefault();
+            const form = event.target;
+            const nis = form.nis.value;
+            const targetText = form.targetText.value.trim();
+
+            if (!targetText) {
+                showToast("Target capaian tidak boleh kosong", true);
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-santri-target');
+            const orig = btn ? btn.innerHTML : 'Simpan Target';
+            if (btn) {
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
+                btn.disabled = true;
+            }
+
+            function handleTargetSaved() {
+                if (btn) {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                }
+                tahfidzSantriTargets[nis] = targetText;
+                
+                // Update local state
+                const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
+                if (santri) santri.targetCapaian = targetText;
+
+                const modalTarget = document.getElementById('tahfidz-modal-target');
+                if (modalTarget && currentActiveTahfidzNis === nis) {
+                    modalTarget.textContent = targetText;
+                }
+
+                renderTahfidzCurrentPage();
+                showToast("Target capaian santri berhasil diperbarui!", false);
+                document.getElementById('tahfidz-target-modal').classList.add('hidden');
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function () {
+                    handleTargetSaved();
+                }).withFailureHandler(function (err) {
+                    if (btn) {
+                        btn.innerHTML = orig;
+                        btn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan target: " + err, true);
+                }).setSantriTahfidzTarget(nis, targetText, '');
+            } else {
+                setTimeout(handleTargetSaved, 300);
+            }
+        }
+
+        // ================= RIWAYAT & CETAK KARTU =================
         function openQuickCatatTahfidz(nis) {
+            const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
+            if (halaqahForm) halaqahForm.value = '';
+
+            populateTahfidzSantriDropdown(allTahfidzSantriList);
+
             const selectSantri = document.getElementById('tahfidz-select-santri');
             if (selectSantri && nis) {
                 selectSantri.value = nis;
@@ -18323,6 +18795,7 @@
                 if (opt && opt.dataset.halaqah) {
                     const halaqahInput = document.getElementById('tahfidz-input-halaqah');
                     if (halaqahInput) halaqahInput.value = opt.dataset.halaqah;
+                    if (halaqahForm) halaqahForm.value = opt.dataset.halaqah;
                 }
             }
 
@@ -18332,6 +18805,7 @@
                 tglInput.value = new Date().toISOString().split('T')[0];
             }
 
+            onTahfidzJuzChange();
             document.getElementById('catat-tahfidz-panel').classList.remove('hidden');
         }
 
@@ -18340,7 +18814,7 @@
             if (currentActiveTahfidzNis) {
                 openQuickCatatTahfidz(currentActiveTahfidzNis);
             } else {
-                document.getElementById('catat-tahfidz-panel').classList.remove('hidden');
+                openQuickCatatTahfidz('');
             }
         }
 
@@ -18377,6 +18851,9 @@
             const progressPercent = Math.min(100, Math.round((santri.maxJuz / 30) * 100));
             const elJuz = document.getElementById('tahfidz-modal-juz');
             if (elJuz) elJuz.innerHTML = `Juz ${santri.maxJuz} <span class="text-xs font-normal text-on-surface-variant">(${progressPercent}%)</span>`;
+
+            const elTarget = document.getElementById('tahfidz-modal-target');
+            if (elTarget) elTarget.textContent = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
 
             const elCount = document.getElementById('tahfidz-modal-count');
             if (elCount) elCount.textContent = `${santriRecords.length} Kali`;
@@ -18467,6 +18944,8 @@
             const santriRecords = allTahfidzRecords.filter(r => String(r.NIS).trim() === String(nis).trim())
                 .sort((a, b) => new Date(a.TANGGAL) - new Date(b.TANGGAL));
 
+            const targetCapaian = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
+
             let rowsHtml = '';
             santriRecords.forEach((r, idx) => {
                 rowsHtml += `
@@ -18523,14 +19002,14 @@
                         <tr>
                             <td><strong>NIS</strong></td>
                             <td>: ${santri.nis}</td>
-                            <td><strong>Capaian Terakhir</strong></td>
-                            <td>: Juz ${santri.maxJuz} / 30 Juz</td>
+                            <td><strong>Target Capaian</strong></td>
+                            <td>: <strong style="color: #006948;">${targetCapaian}</strong></td>
                         </tr>
                         <tr>
                             <td><strong>Kelas / Asrama</strong></td>
                             <td>: ${santri.kelas} / ${santri.kamar || '-'}</td>
-                            <td><strong>Total Setoran</strong></td>
-                            <td>: ${santriRecords.length} Kali Setor</td>
+                            <td><strong>Capaian Saat Ini</strong></td>
+                            <td>: Juz ${santri.maxJuz} / 30 Juz (${santriRecords.length} Kali Setor)</td>
                         </tr>
                     </table>
 
@@ -18580,12 +19059,14 @@
             let rowsHtml = '';
             aggregatedTahfidzSantri.forEach((s, idx) => {
                 const rec = s.lastRecord;
+                const targetText = s.targetCapaian || tahfidzSantriTargets[s.nis] || '1 Halaman / Setor';
                 rowsHtml += `
                     <tr>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
                         <td style="padding: 8px; border: 1px solid #ddd;"><strong>${s.nama}</strong><br><small>NIS: ${s.nis}</small></td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${s.kelas}</td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${s.halaqah}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${targetText}</td>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">Juz ${s.maxJuz} / 30</td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${rec ? `Juz ${rec.JUZ} - ${rec.SURAH || ''}` : '-'}</td>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${rec ? rec.TIPE_SETORAN : '-'}</td>
@@ -18618,14 +19099,15 @@
                         <thead>
                             <tr>
                                 <th width="4%">No</th>
-                                <th width="20%">Nama Santri</th>
-                                <th width="12%">Kelas</th>
-                                <th width="14%">Halaqah</th>
+                                <th width="18%">Nama Santri</th>
+                                <th width="10%">Kelas</th>
+                                <th width="12%">Halaqah</th>
+                                <th width="12%">Target Capaian</th>
                                 <th width="10%">Progress</th>
-                                <th width="16%">Setoran Terakhir</th>
+                                <th width="14%">Setoran Terakhir</th>
                                 <th width="8%">Jenis</th>
                                 <th width="8%">Kelancaran</th>
-                                <th width="12%">Muhafiz</th>
+                                <th width="10%">Muhafiz</th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
@@ -18645,10 +19127,11 @@
                 return;
             }
 
-            const headers = ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'];
+            const headers = ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'TARGET_CAPAIAN', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'];
             let csvContent = headers.join(',') + '\n';
 
             allTahfidzRecords.forEach(r => {
+                const targetText = tahfidzSantriTargets[r.NIS] || '1 Halaman / Setor';
                 const row = [
                     `"${r.ID_RECORD || ''}"`,
                     `"${r.TANGGAL || ''}"`,
@@ -18657,6 +19140,7 @@
                     `"${(r.NAMA_SANTRI || '').replace(/"/g, '""')}"`,
                     `"${r.KELAS || ''}"`,
                     `"${r.HALAQAH || ''}"`,
+                    `"${targetText.replace(/"/g, '""')}"`,
                     `"${r.JUZ || ''}"`,
                     `"${(r.SURAH || '').replace(/"/g, '""')}"`,
                     `"${(r.AYAT_HALAMAN || '').replace(/"/g, '""')}"`,

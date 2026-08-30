@@ -2413,49 +2413,210 @@ function getTahfidzData() {
 }
 
 /**
- * Single-Pass Aggregator: Mengambil data setoran, list santri, list halaqah & muhafiz, serta kalkulasi statistik tahfidz
+ * Menyiapkan sheet DB_Tahfidz_Settings & DB_Tahfidz_Target
  */
-function getTahfidzFullData() {
+function setupTahfidzSettingsSheet() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     
+    // 1. Sheet Settings (Halaqah & Muhafiz)
+    let sheetSettings = ss.getSheetByName('DB_Tahfidz_Settings');
+    if (!sheetSettings) {
+      sheetSettings = ss.insertSheet('DB_Tahfidz_Settings');
+      sheetSettings.getRange(1, 1, 1, 2).setValues([['TIPE_SETTING', 'NAMA_ITEM']]);
+      sheetSettings.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      
+      const defaultSettings = [
+        ['HALAQAH', 'Halaqah Al-Fatih'],
+        ['HALAQAH', 'Halaqah Al-Ikhlas'],
+        ['HALAQAH', 'Halaqah Al-Furqan'],
+        ['HALAQAH', 'Halaqah An-Nur'],
+        ['MUHAFIZ', 'Ustadz Ahmad Fauzan'],
+        ['MUHAFIZ', 'Ustadz Hamzah Fansuri'],
+        ['MUHAFIZ', 'Ustadz Abdul Somad'],
+        ['MUHAFIZ', 'Ustadz Adi Hidayat'],
+        ['MUHAFIZ', 'Ustadz Salim A. Fillah']
+      ];
+      sheetSettings.getRange(2, 1, defaultSettings.length, 2).setValues(defaultSettings);
+    }
+    
+    // 2. Sheet Target Capaian Santri
+    let sheetTarget = ss.getSheetByName('DB_Tahfidz_Target');
+    if (!sheetTarget) {
+      sheetTarget = ss.insertSheet('DB_Tahfidz_Target');
+      sheetTarget.getRange(1, 1, 1, 4).setValues([['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET']]);
+      sheetTarget.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    }
+    
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil daftar Halaqah & Muhafiz dari DB_Tahfidz_Settings
+ */
+function getTahfidzSettings() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+    if (!sheet) {
+      setupTahfidzSettingsSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+    }
+    const data = sheet.getDataRange().getValues();
+    const halaqahList = [];
+    const muhafizList = [];
+    
+    for (var i = 1; i < data.length; i++) {
+      const tipe = String(data[i][0] || '').trim().toUpperCase();
+      const nama = String(data[i][1] || '').trim();
+      if (!nama) continue;
+      
+      if (tipe === 'HALAQAH' && !halaqahList.includes(nama)) {
+        halaqahList.push(nama);
+      } else if (tipe === 'MUHAFIZ' && !muhafizList.includes(nama)) {
+        muhafizList.push(nama);
+      }
+    }
+    
+    return {
+      success: true,
+      data: {
+        halaqahList: halaqahList.length > 0 ? halaqahList : ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'],
+        muhafizList: muhafizList.length > 0 ? muhafizList : ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah']
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menyimpan konfigurasi daftar Halaqah & Muhafiz
+ */
+function saveTahfidzSettings(settingsData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+    if (!sheet) {
+      setupTahfidzSettingsSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz_Settings');
+    }
+    
+    const halaqahList = settingsData.halaqahList || [];
+    const muhafizList = settingsData.muhafizList || [];
+    
+    // Clear rows
+    sheet.clearContents();
+    sheet.getRange(1, 1, 1, 2).setValues([['TIPE_SETTING', 'NAMA_ITEM']]);
+    sheet.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    
+    const rows = [];
+    halaqahList.forEach(h => {
+      if (String(h).trim()) rows.push(['HALAQAH', String(h).trim()]);
+    });
+    muhafizList.forEach(m => {
+      if (String(m).trim()) rows.push(['MUHAFIZ', String(m).trim()]);
+    });
+    
+    if (rows.length > 0) {
+      sheet.getRange(2, 1, rows.length, 2).setValues(rows);
+    }
+    
+    return { success: true, message: 'Daftar halaqah dan muhafiz berhasil diperbarui.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menyimpan atau memperbarui Target Capaian per santri
+ */
+function setSantriTahfidzTarget(nis, targetText, deadline) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Tahfidz_Target');
+    if (!sheet) {
+      setupTahfidzSettingsSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz_Target');
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(nis).trim()) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIndex > 0) {
+      sheet.getRange(rowIndex, 3).setValue(targetText || '');
+      if (deadline) sheet.getRange(rowIndex, 4).setValue(deadline);
+    } else {
+      sheet.appendRow([nis, '', targetText || '', deadline || '']);
+    }
+    
+    return { success: true, message: 'Target capaian santri berhasil disimpan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil map target capaian seluruh santri
+ */
+function getSantriTahfidzTargets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Tahfidz_Target');
+    if (!sheet) return { success: true, data: {} };
+    
+    const data = sheet.getDataRange().getValues();
+    const targets = {};
+    for (var i = 1; i < data.length; i++) {
+      const nis = String(data[i][0] || '').trim();
+      const target = String(data[i][2] || '').trim();
+      if (nis) targets[nis] = target;
+    }
+    return { success: true, data: targets };
+  } catch (error) {
+    return { success: false, message: error.toString(), data: {} };
+  }
+}
+
+/**
+ * Single-Pass Aggregator: Mengambil data setoran, master santri, halaqah & muhafiz settings, dan target santri
+ */
+function getTahfidzFullData() {
+  try {
     // 1. Data Setoran
     const tahfidzRes = getTahfidzData();
     const records = (tahfidzRes && tahfidzRes.success) ? tahfidzRes.data : [];
     
-    // 2. Data Santri
+    // 2. Data Santri Master
     const santriRes = getDataSantri();
     const santriList = (santriRes && santriRes.success) ? santriRes.data : [];
     
-    // 3. Ekstrak Halaqah & Muhafiz unik
-    const halaqahSet = new Set();
-    const muhafizSet = new Set([
-      'Ustadz Ahmad Fauzan',
-      'Ustadz Hamzah Fansuri',
-      'Ustadz Abdul Somad',
-      'Ustadz Adi Hidayat',
-      'Ustadz Salim A. Fillah'
-    ]);
+    // 3. Halaqah & Muhafiz Settings
+    const settingsRes = getTahfidzSettings();
+    const halaqahList = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data.halaqahList : ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'];
+    const muhafizList = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data.muhafizList : ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah'];
     
-    records.forEach(r => {
-      if (r.HALAQAH && String(r.HALAQAH).trim()) halaqahSet.add(String(r.HALAQAH).trim());
-      if (r.MUHAFIZ && String(r.MUHAFIZ).trim()) muhafizSet.add(String(r.MUHAFIZ).trim());
-    });
-    
-    // Default halaqah jika kosong
-    if (halaqahSet.size === 0) {
-      halaqahSet.add('Halaqah Al-Fatih');
-      halaqahSet.add('Halaqah Al-Ikhlas');
-      halaqahSet.add('Halaqah Al-Furqan');
-    }
+    // 4. Target Capaian Santri
+    const targetsRes = getSantriTahfidzTargets();
+    const targets = (targetsRes && targetsRes.success) ? targetsRes.data : {};
     
     return {
       success: true,
       data: {
         records: records,
         santriList: santriList,
-        halaqahList: Array.from(halaqahSet),
-        muhafizList: Array.from(muhafizSet)
+        halaqahList: halaqahList,
+        muhafizList: muhafizList,
+        targets: targets
       }
     };
   } catch (error) {
