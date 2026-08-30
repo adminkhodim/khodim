@@ -1456,58 +1456,69 @@
                 <div id="penerimaan-santri-content" style="display: none;" class="flex flex-col gap-6 lg:gap-8">
                     <!-- Stats Grid -->
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <!-- Card 1: Total Pendaftar -->
                         <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft p-4 rounded-2xl flex items-center gap-4">
+                            class="dash-anim-item dash-d-1 bg-surface-container-lowest border border-outline-variant/70 shadow-sm hover:shadow-md p-4.5 rounded-2xl flex items-center gap-4 group transition-all duration-300 relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-20 h-20 bg-primary/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                             <div
-                                class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined"
+                                class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-xs">
+                                <span class="material-symbols-outlined text-[24px]"
                                     style="font-variation-settings: 'FILL' 1;">groups</span>
                             </div>
-                            <div>
+                            <div class="min-w-0 flex-1 relative z-10">
                                 <p
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">
+                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5 truncate">
                                     Total Pendaftar</p>
                                 <p id="psb-stat-total-pendaftar" class="font-display text-2xl font-bold text-on-surface leading-none">0</p>
                             </div>
                         </div>
+
+                        <!-- Card 2: Menunggu Verifikasi -->
                         <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft p-4 rounded-2xl flex items-center gap-4">
+                            class="dash-anim-item dash-d-2 bg-surface-container-lowest border border-outline-variant/70 shadow-sm hover:shadow-md p-4.5 rounded-2xl flex items-center gap-4 group transition-all duration-300 relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-20 h-20 bg-[#ba8a1a]/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                             <div
-                                class="w-12 h-12 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined"
+                                class="w-12 h-12 rounded-xl bg-[#fffbf0] border border-[#ffdf99] text-[#ba8a1a] flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-[#ba8a1a] group-hover:text-white transition-all duration-300 shadow-xs">
+                                <span class="material-symbols-outlined text-[24px]"
                                     style="font-variation-settings: 'FILL' 1;">pending_actions</span>
                             </div>
-                            <div>
+                            <div class="min-w-0 flex-1 relative z-10">
                                 <p
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">
+                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5 truncate">
                                     Menunggu Verifikasi</p>
                                 <p id="psb-stat-menunggu-verifikasi" class="font-display text-2xl font-bold text-on-surface leading-none">0</p>
                             </div>
                         </div>
+
+                        <!-- Card 3: Lulus Seleksi -->
                         <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft p-4 rounded-2xl flex items-center gap-4">
+                            class="dash-anim-item dash-d-3 bg-surface-container-lowest border border-outline-variant/70 shadow-sm hover:shadow-md p-4.5 rounded-2xl flex items-center gap-4 group transition-all duration-300 relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                             <div
-                                class="w-12 h-12 rounded-xl bg-[#adedd3]/50 text-[#306d58] flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined"
+                                class="w-12 h-12 rounded-xl bg-[#f5fff7] border border-[#85f8c4] text-[#006948] flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-[#006948] group-hover:text-white transition-all duration-300 shadow-xs">
+                                <span class="material-symbols-outlined text-[24px]"
                                     style="font-variation-settings: 'FILL' 1;">check_circle</span>
                             </div>
-                            <div>
+                            <div class="min-w-0 flex-1 relative z-10">
                                 <p
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">
+                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5 truncate">
                                     Lulus Seleksi</p>
                                 <p id="psb-stat-lulus-seleksi" class="font-display text-2xl font-bold text-on-surface leading-none">0</p>
                             </div>
                         </div>
+
+                        <!-- Card 4: Kuota Tersisa -->
                         <div
-                            class="bg-surface-container-lowest border border-outline-variant shadow-soft p-4 rounded-2xl flex items-center gap-4">
+                            class="dash-anim-item dash-d-4 bg-surface-container-lowest border border-outline-variant/70 shadow-sm hover:shadow-md p-4.5 rounded-2xl flex items-center gap-4 group transition-all duration-300 relative overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-20 h-20 bg-blue-500/5 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                             <div
-                                class="w-12 h-12 rounded-xl bg-surface-container-high text-outline flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined"
+                                class="w-12 h-12 rounded-xl bg-surface-container-high text-outline flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-primary/20 group-hover:text-primary transition-all duration-300 shadow-xs">
+                                <span class="material-symbols-outlined text-[24px]"
                                     style="font-variation-settings: 'FILL' 1;">pie_chart</span>
                             </div>
-                            <div>
+                            <div class="min-w-0 flex-1 relative z-10">
                                 <p
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">
+                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5 truncate">
                                     Kuota Tersisa</p>
                                 <p id="psb-stat-kuota-tersisa" class="font-display text-2xl font-bold text-on-surface leading-none">0 <span
                                         class="text-sm font-normal text-outline">/ 0</span></p>
@@ -1517,19 +1528,25 @@
 
                     <!-- Complex Layout Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                        <!-- Main Table Section -->
+                        <!-- Main Table Section (Animasi Stagger 5) -->
                         <div
-                            class="lg:col-span-2 bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl flex flex-col overflow-hidden">
+                            class="lg:col-span-2 dash-anim-item dash-d-5 bg-surface-container-lowest border border-outline-variant/70 shadow-sm hover:shadow-md rounded-2xl flex flex-col overflow-hidden transition-all duration-300">
                             <div
                                 class="p-4 md:p-5 border-b border-outline-variant/50 flex flex-wrap gap-4 justify-between items-center bg-surface-bright">
-                                <h3 class="font-display text-lg font-semibold text-on-surface">Daftar Calon Santri</h3>
+                                <div>
+                                    <h3 class="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">how_to_reg</span>
+                                        Daftar Calon Santri
+                                    </h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Daftar berkas pendaftaran calon santri baru yang masuk</p>
+                                </div>
                                 <div class="flex gap-2">
-                                    <button
-                                        class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-transparent hover:border-outline-variant/50 transition-colors">
+                                    <button onclick="showToast('Menampilkan filter pendaftar...', true)"
+                                        class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium text-xs sm:text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-outline-variant/60 hover:border-primary/40 transition-all active:scale-95">
                                         <span class="material-symbols-outlined text-[18px]">filter_list</span> Filter
                                     </button>
-                                    <button
-                                        class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-transparent hover:border-outline-variant/50 transition-colors">
+                                    <button onclick="showToast('Mengekspor data PSB ke format berkas...', true)"
+                                        class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium text-xs sm:text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-outline-variant/60 hover:border-primary/40 transition-all active:scale-95">
                                         <span class="material-symbols-outlined text-[18px]">download</span> Export
                                     </button>
                                 </div>
@@ -1537,36 +1554,38 @@
                             <div class="overflow-x-auto flex-1">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
-                                        <tr class="bg-surface-container-low border-b border-outline-variant">
+                                        <tr class="bg-surface-container-low border-b border-outline-variant/60">
                                             <th
-                                                class="px-4 py-3 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
+                                                class="px-4 py-3 font-bold text-[11px] text-on-surface-variant uppercase tracking-wider">
                                                 Nama & ID Registrasi</th>
                                             <th
-                                                class="px-4 py-3 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
+                                                class="px-4 py-3 font-bold text-[11px] text-on-surface-variant uppercase tracking-wider">
                                                 Tanggal Daftar</th>
                                             <th
-                                                class="px-4 py-3 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider">
+                                                class="px-4 py-3 font-bold text-[11px] text-on-surface-variant uppercase tracking-wider">
                                                 Status Seleksi</th>
                                             <th
-                                                class="px-4 py-3 font-semibold text-[11px] text-on-surface-variant uppercase tracking-wider text-right">
+                                                class="px-4 py-3 font-bold text-[11px] text-on-surface-variant uppercase tracking-wider text-right">
                                                 Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="text-sm divide-y divide-outline-variant/50">
+                                    <tbody id="psb-table-body" class="text-sm divide-y divide-outline-variant/40">
                                         <tr
                                             class="hover:bg-surface-container-lowest transition-colors cursor-pointer group">
-                                            <td class="px-4 py-2.5">
-                                                <div class="font-semibold text-on-surface">Ahmad Rizky Pratama</div>
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-on-surface">Ahmad Rizky Pratama</div>
                                                 <div class="text-on-surface-variant/70 text-xs mt-0.5">PSB-24-0012</div>
                                             </td>
-                                            <td class="px-4 py-2.5 text-on-surface-variant">12 Mei 2024</td>
-                                            <td class="px-4 py-2.5">
+                                            <td class="px-4 py-3 text-on-surface-variant text-xs">12 Mei 2024</td>
+                                            <td class="px-4 py-3">
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-tertiary/10 text-tertiary font-medium text-[11px]">Pending</span>
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99] font-bold text-[11px]">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ba8a1a] mr-1.5 animate-pulse"></span> Pending
+                                                </span>
                                             </td>
-                                            <td class="px-4 py-2.5 text-right">
+                                            <td class="px-4 py-3 text-right">
                                                 <button
-                                                    class="text-primary hover:text-primary-container font-semibold text-sm mr-2 transition-colors">Verifikasi</button>
+                                                    class="text-primary hover:text-primary-container font-bold text-xs sm:text-sm mr-2 transition-colors">Verifikasi</button>
                                                 <button
                                                     class="text-on-surface-variant hover:text-on-surface p-1 rounded-md hover:bg-surface-container"><span
                                                         class="material-symbols-outlined text-[18px] align-middle">more_vert</span></button>
@@ -1574,18 +1593,20 @@
                                         </tr>
                                         <tr
                                             class="hover:bg-surface-container-lowest transition-colors cursor-pointer group">
-                                            <td class="px-4 py-2.5">
-                                                <div class="font-semibold text-on-surface">Siti Nurhaliza</div>
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-on-surface">Siti Nurhaliza</div>
                                                 <div class="text-on-surface-variant/70 text-xs mt-0.5">PSB-24-0015</div>
                                             </td>
-                                            <td class="px-4 py-2.5 text-on-surface-variant">14 Mei 2024</td>
-                                            <td class="px-4 py-2.5">
+                                            <td class="px-4 py-3 text-on-surface-variant text-xs">14 Mei 2024</td>
+                                            <td class="px-4 py-3">
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-medium text-[11px]">Terverifikasi</span>
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[11px]">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mr-1.5"></span> Terverifikasi
+                                                </span>
                                             </td>
-                                            <td class="px-4 py-2.5 text-right">
+                                            <td class="px-4 py-3 text-right">
                                                 <button
-                                                    class="text-primary hover:text-primary-container font-semibold text-sm mr-2 transition-colors">Detail</button>
+                                                    class="text-primary hover:text-primary-container font-bold text-xs sm:text-sm mr-2 transition-colors">Detail</button>
                                                 <button
                                                     class="text-on-surface-variant hover:text-on-surface p-1 rounded-md hover:bg-surface-container"><span
                                                         class="material-symbols-outlined text-[18px] align-middle">more_vert</span></button>
@@ -1593,18 +1614,20 @@
                                         </tr>
                                         <tr
                                             class="hover:bg-surface-container-lowest transition-colors cursor-pointer group">
-                                            <td class="px-4 py-2.5">
-                                                <div class="font-semibold text-on-surface">Muhammad Fatih</div>
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-on-surface">Muhammad Fatih</div>
                                                 <div class="text-on-surface-variant/70 text-xs mt-0.5">PSB-24-0008</div>
                                             </td>
-                                            <td class="px-4 py-2.5 text-on-surface-variant">10 Mei 2024</td>
-                                            <td class="px-4 py-2.5">
+                                            <td class="px-4 py-3 text-on-surface-variant text-xs">10 Mei 2024</td>
+                                            <td class="px-4 py-3">
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#adedd3] text-[#306d58] border border-[#adedd3] font-medium text-[11px]">Lulus</span>
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#f5fff7] text-[#006948] border border-[#85f8c4] font-bold text-[11px]">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#006948] mr-1.5"></span> Lulus
+                                                </span>
                                             </td>
-                                            <td class="px-4 py-2.5 text-right">
+                                            <td class="px-4 py-3 text-right">
                                                 <button
-                                                    class="text-primary hover:text-primary-container font-semibold text-sm mr-2 transition-colors">Detail</button>
+                                                    class="text-primary hover:text-primary-container font-bold text-xs sm:text-sm mr-2 transition-colors">Detail</button>
                                                 <button
                                                     class="text-on-surface-variant hover:text-on-surface p-1 rounded-md hover:bg-surface-container"><span
                                                         class="material-symbols-outlined text-[18px] align-middle">more_vert</span></button>
@@ -1612,19 +1635,20 @@
                                         </tr>
                                         <tr
                                             class="hover:bg-surface-container-lowest transition-colors cursor-pointer group">
-                                            <td class="px-4 py-2.5">
-                                                <div class="font-semibold text-on-surface">Budi Santoso</div>
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-on-surface">Budi Santoso</div>
                                                 <div class="text-on-surface-variant/70 text-xs mt-0.5">PSB-24-0022</div>
                                             </td>
-                                            <td class="px-4 py-2.5 text-on-surface-variant">15 Mei 2024</td>
-                                            <td class="px-4 py-2.5">
+                                            <td class="px-4 py-3 text-on-surface-variant text-xs">15 Mei 2024</td>
+                                            <td class="px-4 py-3">
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#ffdad6]/80 text-[#93000a] font-medium text-[11px]">Tidak
-                                                    Lulus</span>
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#ffdad6]/80 text-[#93000a] border border-[#ba1a1a]/20 font-bold text-[11px]">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-[#ba1a1a] mr-1.5"></span> Tidak Lulus
+                                                </span>
                                             </td>
-                                            <td class="px-4 py-2.5 text-right">
+                                            <td class="px-4 py-3 text-right">
                                                 <button
-                                                    class="text-primary hover:text-primary-container font-semibold text-sm mr-2 transition-colors">Detail</button>
+                                                    class="text-primary hover:text-primary-container font-bold text-xs sm:text-sm mr-2 transition-colors">Detail</button>
                                                 <button
                                                     class="text-on-surface-variant hover:text-on-surface p-1 rounded-md hover:bg-surface-container"><span
                                                         class="material-symbols-outlined text-[18px] align-middle">more_vert</span></button>
@@ -1633,73 +1657,79 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="p-3 border-t border-outline-variant/50 bg-surface-container-lowest text-center">
-                                <button
-                                    class="font-semibold text-sm text-primary hover:text-primary-container py-1.5 px-4 rounded transition-colors">Lihat
-                                    Semua Pendaftar</button>
+                            <div class="p-3.5 border-t border-outline-variant/50 bg-surface-container-lowest text-center">
+                                <button onclick="showToast('Menampilkan seluruh data pendaftar...', true)"
+                                    class="font-bold text-xs sm:text-sm text-primary hover:text-primary-container py-1.5 px-4 rounded-xl hover:bg-primary/5 transition-all">
+                                    Lihat Semua Pendaftar
+                                </button>
                             </div>
                         </div>
 
                         <!-- Secondary Info Column -->
                         <div class="flex flex-col gap-6 lg:gap-8">
-                            <!-- Wave Info Card -->
+                            <!-- Wave Info Card (Animasi Stagger 6) -->
                             <div
-                                class="bg-gradient-to-br from-surface-container-lowest to-surface-container-low border border-outline-variant border-t-4 border-t-primary rounded-2xl p-5 shadow-soft">
+                                class="dash-anim-item dash-d-6 bg-gradient-to-br from-surface-container-lowest to-surface-container-low border border-outline-variant/70 border-t-4 border-t-primary rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden">
                                 <div class="flex justify-between items-start mb-2">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Gelombang Pendaftaran
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">layers</span>
+                                        Gelombang Pendaftaran
                                     </h3>
                                     <span
-                                        class="inline-flex items-center px-2 py-1 rounded-full bg-primary/10 text-primary font-bold text-[10px] uppercase tracking-wide">Aktif</span>
+                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#85f8c4] text-[#005137] font-bold text-[10px] uppercase tracking-wide">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#005137] animate-pulse"></span> Aktif
+                                    </span>
                                 </div>
                                 <p class="font-display text-xl text-primary font-bold mb-1">Gelombang 1</p>
-                                <p class="text-sm text-on-surface-variant mb-4 flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-[16px]">calendar_today</span> 1 Mei - 30
-                                    Juni 2024
+                                <p class="text-xs sm:text-sm text-on-surface-variant mb-4 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span> 1 Mei - 30 Juni 2026
                                 </p>
                                 <div class="space-y-2">
                                     <div
-                                        class="flex justify-between text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide mb-1">
-                                        <span>Target Kuota (1000)</span>
-                                        <span class="text-primary">85%</span>
+                                        class="flex justify-between text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">
+                                        <span>Target Kuota (100)</span>
+                                        <span class="text-primary font-bold">85% Terpenuhi</span>
                                     </div>
-                                    <div class="w-full bg-surface-container-high rounded-full h-2">
-                                        <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+                                    <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden shadow-inner">
+                                        <div class="bg-primary h-2 rounded-full transition-all duration-500" style="width: 85%"></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Simplified Chart/Stats Area -->
+                            <!-- Simplified Chart/Stats Area (Animasi Stagger 7) -->
                             <div
-                                class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-soft">
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-4">Statistik Asal
-                                    Sekolah</h3>
+                                class="dash-anim-item dash-d-7 bg-surface-container-lowest border border-outline-variant/70 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300">
+                                <h3 class="font-display text-base sm:text-lg font-bold text-on-surface mb-4 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-primary text-[20px]">bar_chart</span>
+                                    Statistik Asal Sekolah
+                                </h3>
                                 <div class="space-y-4">
                                     <div class="flex items-center gap-3">
                                         <div class="w-2 h-9 bg-primary rounded-full"></div>
                                         <div class="flex-1">
                                             <div class="flex justify-between mb-0.5">
-                                                <p class="text-sm font-semibold text-on-surface">SMP / MTs</p>
-                                                <p class="text-sm font-bold text-on-surface">65%</p>
+                                                <p class="text-xs sm:text-sm font-bold text-on-surface">SMP / MTs</p>
+                                                <p class="text-xs sm:text-sm font-bold text-primary">65%</p>
                                             </div>
                                             <p class="text-[11px] text-on-surface-variant">811 Santri</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-2 h-9 bg-[#ba8a1a] rounded-full"></div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between mb-0.5">
+                                                <p class="text-xs sm:text-sm font-bold text-on-surface">SD / MI</p>
+                                                <p class="text-xs sm:text-sm font-bold text-[#ba8a1a]">25%</p>
+                                            </div>
+                                            <p class="text-[11px] text-on-surface-variant">312 Santri</p>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <div class="w-2 h-9 bg-secondary rounded-full"></div>
                                         <div class="flex-1">
                                             <div class="flex justify-between mb-0.5">
-                                                <p class="text-sm font-semibold text-on-surface">SD / MI</p>
-                                                <p class="text-sm font-bold text-on-surface">25%</p>
-                                            </div>
-                                            <p class="text-[11px] text-on-surface-variant">312 Santri</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-2 h-9 bg-tertiary rounded-full"></div>
-                                        <div class="flex-1">
-                                            <div class="flex justify-between mb-0.5">
-                                                <p class="text-sm font-semibold text-on-surface">Pindahan</p>
-                                                <p class="text-sm font-bold text-on-surface">10%</p>
+                                                <p class="text-xs sm:text-sm font-bold text-on-surface">Pindahan</p>
+                                                <p class="text-xs sm:text-sm font-bold text-secondary">10%</p>
                                             </div>
                                             <p class="text-[11px] text-on-surface-variant">125 Santri</p>
                                         </div>
@@ -13284,6 +13314,15 @@
             });
         }
 
+        function animatePSBStagger() {
+            const items = document.querySelectorAll('#penerimaan-santri-content .dash-anim-item');
+            items.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; // force reflow
+                el.style.animation = '';
+            });
+        }
+
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
@@ -13746,6 +13785,7 @@
                     </button>
                 `;
 
+                animatePSBStagger();
                 loadPSBData();
 
             } else if (menuId === 'kesantrian' && sub === 'Kamar & Asrama') {
