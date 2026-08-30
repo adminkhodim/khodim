@@ -13309,39 +13309,8 @@
                 // Pastikan panel selalu tertutup saat berpindah halaman agar lebih rapi (opsional)
                 document.getElementById('santri-detail-panel').classList.add('hidden');
 
-                // Fetch Data Santri from backend
-                const tbody = document.getElementById('data-santri-tbody');
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="17" class="py-10 text-center text-on-surface-variant">
-                            <div class="flex flex-col items-center justify-center gap-3">
-                                <span class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
-                                <p class="font-medium text-sm">Sedang mengambil data dari Spreadsheet...</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-
-                if (typeof google !== 'undefined' && google.script) {
-                    google.script.run
-                        .withSuccessHandler(renderDataSantri)
-                        .withFailureHandler(function (err) {
-                            tbody.innerHTML = `<tr><td colspan="17" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
-                        })
-                        .getDataSantri();
-                } else {
-                    // Fallback untuk Vercel / Eksternal Hosting (Gunakan REST API)
-                    const webAppUrl = window.APPS_SCRIPT_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
-
-                    fetch(webAppUrl + "?action=getDataSantri")
-                        .then(response => response.json())
-                        .then(result => {
-                            renderDataSantri(result);
-                        })
-                        .catch(err => {
-                            tbody.innerHTML = `<tr><td colspan="17" class="py-10 text-center text-error">Gagal memuat data dari API: ${err}</td></tr>`;
-                        });
-                }
+                // Load Data Santri (Instant render from cache + SWR background fetch)
+                loadDataSantri();
 
             } else if (menuId === 'kesantrian' && sub === 'Penerimaan Santri Baru') {
                 subtitle.innerHTML = 'Kelola data pendaftaran dan seleksi calon santri tahun ajaran baru.';
@@ -16309,22 +16278,114 @@
             applySantriFilter(false);
         }
 
+        function loadDataSantri(forceRefresh = false) {
+            const tbody = document.getElementById('data-santri-tbody');
+            let hasRenderedFromCache = false;
+
+            // 1. Cek in-memory cache
+            if (!forceRefresh && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                populateSubFilter();
+                applySantriFilter();
+                hasRenderedFromCache = true;
+            } else if (!forceRefresh) {
+                // 2. Cek localStorage cache (0ms instant render)
+                try {
+                    const cachedStr = localStorage.getItem('khodim_cache_data_santri');
+                    if (cachedStr) {
+                        const parsed = JSON.parse(cachedStr);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            globalDataSantri = parsed;
+                            populateSubFilter();
+                            applySantriFilter();
+                            hasRenderedFromCache = true;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Error membaca cache data santri:", e);
+                }
+            }
+
+            // 3. Jika belum ada cache (kunjungan perdana), tampilkan pesan loading bersih tanpa teks spreadsheet
+            if (!hasRenderedFromCache && tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="22" class="py-10 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-3">
+                                <span class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
+                                <p class="font-medium text-sm">Sedang mengambil data...</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            // 4. Background revalidation / Fetch
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        renderDataSantri(res);
+                    })
+                    .withFailureHandler(function (err) {
+                        console.warn("Gagal mengambil data santri:", err);
+                        if (!hasRenderedFromCache && tbody) {
+                            tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
+                        }
+                    })
+                    .getDataSantri();
+            } else {
+                const webAppUrl = window.APPS_SCRIPT_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
+                fetch(webAppUrl + "?action=getDataSantri")
+                    .then(response => response.json())
+                    .then(result => {
+                        renderDataSantri(result);
+                    })
+                    .catch(err => {
+                        console.warn("Gagal mengambil API data santri:", err);
+                        if (!hasRenderedFromCache && tbody) {
+                            tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data dari API: ${err}</td></tr>`;
+                        }
+                    });
+            }
+        }
+
         function renderDataSantri(response) {
             const tbody = document.getElementById('data-santri-tbody');
-            if (!response.success) {
-                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tampilan dummy (Offline / Error: \${response.message})</td></tr>`;
+            if (!response) return;
+
+            let data = [];
+            if (Array.isArray(response)) {
+                data = response;
+            } else if (response.success && Array.isArray(response.data)) {
+                data = response.data;
+            } else if (response.data && Array.isArray(response.data)) {
+                data = response.data;
+            } else {
+                if (tbody && (!globalDataSantri || globalDataSantri.length === 0)) {
+                    tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tampilan data belum tersedia (${response.message || 'Periksa koneksi'})</td></tr>`;
+                }
                 return;
             }
 
-            globalDataSantri = response.data || [];
+            globalDataSantri = data;
+
+            // Simpan cache ke localStorage untuk loading instan berikutnya
+            try {
+                if (data.length > 0) {
+                    localStorage.setItem('khodim_cache_data_santri', JSON.stringify(data));
+                }
+            } catch (e) {
+                console.warn("Penyimpanan cache data santri penuh:", e);
+            }
+
             if (globalDataSantri.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Data Santri kosong. Silakan isi di Spreadsheet.</td></tr>`;
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Data Santri kosong.</td></tr>`;
+                }
                 return;
             }
 
             // Populate the subfilter if a column was already selected (e.g. on reload)
             populateSubFilter();
-
             applySantriFilter();
         }
 
