@@ -280,25 +280,25 @@
         .dash-d-6 { animation-delay: 0.36s; }
         .dash-d-7 { animation-delay: 0.44s; }
 
-        /* Soft Cascade Stagger Animation from Right for Submenus */
-        @keyframes subMenuFadeInRightSoft {
+        /* Soft Cascade Stagger Animation from Bottom for Submenus */
+        @keyframes subMenuFadeInUpSoft {
             0% {
                 opacity: 0;
-                transform: translateX(45px) scale(0.98);
+                transform: translateY(30px) scale(0.985);
             }
             65% {
                 opacity: 0.95;
-                transform: translateX(-3px) scale(1.002);
+                transform: translateY(-2px) scale(1.002);
             }
             100% {
                 opacity: 1;
-                transform: translateX(0) scale(1);
+                transform: translateY(0) scale(1);
             }
         }
 
         .submenu-anim-item {
             opacity: 0;
-            animation: subMenuFadeInRightSoft 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: subMenuFadeInUpSoft 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             will-change: transform, opacity;
         }
 
@@ -13275,79 +13275,6 @@
         }
         // --- END POLYFILL ---
 
-        // Submenu Metadata Dictionary untuk Tampilan Bento Rich
-        const submenuMetaMap = {
-            // Kesantrian
-            'Data Santri': { icon: 'groups', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Buku Induk', desc: 'Buku induk data santri aktif, NIS, profil, dan data wali.' },
-            'Penerimaan Santri Baru': { icon: 'person_add', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'PPDB / PSB', desc: 'Pendaftaran calon santri baru, seleksi masuk, dan kelulusan.' },
-            'Kamar & Asrama': { icon: 'bed', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Kapasitas', desc: 'Penempatan kamar asrama, kapasitas kasur, dan gedung.' },
-            'Mutasi & Kenaikan Kelas': { icon: 'swap_vert', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kenaikan', desc: 'Mutasi kelas santri, promosi jenjang, dan registrasi ulang.' },
-            'Jadwal Kegiatan': { icon: 'calendar_month', color: 'cyan', bg: 'bg-cyan-50 text-cyan-800 border-cyan-200/60', badge: 'Agenda Harian', desc: 'Jadwal sholat, taklim, halaqah Qur\'an, dan agenda rutin santri.' },
-            'Absensi Santri': { icon: 'fact_check', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi', desc: 'Pencatatan kehadiran sesi shubuh, kbm, dan kalkulasi alfa.' },
-            'Kesehatan Santri': { icon: 'medical_services', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Klinik UKS', desc: 'Rekam medis pemeriksaan kesehatan santri dan rawat inap.' },
-            'Izin Keluar / Perpulangan': { icon: 'door_sliding', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Perizinan', desc: 'Kelola izin keluar, kepulangan libur, dan validasi gerbang.' },
-            'Kedisiplinan': { icon: 'gavel', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Poin & SP', desc: 'Catat pelanggaran tata tertib, akumulasi poin, dan surat teguran.' },
-            'Tata Tertib & UUD': { icon: 'menu_book', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Buku Saku', desc: 'Pasal peraturan pesantren, kategori pelanggaran, dan ambang sanksi.' },
-            'Alumni': { icon: 'school', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Database Alumni', desc: 'Jejaring lulusan santri, tahun angkatan, dan rekam jejak karir.' },
-            'Laporan Kesantrian': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Executive Cockpit', desc: 'Rekapitulasi lengkap 6 modul kesantrian, analitik visual, dan ekspor CSV.' },
-
-            // Kepegawaian
-            'Data Ustadz & Pegawai': { icon: 'badge', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'SDM', desc: 'Database profil ustadz, musyrif, dan staf pesantren.' },
-            'Jabatan & Struktur Org': { icon: 'account_tree', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Bagan', desc: 'Struktur organisasi dan hirarki penugasan pesantren.' },
-            'Absensi Pegawai': { icon: 'fingerprint', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi', desc: 'Rekap presensi mengajar dan kehadiran staf harian.' },
-            'Cuti & Izin Pegawai': { icon: 'event_busy', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Cuti', desc: 'Pengajuan cuti tahunan, sakit, dan izin pegawai.' },
-            'Laporan Kepegawaian': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap SDM', desc: 'Laporan kinerja ustadz, beban mengajar, dan absensi.' },
-
-            // Akademik
-            'Tahfidz': { icon: 'auto_stories', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Hafalan', desc: 'Setoran ziyadah, muraja\'ah, dan target hafalan Qur\'an.' },
-            'Sorogan Al-Qur\'an': { icon: 'menu_book', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Tajwid', desc: 'Bimbingan tilawah, makharijul huruf, dan sorogan kitab.' },
-            'Madrasah Diniyah': { icon: 'mosque', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kurikulum', desc: 'KBM kitab kuning, mata pelajaran diniyah, dan kelas.' },
-            'Ujian & Evaluasi': { icon: 'quiz', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Imtihan', desc: 'Jadwal imtihan syafahi, tahriri, dan evaluasi berkala.' },
-            'Penilaian & Rapor': { icon: 'military_tech', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Rapor Digital', desc: 'Input nilai santri, cetak rapor semester, dan mutaba\'ah.' },
-            'Laporan Akademik': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap Nilai', desc: 'Laporan capaian tahfidz dan prestasi akademik santri.' },
-
-            // Keuangan
-            'Tagihan Santri': { icon: 'payments', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'SPP & Tagihan', desc: 'Tagihan SPP bulanan, daftar ulang, dan status lunas.' },
-            'Uang Saku Santri': { icon: 'wallet', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Digital Wallet', desc: 'Tabungan santri, deposit uang saku, dan limit harian.' },
-            'Donasi & Infaq': { icon: 'volunteer_activism', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Wakaf', desc: 'Penerimaan donasi, infaq operasional, dan wakaf umat.' },
-            'Penggajian': { icon: 'receipt_long', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Payroll', desc: 'Honorarium ustadz, tunjangan, dan slip gaji pegawai.' },
-            'Pengeluaran Operasional': { icon: 'shopping_bag', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Biaya', desc: 'Beban dapur, listrik, ATK, dan pemeliharaan pondok.' },
-            'Laporan Keuangan': { icon: 'analytics', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap Kas', desc: 'Laporan arus kas masuk keluar dan realisasi anggaran.' },
-
-            // Akuntansi
-            'Jurnal Umum': { icon: 'menu_book', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Pembukuan', desc: 'Pencatatan transaksi debit kredit berstandar akuntansi.' },
-            'Buku Besar': { icon: 'library_books', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Akun COA', desc: 'Posting transaksi ke masing-masing rekening perkiraan.' },
-            'Laporan Laba Rugi': { icon: 'trending_up', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Finansial', desc: 'Ikhtisar pendapatan dan beban surplus/defisit periode berjalan.' },
-            'Neraca Keuangan': { icon: 'account_balance', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas institusi pesantren.' },
-            'Arus Kas': { icon: 'currency_exchange', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Cashflow', desc: 'Laporan arus kas operasional, investasi, dan pendanaan.' },
-
-            // Pengumuman
-            'Buat Pengumuman': { icon: 'campaign', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Broadcast', desc: 'Publikasi maklumat resmi ke santri, wali, dan asatidz.' },
-            'Notifikasi ke Wali': { icon: 'send', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'WhatsApp Gateway', desc: 'Kirim notifikasi tagihan dan presensi langsung ke nomor wali.' },
-            'Template Pesan': { icon: 'description', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Template', desc: 'Master template pesan otomatis dan variabel dinamis.' },
-            'Riwayat Pemberitahuan': { icon: 'history', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Log Pesan', desc: 'Arsip dan status keterkiriman pesan siaran.' },
-
-            // Laporan Admin
-            'Rekap Kesantrian': { icon: 'groups', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Rekap', desc: 'Laporan santri aktif, pelanggaran, dan presensi pondok.' },
-            'Rekap Akademik': { icon: 'school', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Rekap', desc: 'Laporan nilai rapor, capaian hafalan juz, dan KBM.' },
-            'Rekap Keuangan': { icon: 'payments', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Rekap', desc: 'Laporan penerimaan SPP, infaq, dan pengeluaran.' },
-            'Rekap Kepegawaian': { icon: 'badge', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Rekap', desc: 'Laporan presensi mengajar dan daftar ustaz aktif.' },
-            'Laporan Komprehensif': { icon: 'summarize', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Eksekutif', desc: 'Ikhtisar performa menyeluruh seluruh unit pesantren.' },
-            'Ekspor PDF / Excel': { icon: 'file_download', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Download', desc: 'Unduh rekapitulasi data dalam format PDF atau spreadsheet Excel.' },
-
-            // Pimpinan
-            'Dasbor Eksekutif': { icon: 'stars', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Eksekutif', desc: 'Ringkasan metrik strategis untuk pengasuh dan mudir pondok.' },
-            'Laporan (Hanya Baca)': { icon: 'visibility', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Read-only', desc: 'Akses membaca seluruh arsip laporan tanpa hak edit.' },
-            'Persetujuan Izin Perpulangan': { icon: 'verified_user', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Approval', desc: 'Validasi akhir izin pulang santri untuk pengasuh.' },
-
-            // Pengaturan
-            'Manajemen Pengguna': { icon: 'manage_accounts', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Akun', desc: 'Kelola data login, username, password, dan status aktif staf.' },
-            'Manajemen Peran (Role)': { icon: 'shield_person', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'RBAC', desc: 'Konfigurasi hak akses modul untuk Superadmin, Ustadz, Bendahara.' },
-            'Data Pesantren': { icon: 'holiday_village', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Profil', desc: 'Profil resmi nama pondok, logo, alamat, dan legalitas.' },
-            'Paket & Langganan': { icon: 'workspace_premium', color: 'amber', bg: 'bg-amber-50 text-amber-800 border-amber-200/60', badge: 'Lisensi', desc: 'Status langganan Khodim.id, kuota santri, dan upgrade fitur.' },
-            'Backup & Keamanan': { icon: 'security', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Keamanan', desc: 'Pencadangan database spreadsheet otomatis dan proteksi akun.' }
-        };
-
         function animateSubmenuStagger() {
             const items = document.querySelectorAll('#submenu-grid-content .submenu-anim-item');
             items.forEach(el => {
@@ -13370,6 +13297,79 @@
             { id: 'pimpinan', icon: 'stars', label: 'Pimpinan', sub: [{ label: 'Dasbor Eksekutif', isReport: true }, { label: 'Laporan (Hanya Baca)', isReport: true }, 'Persetujuan Izin Perpulangan'] },
             { id: 'pengaturan', icon: 'settings', label: 'Pengaturan', sub: ['Manajemen Pengguna', 'Manajemen Peran (Role)', 'Data Pesantren', 'Paket & Langganan', 'Backup & Keamanan'] },
         ];
+
+        // Metadata Submenu Lengkap untuk Card Bento dan Animasi
+        const submenuMetaMap = {
+            // Kesantrian
+            'Data Santri': { icon: 'groups', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Buku Induk', desc: 'Buku induk data santri aktif, NIS, profil, dan data wali.' },
+            'Penerimaan Santri Baru': { icon: 'person_add', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'PPDB / PSB', desc: 'Pendaftaran calon santri baru, seleksi masuk, dan kelulusan.' },
+            'Kamar & Asrama': { icon: 'bed', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kapasitas', desc: 'Penempatan kamar asrama, kapasitas kasur, dan gedung.' },
+            'Mutasi & Kenaikan Kelas': { icon: 'swap_vert', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Kenaikan', desc: 'Mutasi kelas santri, promosi jenjang, dan registrasi ulang.' },
+            'Jadwal Kegiatan': { icon: 'calendar_month', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Agenda Harian', desc: 'Jadwal sholat, taklim, halaqoh Qur\'an, dan agenda rutin santri.' },
+            'Absensi Santri': { icon: 'fact_check', color: 'cyan', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200/60', badge: 'Presensi', desc: 'Pencatatan kehadiran sesi shubuh, kbm, dan kalkulasi alfa.' },
+            'Kesehatan Santri': { icon: 'medical_services', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Klinik UKS', desc: 'Rekam medis pemeriksaan kesehatan santri dan rawat inap.' },
+            'Izin Keluar / Perpulangan': { icon: 'flight_takeoff', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Perizinan', desc: 'Kelola izin keluar, kepulangan libur, dan validasi gerbang.' },
+            'Kedisiplinan': { icon: 'gavel', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Poin & SP', desc: 'Catat pelanggaran tata tertib, akumulasi poin, dan surat teguran.' },
+            'Tata Tertib & UUD': { icon: 'menu_book', color: 'orange', bg: 'bg-orange-50 text-orange-700 border-orange-200/60', badge: 'Buku Saku', desc: 'Pasal peraturan pesantren, kategori pelanggaran, dan ambang sanksi.' },
+            'Alumni': { icon: 'school', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Database Alumni', desc: 'Jejaring lulusan santri, tahun angkatan, dan rekam jejak karir.' },
+            'Laporan Kesantrian': { icon: 'analytics', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Executive Cockpit', desc: 'Rekapitulasi lengkap 6 modul kesantrian, analitik visual, dan ekspor CSV.' },
+
+            // Kepegawaian
+            'Data Ustadz & Pegawai': { icon: 'badge', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'SDM Pesantren', desc: 'Database biodata ustadz, guru, pengurus, dan staf pesantren.' },
+            'Jabatan & Struktur Org': { icon: 'account_tree', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Struktur Organisasi', desc: 'Bagan organisasi, pembagian wewenang, dan hierarki tugas.' },
+            'Absensi Pegawai': { icon: 'fingerprint', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi SDM', desc: 'Perekaman jam masuk, piket asrama, dan kehadiran mengajar.' },
+            'Cuti & Izin Pegawai': { icon: 'event_busy', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Manajemen Cuti', desc: 'Pengajuan cuti tahunan, sakit, izin dinas luar, dan persetujuan.' },
+            'Laporan Kepegawaian': { icon: 'assessment', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Rekap SDM', desc: 'Rekapitulasi performa, evaluasi ustadz, dan statistik SDM.' },
+
+            // Akademik
+            'Tahfidz': { icon: 'menu_book', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Halaqoh Qur\'an', desc: 'Target hafalan juz, setoran ziyadah, dan muroja\'ah harian.' },
+            'Sorogan Al-Qur\'an': { icon: 'auto_stories', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Bimbingan Personal', desc: 'Bimbingan makhraj, tajwid, dan kelancaran membaca Al-Qur\'an.' },
+            'Madrasah Diniyah': { icon: 'history_edu', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kitab Kuning', desc: 'Kurikulum diniyah, silabus pengajian kitab, dan jadwal fan materi.' },
+            'Ujian & Evaluasi': { icon: 'quiz', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Evaluasi Santri', desc: 'Pelaksanaan ujian semester, imtihan, dan evaluasi berkala.' },
+            'Penilaian & Rapor': { icon: 'assignment_turned_in', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Cetak Rapor', desc: 'Kompilasi nilai angka, deskripsi akhlak, dan cetak lembar rapor.' },
+            'Laporan Akademik': { icon: 'bar_chart', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Rekap Nilai', desc: 'Analitik perkembangan capaian hafalan dan nilai akademik santri.' },
+
+            // Keuangan
+            'Tagihan Santri': { icon: 'receipt_long', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'SPP & Biaya', desc: 'Manajemen pos tagihan, generate SPP bulanan, dan status pelunasan.' },
+            'Uang Saku Santri': { icon: 'account_balance_wallet', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Dompet Digital', desc: 'Tabungan santri, pencatatan uang saku harian, dan limit belanja.' },
+            'Donasi & Infaq': { icon: 'volunteer_activism', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'ZISWAF', desc: 'Penerimaan infaq, donatur tetap, wakaf pembangunan, dan tanda terima.' },
+            'Penggajian': { icon: 'payments', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Payroll SDM', desc: 'Perhitungan honor mengajar, tunjangan struktural, dan slip gaji.' },
+            'Pengeluaran Operasional': { icon: 'shopping_bag', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Biaya Harian', desc: 'Catat belanja dapur, listrik, ATK, perawatan gedung, dan logistik.' },
+            'Laporan Keuangan': { icon: 'query_stats', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Arus Finansial', desc: 'Ringkasan kas masuk keluar, piutang wali, dan neraca saldo.' },
+
+            // Akuntansi
+            'Jurnal Umum': { icon: 'library_books', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Double Entry', desc: 'Pencatatan transaksi debit kredit berstandar PSAK pesantren.' },
+            'Buku Besar': { icon: 'folder_shared', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Posting Akun', desc: 'Rangkuman mutasi dan saldo akhir per pos akun perkiraan.' },
+            'Laporan Laba Rugi': { icon: 'trending_up', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Surplus / Defisit', desc: 'Analisis surplus pendapatan vs beban operasional pesantren.' },
+            'Neraca Keuangan': { icon: 'balance', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Aset & Ekuitas', desc: 'Posisi aset lancar, aktiva tetap, kewajiban, dan modal institusi.' },
+            'Arus Kas': { icon: 'price_check', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Cash Flow', desc: 'Laporan pergerakan arus kas operasional, investasi, dan pendanaan.' },
+
+            // Pengumuman
+            'Buat Pengumuman': { icon: 'add_circle', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Publikasi', desc: 'Rilis edaran resmi, jadwal libur, dan maklumat kepesantrenan.' },
+            'Notifikasi ke Wali': { icon: 'send', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'WhatsApp & App', desc: 'Kirim broadcast tagihan, pengumuman izin, dan kabar santri.' },
+            'Template Pesan': { icon: 'drafts', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Preset Pesan', desc: 'Template pesan otomatis dan format informasi cepat.' },
+            'Riwayat Pemberitahuan': { icon: 'mark_email_read', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Log Notif', desc: 'Daftar pesan terkirim, status baca, dan riwayat pesan keluar.' },
+
+            // Laporan (Admin)
+            'Rekap Kesantrian': { icon: 'group', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Statistik Santri', desc: 'Demografi santri, sebaran daerah asal, dan status mukim.' },
+            'Rekap Akademik': { icon: 'school', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Hasil Belajar', desc: 'Tingkat kelulusan ujian, rata-rata nilai kitab, dan target hafalan.' },
+            'Rekap Keuangan': { icon: 'payments', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Audit Kas', desc: 'Rekapitulasi pembayaran SPP, tunggakan, dan pemasukan donasi.' },
+            'Rekap Kepegawaian': { icon: 'badge', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Presensi SDM', desc: 'Rekap kehadiran asatidz, jam mengajar, dan cuti pegawai.' },
+            'Laporan Komprehensif': { icon: 'summarize', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'All-in-One', desc: 'Kompilasi master seluruh divisi pesantren dalam satu dokumen.' },
+            'Ekspor PDF / Excel': { icon: 'download_for_offline', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Unduh Berkas', desc: 'Unduh laporan berkala dalam format PDF siap cetak dan file Excel.' },
+
+            // Pimpinan
+            'Dasbor Eksekutif': { icon: 'dashboard_customize', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Executive Summary', desc: 'Ringkasan performa makro pesantren dan indikator kunci (KPI).' },
+            'Laporan (Hanya Baca)': { icon: 'visibility', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Read-Only Mode', desc: 'Akses tinjau laporan berkala tanpa hak modifikasi data.' },
+            'Persetujuan Izin Perpulangan': { icon: 'verified', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Approval Portal', desc: 'Otorisasi persetujuan surat jalan pulang santri oleh Pengasuh.' },
+
+            // Pengaturan
+            'Manajemen Pengguna': { icon: 'manage_accounts', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'User Admin', desc: 'Buat akun staf, reset password, dan status aktifasi pengguna.' },
+            'Manajemen Peran (Role)': { icon: 'admin_panel_settings', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Hak Akses RBAC', desc: 'Matriks wewenang dan pembatasan menu tiap kategori akun.' },
+            'Data Pesantren': { icon: 'storefront', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Profil Lembaga', desc: 'Nama resmi yayasan/pesantren, kop surat, logo, dan alamat.' },
+            'Paket & Langganan': { icon: 'workspace_premium', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Billing Khodim', desc: 'Status lisensi, batas kuota santri, dan aktivasi modul addon.' },
+            'Backup & Keamanan': { icon: 'security', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Proteksi Data', desc: 'Pencadangan database spreadsheet, log aktivitas, dan proteksi sesi.' }
+        };
 
         // Data Roles untuk Matriks (Role-Based Access Control)
         const rolesData = [
@@ -14230,7 +14230,7 @@
                 gridContainer.innerHTML = menuObj.sub.map((s, idx) => {
                     const subLabel = typeof s === 'string' ? s : s.label;
                     const isReportSub = typeof s === 'object' && s.isReport;
-                    const delayIndex = Math.min(idx + 1, 14);
+                    const delayIndex = Math.min(idx + 2, 14);
 
                     const meta = (typeof submenuMetaMap !== 'undefined' && submenuMetaMap[subLabel]) ? submenuMetaMap[subLabel] : {
                         icon: isReportSub ? 'analytics' : 'arrow_right',
@@ -14275,7 +14275,7 @@
                     `;
                 }).join('');
 
-                // Trigger soft cascade animation from right
+                // Trigger soft cascade animation from bottom
                 animateSubmenuStagger();
 
 
