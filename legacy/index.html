@@ -6909,328 +6909,229 @@
 
                 <!-- C.1. DATA PEGAWAI CONTENT -->
                 <div id="data-pegawai-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
+                    <!-- 4 Bento KPI Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-110 transition-transform duration-500">
-                            </div>
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-primary/10 text-primary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">badge</span>
+                        <!-- Card 1: Total Pegawai -->
+                        <div class="dash-anim-item dash-d-1 bg-surface-container-lowest p-5 rounded-3xl border border-outline-variant/60 shadow-soft relative overflow-hidden group hover:border-primary/40 transition-all">
+                            <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-110 transition-transform duration-500"></div>
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="w-11 h-11 bg-primary/10 text-primary rounded-2xl flex items-center justify-center shadow-xs">
+                                    <span class="material-symbols-outlined text-[24px]">badge</span>
                                 </div>
-                                <span
-                                    class="flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> +3
+                                <span class="flex items-center gap-1 text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+                                    <span class="material-symbols-outlined text-[13px]">trending_up</span> Aktif
                                 </span>
                             </div>
                             <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Total Pegawai</p>
-                                <h3 class="font-display text-3xl font-bold text-on-surface">245</h3>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Total Pegawai</p>
+                                <h3 id="pegawai-total-count" class="font-display text-3xl font-bold text-on-surface">245</h3>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-[#adedd3]/50 text-[#306d58] rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">school</span>
+
+                        <!-- Card 2: Ustadz / Pengajar Aktif -->
+                        <div class="dash-anim-item dash-d-2 bg-surface-container-lowest p-5 rounded-3xl border border-outline-variant/60 shadow-soft relative overflow-hidden group hover:border-[#006948]/40 transition-all">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="w-11 h-11 bg-[#adedd3]/40 text-[#006948] rounded-2xl flex items-center justify-center shadow-xs">
+                                    <span class="material-symbols-outlined text-[24px]">school</span>
                                 </div>
+                                <span class="flex items-center gap-1 text-[11px] font-bold text-[#006948] bg-[#f5fff7] px-2.5 py-1 rounded-full border border-[#85f8c4]">
+                                    <span class="material-symbols-outlined text-[13px]">verified</span> Pendidik
+                                </span>
                             </div>
                             <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Ustadz / Pengajar Aktif</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Ustadz / Pengajar Aktif</p>
                                 <div class="flex items-baseline gap-2">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">182</h3>
-                                    <span class="text-xs font-medium text-on-surface-variant">74% dr total</span>
+                                    <h3 id="pegawai-ustadz-count" class="font-display text-3xl font-bold text-on-surface">182</h3>
+                                    <span id="pegawai-ustadz-pct" class="text-xs font-semibold text-on-surface-variant">74% dr total</span>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-[#b0f0d6]/50 text-primary rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">fingerprint</span>
+
+                        <!-- Card 3: Kehadiran Hari Ini -->
+                        <div class="dash-anim-item dash-d-3 bg-surface-container-lowest p-5 rounded-3xl border border-outline-variant/60 shadow-soft relative overflow-hidden group hover:border-primary/40 transition-all">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="w-11 h-11 bg-primary/10 text-primary rounded-2xl flex items-center justify-center shadow-xs">
+                                    <span class="material-symbols-outlined text-[24px]">fingerprint</span>
                                 </div>
+                                <span class="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">Hari Ini</span>
                             </div>
                             <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Kehadiran Hari Ini</p>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Kehadiran Hari Ini</p>
                                 <div class="flex items-baseline gap-1">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">98</h3>
+                                    <h3 id="pegawai-kehadiran-pct" class="font-display text-3xl font-bold text-on-surface">98</h3>
                                     <span class="text-xl font-bold text-on-surface-variant">%</span>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant shadow-soft relative overflow-hidden group">
-                            <div class="flex justify-between items-start mb-4 relative z-10">
-                                <div class="p-2 bg-surface-container text-on-surface-variant rounded-xl">
-                                    <span class="material-symbols-outlined text-[22px]"
-                                        style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+
+                        <!-- Card 4: Estimasi Penggajian -->
+                        <div class="dash-anim-item dash-d-4 bg-surface-container-lowest p-5 rounded-3xl border border-outline-variant/60 shadow-soft relative overflow-hidden group hover:border-[#ba8a1a]/40 transition-all">
+                            <div class="flex justify-between items-start mb-3 relative z-10">
+                                <div class="w-11 h-11 bg-[#fffbf0] text-[#ba8a1a] rounded-2xl flex items-center justify-center shadow-xs">
+                                    <span class="material-symbols-outlined text-[24px]">payments</span>
                                 </div>
+                                <span class="text-[11px] font-bold text-[#ba8a1a] bg-[#fffbf0] px-2.5 py-1 rounded-full border border-[#ffdf99]">Payroll</span>
                             </div>
                             <div class="relative z-10">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                                    Estimasi Penggajian</p>
-                                <div class="flex items-baseline gap-1">
-                                    <h3 class="font-display text-3xl font-bold text-on-surface">Rp 485.5M</h3>
-                                </div>
+                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-0.5">Estimasi Beban Penggajian</p>
+                                <h3 id="pegawai-total-gaji" class="font-display text-2xl sm:text-3xl font-bold text-on-surface truncate">Rp 485.5 Jt</h3>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 lg:gap-8 mt-6">
-                        <div
-                            class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
-                            <div
-                                class="p-5 border-b border-outline-variant/50 bg-surface-bright flex justify-between items-center">
-                                <h3 class="font-display text-lg font-semibold text-on-surface">Daftar Pegawai</h3>
-                                <div class="flex gap-2">
-                                    <button
-                                        class="p-2 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant border border-outline-variant/50 flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-[18px]">filter_list</span>
-                                    </button>
+                    <!-- Main Grid: Left (Table + Search + Filters) & Right (Distribution + Pending Leaves) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8">
+                        <!-- Left Table Section (8 Cols) -->
+                        <div class="xl:col-span-8 bg-surface-container-lowest rounded-3xl flex flex-col overflow-hidden shadow-soft border border-outline-variant/60 dash-anim-item dash-d-5">
+                            
+                            <!-- Table Header & Multi-Criteria Filter Toolbar -->
+                            <div class="p-5 md:p-6 border-b border-outline-variant/40 bg-surface-bright space-y-4">
+                                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                                    <div>
+                                        <h3 class="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-primary text-[22px]">group</span>
+                                            Daftar Ustadz & Pegawai
+                                        </h3>
+                                        <p class="text-xs text-on-surface-variant mt-0.5">Direktori seluruh tenaga pendidik, pengurus, dan staf pesantren</p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="openTambahPegawaiModal()"
+                                            class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                                            <span class="material-symbols-outlined text-[18px]">person_add</span> Tambah Pegawai
+                                        </button>
+                                        <button onclick="exportPegawaiCSV()" title="Ekspor CSV"
+                                            class="p-2 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
+                                            <span class="material-symbols-outlined text-[18px]">download</span>
+                                        </button>
+                                        <button onclick="printRekapPegawai()" title="Cetak Rekapitulasi Pegawai"
+                                            class="p-2 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
+                                            <span class="material-symbols-outlined text-[18px]">print</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Filter Controls (Live Search + 3 Dropdowns) -->
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+                                    <!-- Search Input -->
+                                    <div class="sm:col-span-5 relative">
+                                        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+                                        <input type="text" id="pegawai-search-input" oninput="filterPegawaiTable()"
+                                            placeholder="Cari nama, NIP, jabatan..."
+                                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl pl-10 pr-3.5 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                                    </div>
+
+                                    <!-- Unit Filter -->
+                                    <div class="sm:col-span-3">
+                                        <select id="pegawai-filter-unit" onchange="filterPegawaiTable()"
+                                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                            <option value="">Semua Unit</option>
+                                            <option value="Madrasah Aliyah">Madrasah Aliyah</option>
+                                            <option value="Madrasah Tsanawiyah">Madrasah Tsanawiyah</option>
+                                            <option value="Kepengasuhan">Kepengasuhan / Tarbiyah</option>
+                                            <option value="Tahfidz">Tahfidz Al-Qur'an</option>
+                                            <option value="Umum & Sarpras">Umum & Sarpras</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Status Kepegawaian Filter -->
+                                    <div class="sm:col-span-2">
+                                        <select id="pegawai-filter-status" onchange="filterPegawaiTable()"
+                                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                            <option value="">Semua Status</option>
+                                            <option value="Pegawai Tetap">Tetap</option>
+                                            <option value="Kontrak">Kontrak</option>
+                                            <option value="Pengabdian">Pengabdian</option>
+                                            <option value="Honorer">Honorer</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Status Aktif Filter -->
+                                    <div class="sm:col-span-2">
+                                        <select id="pegawai-filter-aktif" onchange="filterPegawaiTable()"
+                                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                            <option value="">Semua Keaktifan</option>
+                                            <option value="Aktif" selected>Aktif</option>
+                                            <option value="Cuti">Sedang Cuti</option>
+                                            <option value="Non-Aktif">Non-Aktif</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="overflow-x-auto flex-grow">
-                                <table class="w-full text-left border-collapse min-w-[700px]">
-                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+
+                            <!-- Table Container -->
+                            <div class="overflow-x-auto flex-grow custom-scrollbar">
+                                <table class="w-full text-left border-collapse min-w-[720px]">
+                                    <thead class="bg-surface-container-low/50 border-b border-outline-variant/40">
                                         <tr>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Nama Pegawai</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Posisi / Unit</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Status</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Kehadiran</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
-                                                Aksi</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Nama & NIP Pegawai</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jabatan & Unit</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Pendidikan & Kontak</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Status & Kehadiran</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right pr-6">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0">
-                                                        AS</div>
-                                                    <div>
-                                                        <p class="font-semibold text-on-surface">Ustadz Abdul Somad, Lc.
-                                                        </p>
-                                                        <p class="text-[11px] text-on-surface-variant mt-0.5">NIP:
-                                                            198005122010</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <p class="font-medium text-on-surface">Kepala Kepesantrenan</p>
-                                                <p class="text-[11px] text-on-surface-variant mt-0.5">Unit Tarbiyah</p>
-                                            </td>
-                                            <td class="px-5 py-4"><span
-                                                    class="inline-flex items-center px-2 py-1 rounded bg-primary/10 text-primary text-[11px] font-semibold">Pegawai
-                                                    Tetap</span></td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <div
-                                                        class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden w-16">
-                                                        <div class="h-full bg-primary" style="width: 100%"></div>
-                                                    </div>
-                                                    <span
-                                                        class="text-[11px] font-semibold text-on-surface-variant">100%</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-right"><button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <img class="w-9 h-9 rounded-full object-cover shrink-0"
-                                                        src="https://ui-avatars.com/api/?name=Siti+A&background=d5dcd6&color=3d4a42" />
-                                                    <div>
-                                                        <p class="font-semibold text-on-surface">Siti Aminah, M.Pd</p>
-                                                        <p class="text-[11px] text-on-surface-variant mt-0.5">NIP:
-                                                            198508212015</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <p class="font-medium text-on-surface">Guru Matematika</p>
-                                                <p class="text-[11px] text-on-surface-variant mt-0.5">Unit Madrasah
-                                                    Aliyah</p>
-                                            </td>
-                                            <td class="px-5 py-4"><span
-                                                    class="inline-flex items-center px-2 py-1 rounded bg-primary/10 text-primary text-[11px] font-semibold">Pegawai
-                                                    Tetap</span></td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <div
-                                                        class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden w-16">
-                                                        <div class="h-full bg-primary" style="width: 95%"></div>
-                                                    </div>
-                                                    <span
-                                                        class="text-[11px] font-semibold text-on-surface-variant">95%</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-right"><button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-tertiary-container/20 text-tertiary flex items-center justify-center text-xs font-bold shrink-0">
-                                                        BU</div>
-                                                    <div>
-                                                        <p class="font-semibold text-on-surface">Budi Santoso</p>
-                                                        <p class="text-[11px] text-on-surface-variant mt-0.5">NIP:
-                                                            199203152021</p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <p class="font-medium text-on-surface">Staf Keamanan</p>
-                                                <p class="text-[11px] text-on-surface-variant mt-0.5">Unit Umum &
-                                                    Sarpras</p>
-                                            </td>
-                                            <td class="px-5 py-4"><span
-                                                    class="inline-flex items-center px-2 py-1 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant/30 text-[11px] font-semibold">Kontrak</span>
-                                            </td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <div
-                                                        class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden w-16">
-                                                        <div class="h-full bg-tertiary" style="width: 80%"></div>
-                                                    </div>
-                                                    <span class="text-[11px] font-semibold text-error">80%</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-right"><button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100"><span
-                                                        class="material-symbols-outlined text-[18px]">edit</span></button>
-                                            </td>
-                                        </tr>
+                                    <tbody id="pegawai-table-body" class="divide-y divide-outline-variant/30 text-sm">
+                                        <!-- Dynamic Pegawai Rows -->
                                     </tbody>
                                 </table>
                             </div>
-                            <div
-                                class="p-4 border-t border-outline-variant/50 bg-surface-container-lowest text-center flex justify-between items-center rounded-b-2xl">
-                                <span class="text-xs text-on-surface-variant font-medium">Menampilkan 1-3 dari 245
-                                    pegawai</span>
-                                <div class="flex items-center gap-1">
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50"
-                                        disabled><span
-                                            class="material-symbols-outlined text-[18px]">chevron_left</span></button>
-                                    <button
-                                        class="w-7 h-7 rounded bg-primary text-white font-bold flex items-center justify-center text-xs">1</button>
-                                    <button
-                                        class="w-7 h-7 rounded hover:bg-surface-container text-on-surface font-semibold flex items-center justify-center text-xs transition-colors">2</button>
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors"><span
-                                            class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+
+                            <!-- Table Pagination Footer -->
+                            <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/30 flex flex-col sm:flex-row justify-between items-center gap-3 rounded-b-3xl">
+                                <span id="pegawai-pagination-info" class="text-xs text-on-surface-variant font-medium">Menampilkan 0 pegawai</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="pegawai-page-indicator" class="text-xs font-bold text-on-surface mr-2">Hal 1 / 1</span>
+                                    <button id="pegawai-btn-prev" onclick="changePegawaiPage(-1)"
+                                        class="p-1.5 rounded-xl border border-outline-variant/60 text-on-surface hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                                    </button>
+                                    <button id="pegawai-btn-next" onclick="changePegawaiPage(1)"
+                                        class="p-1.5 rounded-xl border border-outline-variant/60 text-on-surface hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-col gap-6 lg:gap-8">
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6">
+                        <!-- Right Widgets Section (4 Cols) -->
+                        <div class="xl:col-span-4 flex flex-col gap-6 lg:gap-8 dash-anim-item dash-d-6">
+                            
+                            <!-- Widget 1: Distribusi Unit Kerja -->
+                            <div class="bg-surface-container-lowest rounded-3xl border border-outline-variant/60 shadow-soft p-6">
                                 <div class="flex justify-between items-center mb-5">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Distribusi Unit</h3>
-                                    <button class="text-primary hover:underline text-xs font-semibold">Lihat
-                                        Detail</button>
+                                    <h3 class="font-display text-base font-bold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">domain</span>
+                                        Distribusi Unit Kerja
+                                    </h3>
+                                    <span class="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full">5 Unit</span>
                                 </div>
-                                <div class="space-y-3">
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 rounded-full bg-primary"></div><span
-                                                class="text-sm font-medium text-on-surface">Madrasah Aliyah</span>
-                                        </div><span class="text-xs font-bold text-on-surface-variant">64</span>
-                                    </div>
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 rounded-full bg-secondary"></div><span
-                                                class="text-sm font-medium text-on-surface">Madrasah Tsanawiyah</span>
-                                        </div><span class="text-xs font-bold text-on-surface-variant">58</span>
-                                    </div>
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 rounded-full bg-tertiary"></div><span
-                                                class="text-sm font-medium text-on-surface">Kepengasuhan</span>
-                                        </div><span class="text-xs font-bold text-on-surface-variant">72</span>
-                                    </div>
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 rounded-full bg-outline"></div><span
-                                                class="text-sm font-medium text-on-surface">Umum & Sarpras</span>
-                                        </div><span class="text-xs font-bold text-on-surface-variant">51</span>
-                                    </div>
+
+                                <div id="pegawai-unit-distribution-list" class="space-y-3.5">
+                                    <!-- Dynamic items -->
                                 </div>
-                                <div class="flex h-2 w-full rounded-full overflow-hidden mt-5 gap-[1px]">
-                                    <div class="bg-primary" style="width: 26%"></div>
-                                    <div class="bg-secondary" style="width: 24%"></div>
-                                    <div class="bg-tertiary" style="width: 29%"></div>
-                                    <div class="bg-outline" style="width: 21%"></div>
+
+                                <!-- Segmented Distribution Bar -->
+                                <div id="pegawai-unit-distribution-bar" class="flex h-2.5 w-full rounded-full overflow-hidden mt-6 gap-[2px] bg-surface-container-high">
+                                    <!-- Dynamic progress segments -->
                                 </div>
                             </div>
 
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6 border-l-4 border-l-tertiary">
-                                <div class="flex justify-between items-center mb-5">
-                                    <h3
-                                        class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
-                                        <span
-                                            class="material-symbols-outlined text-tertiary text-[20px]">event_busy</span>
-                                        Cuti Tertunda
+                            <!-- Widget 2: Cuti & Izin Tertunda -->
+                            <div class="bg-surface-container-lowest rounded-3xl border border-outline-variant/60 shadow-soft p-6 border-l-4 border-l-[#ba8a1a]">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-display text-base font-bold text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[#ba8a1a] text-[20px]">event_busy</span>
+                                        Cuti & Izin Tertunda
                                     </h3>
-                                    <span
-                                        class="bg-error/10 text-error px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-error/20">2
-                                        Baru</span>
+                                    <span id="pegawai-pending-leaves-badge"
+                                        class="bg-error/10 text-error px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-error/20">
+                                        2 Baru
+                                    </span>
                                 </div>
-                                <div class="space-y-4">
-                                    <div
-                                        class="p-3.5 bg-surface-container-low rounded-xl border border-outline-variant/30">
-                                        <div class="flex justify-between items-start mb-1">
-                                            <p class="text-sm font-semibold text-on-surface">Budi Santoso</p>
-                                            <p class="text-[10px] text-on-surface-variant">Hari ini</p>
-                                        </div>
-                                        <p class="text-xs text-on-surface-variant mb-3">Izin sakit (Surat dokter)</p>
-                                        <div class="flex gap-2">
-                                            <button
-                                                class="flex-1 py-1.5 bg-primary text-white rounded text-xs font-semibold hover:bg-primary-container transition-colors">Setujui</button>
-                                            <button
-                                                class="flex-1 py-1.5 border border-outline-variant bg-surface text-on-surface rounded text-xs font-semibold hover:bg-surface-container-low transition-colors">Tolak</button>
-                                        </div>
-                                    </div>
-                                    <div
-                                        class="p-3.5 bg-surface-container-low rounded-xl border border-outline-variant/30">
-                                        <div class="flex justify-between items-start mb-1">
-                                            <p class="text-sm font-semibold text-on-surface">Siti Aminah, M.Pd</p>
-                                            <p class="text-[10px] text-on-surface-variant">Kemarin</p>
-                                        </div>
-                                        <p class="text-xs text-on-surface-variant mb-3">Cuti (3 Hari: 15-17 Nov)</p>
-                                        <div class="flex gap-2">
-                                            <button
-                                                class="flex-1 py-1.5 bg-primary text-white rounded text-xs font-semibold hover:bg-primary-container transition-colors">Setujui</button>
-                                            <button
-                                                class="flex-1 py-1.5 border border-outline-variant bg-surface text-on-surface rounded text-xs font-semibold hover:bg-surface-container-low transition-colors">Tolak</button>
-                                        </div>
-                                    </div>
+                                <p class="text-xs text-on-surface-variant mb-4">Permohonan izin atau cuti yang memerlukan persetujuan pimpinan</p>
+
+                                <div id="pegawai-pending-leaves-list" class="space-y-3.5">
+                                    <!-- Dynamic Pending Leaves -->
                                 </div>
                             </div>
                         </div>
@@ -13494,6 +13395,302 @@
             </div>
         </div>
     </aside>
+    <!-- Modal Pop-up: Formulir Tambah / Edit Pegawai -->
+    <aside id="form-pegawai-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[700px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-5 md:p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-bright rounded-t-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[24px]">badge</span>
+                    </div>
+                    <div>
+                        <h3 id="form-pegawai-modal-title" class="text-lg font-bold text-on-surface">Tambah Pegawai Baru</h3>
+                        <p class="text-xs text-on-surface-variant">Lengkapi data pokok, unit penempatan, dan kontak kepegawaian</p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('form-pegawai-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Form Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
+                <form id="form-input-pegawai" class="space-y-5" onsubmit="submitFormPegawai(event)">
+                    <input type="hidden" id="input-pegawai-id" name="id">
+
+                    <!-- Section 1: Data Pokok Identitas -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                            <span class="material-symbols-outlined text-[16px]">person</span> 1. Identitas Pokok Pegawai
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">NIP / No. Induk <span class="text-error">*</span></label>
+                                <input type="text" id="input-pegawai-nip" name="nip" required placeholder="Misal: 198508212015"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-8">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Nama Lengkap (Tanpa Gelar) <span class="text-error">*</span></label>
+                                <input type="text" id="input-pegawai-nama" name="namaLengkap" required placeholder="Contoh: Abdul Somad"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Gelar Depan</label>
+                                <input type="text" id="input-pegawai-gelar-depan" name="gelarDepan" placeholder="Misal: Ustadz / Drs. H."
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Gelar Belakang</label>
+                                <input type="text" id="input-pegawai-gelar-belakang" name="gelarBelakang" placeholder="Misal: Lc., M.A. / M.Pd"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Jenis Kelamin <span class="text-error">*</span></label>
+                                <select id="input-pegawai-gender" name="jenisKelamin" required
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Penugasan & Kepegawaian -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                            <span class="material-symbols-outlined text-[16px]">work</span> 2. Posisi, Unit Kerja & Kompensasi
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Unit Kerja Penempatan <span class="text-error">*</span></label>
+                                <select id="input-pegawai-unit" name="unitKerja" required
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="Madrasah Aliyah">Madrasah Aliyah</option>
+                                    <option value="Madrasah Tsanawiyah">Madrasah Tsanawiyah</option>
+                                    <option value="Kepengasuhan / Tarbiyah">Kepengasuhan / Tarbiyah</option>
+                                    <option value="Tahfidz Al-Qur'an">Tahfidz Al-Qur'an</option>
+                                    <option value="Umum & Sarpras">Umum & Sarpras</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Jabatan / Tugas Utama <span class="text-error">*</span></label>
+                                <input type="text" id="input-pegawai-jabatan" name="jabatan" required placeholder="Misal: Guru Matematika / Wali Asrama"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Status Kepegawaian <span class="text-error">*</span></label>
+                                <select id="input-pegawai-status-kepegawaian" name="statusKepegawaian" required
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="Pegawai Tetap">Pegawai Tetap</option>
+                                    <option value="Kontrak">Kontrak</option>
+                                    <option value="Pengabdian">Pengabdian</option>
+                                    <option value="Honorer">Honorer</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Pendidikan Terakhir <span class="text-error">*</span></label>
+                                <select id="input-pegawai-pendidikan" name="pendidikanTerakhir" required
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="S3">S3 (Doktor)</option>
+                                    <option value="S2">S2 (Magister)</option>
+                                    <option value="S1" selected>S1 (Sarjana)</option>
+                                    <option value="Lc.">Lc. (Licence / Timur Tengah)</option>
+                                    <option value="D3">D3 (Diploma)</option>
+                                    <option value="MA/SMA">MA / SMA / Aliyah</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Status Keaktifan <span class="text-error">*</span></label>
+                                <select id="input-pegawai-status-aktif" name="statusAktif" required
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="Aktif" selected>Aktif</option>
+                                    <option value="Cuti">Sedang Cuti</option>
+                                    <option value="Non-Aktif">Non-Aktif</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Tanggal Mulai Bertugas</label>
+                                <input type="date" id="input-pegawai-tgl-masuk" name="tanggalMasuk"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Estimasi Gaji Pokok (IDR / Bulan)</label>
+                                <input type="number" id="input-pegawai-gaji" name="estimasiGaji" placeholder="Misal: 5000000"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Kontak & Alamat -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-primary mb-3 flex items-center gap-1.5 border-b border-outline-variant/30 pb-1.5">
+                            <span class="material-symbols-outlined text-[16px]">contact_phone</span> 3. Kontak & Keterangan Tambahan
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">No. WhatsApp / Handphone <span class="text-error">*</span></label>
+                                <input type="text" id="input-pegawai-hp" name="noHp" required placeholder="Contoh: 081234567890"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Alamat Email</label>
+                                <input type="email" id="input-pegawai-email" name="email" placeholder="nama@pesantren.id"
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-12">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Alamat Domisili</label>
+                                <input type="text" id="input-pegawai-alamat" name="alamat" placeholder="Alamat tinggal / Asrama asatidz..."
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                            </div>
+                            <div class="sm:col-span-12">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Catatan Penugasan Khusus</label>
+                                <textarea id="input-pegawai-catatan" name="catatan" rows="2" placeholder="Misal: Pengampu Dirasah Islamiyah & Pembina OSIS..."
+                                    class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="hidden-submit-pegawai" class="hidden"></button>
+                </form>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-end gap-3 rounded-b-3xl">
+                <button type="button" onclick="document.getElementById('form-pegawai-modal').classList.add('hidden')"
+                    class="px-5 py-2.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                    Batal
+                </button>
+                <button type="button" onclick="document.getElementById('hidden-submit-pegawai').click()" id="btn-submit-pegawai"
+                    class="px-6 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Data Pegawai
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Bento Detail Profil Pegawai -->
+    <aside id="pegawai-detail-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[650px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Close button -->
+            <div class="absolute top-4 right-4 z-10">
+                <button onclick="document.getElementById('pegawai-detail-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors shadow-xs bg-surface-container-lowest/80 backdrop-blur border border-outline-variant/40">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 md:p-8 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+                
+                <!-- Profile Header -->
+                <div class="flex flex-col items-center text-center">
+                    <div id="detail-pegawai-avatar"
+                        class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-2xl font-bold mb-3 shadow-md border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/40">
+                        AS
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="detail-pegawai-nama" class="text-xl font-bold text-on-surface">Ustadz Abdul Somad, Lc.</h3>
+                        <span id="detail-pegawai-aktif-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">Aktif</span>
+                    </div>
+                    <p id="detail-pegawai-jabatan-sub" class="text-xs text-on-surface-variant mt-1">Kepala Kepesantrenan &bull; Unit Tarbiyah</p>
+                    <p id="detail-pegawai-nip-badge" class="text-[11px] font-semibold text-on-surface-variant bg-surface-container px-3 py-1 rounded-full border border-outline-variant/40 mt-2">
+                        NIP: 198005122010
+                    </p>
+                </div>
+
+                <!-- 4 Bento Metric Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Status SDM</p>
+                        <p id="detail-pegawai-stat-status" class="text-xs sm:text-sm font-bold text-primary mt-1">Pegawai Tetap</p>
+                    </div>
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Pendidikan</p>
+                        <p id="detail-pegawai-stat-pendidikan" class="text-xs sm:text-sm font-bold text-on-surface mt-1">S2 (Magister)</p>
+                    </div>
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Presensi</p>
+                        <p id="detail-pegawai-stat-presensi" class="text-xs sm:text-sm font-bold text-[#006948] mt-1">100% Hadir</p>
+                    </div>
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50">
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Gaji Pokok</p>
+                        <p id="detail-pegawai-stat-gaji" class="text-xs sm:text-sm font-bold text-[#ba8a1a] mt-1">Rp 8.5 Jt</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Information Sections -->
+                <div class="space-y-4 text-xs">
+                    <!-- Unit & Penugasan -->
+                    <div class="p-4 bg-surface rounded-2xl border border-outline-variant/40 space-y-2.5">
+                        <h4 class="font-bold text-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">domain</span> Penugasan & Unit Kerja
+                        </h4>
+                        <div class="grid grid-cols-2 gap-2 text-on-surface">
+                            <div><span class="text-on-surface-variant">Unit Kerja:</span> <strong id="detail-pegawai-unit" class="block mt-0.5">Kepengasuhan / Tarbiyah</strong></div>
+                            <div><span class="text-on-surface-variant">Jabatan:</span> <strong id="detail-pegawai-jabatan" class="block mt-0.5">Kepala Kepesantrenan</strong></div>
+                            <div><span class="text-on-surface-variant">Tanggal Masuk:</span> <strong id="detail-pegawai-tgl-masuk" class="block mt-0.5">15 Juli 2010</strong></div>
+                            <div><span class="text-on-surface-variant">Jenis Kelamin:</span> <strong id="detail-pegawai-gender" class="block mt-0.5">Laki-laki</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Kontak & Domisili -->
+                    <div class="p-4 bg-surface rounded-2xl border border-outline-variant/40 space-y-2.5">
+                        <h4 class="font-bold text-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">contact_mail</span> Kontak & Komunikasi
+                        </h4>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-on-surface-variant">No. WhatsApp / HP</p>
+                                <p id="detail-pegawai-hp" class="font-bold text-on-surface text-sm mt-0.5">081234567801</p>
+                            </div>
+                            <a id="btn-detail-wa" href="#" target="_blank"
+                                class="px-3 py-1.5 bg-[#25D366]/15 hover:bg-[#25D366] text-[#128C7E] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">chat</span> Chat WA
+                            </a>
+                        </div>
+                        <div class="pt-2 border-t border-outline-variant/30">
+                            <p class="text-on-surface-variant">Email</p>
+                            <p id="detail-pegawai-email" class="font-semibold text-on-surface mt-0.5">abdulsomad@pesantren.id</p>
+                        </div>
+                        <div class="pt-2 border-t border-outline-variant/30">
+                            <p class="text-on-surface-variant">Alamat Domisili</p>
+                            <p id="detail-pegawai-alamat" class="font-medium text-on-surface mt-0.5">Kompleks Pesantren Blok A-01</p>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Tambahan -->
+                    <div class="p-4 bg-surface rounded-2xl border border-outline-variant/40 space-y-1.5">
+                        <h4 class="font-bold text-on-surface-variant uppercase tracking-wider text-[11px]">Catatan / Deskripsi Penugasan</h4>
+                        <p id="detail-pegawai-catatan" class="text-on-surface italic">Pengampu Dirasah Islamiyah & Tafsir</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openEditFromDetailModal()"
+                        class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
+                        <span class="material-symbols-outlined text-[16px]">edit_document</span> Edit Data
+                    </button>
+                    <button type="button" onclick="printCurrentBiodataPegawai()"
+                        class="px-3.5 py-2 bg-surface hover:bg-surface-container text-on-surface border border-outline-variant/60 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+                        <span class="material-symbols-outlined text-[16px]">print</span> Cetak Biodata
+                    </button>
+                </div>
+                <button type="button" onclick="document.getElementById('pegawai-detail-modal').classList.add('hidden')"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface transition-colors">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </aside>
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
@@ -14287,13 +14484,19 @@
                 dataPegawaiContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Mengekspor data pegawai...', true)" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">download</span> Export
+                    <button onclick="exportPegawaiCSV()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Export CSV
                     </button>
-                    <button onclick="showToast('Buka formulir tambah pegawai', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">add</span> Tambah Pegawai
+                    <button onclick="printRekapPegawai()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">print</span> Cetak Rekap
+                    </button>
+                    <button onclick="openTambahPegawaiModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">person_add</span> Tambah Pegawai
                     </button>
                 `;
+
+                triggerContentStagger('data-pegawai-content');
+                loadPegawaiData();
 
             } else if (menuId === 'kepegawaian' && sub === 'Jabatan & Struktur Org') {
                 subtitle.innerHTML = 'Kelola hierarki, deskripsi pekerjaan, dan kapasitas posisi di pesantren.';
@@ -19254,6 +19457,929 @@
                     handleFinishSuccess(`TF-LOC-${Date.now()}`);
                 }, 400);
             }
+        }
+
+        // ================= KEPEGAWAIAN (DATA USTADZ & PEGAWAI) =================
+        let allPegawaiList = [];
+        let filteredPegawaiList = [];
+        let pegawaiCurrentPage = 1;
+        const pegawaiPageSize = 8;
+        let currentActivePegawaiId = '';
+        let pegawaiUnitDistribution = {};
+        let pegawaiPendingLeaves = [];
+
+        function loadPegawaiData() {
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (response) {
+                    if (response && response.success && response.data) {
+                        const data = response.data;
+                        allPegawaiList = data.records || [];
+                        pegawaiUnitDistribution = data.unitDistribution || {};
+                        pegawaiPendingLeaves = data.pendingLeaves || [];
+                        processAndRenderPegawaiData(data.stats);
+                    } else {
+                        fallbackPegawaiMockData();
+                    }
+                }).withFailureHandler(function (err) {
+                    console.warn("GAS getPegawaiFullData failed, using fallback mock: ", err);
+                    fallbackPegawaiMockData();
+                }).getPegawaiFullData();
+            } else {
+                fallbackPegawaiMockData();
+            }
+        }
+
+        function fallbackPegawaiMockData() {
+            allPegawaiList = [
+                { 'ID_PEGAWAI': 'PGW-001', 'NIP': '198005122010', 'NAMA_LENGKAP': 'Abdul Somad', 'GELAR_DEPAN': 'Ustadz', 'GELAR_BELAKANG': 'Lc., M.A.', 'JENIS_KELAMIN': 'Laki-laki', 'STATUS_KEPEGAWAIAN': 'Pegawai Tetap', 'JABATAN': 'Kepala Kepesantrenan', 'UNIT_KERJA': 'Kepengasuhan / Tarbiyah', 'PENDIDIKAN_TERAKHIR': 'S2', 'NO_HP_WA': '081234567801', 'EMAIL': 'abdulsomad@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2010-07-15', 'ESTIMASI_GAJI': 8500000, 'KEHADIRAN_PCT': 100, 'ALAMAT': 'Kompleks Pesantren Blok A-01', 'CATATAN': 'Pengampu Dirasah Islamiyah & Tafsir' },
+                { 'ID_PEGAWAI': 'PGW-002', 'NIP': '198508212015', 'NAMA_LENGKAP': 'Siti Aminah', 'GELAR_DEPAN': 'Ustadzah', 'GELAR_BELAKANG': 'M.Pd', 'JENIS_KELAMIN': 'Perempuan', 'STATUS_KEPEGAWAIAN': 'Pegawai Tetap', 'JABATAN': 'Guru Matematika', 'UNIT_KERJA': 'Madrasah Aliyah', 'PENDIDIKAN_TERAKHIR': 'S2', 'NO_HP_WA': '081234567802', 'EMAIL': 'sitiaminah@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2015-08-01', 'ESTIMASI_GAJI': 5200000, 'KEHADIRAN_PCT': 95, 'ALAMAT': 'Jl. Melati No. 14, Sleman', 'CATATAN': 'Koordinator Olimpiade Sains MA' },
+                { 'ID_PEGAWAI': 'PGW-003', 'NIP': '199203152021', 'NAMA_LENGKAP': 'Budi Santoso', 'GELAR_DEPAN': '', 'GELAR_BELAKANG': 'S.Kom', 'JENIS_KELAMIN': 'Laki-laki', 'STATUS_KEPEGAWAIAN': 'Kontrak', 'JABATAN': 'Staf Keamanan & Sarpras', 'UNIT_KERJA': 'Umum & Sarpras', 'PENDIDIKAN_TERAKHIR': 'S1', 'NO_HP_WA': '081234567803', 'EMAIL': 'budisantoso@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2021-02-10', 'ESTIMASI_GAJI': 3800000, 'KEHADIRAN_PCT': 88, 'ALAMAT': 'Jl. Magelang KM 7', 'CATATAN': 'Koordinator Posko Utama & CCTV' },
+                { 'ID_PEGAWAI': 'PGW-004', 'NIP': '198811102012', 'NAMA_LENGKAP': 'Ahmad Fauzan', 'GELAR_DEPAN': 'Ustadz', 'GELAR_BELAKANG': 'Al-Hafidz', 'JENIS_KELAMIN': 'Laki-laki', 'STATUS_KEPEGAWAIAN': 'Pegawai Tetap', 'JABATAN': 'Koordinator Tahfidz', 'UNIT_KERJA': 'Tahfidz Al-Qur\'an', 'PENDIDIKAN_TERAKHIR': 'S1', 'NO_HP_WA': '081234567804', 'EMAIL': 'ahmadfauzan@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2012-09-01', 'ESTIMASI_GAJI': 5700000, 'KEHADIRAN_PCT': 98, 'ALAMAT': 'Asrama Asatidz Kav. 3', 'CATATAN': 'Penguji Utama Tasmi\' 30 Juz' },
+                { 'ID_PEGAWAI': 'PGW-005', 'NIP': '199001052018', 'NAMA_LENGKAP': 'Dewi Rahmawati', 'GELAR_DEPAN': 'Ustadzah', 'GELAR_BELAKANG': 'S.Pd.I', 'JENIS_KELAMIN': 'Perempuan', 'STATUS_KEPEGAWAIAN': 'Pegawai Tetap', 'JABATAN': 'Guru Bahasa Arab', 'UNIT_KERJA': 'Madrasah Tsanawiyah', 'PENDIDIKAN_TERAKHIR': 'S1', 'NO_HP_WA': '081234567805', 'EMAIL': 'dewirahma@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2018-07-10', 'ESTIMASI_GAJI': 4900000, 'KEHADIRAN_PCT': 96, 'ALAMAT': 'Perumahan Candi Indah B-12', 'CATATAN': 'Wali Kelas 8 MTs' },
+                { 'ID_PEGAWAI': 'PGW-006', 'NIP': '199506202022', 'NAMA_LENGKAP': 'Muhammad Ridwan', 'GELAR_DEPAN': 'Ustadz', 'GELAR_BELAKANG': 'S.H.', 'JENIS_KELAMIN': 'Laki-laki', 'STATUS_KEPEGAWAIAN': 'Pengabdian', 'JABATAN': 'Musyrif Asrama Putra', 'UNIT_KERJA': 'Kepengasuhan / Tarbiyah', 'PENDIDIKAN_TERAKHIR': 'S1', 'NO_HP_WA': '081234567806', 'EMAIL': 'ridwan@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2022-07-01', 'ESTIMASI_GAJI': 3200000, 'KEHADIRAN_PCT': 92, 'ALAMAT': 'Kamar Pembina Asrama Umar', 'CATATAN': 'Pembina Disiplin & Ibadah' },
+                { 'ID_PEGAWAI': 'PGW-007', 'NIP': '198304142008', 'NAMA_LENGKAP': 'Khamid Hidayat', 'GELAR_DEPAN': 'Drs. H.', 'GELAR_BELAKANG': 'M.Ag', 'JENIS_KELAMIN': 'Laki-laki', 'STATUS_KEPEGAWAIAN': 'Pegawai Tetap', 'JABATAN': 'Kepala Madrasah Aliyah', 'UNIT_KERJA': 'Madrasah Aliyah', 'PENDIDIKAN_TERAKHIR': 'S2', 'NO_HP_WA': '081234567807', 'EMAIL': 'khamid@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2008-01-15', 'ESTIMASI_GAJI': 9200000, 'KEHADIRAN_PCT': 100, 'ALAMAT': 'Jl. Kaliurang KM 9', 'CATATAN': 'Pimpinan Kurikulum Kemenag & Kepesantrenan' },
+                { 'ID_PEGAWAI': 'PGW-008', 'NIP': '199407122020', 'NAMA_LENGKAP': 'Nurul Khotimah', 'GELAR_DEPAN': '', 'GELAR_BELAKANG': 'A.Md.Ak', 'JENIS_KELAMIN': 'Perempuan', 'STATUS_KEPEGAWAIAN': 'Kontrak', 'JABATAN': 'Bendahara Keuangan Santri', 'UNIT_KERJA': 'Umum & Sarpras', 'PENDIDIKAN_TERAKHIR': 'D3', 'NO_HP_WA': '081234567808', 'EMAIL': 'nurul@pesantren.id', 'STATUS_AKTIF': 'Aktif', 'TANGGAL_MASUK': '2020-03-01', 'ESTIMASI_GAJI': 4100000, 'KEHADIRAN_PCT': 97, 'ALAMAT': 'Jl. Monjali No. 45', 'CATATAN': 'Admin Pembayaran SPP & Virtual Account' }
+            ];
+
+            pegawaiPendingLeaves = [
+                { id: 'CUTI-001', nama: 'Budi Santoso', tanggal: 'Hari ini', jenis: 'Izin Sakit (Surat Dokter)', durasi: '1 Hari', status: 'Pending' },
+                { id: 'CUTI-002', nama: 'Siti Aminah, M.Pd', tanggal: 'Kemarin', jenis: 'Cuti Tahunan (15-17 Nov)', durasi: '3 Hari', status: 'Pending' }
+            ];
+
+            processAndRenderPegawaiData();
+        }
+
+        function processAndRenderPegawaiData(statsObj) {
+            // Kalkulasi statistik jika tidak disediakan
+            let totalPegawai = allPegawaiList.length;
+            let totalUstadz = 0;
+            let totalHadirSum = 0;
+            let totalGaji = 0;
+
+            const unitMap = {
+                'Madrasah Aliyah': 0,
+                'Madrasah Tsanawiyah': 0,
+                'Kepengasuhan / Tarbiyah': 0,
+                'Tahfidz Al-Qur\'an': 0,
+                'Umum & Sarpras': 0
+            };
+
+            allPegawaiList.forEach(p => {
+                const j = String(p.JABATAN || '').toLowerCase();
+                const u = String(p.UNIT_KERJA || '').trim();
+                const st = String(p.STATUS_AKTIF || '').toLowerCase();
+                const gaji = parseFloat(p.ESTIMASI_GAJI) || 0;
+                const hadir = parseFloat(p.KEHADIRAN_PCT) || 95;
+
+                if (st !== 'non-aktif') {
+                    if (j.includes('guru') || j.includes('ustadz') || j.includes('pengajar') || j.includes('kepala') || j.includes('tahfidz') || j.includes('musyrif')) {
+                        totalUstadz++;
+                    }
+                    totalGaji += gaji;
+                    totalHadirSum += hadir;
+                }
+
+                let matchedKey = 'Umum & Sarpras';
+                for (const k in unitMap) {
+                    if (u.toLowerCase().includes(k.toLowerCase().split(' ')[0])) {
+                        matchedKey = k;
+                        break;
+                    }
+                }
+                if (!unitMap[matchedKey]) unitMap[matchedKey] = 0;
+                unitMap[matchedKey]++;
+            });
+
+            pegawaiUnitDistribution = unitMap;
+
+            const avgHadir = totalPegawai > 0 ? Math.round(totalHadirSum / totalPegawai) : 98;
+            const ustadzPct = totalPegawai > 0 ? Math.round((totalUstadz / totalPegawai) * 100) : 74;
+
+            // Render 4 Bento KPI Cards
+            const elTotal = document.getElementById('pegawai-total-count');
+            if (elTotal) elTotal.textContent = totalPegawai;
+
+            const elUstadz = document.getElementById('pegawai-ustadz-count');
+            if (elUstadz) elUstadz.textContent = totalUstadz;
+
+            const elUstadzPct = document.getElementById('pegawai-ustadz-pct');
+            if (elUstadzPct) elUstadzPct.textContent = `${ustadzPct}% dr total`;
+
+            const elHadir = document.getElementById('pegawai-kehadiran-pct');
+            if (elHadir) elHadir.textContent = avgHadir;
+
+            const elGaji = document.getElementById('pegawai-total-gaji');
+            if (elGaji) {
+                const jtVal = (totalGaji / 1000000).toFixed(1);
+                elGaji.textContent = `Rp ${jtVal} Jt`;
+            }
+
+            // Render Widget 1: Distribusi Unit Kerja
+            renderPegawaiUnitDistribution();
+
+            // Render Widget 2: Pending Leaves
+            renderPegawaiPendingLeaves();
+
+            // Filter dan render tabel
+            filterPegawaiTable();
+        }
+
+        function renderPegawaiUnitDistribution() {
+            const listContainer = document.getElementById('pegawai-unit-distribution-list');
+            const barContainer = document.getElementById('pegawai-unit-distribution-bar');
+            if (!listContainer || !barContainer) return;
+
+            listContainer.innerHTML = '';
+            barContainer.innerHTML = '';
+
+            const total = allPegawaiList.length || 1;
+            const colorPalette = [
+                { bg: 'bg-primary', hex: '#006948' },
+                { bg: 'bg-[#5b8c6a]', hex: '#5b8c6a' },
+                { bg: 'bg-[#ba8a1a]', hex: '#ba8a1a' },
+                { bg: 'bg-[#2563eb]', hex: '#2563eb' },
+                { bg: 'bg-outline', hex: '#717872' }
+            ];
+
+            let idx = 0;
+            for (const [unitName, count] of Object.entries(pegawaiUnitDistribution)) {
+                const color = colorPalette[idx % colorPalette.length];
+                const pct = Math.round((count / total) * 100);
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'flex justify-between items-center';
+                itemDiv.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-2.5 h-2.5 rounded-full ${color.bg}"></div>
+                        <span class="text-xs font-semibold text-on-surface">${unitName}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-on-surface">${count}</span>
+                        <span class="text-[11px] text-on-surface-variant font-medium">(${pct}%)</span>
+                    </div>
+                `;
+                listContainer.appendChild(itemDiv);
+
+                if (count > 0) {
+                    const barSegment = document.createElement('div');
+                    barSegment.className = `${color.bg} h-full transition-all duration-500`;
+                    barSegment.style.width = `${pct}%`;
+                    barSegment.title = `${unitName}: ${count} (${pct}%)`;
+                    barContainer.appendChild(barSegment);
+                }
+
+                idx++;
+            }
+        }
+
+        function renderPegawaiPendingLeaves() {
+            const listContainer = document.getElementById('pegawai-pending-leaves-list');
+            const badge = document.getElementById('pegawai-pending-leaves-badge');
+            if (!listContainer) return;
+
+            listContainer.innerHTML = '';
+
+            if (badge) {
+                badge.textContent = `${pegawaiPendingLeaves.length} Baru`;
+            }
+
+            if (pegawaiPendingLeaves.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="py-6 text-center text-on-surface-variant">
+                        <span class="material-symbols-outlined text-outline text-[32px] mb-1">check_circle</span>
+                        <p class="text-xs font-semibold">Tidak ada cuti tertunda</p>
+                    </div>
+                `;
+                return;
+            }
+
+            pegawaiPendingLeaves.forEach((c, idx) => {
+                const div = document.createElement('div');
+                div.className = 'p-3.5 bg-surface-container-low rounded-2xl border border-outline-variant/40 space-y-2.5';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <p class="text-xs font-bold text-on-surface">${c.nama}</p>
+                        <span class="text-[10px] font-semibold text-on-surface-variant">${c.tanggal}</span>
+                    </div>
+                    <p class="text-[11px] text-on-surface-variant">${c.jenis}</p>
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="handleQuickCutiAction('${c.id}', 'approve')"
+                            class="flex-1 py-1.5 bg-primary hover:bg-primary-container text-white rounded-xl text-[11px] font-bold transition-all shadow-xs">
+                            Setujui
+                        </button>
+                        <button onclick="handleQuickCutiAction('${c.id}', 'reject')"
+                            class="flex-1 py-1.5 border border-outline-variant/60 bg-surface text-on-surface rounded-xl text-[11px] font-semibold hover:bg-surface-container transition-colors">
+                            Tolak
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function handleQuickCutiAction(cutiId, action) {
+            const idx = pegawaiPendingLeaves.findIndex(c => c.id === cutiId);
+            if (idx !== -1) {
+                const target = pegawaiPendingLeaves[idx];
+                pegawaiPendingLeaves.splice(idx, 1);
+                renderPegawaiPendingLeaves();
+                if (action === 'approve') {
+                    showToast(`Permohonan cuti ${target.nama} telah disetujui.`, false);
+                } else {
+                    showToast(`Permohonan cuti ${target.nama} telah ditolak.`, true);
+                }
+            }
+        }
+
+        function filterPegawaiTable() {
+            const searchInput = document.getElementById('pegawai-search-input');
+            const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const unitFilter = document.getElementById('pegawai-filter-unit');
+            const unitVal = unitFilter ? unitFilter.value.toLowerCase().trim() : '';
+
+            const statusFilter = document.getElementById('pegawai-filter-status');
+            const statusVal = statusFilter ? statusFilter.value.toLowerCase().trim() : '';
+
+            const aktifFilter = document.getElementById('pegawai-filter-aktif');
+            const aktifVal = aktifFilter ? aktifFilter.value.toLowerCase().trim() : '';
+
+            filteredPegawaiList = allPegawaiList.filter(p => {
+                const fullName = `${p.GELAR_DEPAN || ''} ${p.NAMA_LENGKAP || ''} ${p.GELAR_BELAKANG || ''}`.toLowerCase();
+                const nip = String(p.NIP || '').toLowerCase();
+                const jabatan = String(p.JABATAN || '').toLowerCase();
+                const unit = String(p.UNIT_KERJA || '').toLowerCase();
+                const hp = String(p.NO_HP_WA || '').toLowerCase();
+
+                // Search Box
+                const matchSearch = !searchVal || 
+                    fullName.includes(searchVal) ||
+                    nip.includes(searchVal) ||
+                    jabatan.includes(searchVal) ||
+                    unit.includes(searchVal) ||
+                    hp.includes(searchVal);
+
+                if (!matchSearch) return false;
+
+                // Unit Filter
+                if (unitVal && !unit.includes(unitVal.split(' ')[0])) {
+                    return false;
+                }
+
+                // Status Kepegawaian Filter
+                if (statusVal) {
+                    const st = String(p.STATUS_KEPEGAWAIAN || '').toLowerCase();
+                    if (!st.includes(statusVal.toLowerCase())) return false;
+                }
+
+                // Status Aktif Filter
+                if (aktifVal) {
+                    const akt = String(p.STATUS_AKTIF || 'aktif').toLowerCase();
+                    if (!akt.includes(aktifVal.toLowerCase())) return false;
+                }
+
+                return true;
+            });
+
+            pegawaiCurrentPage = 1;
+            renderPegawaiCurrentPage();
+        }
+
+        function changePegawaiPage(delta) {
+            const totalPages = Math.ceil(filteredPegawaiList.length / pegawaiPageSize) || 1;
+            const targetPage = pegawaiCurrentPage + delta;
+            if (targetPage >= 1 && targetPage <= totalPages) {
+                pegawaiCurrentPage = targetPage;
+                renderPegawaiCurrentPage();
+            }
+        }
+
+        function renderPegawaiCurrentPage() {
+            const tbody = document.getElementById('pegawai-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            const total = filteredPegawaiList.length;
+            const totalPages = Math.ceil(total / pegawaiPageSize) || 1;
+
+            // Pagination info
+            const infoEl = document.getElementById('pegawai-pagination-info');
+            if (infoEl) {
+                const startIdx = total === 0 ? 0 : (pegawaiCurrentPage - 1) * pegawaiPageSize + 1;
+                const endIdx = Math.min(pegawaiCurrentPage * pegawaiPageSize, total);
+                infoEl.textContent = `Menampilkan ${startIdx}-${endIdx} dari ${total} pegawai`;
+            }
+
+            const pageInd = document.getElementById('pegawai-page-indicator');
+            if (pageInd) pageInd.textContent = `Hal ${pegawaiCurrentPage} / ${totalPages}`;
+
+            const btnPrev = document.getElementById('pegawai-btn-prev');
+            if (btnPrev) btnPrev.disabled = (pegawaiCurrentPage <= 1);
+
+            const btnNext = document.getElementById('pegawai-btn-next');
+            if (btnNext) btnNext.disabled = (pegawaiCurrentPage >= totalPages);
+
+            if (total === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-outline text-[40px]">person_off</span>
+                                <p class="font-semibold text-sm text-on-surface">Tidak ada data pegawai yang sesuai</p>
+                                <p class="text-xs text-on-surface-variant">Coba ubah kata kunci pencarian atau reset filter di atas.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const startIndex = (pegawaiCurrentPage - 1) * pegawaiPageSize;
+            const pageItems = filteredPegawaiList.slice(startIndex, startIndex + pegawaiPageSize);
+
+            pageItems.forEach(p => {
+                const rawName = p.NAMA_LENGKAP || 'Pegawai';
+                const gelarDepan = p.GELAR_DEPAN ? `${p.GELAR_DEPAN} ` : '';
+                const gelarBelakang = p.GELAR_BELAKANG ? `, ${p.GELAR_BELAKANG}` : '';
+                const displayedName = `${gelarDepan}${rawName}${gelarBelakang}`;
+
+                const initials = rawName.substring(0, 2).toUpperCase();
+                const kehadiranPct = Math.min(100, Math.max(0, parseInt(p.KEHADIRAN_PCT) || 95));
+
+                // Status Badge Color
+                let statusBadgeClass = 'bg-primary/10 text-primary border-primary/20';
+                const stLow = String(p.STATUS_KEPEGAWAIAN || '').toLowerCase();
+                if (stLow.includes('kontrak')) statusBadgeClass = 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
+                else if (stLow.includes('pengabdian')) statusBadgeClass = 'bg-[#adedd3]/40 text-[#006948] border-[#85f8c4]';
+                else if (stLow.includes('honorer')) statusBadgeClass = 'bg-surface text-on-surface-variant border-outline-variant/40';
+
+                // Status Aktif Indicator
+                const isAktif = String(p.STATUS_AKTIF || 'aktif').toLowerCase() === 'aktif';
+                const hpFormatted = p.NO_HP_WA ? p.NO_HP_WA.replace(/[^0-9]/g, '') : '';
+                const waLink = hpFormatted ? `https://wa.me/${hpFormatted.startsWith('0') ? '62' + hpFormatted.slice(1) : hpFormatted}` : '#';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-low/40 transition-colors group';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                                ${initials}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <p class="font-bold text-on-surface text-sm group-hover:text-primary transition-colors cursor-pointer" onclick="openDetailPegawaiModal('${p.ID_PEGAWAI}')">
+                                        ${displayedName}
+                                    </p>
+                                    ${isAktif ? '<span class="w-2 h-2 rounded-full bg-[#006948]" title="Aktif Bertugas"></span>' : '<span class="w-2 h-2 rounded-full bg-error" title="Non-Aktif/Cuti"></span>'}
+                                </div>
+                                <p class="text-[11px] text-on-surface-variant mt-0.5">NIP: ${p.NIP || '-'} &bull; <span class="capitalize text-on-surface-variant font-medium">${p.JENIS_KELAMIN || 'Laki-laki'}</span></p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="font-semibold text-on-surface text-xs">${p.JABATAN || 'Staf Pegawai'}</p>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface-container-low text-primary border border-outline-variant/40 mt-1">
+                            ${p.UNIT_KERJA || 'Umum & Sarpras'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col items-start gap-1">
+                            <span class="text-xs font-semibold text-on-surface">Pendidikan: <strong class="text-primary">${p.PENDIDIKAN_TERAKHIR || 'S1'}</strong></span>
+                            ${p.NO_HP_WA ? `
+                                <a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#128C7E] hover:underline">
+                                    <span class="material-symbols-outlined text-[13px]">chat</span> ${p.NO_HP_WA}
+                                </a>
+                            ` : '<span class="text-[11px] text-on-surface-variant">-</span>'}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col items-start gap-1.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass}">
+                                ${p.STATUS_KEPEGAWAIAN || 'Pegawai Tetap'}
+                            </span>
+                            <div class="w-28 flex items-center gap-2">
+                                <div class="flex-1 bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full bg-primary" style="width: ${kehadiranPct}%"></div>
+                                </div>
+                                <span class="text-[11px] font-bold text-on-surface-variant">${kehadiranPct}%</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right pr-6">
+                        <div class="flex items-center justify-end gap-1.5">
+                            <button onclick="openDetailPegawaiModal('${p.ID_PEGAWAI}')" title="Lihat Profil Bento"
+                                class="p-1.5 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">visibility</span>
+                            </button>
+                            <button onclick="openEditPegawaiModal('${p.ID_PEGAWAI}')" title="Edit Data Pegawai"
+                                class="p-1.5 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">edit</span>
+                            </button>
+                            <button onclick="printBiodataPegawai('${p.ID_PEGAWAI}')" title="Cetak Biodata Resmi"
+                                class="p-1.5 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">print</span>
+                            </button>
+                            <button onclick="deletePegawaiConfirm('${p.ID_PEGAWAI}')" title="Hapus Pegawai"
+                                class="p-1.5 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-error rounded-xl transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">delete</span>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ================= FORM TAMBAH / EDIT PEGAWAI =================
+        function openTambahPegawaiModal() {
+            const form = document.getElementById('form-input-pegawai');
+            if (form) form.reset();
+
+            const idInput = document.getElementById('input-pegawai-id');
+            if (idInput) idInput.value = '';
+
+            const title = document.getElementById('form-pegawai-modal-title');
+            if (title) title.textContent = 'Tambah Pegawai Baru';
+
+            const tglInput = document.getElementById('input-pegawai-tgl-masuk');
+            if (tglInput) tglInput.value = new Date().toISOString().split('T')[0];
+
+            document.getElementById('form-pegawai-modal').classList.remove('hidden');
+        }
+
+        function openEditPegawaiModal(idPegawai) {
+            const p = allPegawaiList.find(item => String(item.ID_PEGAWAI).trim() === String(idPegawai).trim());
+            if (!p) return;
+
+            const idInput = document.getElementById('input-pegawai-id');
+            if (idInput) idInput.value = p.ID_PEGAWAI;
+
+            const title = document.getElementById('form-pegawai-modal-title');
+            if (title) title.textContent = 'Edit Data Pegawai';
+
+            document.getElementById('input-pegawai-nip').value = p.NIP || '';
+            document.getElementById('input-pegawai-nama').value = p.NAMA_LENGKAP || '';
+            document.getElementById('input-pegawai-gelar-depan').value = p.GELAR_DEPAN || '';
+            document.getElementById('input-pegawai-gelar-belakang').value = p.GELAR_BELAKANG || '';
+            document.getElementById('input-pegawai-gender').value = p.JENIS_KELAMIN || 'Laki-laki';
+
+            document.getElementById('input-pegawai-unit').value = p.UNIT_KERJA || 'Madrasah Aliyah';
+            document.getElementById('input-pegawai-jabatan').value = p.JABATAN || '';
+            document.getElementById('input-pegawai-status-kepegawaian').value = p.STATUS_KEPEGAWAIAN || 'Pegawai Tetap';
+            document.getElementById('input-pegawai-pendidikan').value = p.PENDIDIKAN_TERAKHIR || 'S1';
+            document.getElementById('input-pegawai-status-aktif').value = p.STATUS_AKTIF || 'Aktif';
+            document.getElementById('input-pegawai-tgl-masuk').value = p.TANGGAL_MASUK || '';
+            document.getElementById('input-pegawai-gaji').value = p.ESTIMASI_GAJI || '';
+
+            document.getElementById('input-pegawai-hp').value = p.NO_HP_WA || '';
+            document.getElementById('input-pegawai-email').value = p.EMAIL || '';
+            document.getElementById('input-pegawai-alamat').value = p.ALAMAT || '';
+            document.getElementById('input-pegawai-catatan').value = p.CATATAN || '';
+
+            document.getElementById('form-pegawai-modal').classList.remove('hidden');
+        }
+
+        function openEditFromDetailModal() {
+            document.getElementById('pegawai-detail-modal').classList.add('hidden');
+            if (currentActivePegawaiId) {
+                openEditPegawaiModal(currentActivePegawaiId);
+            }
+        }
+
+        function submitFormPegawai(event) {
+            event.preventDefault();
+            const form = event.target;
+            const isEdit = !!form.id.value;
+
+            const pegawaiData = {
+                id: form.id.value,
+                ID_PEGAWAI: form.id.value,
+                nip: form.nip.value.trim(),
+                namaLengkap: form.namaLengkap.value.trim(),
+                gelarDepan: form.gelarDepan.value.trim(),
+                gelarBelakang: form.gelarBelakang.value.trim(),
+                jenisKelamin: form.jenisKelamin.value,
+                unitKerja: form.unitKerja.value,
+                jabatan: form.jabatan.value.trim(),
+                statusKepegawaian: form.statusKepegawaian.value,
+                pendidikanTerakhir: form.pendidikanTerakhir.value,
+                statusAktif: form.statusAktif.value,
+                tanggalMasuk: form.tanggalMasuk.value,
+                estimasiGaji: parseFloat(form.estimasiGaji.value) || 0,
+                kehadiranPct: 100,
+                noHp: form.noHp.value.trim(),
+                noHpWa: form.noHp.value.trim(),
+                email: form.email.value.trim(),
+                alamat: form.alamat.value.trim(),
+                catatan: form.catatan.value.trim()
+            };
+
+            const submitBtn = document.getElementById('btn-submit-pegawai');
+            const origHtml = submitBtn ? submitBtn.innerHTML : 'Simpan Data Pegawai';
+            if (submitBtn) {
+                submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Menyimpan...';
+                submitBtn.disabled = true;
+            }
+
+            function handleSuccess(newId) {
+                if (submitBtn) {
+                    submitBtn.innerHTML = origHtml;
+                    submitBtn.disabled = false;
+                }
+
+                if (isEdit) {
+                    const idx = allPegawaiList.findIndex(item => String(item.ID_PEGAWAI).trim() === String(pegawaiData.id).trim());
+                    if (idx !== -1) {
+                        allPegawaiList[idx] = {
+                            ...allPegawaiList[idx],
+                            ...pegawaiData,
+                            'NAMA_LENGKAP': pegawaiData.namaLengkap,
+                            'NIP': pegawaiData.nip,
+                            'GELAR_DEPAN': pegawaiData.gelarDepan,
+                            'GELAR_BELAKANG': pegawaiData.gelarBelakang,
+                            'JENIS_KELAMIN': pegawaiData.jenisKelamin,
+                            'UNIT_KERJA': pegawaiData.unitKerja,
+                            'JABATAN': pegawaiData.jabatan,
+                            'STATUS_KEPEGAWAIAN': pegawaiData.statusKepegawaian,
+                            'PENDIDIKAN_TERAKHIR': pegawaiData.pendidikanTerakhir,
+                            'STATUS_AKTIF': pegawaiData.statusAktif,
+                            'TANGGAL_MASUK': pegawaiData.tanggalMasuk,
+                            'ESTIMASI_GAJI': pegawaiData.estimasiGaji,
+                            'NO_HP_WA': pegawaiData.noHp,
+                            'EMAIL': pegawaiData.email,
+                            'ALAMAT': pegawaiData.alamat,
+                            'CATATAN': pegawaiData.catatan
+                        };
+                    }
+                    showToast("Data pegawai berhasil diperbarui!", false);
+                } else {
+                    const createdObj = {
+                        'ID_PEGAWAI': newId || `PGW-${String(allPegawaiList.length + 1).padStart(3, '0')}`,
+                        'NIP': pegawaiData.nip,
+                        'NAMA_LENGKAP': pegawaiData.namaLengkap,
+                        'GELAR_DEPAN': pegawaiData.gelarDepan,
+                        'GELAR_BELAKANG': pegawaiData.gelarBelakang,
+                        'JENIS_KELAMIN': pegawaiData.jenisKelamin,
+                        'STATUS_KEPEGAWAIAN': pegawaiData.statusKepegawaian,
+                        'JABATAN': pegawaiData.jabatan,
+                        'UNIT_KERJA': pegawaiData.unitKerja,
+                        'PENDIDIKAN_TERAKHIR': pegawaiData.pendidikanTerakhir,
+                        'NO_HP_WA': pegawaiData.noHp,
+                        'EMAIL': pegawaiData.email,
+                        'STATUS_AKTIF': pegawaiData.statusAktif,
+                        'TANGGAL_MASUK': pegawaiData.tanggalMasuk,
+                        'ESTIMASI_GAJI': pegawaiData.estimasiGaji,
+                        'KEHADIRAN_PCT': 100,
+                        'ALAMAT': pegawaiData.alamat,
+                        'CATATAN': pegawaiData.catatan
+                    };
+                    allPegawaiList.unshift(createdObj);
+                    showToast("Pegawai baru berhasil ditambahkan!", false);
+                }
+
+                document.getElementById('form-pegawai-modal').classList.add('hidden');
+                processAndRenderPegawaiData();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                const gasCall = isEdit ? google.script.run.updatePegawai(pegawaiData) : google.script.run.addPegawai(pegawaiData);
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.success) {
+                        handleSuccess(res.data ? res.data.id : null);
+                    } else {
+                        if (submitBtn) {
+                            submitBtn.innerHTML = origHtml;
+                            submitBtn.disabled = false;
+                        }
+                        showToast("Gagal menyimpan pegawai: " + (res ? res.message : 'Unknown error'), true);
+                    }
+                }).withFailureHandler(function (err) {
+                    if (submitBtn) {
+                        submitBtn.innerHTML = origHtml;
+                        submitBtn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan pegawai: " + err, true);
+                });
+            } else {
+                setTimeout(() => {
+                    handleSuccess();
+                }, 350);
+            }
+        }
+
+        function deletePegawaiConfirm(idPegawai) {
+            const p = allPegawaiList.find(item => String(item.ID_PEGAWAI).trim() === String(idPegawai).trim());
+            if (!p) return;
+
+            const name = `${p.GELAR_DEPAN || ''} ${p.NAMA_LENGKAP || ''}`.trim();
+            if (!confirm(`Apakah Anda yakin ingin menghapus data pegawai "${name}" (NIP: ${p.NIP})?`)) {
+                return;
+            }
+
+            function handleDeleteSuccess() {
+                const idx = allPegawaiList.findIndex(item => String(item.ID_PEGAWAI).trim() === String(idPegawai).trim());
+                if (idx !== -1) {
+                    allPegawaiList.splice(idx, 1);
+                }
+                processAndRenderPegawaiData();
+                showToast(`Data pegawai "${name}" berhasil dihapus.`, false);
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.success) {
+                        handleDeleteSuccess();
+                    } else {
+                        showToast("Gagal menghapus pegawai: " + (res ? res.message : 'Error'), true);
+                    }
+                }).withFailureHandler(function (err) {
+                    showToast("Gagal menghapus pegawai: " + err, true);
+                }).deletePegawai(idPegawai);
+            } else {
+                handleDeleteSuccess();
+            }
+        }
+
+        // ================= DETAIL PROFIL BENTO & CETAK =================
+        function openDetailPegawaiModal(idPegawai) {
+            currentActivePegawaiId = idPegawai;
+            const p = allPegawaiList.find(item => String(item.ID_PEGAWAI).trim() === String(idPegawai).trim());
+            if (!p) return;
+
+            const rawName = p.NAMA_LENGKAP || 'Pegawai';
+            const displayedName = `${p.GELAR_DEPAN ? p.GELAR_DEPAN + ' ' : ''}${rawName}${p.GELAR_BELAKANG ? ', ' + p.GELAR_BELAKANG : ''}`;
+            const initials = rawName.substring(0, 2).toUpperCase();
+            const gajiFormatted = p.ESTIMASI_GAJI ? `Rp ${(parseFloat(p.ESTIMASI_GAJI)/1000000).toFixed(1)} Jt` : 'Rp -';
+
+            document.getElementById('detail-pegawai-avatar').textContent = initials;
+            document.getElementById('detail-pegawai-nama').textContent = displayedName;
+            document.getElementById('detail-pegawai-jabatan-sub').textContent = `${p.JABATAN || 'Staf'} • ${p.UNIT_KERJA || 'Unit Pesantren'}`;
+            document.getElementById('detail-pegawai-nip-badge').textContent = `NIP: ${p.NIP || '-'}`;
+
+            const isAktif = String(p.STATUS_AKTIF || 'aktif').toLowerCase() === 'aktif';
+            const badgeAktif = document.getElementById('detail-pegawai-aktif-badge');
+            if (badgeAktif) {
+                badgeAktif.textContent = p.STATUS_AKTIF || 'Aktif';
+                badgeAktif.className = isAktif 
+                    ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]'
+                    : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffdad6]/40 text-error border border-error/30';
+            }
+
+            document.getElementById('detail-pegawai-stat-status').textContent = p.STATUS_KEPEGAWAIAN || 'Pegawai Tetap';
+            document.getElementById('detail-pegawai-stat-pendidikan').textContent = p.PENDIDIKAN_TERAKHIR || 'S1';
+            document.getElementById('detail-pegawai-stat-presensi').textContent = `${p.KEHADIRAN_PCT || 98}% Hadir`;
+            document.getElementById('detail-pegawai-stat-gaji').textContent = gajiFormatted;
+
+            document.getElementById('detail-pegawai-unit').textContent = p.UNIT_KERJA || '-';
+            document.getElementById('detail-pegawai-jabatan').textContent = p.JABATAN || '-';
+            document.getElementById('detail-pegawai-tgl-masuk').textContent = p.TANGGAL_MASUK || '-';
+            document.getElementById('detail-pegawai-gender').textContent = p.JENIS_KELAMIN || 'Laki-laki';
+
+            document.getElementById('detail-pegawai-hp').textContent = p.NO_HP_WA || '-';
+            document.getElementById('detail-pegawai-email').textContent = p.EMAIL || '-';
+            document.getElementById('detail-pegawai-alamat').textContent = p.ALAMAT || 'Kompleks Pesantren';
+            document.getElementById('detail-pegawai-catatan').textContent = p.CATATAN || 'Tidak ada catatan tambahan.';
+
+            const hpFormatted = p.NO_HP_WA ? p.NO_HP_WA.replace(/[^0-9]/g, '') : '';
+            const waLink = hpFormatted ? `https://wa.me/${hpFormatted.startsWith('0') ? '62' + hpFormatted.slice(1) : hpFormatted}` : '#';
+            const btnWa = document.getElementById('btn-detail-wa');
+            if (btnWa) btnWa.href = waLink;
+
+            document.getElementById('pegawai-detail-modal').classList.remove('hidden');
+        }
+
+        function printCurrentBiodataPegawai() {
+            if (currentActivePegawaiId) {
+                printBiodataPegawai(currentActivePegawaiId);
+            }
+        }
+
+        function printBiodataPegawai(idPegawai) {
+            const p = allPegawaiList.find(item => String(item.ID_PEGAWAI).trim() === String(idPegawai).trim());
+            if (!p) return;
+
+            const rawName = p.NAMA_LENGKAP || 'Pegawai';
+            const displayedName = `${p.GELAR_DEPAN ? p.GELAR_DEPAN + ' ' : ''}${rawName}${p.GELAR_BELAKANG ? ', ' + p.GELAR_BELAKANG : ''}`;
+            const gajiStr = p.ESTIMASI_GAJI ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(p.ESTIMASI_GAJI) : '-';
+
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Biodata Pegawai - ${displayedName}</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; color: #1a1a1a; }
+                        .header { text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 25px; }
+                        .title { font-size: 20px; font-weight: bold; color: #006948; margin: 0; text-transform: uppercase; }
+                        .subtitle { font-size: 13px; color: #666; margin-top: 5px; }
+                        table.bio { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
+                        table.bio td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+                        table.bio td.label { width: 28%; font-weight: bold; color: #444; background: #f9fbf9; }
+                        .footer-sign { width: 100%; margin-top: 50px; }
+                        .footer-sign td { width: 50%; text-align: center; font-size: 13px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1 class="title">LEMBAR BIODATA RESMI TENAGA PENDIDIK & KEPENDIDIKAN</h1>
+                        <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.id</p>
+                    </div>
+
+                    <table class="bio">
+                        <tr>
+                            <td class="label">Nama Lengkap & Gelar</td>
+                            <td>: <strong>${displayedName}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label">NIP / Nomor Induk</td>
+                            <td>: ${p.NIP || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Jenis Kelamin</td>
+                            <td>: ${p.JENIS_KELAMIN || 'Laki-laki'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Unit Kerja Penempatan</td>
+                            <td>: <strong>${p.UNIT_KERJA || '-'}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="label">Jabatan / Amanah Tugas</td>
+                            <td>: ${p.JABATAN || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Status Kepegawaian</td>
+                            <td>: ${p.STATUS_KEPEGAWAIAN || 'Pegawai Tetap'} (${p.STATUS_AKTIF || 'Aktif'})</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Pendidikan Terakhir</td>
+                            <td>: ${p.PENDIDIKAN_TERAKHIR || 'S1'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Tanggal Mulai Bertugas</td>
+                            <td>: ${p.TANGGAL_MASUK || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Tingkat Kehadiran Presensi</td>
+                            <td>: ${p.KEHADIRAN_PCT || 98}% Hadir</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Estimasi Gaji Pokok</td>
+                            <td>: ${gajiStr}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">No. WhatsApp / HP</td>
+                            <td>: ${p.NO_HP_WA || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Alamat Email</td>
+                            <td>: ${p.EMAIL || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Alamat Domisili</td>
+                            <td>: ${p.ALAMAT || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Catatan Khusus</td>
+                            <td>: ${p.CATATAN || '-'}</td>
+                        </tr>
+                    </table>
+
+                    <table class="footer-sign">
+                        <tr>
+                            <td>
+                                <p>Pegawai yang bersangkutan,</p>
+                                <br><br><br><br>
+                                <p><strong>( ${displayedName} )</strong></p>
+                            </td>
+                            <td>
+                                <p>Kepala Bagian Kepegawaian & SDM,</p>
+                                <br><br><br><br>
+                                <p><strong>( Bagian SDM Pesantren )</strong></p>
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+            setTimeout(() => {
+                printWin.print();
+            }, 300);
+        }
+
+        function printRekapPegawai() {
+            let rowsHtml = '';
+            filteredPegawaiList.forEach((p, idx) => {
+                const rawName = p.NAMA_LENGKAP || 'Pegawai';
+                const displayedName = `${p.GELAR_DEPAN ? p.GELAR_DEPAN + ' ' : ''}${rawName}${p.GELAR_BELAKANG ? ', ' + p.GELAR_BELAKANG : ''}`;
+                const gajiStr = p.ESTIMASI_GAJI ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(p.ESTIMASI_GAJI) : '-';
+
+                rowsHtml += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${displayedName}</strong><br><small>NIP: ${p.NIP || '-'}</small></td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${p.JABATAN || '-'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${p.UNIT_KERJA || '-'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${p.PENDIDIKAN_TERAKHIR || '-'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${p.STATUS_KEPEGAWAIAN || 'Tetap'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${p.KEHADIRAN_PCT || 98}%</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${p.NO_HP_WA || '-'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">${gajiStr}</td>
+                    </tr>
+                `;
+            });
+
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Rekapitulasi Data Ustadz & Pegawai</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 25px; color: #1a1a1a; }
+                        .header { text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 20px; }
+                        .title { font-size: 20px; font-weight: bold; color: #006948; margin: 0; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        th { background: #e9efe9; color: #006948; font-weight: bold; padding: 8px; border: 1px solid #ddd; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1 class="title">REKAPITULASI DATA TENAGA PENDIDIK & KEPENDIDIKAN</h1>
+                        <p>Pesantren Terpadu KHODIM.id &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="4%">No</th>
+                                <th width="20%">Nama & NIP</th>
+                                <th width="16%">Jabatan</th>
+                                <th width="16%">Unit Kerja</th>
+                                <th width="6%">Pddk</th>
+                                <th width="10%">Status</th>
+                                <th width="8%">Presensi</th>
+                                <th width="10%">No. WA</th>
+                                <th width="10%">Gaji Pokok</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+            setTimeout(() => {
+                printWin.print();
+            }, 300);
+        }
+
+        function exportPegawaiCSV() {
+            if (!allPegawaiList || allPegawaiList.length === 0) {
+                showToast("Tidak ada data pegawai untuk diekspor", true);
+                return;
+            }
+
+            const headers = ['ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG', 'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR', 'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI', 'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'];
+            let csvContent = headers.join(',') + '\n';
+
+            allPegawaiList.forEach(p => {
+                const row = [
+                    `"${p.ID_PEGAWAI || ''}"`,
+                    `"${p.NIP || ''}"`,
+                    `"${(p.NAMA_LENGKAP || '').replace(/"/g, '""')}"`,
+                    `"${(p.GELAR_DEPAN || '').replace(/"/g, '""')}"`,
+                    `"${(p.GELAR_BELAKANG || '').replace(/"/g, '""')}"`,
+                    `"${p.JENIS_KELAMIN || ''}"`,
+                    `"${p.STATUS_KEPEGAWAIAN || ''}"`,
+                    `"${(p.JABATAN || '').replace(/"/g, '""')}"`,
+                    `"${(p.UNIT_KERJA || '').replace(/"/g, '""')}"`,
+                    `"${p.PENDIDIKAN_TERAKHIR || ''}"`,
+                    `"${p.NO_HP_WA || ''}"`,
+                    `"${p.EMAIL || ''}"`,
+                    `"${p.STATUS_AKTIF || 'Aktif'}"`,
+                    `"${p.TANGGAL_MASUK || ''}"`,
+                    `"${p.ESTIMASI_GAJI || 0}"`,
+                    `"${p.KEHADIRAN_PCT || 98}"`,
+                    `"${(p.ALAMAT || '').replace(/"/g, '""')}"`,
+                    `"${(p.CATATAN || '').replace(/"/g, '""')}"`
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Rekap_Pegawai_Pesantren_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Data pegawai berhasil diekspor ke CSV", false);
         }
 
         function submitTambahSantri(event) {

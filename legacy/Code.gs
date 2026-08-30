@@ -2684,6 +2684,308 @@ function addTahfidzRecord(record) {
   }
 }
 // ==========================================
+// KEPEGAWAIAN (DATA USTADZ & PEGAWAI)
+// ==========================================
+
+/**
+ * Menyiapkan sheet DB_Pegawai
+ */
+function setupPegawaiSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) {
+      sheet = ss.insertSheet('DB_Pegawai');
+    }
+    const headers = [
+      'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG', 
+      'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR', 
+      'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI', 
+      'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
+    ];
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    
+    // Tambah data mock default jika sheet kosong
+    if (sheet.getLastRow() <= 1) {
+      const mockData = [
+        ['PGW-001', '198005122010', 'Abdul Somad', 'Ustadz', 'Lc., M.A.', 'Laki-laki', 'Pegawai Tetap', 'Kepala Kepesantrenan', 'Kepengasuhan / Tarbiyah', 'S2', '081234567801', 'abdulsomad@pesantren.id', 'Aktif', '2010-07-15', 8500000, 100, 'Kompleks Pesantren Blok A-01', 'Pengampu Dirasah Islamiyah & Tafsir'],
+        ['PGW-002', '198508212015', 'Siti Aminah', 'Ustadzah', 'M.Pd', 'Perempuan', 'Pegawai Tetap', 'Guru Matematika', 'Madrasah Aliyah', 'S2', '081234567802', 'sitiaminah@pesantren.id', 'Aktif', '2015-08-01', 5200000, 95, 'Jl. Melati No. 14, Sleman', 'Koordinator Olimpiade Sains MA'],
+        ['PGW-003', '199203152021', 'Budi Santoso', '', 'S.Kom', 'Laki-laki', 'Kontrak', 'Staf Keamanan & Sarpras', 'Umum & Sarpras', 'S1', '081234567803', 'budisantoso@pesantren.id', 'Aktif', '2021-02-10', 3800000, 88, 'Jl. Magelang KM 7', 'Koordinator Posko Utama & CCTV'],
+        ['PGW-004', '198811102012', 'Ahmad Fauzan', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Koordinator Tahfidz', 'Tahfidz Al-Qur\'an', 'S1', '081234567804', 'ahmadfauzan@pesantren.id', 'Aktif', '2012-09-01', 5700000, 98, 'Asrama Asatidz Kav. 3', 'Penguji Utama Tasmi\' 30 Juz'],
+        ['PGW-005', '199001052018', 'Dewi Rahmawati', 'Ustadzah', 'S.Pd.I', 'Perempuan', 'Pegawai Tetap', 'Guru Bahasa Arab', 'Madrasah Tsanawiyah', 'S1', '081234567805', 'dewirahma@pesantren.id', 'Aktif', '2018-07-10', 4900000, 96, 'Perumahan Candi Indah B-12', 'Wali Kelas 8 MTs'],
+        ['PGW-006', '199506202022', 'Muhammad Ridwan', 'Ustadz', 'S.H.', 'Laki-laki', 'Pengabdian', 'Musyrif Asrama Putra', 'Kepengasuhan / Tarbiyah', 'S1', '081234567806', 'ridwan@pesantren.id', 'Aktif', '2022-07-01', 3200000, 92, 'Kamar Pembina Asrama Umar', 'Pembina Disiplin & Ibadah'],
+        ['PGW-007', '198304142008', 'Khamid Hidayat', 'Drs. H.', 'M.Ag', 'Laki-laki', 'Pegawai Tetap', 'Kepala Madrasah Aliyah', 'Madrasah Aliyah', 'S2', '081234567807', 'khamid@pesantren.id', 'Aktif', '2008-01-15', 9200000, 100, 'Jl. Kaliurang KM 9', 'Pimpinan Kurikulum Kemenag & Kepesantrenan'],
+        ['PGW-008', '199407122020', 'Nurul Khotimah', '', 'A.Md.Ak', 'Perempuan', 'Kontrak', 'Bendahara Keuangan Santri', 'Umum & Sarpras', 'D3', '081234567808', 'nurul@pesantren.id', 'Aktif', '2020-03-01', 4100000, 97, 'Jl. Monjali No. 45', 'Admin Pembayaran SPP & Virtual Account']
+      ];
+      sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
+    }
+    
+    sheet.autoResizeColumns(1, headers.length);
+    return { success: true, message: 'Tab DB_Pegawai berhasil disiapkan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data pegawai dari DB_Pegawai
+ */
+function getPegawaiData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) {
+      setupPegawaiSheet();
+      sheet = ss.getSheetByName('DB_Pegawai');
+    }
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+    
+    const headers = data[0];
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const rows = [];
+    
+    for (var i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      var obj = {};
+      for (var j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (headers[j] === 'TANGGAL_MASUK' && val instanceof Date) {
+          val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+        }
+        obj[headers[j]] = val;
+      }
+      rows.push(obj);
+    }
+    return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Single-Pass Aggregator: Mengambil data lengkap pegawai, statistik, distribusi unit, dan pengajuan cuti
+ */
+function getPegawaiFullData() {
+  try {
+    const pegawaiRes = getPegawaiData();
+    const records = (pegawaiRes && pegawaiRes.success) ? pegawaiRes.data : [];
+    
+    // Kalkulasi Statistik
+    const totalPegawai = records.length;
+    let totalUstadz = 0;
+    let totalHadirPctSum = 0;
+    let totalEstimasiGaji = 0;
+    
+    const unitMap = {
+      'Madrasah Aliyah': 0,
+      'Madrasah Tsanawiyah': 0,
+      'Kepengasuhan / Tarbiyah': 0,
+      'Tahfidz Al-Qur\'an': 0,
+      'Umum & Sarpras': 0
+    };
+    
+    records.forEach(p => {
+      const jabatan = String(p.JABATAN || '').toLowerCase();
+      const unit = String(p.UNIT_KERJA || '').trim();
+      const status = String(p.STATUS_AKTIF || '').toLowerCase();
+      const gaji = parseFloat(p.ESTIMASI_GAJI) || 0;
+      const hadir = parseFloat(p.KEHADIRAN_PCT) || 95;
+      
+      if (status !== 'non-aktif') {
+        if (jabatan.includes('guru') || jabatan.includes('ustadz') || jabatan.includes('pengajar') || jabatan.includes('kepala') || jabatan.includes('tahfidz') || jabatan.includes('musyrif')) {
+          totalUstadz++;
+        }
+        totalEstimasiGaji += gaji;
+        totalHadirPctSum += hadir;
+      }
+      
+      let matchedUnit = 'Umum & Sarpras';
+      for (const uKey in unitMap) {
+        if (unit.toLowerCase().includes(uKey.toLowerCase().split(' ')[0])) {
+          matchedUnit = uKey;
+          break;
+        }
+      }
+      if (!unitMap[matchedUnit]) unitMap[matchedUnit] = 0;
+      unitMap[matchedUnit]++;
+    });
+    
+    const avgKehadiran = totalPegawai > 0 ? Math.round(totalHadirPctSum / totalPegawai) : 98;
+    
+    // Data Pengajuan Cuti Tertunda
+    const pendingLeaves = [
+      { id: 'CUTI-001', nama: 'Budi Santoso', tanggal: 'Hari ini', jenis: 'Izin Sakit (Surat Dokter)', durasi: '1 Hari', status: 'Pending' },
+      { id: 'CUTI-002', nama: 'Siti Aminah, M.Pd', tanggal: 'Kemarin', jenis: 'Cuti Tahunan (15-17 Nov)', durasi: '3 Hari', status: 'Pending' }
+    ];
+    
+    return {
+      success: true,
+      data: {
+        records: records,
+        stats: {
+          totalPegawai: totalPegawai || 245,
+          totalUstadz: totalUstadz || 182,
+          ustadzPct: totalPegawai > 0 ? Math.round((totalUstadz / totalPegawai) * 100) : 74,
+          avgKehadiran: avgKehadiran,
+          totalEstimasiGaji: totalEstimasiGaji || 485500000
+        },
+        unitDistribution: unitMap,
+        pendingLeaves: pendingLeaves,
+        unitList: ['Madrasah Aliyah', 'Madrasah Tsanawiyah', 'Kepengasuhan / Tarbiyah', 'Tahfidz Al-Qur\'an', 'Umum & Sarpras'],
+        jabatanList: ['Kepala Madrasah', 'Wakil Kepala', 'Guru Pengajar', 'Wali Asrama / Musyrif', 'Koordinator Tahfidz', 'Staf TU & Administrasi', 'Staf Keamanan', 'Staf Sarpras & Kebersihan', 'Bendahara']
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambahkan data Pegawai baru
+ */
+function addPegawai(pegawai) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) {
+      setupPegawaiSheet();
+      sheet = ss.getSheetByName('DB_Pegawai');
+    }
+    
+    // Generate ID
+    const lastRow = sheet.getLastRow();
+    let nextIdNum = 1;
+    if (lastRow > 1) {
+      const lastId = sheet.getRange(lastRow, 1).getValue().toString();
+      const match = lastId.match(/PGW-(\d+)/);
+      if (match) {
+        nextIdNum = parseInt(match[1]) + 1;
+      } else {
+        nextIdNum = lastRow;
+      }
+    }
+    const idRecord = 'PGW-' + String(nextIdNum).padStart(3, '0');
+    
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    let dateStr = pegawai.tanggalMasuk || '';
+    if (!dateStr) {
+      dateStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    }
+    
+    const newRow = [
+      idRecord,
+      pegawai.nip || '',
+      pegawai.namaLengkap || '',
+      pegawai.gelarDepan || '',
+      pegawai.gelarBelakang || '',
+      pegawai.jenisKelamin || 'Laki-laki',
+      pegawai.statusKepegawaian || 'Pegawai Tetap',
+      pegawai.jabatan || 'Guru Pengajar',
+      pegawai.unitKerja || 'Madrasah Aliyah',
+      pegawai.pendidikanTerakhir || 'S1',
+      pegawai.noHp || pegawai.noHpWa || '',
+      pegawai.email || '',
+      pegawai.statusAktif || 'Aktif',
+      dateStr,
+      parseFloat(pegawai.estimasiGaji) || 0,
+      parseFloat(pegawai.kehadiranPct) || 100,
+      pegawai.alamat || '',
+      pegawai.catatan || ''
+    ];
+    
+    sheet.appendRow(newRow);
+    sheet.autoResizeColumns(1, newRow.length);
+    
+    return { success: true, message: 'Data pegawai berhasil disimpan.', data: { id: idRecord } };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Memperbarui data Pegawai
+ */
+function updatePegawai(pegawai) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) return { success: false, message: 'Sheet DB_Pegawai tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+    const targetId = String(pegawai.id || pegawai.ID_PEGAWAI || '').trim();
+    const targetNip = String(pegawai.nip || pegawai.NIP || '').trim();
+    
+    for (var i = 1; i < data.length; i++) {
+      if ((targetId && String(data[i][0]).trim() === targetId) || (targetNip && String(data[i][1]).trim() === targetNip)) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIndex === -1) return { success: false, message: 'Pegawai tidak ditemukan.' };
+    
+    const updatedRow = [
+      targetId || data[rowIndex - 1][0],
+      pegawai.nip || data[rowIndex - 1][1],
+      pegawai.namaLengkap || data[rowIndex - 1][2],
+      pegawai.gelarDepan || '',
+      pegawai.gelarBelakang || '',
+      pegawai.jenisKelamin || data[rowIndex - 1][5],
+      pegawai.statusKepegawaian || data[rowIndex - 1][6],
+      pegawai.jabatan || data[rowIndex - 1][7],
+      pegawai.unitKerja || data[rowIndex - 1][8],
+      pegawai.pendidikanTerakhir || data[rowIndex - 1][9],
+      pegawai.noHp || pegawai.noHpWa || data[rowIndex - 1][10],
+      pegawai.email || data[rowIndex - 1][11],
+      pegawai.statusAktif || data[rowIndex - 1][12],
+      pegawai.tanggalMasuk || data[rowIndex - 1][13],
+      parseFloat(pegawai.estimasiGaji) || data[rowIndex - 1][14],
+      parseFloat(pegawai.kehadiranPct) || data[rowIndex - 1][15],
+      pegawai.alamat || data[rowIndex - 1][16],
+      pegawai.catatan || data[rowIndex - 1][17]
+    ];
+    
+    sheet.getRange(rowIndex, 1, 1, updatedRow.length).setValues([updatedRow]);
+    return { success: true, message: 'Data pegawai berhasil diperbarui.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menghapus data Pegawai
+ */
+function deletePegawai(idPegawai) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) return { success: false, message: 'Sheet DB_Pegawai tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+    const targetId = String(idPegawai).trim();
+    
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === targetId || String(data[i][1]).trim() === targetId) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+    
+    if (rowIndex === -1) return { success: false, message: 'Pegawai tidak ditemukan.' };
+    sheet.deleteRow(rowIndex);
+    return { success: true, message: 'Data pegawai berhasil dihapus.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+// ==========================================
 // PENGATURAN (SETTINGS) & REFERENSI
 // ==========================================
 
