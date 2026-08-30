@@ -2805,17 +2805,17 @@ function setupPegawaiSheet() {
       .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
     sheet.setFrozenRows(1);
     
-    // Tambah data mock default jika sheet kosong
+    // Tambah data default jika sheet kosong
     if (sheet.getLastRow() <= 1) {
       const mockData = [
-        ['PGW-001', '198005122010', 'Abdul Somad', 'Ustadz', 'Lc., M.A.', 'Laki-laki', 'Pegawai Tetap', 'Kepala Kepesantrenan', 'Kepengasuhan / Tarbiyah', 'S2', '081234567801', 'abdulsomad@pesantren.id', 'Aktif', '2010-07-15', 8500000, 100, 'Kompleks Pesantren Blok A-01', 'Pengampu Dirasah Islamiyah & Tafsir'],
-        ['PGW-002', '198508212015', 'Siti Aminah', 'Ustadzah', 'M.Pd', 'Perempuan', 'Pegawai Tetap', 'Guru Matematika', 'Madrasah Aliyah', 'S2', '081234567802', 'sitiaminah@pesantren.id', 'Aktif', '2015-08-01', 5200000, 95, 'Jl. Melati No. 14, Sleman', 'Koordinator Olimpiade Sains MA'],
-        ['PGW-003', '199203152021', 'Budi Santoso', '', 'S.Kom', 'Laki-laki', 'Kontrak', 'Staf Keamanan & Sarpras', 'Umum & Sarpras', 'S1', '081234567803', 'budisantoso@pesantren.id', 'Aktif', '2021-02-10', 3800000, 88, 'Jl. Magelang KM 7', 'Koordinator Posko Utama & CCTV'],
-        ['PGW-004', '198811102012', 'Ahmad Fauzan', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Koordinator Tahfidz', 'Tahfidz Al-Qur\'an', 'S1', '081234567804', 'ahmadfauzan@pesantren.id', 'Aktif', '2012-09-01', 5700000, 98, 'Asrama Asatidz Kav. 3', 'Penguji Utama Tasmi\' 30 Juz'],
-        ['PGW-005', '199001052018', 'Dewi Rahmawati', 'Ustadzah', 'S.Pd.I', 'Perempuan', 'Pegawai Tetap', 'Guru Bahasa Arab', 'Madrasah Tsanawiyah', 'S1', '081234567805', 'dewirahma@pesantren.id', 'Aktif', '2018-07-10', 4900000, 96, 'Perumahan Candi Indah B-12', 'Wali Kelas 8 MTs'],
-        ['PGW-006', '199506202022', 'Muhammad Ridwan', 'Ustadz', 'S.H.', 'Laki-laki', 'Pengabdian', 'Musyrif Asrama Putra', 'Kepengasuhan / Tarbiyah', 'S1', '081234567806', 'ridwan@pesantren.id', 'Aktif', '2022-07-01', 3200000, 92, 'Kamar Pembina Asrama Umar', 'Pembina Disiplin & Ibadah'],
-        ['PGW-007', '198304142008', 'Khamid Hidayat', 'Drs. H.', 'M.Ag', 'Laki-laki', 'Pegawai Tetap', 'Kepala Madrasah Aliyah', 'Madrasah Aliyah', 'S2', '081234567807', 'khamid@pesantren.id', 'Aktif', '2008-01-15', 9200000, 100, 'Jl. Kaliurang KM 9', 'Pimpinan Kurikulum Kemenag & Kepesantrenan'],
-        ['PGW-008', '199407122020', 'Nurul Khotimah', '', 'A.Md.Ak', 'Perempuan', 'Kontrak', 'Bendahara Keuangan Santri', 'Umum & Sarpras', 'D3', '081234567808', 'nurul@pesantren.id', 'Aktif', '2020-03-01', 4100000, 97, 'Jl. Monjali No. 45', 'Admin Pembayaran SPP & Virtual Account']
+        ['PGW-001', '198005122010', 'Nasichatul Fuadah', 'Nyai Hj.', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Pengasuh', 'Kepengasuhan / Tarbiyah', 'S2', '081234567801', 'fuadah@pesantren.id', 'Aktif', '2010-07-15', 8500000, 100, 'Kompleks Pengasuh Pondok', 'Pengasuh Utama Putri & Tahfidz'],
+        ['PGW-002', '198508212015', 'Robi\'atul Awaliyah', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bidang Tahfidz Anak', 'Madrasah Aliyah', 'S2', '081234567802', 'robiatul@pesantren.id', 'Aktif', '2015-08-01', 5800000, 98, 'Asrama Putri Blok B', 'Koordinator Bimbingan Tahfidz Anak'],
+        ['PGW-003', '199203152021', 'Izza Nazila', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bendahara Keuangan Santri', 'Umum & Sarpras', 'S1', '081234567803', 'izza@pesantren.id', 'Aktif', '2021-02-10', 4200000, 95, 'Jl. Magelang KM 7', 'Bendahara Administrasi & SPP'],
+        ['PGW-004', '198811102012', 'Nazirul Muhammad', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Kepesantrenan', 'Tahfidz Al-Qur\'an', 'S1', '081234567804', 'nazirul@pesantren.id', 'Aktif', '2012-09-01', 6500000, 99, 'Asrama Asatidz Kav. 1', 'Kepala Kepesantrenan & Penguji Mutqin'],
+        ['PGW-005', '199001052018', 'Laila Luthfiana Nurul Islam', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Musyrif Asrama Tahfidz Anak', 'Tahfidz Anak', 'S1', '081234567805', 'laila@pesantren.id', 'Aktif', '2018-07-10', 4800000, 96, 'Asrama Tahfidz Putri', 'Pembina Halaqah & Asrama Tahfidz Anak'],
+        ['PGW-006', '199506202022', 'Naya Aulia', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pengabdian', 'Pendamping Asrama Tahfidz Anak', 'Kepengasuhan / Tarbiyah', 'S1', '081234567806', 'naya@pesantren.id', 'Aktif', '2022-07-01', 3500000, 94, 'Kamar Pembina Asrama Putri', 'Pendamping Ibadah & Tahsin Santri'],
+        ['PGW-007', '198304142008', 'Ulin Nuha', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Yayasan', 'Madrasah Aliyah', 'S2', '081234567807', 'ulinnuha@pesantren.id', 'Aktif', '2008-01-15', 9000000, 100, 'Jl. Kaliurang KM 9', 'Ketua Yayasan & Dewan Pembina'],
+        ['PGW-008', '199407122020', 'Hidayatullah Zen', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Guru Madrasah Diniyah', 'Umum & Sarpras', 'D3', '081234567808', 'zen@pesantren.id', 'Aktif', '2020-03-01', 4000000, 95, 'Kompleks Pesantren', 'Pengampu Kitab Kuning & Halaqah']
       ];
       sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
     }
@@ -2852,9 +2852,17 @@ function getPegawaiData() {
         let val = data[i][j];
         if (headers[j] === 'TANGGAL_MASUK' && val instanceof Date) {
           val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+        } else if (headers[j] === 'NO_HP_WA' && val) {
+          val = String(val).trim();
+        } else if (headers[j] === 'NIP' && val) {
+          val = String(val).trim();
         }
         obj[headers[j]] = val;
       }
+      // Nilai default untuk kolom opsional jika belum diisi di spreadsheet
+      obj['STATUS_AKTIF'] = obj['STATUS_AKTIF'] ? String(obj['STATUS_AKTIF']).trim() : 'Aktif';
+      obj['KEHADIRAN_PCT'] = obj['KEHADIRAN_PCT'] !== undefined && obj['KEHADIRAN_PCT'] !== '' ? parseFloat(obj['KEHADIRAN_PCT']) : 96;
+      obj['ESTIMASI_GAJI'] = obj['ESTIMASI_GAJI'] !== undefined && obj['ESTIMASI_GAJI'] !== '' ? parseFloat(obj['ESTIMASI_GAJI']) : 4500000;
       rows.push(obj);
     }
     return { success: true, data: rows };
