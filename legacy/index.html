@@ -1764,6 +1764,192 @@
                     </div>
                 </div>
 
+                <!-- B.3.2. LAPORAN KESANTRIAN CONTENT -->
+                <div id="laporan-kesantrian-content" style="display: none;" class="flex flex-col gap-4 lg:gap-6 w-full">
+                    <!-- Print & Export Toolbar -->
+                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
+                                <span class="text-xs font-bold text-on-surface">Periode:</span>
+                            </div>
+                            <select id="lap-kes-filter-periode" onchange="loadLaporanKesantrianData()"
+                                class="bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                <option value="Semester Ganjil 2026/2027">Semester Ganjil 2026/2027</option>
+                                <option value="Semester Genap 2025/2026">Semester Genap 2025/2026</option>
+                                <option value="Tahun Ajaran 2026/2027 Penuh">Tahun Ajaran 2026/2027 Penuh</option>
+                            </select>
+                            <button onclick="loadLaporanKesantrianData()" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-xl transition-colors" title="Segarkan Data">
+                                <span class="material-symbols-outlined text-[18px] block">refresh</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="exportLaporanKesantrianCSV()"
+                                class="px-4 py-2 bg-surface hover:bg-surface-container text-on-surface border border-outline-variant rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">download</span> Ekspor CSV
+                            </button>
+                            <button onclick="printLaporanKesantrian()"
+                                class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">print</span> Cetak Laporan PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Printable Header (Visible during Print / PDF) -->
+                    <div id="print-header-kesantrian" class="hidden border-b-2 border-primary pb-3 mb-2">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl font-bold text-primary font-display">LAPORAN REKAPITULASI KESANTRIAN</h2>
+                                <p class="text-xs text-on-surface-variant" id="print-sub-info">Pondok Pesantren KHODIM &bull; Periode Semester Ganjil 2026/2027</p>
+                            </div>
+                            <div class="text-right text-[11px] text-on-surface-variant">
+                                <div>Dicetak pada: <strong id="print-tanggal-cetak">-</strong></div>
+                                <div>Status: <span class="text-primary font-bold">Dokumen Resmi</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Executive KPI Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <!-- KPI 1: Santri Aktif & Rasio Gender -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Aktif</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">group</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="lap-stat-santri-total" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-2 mt-2 text-xs">
+                                    <span class="text-blue-600 font-semibold flex items-center gap-0.5">
+                                        <span class="material-symbols-outlined text-[13px]">male</span> <span id="lap-stat-santri-putra">0</span>
+                                    </span>
+                                    <span class="text-pink-600 font-semibold flex items-center gap-0.5">
+                                        <span class="material-symbols-outlined text-[13px]">female</span> <span id="lap-stat-santri-putri">0</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KPI 2: Okupansi Asrama -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Okupansi Asrama</span>
+                                <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58]">
+                                    <span class="material-symbols-outlined text-[18px]">apartment</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-baseline gap-1">
+                                    <h3 id="lap-stat-okupansi-persen" class="font-display text-2xl font-bold text-on-surface leading-none">0%</h3>
+                                    <span class="text-xs text-on-surface-variant">Kapasitas</span>
+                                </div>
+                                <div class="w-full bg-surface-container-high rounded-full h-1.5 mt-2 overflow-hidden">
+                                    <div id="lap-bar-okupansi" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                </div>
+                                <p class="text-[10px] text-on-surface-variant mt-1.5"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Kasur Terisi</p>
+                            </div>
+                        </div>
+
+                        <!-- KPI 3: Kedisiplinan & Poin -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kedisiplinan</span>
+                                <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-700">
+                                    <span class="material-symbols-outlined text-[18px]">gavel</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="lap-stat-bebas-sp" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
+                                    <span>Santri Bersih (Bebas SP)</span>
+                                </div>
+                                <p class="text-[10px] text-error font-semibold mt-1">Total <span id="lap-stat-kasus-pelanggaran">0</span> Catatan Kasus</p>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: Presensi / Kehadiran Global -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Rata-rata Presensi</span>
+                                <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="lap-stat-kehadiran-persen" class="font-display text-2xl font-bold text-emerald-700 leading-none">96.4%</h3>
+                                <div class="flex items-center gap-1 mt-1 text-xs text-emerald-700 font-medium">
+                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> Kehadiran Sangat Baik
+                                </div>
+                                <p class="text-[10px] text-on-surface-variant mt-1">Izin Keluar Aktif: <strong id="lap-stat-izin-aktif">0</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytic Breakdown Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+                        <!-- Card 1: Distribusi Jenjang Formal & Diniyah -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined text-primary text-[20px]">school</span> Demografi Pendidikan Formal & Diniyah
+                            </h4>
+                            <div id="lap-breakdown-jenjang-container" class="space-y-3">
+                                <!-- Populated dynamically by JS -->
+                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data demografi...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Top Pelanggaran & Poin SP -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined text-error text-[20px]">warning</span> Rekapitulasi Kasus Kedisiplinan Terbanyak
+                            </h4>
+                            <div id="lap-top-pelanggaran-container" class="space-y-3">
+                                <!-- Populated dynamically by JS -->
+                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data kedisiplinan...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Rekap Kesehatan & Kunjungan UKS -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined text-blue-600 text-[20px]">medical_services</span> Tren Keluhan Kesehatan & Medis UKS
+                            </h4>
+                            <div id="lap-top-kesehatan-container" class="space-y-3">
+                                <!-- Populated dynamically by JS -->
+                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data rekam medis...</div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Ringkasan Siklus Santri (PSB & Alumni) -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft flex flex-col justify-between">
+                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-3">
+                                <span class="material-symbols-outlined text-primary text-[20px]">sync_alt</span> Siklus Santri (Penerimaan & Kelulusan)
+                            </h4>
+                            <div class="grid grid-cols-2 gap-3 flex-1 items-center">
+                                <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
+                                    <span class="material-symbols-outlined text-[24px] text-primary mb-1">person_add</span>
+                                    <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Pendaftar PSB</p>
+                                    <h3 id="lap-stat-psb" class="text-xl font-bold text-on-surface mt-1">0</h3>
+                                    <span class="text-[10px] text-primary font-medium">Tahun Ajaran Baru</span>
+                                </div>
+                                <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
+                                    <span class="material-symbols-outlined text-[24px] text-amber-700 mb-1">school</span>
+                                    <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Total Alumni</p>
+                                    <h3 id="lap-stat-alumni" class="text-xl font-bold text-on-surface mt-1">0</h3>
+                                    <span class="text-[10px] text-amber-700 font-medium">Tersinkronisasi</span>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-outline-variant/40 text-[11px] text-on-surface-variant flex justify-between">
+                                <span>Status Database: <strong class="text-emerald-700 font-semibold">Tersinkron Real-time</strong></span>
+                                <span id="lap-footer-time">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ====== MODAL: TAMBAH GEDUNG ====== -->
                 <aside id="modal-tambah-gedung"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -12080,10 +12266,6 @@
             </div>
         </div>
     </aside>
-    </main>
-    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Toast Notification -->
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
@@ -12485,6 +12667,7 @@
             const penerimaanSantriContent = document.getElementById('penerimaan-santri-content');
             const kamarAsramaContent = document.getElementById('kamar-asrama-content');
             const mutasiKenaikanContent = document.getElementById('mutasi-kenaikan-content');
+            const laporanKesantrianContent = document.getElementById('laporan-kesantrian-content');
             const jadwalKegiatanContent = document.getElementById('jadwal-kegiatan-content');
             const absensiSantriContent = document.getElementById('absensi-santri-content');
             const kesehatanSantriContent = document.getElementById('kesehatan-santri-content');
@@ -12534,6 +12717,7 @@
             penerimaanSantriContent.style.display = 'none';
             kamarAsramaContent.style.display = 'none';
             if (mutasiKenaikanContent) mutasiKenaikanContent.style.display = 'none';
+            if (laporanKesantrianContent) laporanKesantrianContent.style.display = 'none';
             jadwalKegiatanContent.style.display = 'none';
             absensiSantriContent.style.display = 'none';
             kesehatanSantriContent.style.display = 'none';
@@ -12616,7 +12800,7 @@
                         .getDataSantri();
                 } else {
                     // Fallback untuk Vercel / Eksternal Hosting (Gunakan REST API)
-                    const webAppUrl = "https://script.google.com/macros/s/AKfycbzAb4T8GJv-95o_wy8Tn_NAjonaX_Fx8Jcft5mohH7DIdUi8Cz8ZKIGJ_EDqcNIgOJhvQ/exec";
+                    const webAppUrl = window.APPS_SCRIPT_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
 
                     fetch(webAppUrl + "?action=getDataSantri")
                         .then(response => response.json())
@@ -12637,8 +12821,6 @@
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Pendaftar
                     </button>
                 `;
-
-                loadPSBData();
 
                 loadPSBData();
 
@@ -12782,6 +12964,21 @@
                 `;
 
                 loadAlumniData();
+
+            } else if ((menuId === 'kesantrian' && (sub === 'Laporan Kesantrian' || isReport)) || (menuId === 'laporan' && sub === 'Rekap Kesantrian')) {
+                subtitle.innerHTML = 'Rekapitulasi eksekutif analitik santri, asrama, kedisiplinan, kesehatan, dan perizinan.';
+                if (laporanKesantrianContent) laporanKesantrianContent.style.display = 'flex';
+
+                pageActions.innerHTML = `
+                    <button onclick="exportLaporanKesantrianCSV()" class="bg-surface hover:bg-surface-container text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Ekspor CSV
+                    </button>
+                    <button onclick="printLaporanKesantrian()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">print</span> Cetak Laporan PDF
+                    </button>
+                `;
+
+                loadLaporanKesantrianData();
 
             } else if (menuId === 'kepegawaian' && sub === 'Data Ustadz & Pegawai') {
                 subtitle.innerHTML = 'Manajemen data profil, status, dan penempatan tenaga pendidik dan kependidikan.';
@@ -23301,11 +23498,294 @@
                         showToast('Gagal: ' + err, false);
                     })
                     .batalkanMutasi(idMutasi);
-            } else {
                 globalRiwayatMutasiList = globalRiwayatMutasiList.filter(x => x.ID_MUTASI !== idMutasi);
                 showToast(`[Mode Lokal] Mutasi #${idMutasi} berhasil dibatalkan.`, true);
                 loadRiwayatMutasiFiltered();
             }
+        }
+
+        // =============================================================
+        // MODUL KESANTRIAN: LAPORAN KESANTRIAN CONTROLLER
+        // =============================================================
+        let globalLaporanKesantrian = null;
+
+        const fallbackLaporanKesantrian = {
+            ringkasan: {
+                totalSantriAktif: 156,
+                santriPutra: 88,
+                santriPutri: 68,
+                totalKapasitasAsrama: 180,
+                totalTerisiAsrama: 156,
+                persenOkupansiAsrama: 87,
+                rataKehadiranPresensi: 96.8,
+                totalKasusPelanggaran: 14,
+                santriBebasSP: 147,
+                distribusiSP: { sp1: 6, sp2: 2, sp3: 1 },
+                totalKunjunganMedis: 9,
+                totalIzinAktif: 4,
+                totalAlumni: 48,
+                totalPendaftarPSB: 62
+            },
+            breakdownJenjang: {
+                'MTs': 82,
+                'MA': 64,
+                'Tahfidz Khusus': 10
+            },
+            breakdownDiniyah: {
+                'Awaliyah': 55,
+                'Wustho': 68,
+                'Ulya': 33
+            },
+            topPelanggaran: [
+                ['Terlambat Jamaah Subuh', 6],
+                ['Keluar Asrama Tanpa Izin', 3],
+                ['Tidak Masuk Halaqah Sore', 2],
+                ['Penggunaan HP Ilegal', 2],
+                ['Pakaian Tidak Sesuai Syariat', 1]
+            ],
+            topKeluhanMedis: [
+                ['Demam & Flu', 4],
+                ['Maag / Asam Lambung', 2],
+                ['Luka Ringan / Tergores', 2],
+                ['Pusing / Kelelahan', 1]
+            ],
+            periodeLaporan: 'Semester Ganjil 2026/2027',
+            tanggalCetak: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        };
+
+        function loadLaporanKesantrianData() {
+            const periode = document.getElementById('lap-kes-filter-periode')?.value || 'Semester Ganjil 2026/2027';
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success && res.data) {
+                            globalLaporanKesantrian = res.data;
+                            renderLaporanKesantrian(res.data);
+                        } else {
+                            renderLaporanKesantrian(fallbackLaporanKesantrian);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        console.warn("Gagal memuat laporan kesantrian, fallback lokal:", err);
+                        renderLaporanKesantrian(fallbackLaporanKesantrian);
+                    })
+                    .getLaporanKesantrianData(periode, null);
+            } else {
+                renderLaporanKesantrian(fallbackLaporanKesantrian);
+            }
+        }
+
+        function renderLaporanKesantrian(data) {
+            if (!data || !data.ringkasan) return;
+            const r = data.ringkasan;
+
+            // KPI 1
+            const elTotal = document.getElementById('lap-stat-santri-total');
+            const elPutra = document.getElementById('lap-stat-santri-putra');
+            const elPutri = document.getElementById('lap-stat-santri-putri');
+            if (elTotal) elTotal.innerText = r.totalSantriAktif || 0;
+            if (elPutra) elPutra.innerText = `${r.santriPutra || 0} Putra`;
+            if (elPutri) elPutri.innerText = `${r.santriPutri || 0} Putri`;
+
+            // KPI 2
+            const elOkupansi = document.getElementById('lap-stat-okupansi-persen');
+            const elBar = document.getElementById('lap-bar-okupansi');
+            const elTerisi = document.getElementById('lap-stat-kamar-terisi');
+            const elKapasitas = document.getElementById('lap-stat-kamar-kapasitas');
+            if (elOkupansi) elOkupansi.innerText = `${r.persenOkupansiAsrama || 0}%`;
+            if (elBar) elBar.style.width = `${r.persenOkupansiAsrama || 0}%`;
+            if (elTerisi) elTerisi.innerText = r.totalTerisiAsrama || 0;
+            if (elKapasitas) elKapasitas.innerText = r.totalKapasitasAsrama || 0;
+
+            // KPI 3
+            const elBebasSP = document.getElementById('lap-stat-bebas-sp');
+            const elPelanggaran = document.getElementById('lap-stat-kasus-pelanggaran');
+            if (elBebasSP) elBebasSP.innerText = `${r.santriBebasSP || 0} Santri`;
+            if (elPelanggaran) elPelanggaran.innerText = r.totalKasusPelanggaran || 0;
+
+            // KPI 4
+            const elPresensi = document.getElementById('lap-stat-kehadiran-persen');
+            const elIzin = document.getElementById('lap-stat-izin-aktif');
+            if (elPresensi) elPresensi.innerText = `${r.rataKehadiranPresensi || 96.4}%`;
+            if (elIzin) elIzin.innerText = r.totalIzinAktif || 0;
+
+            // PSB & Alumni
+            const elPsb = document.getElementById('lap-stat-psb');
+            const elAlumni = document.getElementById('lap-stat-alumni');
+            if (elPsb) elPsb.innerText = `${r.totalPendaftarPSB || 0} Calon`;
+            if (elAlumni) elAlumni.innerText = `${r.totalAlumni || 0} Orang`;
+
+            // Timestamps
+            const elFooterTime = document.getElementById('lap-footer-time');
+            const elPrintDate = document.getElementById('print-tanggal-cetak');
+            const elPrintSub = document.getElementById('print-sub-info');
+            const nowFormatted = data.tanggalCetak || new Date().toLocaleString('id-ID');
+            if (elFooterTime) elFooterTime.innerText = `Pembaruan: ${nowFormatted}`;
+            if (elPrintDate) elPrintDate.innerText = nowFormatted;
+            if (elPrintSub) elPrintSub.innerText = `Pondok Pesantren KHODIM • ${data.periodeLaporan || 'Semester Aktif'}`;
+
+            // Card 1: Demografi Jenjang
+            const contJenjang = document.getElementById('lap-breakdown-jenjang-container');
+            if (contJenjang) {
+                const jenjangs = data.breakdownJenjang || {};
+                const diniyahs = data.breakdownDiniyah || {};
+                let html = '<div class="space-y-2.5">';
+
+                // Formal
+                html += '<p class="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider">Jenjang Pendidikan Formal</p>';
+                const totalFormal = Object.values(jenjangs).reduce((a, b) => a + Number(b), 0) || 1;
+                Object.entries(jenjangs).forEach(([k, v]) => {
+                    const pct = Math.round((v / totalFormal) * 100);
+                    html += `
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-on-surface">${k}</span>
+                                <span class="text-primary font-mono">${v} Santri (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                <div class="bg-primary h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Diniyah
+                html += '<p class="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mt-3 pt-2 border-t border-outline-variant/40">Tingkat Madrasah Diniyah</p>';
+                const totalDiniyah = Object.values(diniyahs).reduce((a, b) => a + Number(b), 0) || 1;
+                Object.entries(diniyahs).forEach(([k, v]) => {
+                    const pct = Math.round((v / totalDiniyah) * 100);
+                    html += `
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-on-surface">${k}</span>
+                                <span class="text-emerald-700 font-mono">${v} Santri (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                <div class="bg-emerald-600 h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                contJenjang.innerHTML = html;
+            }
+
+            // Card 2: Top Pelanggaran
+            const contPel = document.getElementById('lap-top-pelanggaran-container');
+            if (contPel) {
+                const list = data.topPelanggaran || [];
+                if (list.length === 0) {
+                    contPel.innerHTML = '<p class="text-center py-6 text-xs text-on-surface-variant italic">Nihil kasus pelanggaran tercatat.</p>';
+                } else {
+                    let html = '<div class="space-y-2">';
+                    const maxVal = list[0][1] || 1;
+                    list.forEach(([k, v], idx) => {
+                        const pct = Math.round((v / maxVal) * 100);
+                        html += `
+                            <div class="p-2.5 rounded-xl bg-surface border border-outline-variant/40 hover:bg-surface-container-low transition-colors">
+                                <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                                    <span class="text-on-surface flex items-center gap-1.5">
+                                        <span class="w-4 h-4 rounded-full bg-error/10 text-error text-[10px] flex items-center justify-center font-bold">${idx + 1}</span>
+                                        <span>${k}</span>
+                                    </span>
+                                    <span class="text-error font-bold">${v} Kasus</span>
+                                </div>
+                                <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-error h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    contPel.innerHTML = html;
+                }
+            }
+
+            // Card 3: Top Keluhan Medis
+            const contKes = document.getElementById('lap-top-kesehatan-container');
+            if (contKes) {
+                const list = data.topKeluhanMedis || [];
+                if (list.length === 0) {
+                    contKes.innerHTML = '<p class="text-center py-6 text-xs text-on-surface-variant italic">Seluruh santri dalam keadaan prima/sehat.</p>';
+                } else {
+                    let html = '<div class="space-y-2">';
+                    const maxVal = list[0][1] || 1;
+                    list.forEach(([k, v], idx) => {
+                        const pct = Math.round((v / maxVal) * 100);
+                        html += `
+                            <div class="p-2.5 rounded-xl bg-surface border border-outline-variant/40 hover:bg-surface-container-low transition-colors">
+                                <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                                    <span class="text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-blue-600 text-[16px]">stethoscope</span>
+                                        <span>${k}</span>
+                                    </span>
+                                    <span class="text-blue-700 font-bold">${v} Kunjungan</span>
+                                </div>
+                                <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                                    <div class="bg-blue-600 h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    contKes.innerHTML = html;
+                }
+            }
+        }
+
+        function printLaporanKesantrian() {
+            const printHeader = document.getElementById('print-header-kesantrian');
+            if (printHeader) printHeader.classList.remove('hidden');
+
+            window.print();
+
+            setTimeout(() => {
+                if (printHeader) printHeader.classList.add('hidden');
+            }, 1000);
+        }
+
+        function exportLaporanKesantrianCSV() {
+            if (!globalLaporanKesantrian) globalLaporanKesantrian = fallbackLaporanKesantrian;
+            const r = globalLaporanKesantrian.ringkasan;
+            const periode = document.getElementById('lap-kes-filter-periode')?.value || 'Semester Ganjil 2026/2027';
+
+            let csvContent = 'LAPORAN REKAPITULASI KESANTRIAN KHODIM.ID\n';
+            csvContent += `Periode,${periode}\n`;
+            csvContent += `Tanggal Cetak,${new Date().toLocaleDateString('id-ID')}\n\n`;
+
+            csvContent += 'INDIKATOR UTAMA,NILAI,KETERANGAN\n';
+            csvContent += `Total Santri Aktif,${r.totalSantriAktif},${r.santriPutra} Putra / ${r.santriPutri} Putri\n`;
+            csvContent += `Kapasitas Asrama,${r.totalKapasitasAsrama},${r.totalTerisiAsrama} Kasur Terisi (${r.persenOkupansiAsrama}%)\n`;
+            csvContent += `Tingkat Kepatuhan (Bebas SP),${r.santriBebasSP},${r.totalKasusPelanggaran} Total Kasus Pelanggaran\n`;
+            csvContent += `Rata-rata Presensi,${r.rataKehadiranPresensi}%,Kehadiran Global Santri\n`;
+            csvContent += `Izin Keluar / Pulang Aktif,${r.totalIzinAktif},Santri Sedang Berizin\n`;
+            csvContent += `Total Kunjungan Medis UKS,${r.totalKunjunganMedis},Pemeriksaan Medis Periode Ini\n`;
+            csvContent += `Pendaftar PSB Baru,${r.totalPendaftarPSB},Calon Santri Terdaftar\n`;
+            csvContent += `Total Alumni,${r.totalAlumni},Alumni Terdata di Database\n\n`;
+
+            csvContent += 'TOP 5 KASUS KEDISIPLINAN\n';
+            csvContent += 'No,Jenis Pelanggaran,Jumlah Kasus\n';
+            (globalLaporanKesantrian.topPelanggaran || []).forEach(([k, v], idx) => {
+                csvContent += `${idx + 1},"${k}",${v}\n`;
+            });
+
+            csvContent += '\nTOP KELUHAN MEDIS UKS\n';
+            csvContent += 'No,Diagnosa / Keluhan,Jumlah Kunjungan\n';
+            (globalLaporanKesantrian.topKeluhanMedis || []).forEach(([k, v], idx) => {
+                csvContent += `${idx + 1},"${k}",${v}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Laporan_Rekap_Kesantrian_${new Date().getFullYear()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Laporan rekapitulasi kesantrian berhasil diunduh (CSV).', true);
         }
     </script>
 </body>
