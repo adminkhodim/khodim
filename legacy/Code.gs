@@ -2677,7 +2677,7 @@ function getSantriTahfidzTargets() {
 }
 
 /**
- * Single-Pass Aggregator: Mengambil data setoran, master santri, halaqah & muhafiz settings, dan target santri
+ * Single-Pass Aggregator: Mengambil data setoran, master santri, halaqah & muhafiz settings (kategori & plotting), dan target santri
  */
 function getTahfidzFullData() {
   try {
@@ -2689,10 +2689,17 @@ function getTahfidzFullData() {
     const santriRes = getDataSantri();
     const santriList = (santriRes && santriRes.success) ? santriRes.data : [];
     
-    // 3. Halaqah & Muhafiz Settings
-    const settingsRes = getTahfidzSettings();
-    const halaqahList = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data.halaqahList : ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan'];
-    const muhafizList = (settingsRes && settingsRes.success && settingsRes.data) ? settingsRes.data.muhafizList : ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah'];
+    // 3. Halaqah & Muhafiz Settings (Full structured data)
+    const settingsRes = getTahfidzFullSettings();
+    let halaqahList = [];
+    let ustadzList = [];
+    let categories = ['Tahfidz Anak', 'Tahfidz Dewasa'];
+
+    if (settingsRes && settingsRes.success && settingsRes.data) {
+      halaqahList = settingsRes.data.halaqahList || [];
+      ustadzList = settingsRes.data.ustadzList || [];
+      categories = settingsRes.data.categories || categories;
+    }
     
     // 4. Target Capaian Santri
     const targetsRes = getSantriTahfidzTargets();
@@ -2704,7 +2711,8 @@ function getTahfidzFullData() {
         records: records,
         santriList: santriList,
         halaqahList: halaqahList,
-        muhafizList: muhafizList,
+        ustadzList: ustadzList,
+        categories: categories,
         targets: targets
       }
     };

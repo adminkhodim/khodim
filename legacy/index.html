@@ -12904,11 +12904,7 @@
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Muhafiz Penguji <span class="text-error">*</span></label>
                             <select id="tahfidz-select-muhafiz" name="muhafiz" required
                                 class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="Ustadz Ahmad Fauzan">Ustadz Ahmad Fauzan</option>
-                                <option value="Ustadz Hamzah Fansuri">Ustadz Hamzah Fansuri</option>
-                                <option value="Ustadz Abdul Somad">Ustadz Abdul Somad</option>
-                                <option value="Ustadz Adi Hidayat">Ustadz Adi Hidayat</option>
-                                <option value="Ustadz Salim A. Fillah">Ustadz Salim A. Fillah</option>
+                                <option value="">-- Pilih Ustadz Muhafiz --</option>
                             </select>
                         </div>
                         <div>
@@ -18656,7 +18652,7 @@
             const katFilter = document.getElementById('tahfidz-filter-kategori');
             const katVal = katFilter ? katFilter.value.toLowerCase().trim() : '';
 
-            // Filter dropdown Halaqah sesuai kategori yang dipilih
+            // Filter dropdown Halaqah sesuai kategori yang dipilih & reset pilihan halaqah
             const hFilter = document.getElementById('tahfidz-filter-halaqah');
             if (hFilter) {
                 hFilter.innerHTML = '<option value="">Semua Halaqah</option>';
@@ -18668,6 +18664,7 @@
                         hFilter.appendChild(opt);
                     }
                 });
+                hFilter.value = ''; // Reset pilihan halaqah agar tidak terjadi filter gantung
             }
 
             filterTahfidzTable();
@@ -18743,7 +18740,7 @@
 
             aggregatedTahfidzSantri = Object.values(santriMap);
 
-            // Update KPI cards statistik
+            // Update KPI cards statistik dengan zero-division guard
             let totalJuzSum = 0;
             let khatamCount = 0;
             let ziyadahCount = 0;
@@ -18760,12 +18757,12 @@
                 if (s.maxJuz >= 30) khatamCount++;
             });
 
-            const totalSantriWithData = aggregatedTahfidzSantri.filter(s => s.maxJuz > 0).length || 1;
-            const avgJuz = (totalJuzSum / totalSantriWithData).toFixed(1);
+            const totalSantriWithData = aggregatedTahfidzSantri.filter(s => s.maxJuz > 0).length;
+            const avgJuz = totalSantriWithData > 0 ? (totalJuzSum / totalSantriWithData).toFixed(1) : '0.0';
 
-            const totalActivity = ziyadahCount + murajaahCount || 1;
-            const ziyadahPercent = Math.round((ziyadahCount / totalActivity) * 100);
-            const murajaahPercent = 100 - ziyadahPercent;
+            const totalActivity = ziyadahCount + murajaahCount;
+            const ziyadahPercent = totalActivity > 0 ? Math.round((ziyadahCount / totalActivity) * 100) : 0;
+            const murajaahPercent = totalActivity > 0 ? (100 - ziyadahPercent) : 0;
 
             const elKhatam = document.getElementById('tahfidz-khatam-count');
             if (elKhatam) elKhatam.textContent = khatamCount;
@@ -19487,6 +19484,21 @@
 
             populateTahfidzSantriDropdown(allTahfidzSantriList);
 
+            // Selalu pastikan dropdown muhafiz terisi dari master Ustadz DB_Pegawai
+            const mSelect = document.getElementById('tahfidz-select-muhafiz');
+            if (mSelect) {
+                const cur = mSelect.value;
+                mSelect.innerHTML = '<option value="">-- Pilih Ustadz Muhafiz --</option>';
+                const ustadzList = getUstadzListForTahfidz();
+                ustadzList.forEach(u => {
+                    const opt = document.createElement('option');
+                    opt.value = u.nama;
+                    opt.textContent = `${u.nama} (${u.jabatan})`;
+                    mSelect.appendChild(opt);
+                });
+                if (cur) mSelect.value = cur;
+            }
+
             const selectSantri = document.getElementById('tahfidz-select-santri');
             if (selectSantri && nis) {
                 selectSantri.value = nis;
@@ -19495,6 +19507,12 @@
                     const halaqahInput = document.getElementById('tahfidz-input-halaqah');
                     if (halaqahInput) halaqahInput.value = opt.dataset.halaqah;
                     if (halaqahForm) halaqahForm.value = opt.dataset.halaqah;
+
+                    // Otomatis pilih muhafiz pembina halaqah tersebut
+                    const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === opt.dataset.halaqah.toLowerCase());
+                    if (matchedH && matchedH.namaMuhafiz && mSelect) {
+                        mSelect.value = matchedH.namaMuhafiz;
+                    }
                 }
             }
 
@@ -19759,18 +19777,25 @@
             aggregatedTahfidzSantri.forEach((s, idx) => {
                 const rec = s.lastRecord;
                 const targetText = s.targetCapaian || tahfidzSantriTargets[s.nis] || '1 Halaman / Setor';
+                
+                // Temukan kategori & muhafiz pembina dari struktur halaqah
+                const matchedH = tahfidzCustomHalaqahList.find(h => h.nama.toLowerCase() === s.halaqah.toLowerCase());
+                const kategoriHalaqah = matchedH ? matchedH.kategori : '-';
+                const muhafizPembina = matchedH ? (matchedH.namaMuhafiz || '-') : (rec ? rec.MUHAFIZ : '-');
+
                 rowsHtml += `
                     <tr>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
                         <td style="padding: 8px; border: 1px solid #ddd;"><strong>${s.nama}</strong><br><small>NIS: ${s.nis}</small></td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${s.kelas}</td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${s.halaqah}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><span style="font-weight: 600; color: #006948;">${kategoriHalaqah}</span></td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${muhafizPembina}</td>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${targetText}</td>
-                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">Juz ${s.maxJuz} / 30</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; font-weight: bold; color: #006948;">Juz ${s.maxJuz} / 30</td>
                         <td style="padding: 8px; border: 1px solid #ddd;">${rec ? `Juz ${rec.JUZ} - ${rec.SURAH || ''}` : '-'}</td>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${rec ? rec.TIPE_SETORAN : '-'}</td>
                         <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${rec ? rec.STATUS_KELANCARAN : '-'}</td>
-                        <td style="padding: 8px; border: 1px solid #ddd;">${rec ? rec.MUHAFIZ : '-'}</td>
                     </tr>
                 `;
             });
@@ -19785,7 +19810,7 @@
                         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 25px; color: #1a1a1a; }
                         .header { text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 20px; }
                         .title { font-size: 20px; font-weight: bold; color: #006948; margin: 0; }
-                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 11px; }
                         th { background: #e9efe9; color: #006948; font-weight: bold; padding: 8px; border: 1px solid #ddd; }
                     </style>
                 </head>
@@ -19797,16 +19822,17 @@
                     <table>
                         <thead>
                             <tr>
-                                <th width="4%">No</th>
-                                <th width="18%">Nama Santri</th>
-                                <th width="10%">Kelas</th>
-                                <th width="12%">Halaqah</th>
-                                <th width="12%">Target Capaian</th>
-                                <th width="10%">Progress</th>
-                                <th width="14%">Setoran Terakhir</th>
-                                <th width="8%">Jenis</th>
-                                <th width="8%">Kelancaran</th>
-                                <th width="10%">Muhafiz</th>
+                                <th width="3%">No</th>
+                                <th width="16%">Nama Santri</th>
+                                <th width="8%">Kelas</th>
+                                <th width="11%">Halaqah</th>
+                                <th width="10%">Kategori Program</th>
+                                <th width="12%">Muhafiz Pembina</th>
+                                <th width="10%">Target Capaian</th>
+                                <th width="8%">Progress</th>
+                                <th width="12%">Setoran Terakhir</th>
+                                <th width="6%">Jenis</th>
+                                <th width="7%">Kelancaran</th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>
@@ -19826,11 +19852,16 @@
                 return;
             }
 
-            const headers = ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'TARGET_CAPAIAN', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'];
+            const headers = ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'KATEGORI_PROGRAM', 'MUHAFIZ_PEMBINA', 'TARGET_CAPAIAN', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ_PENGUJI', 'CATATAN'];
             let csvContent = headers.join(',') + '\n';
 
             allTahfidzRecords.forEach(r => {
                 const targetText = tahfidzSantriTargets[r.NIS] || '1 Halaman / Setor';
+                const halaqahName = r.HALAQAH || '';
+                const matchedH = tahfidzCustomHalaqahList.find(h => h.nama.toLowerCase() === halaqahName.toLowerCase());
+                const kategoriProgram = matchedH ? matchedH.kategori : '-';
+                const muhafizPembina = matchedH ? (matchedH.namaMuhafiz || '-') : (r.MUHAFIZ || '-');
+
                 const row = [
                     `"${r.ID_RECORD || ''}"`,
                     `"${r.TANGGAL || ''}"`,
@@ -19838,7 +19869,9 @@
                     `"${r.NIS || ''}"`,
                     `"${(r.NAMA_SANTRI || '').replace(/"/g, '""')}"`,
                     `"${r.KELAS || ''}"`,
-                    `"${r.HALAQAH || ''}"`,
+                    `"${halaqahName}"`,
+                    `"${kategoriProgram}"`,
+                    `"${muhafizPembina.replace(/"/g, '""')}"`,
                     `"${targetText.replace(/"/g, '""')}"`,
                     `"${r.JUZ || ''}"`,
                     `"${(r.SURAH || '').replace(/"/g, '""')}"`,
