@@ -1810,175 +1810,672 @@
                         </div>
                     </div>
 
-                    <!-- Executive KPI Cards (6 Cards 1 Baris Horizontal di Desktop/XL) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 lg:gap-3.5">
-                        <!-- KPI 1: Santri Aktif & Rasio Gender -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Aktif</span>
-                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                    <span class="material-symbols-outlined text-[18px]">group</span>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 id="lap-stat-santri-total" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
-                                <div class="flex items-center gap-2 mt-2 text-xs">
-                                    <span class="text-blue-600 font-semibold flex items-center gap-0.5">
-                                        <span class="material-symbols-outlined text-[13px]">male</span> <span id="lap-stat-santri-putra">0</span>
-                                    </span>
-                                    <span class="text-pink-600 font-semibold flex items-center gap-0.5">
-                                        <span class="material-symbols-outlined text-[13px]">female</span> <span id="lap-stat-santri-putri">0</span>
-                                    </span>
-                                </div>
-                            </div>
+                    <!-- Executive KPI Cards (6 Cards Interaktif 1 Baris Horizontal) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px] text-primary">touch_app</span>
+                                Pilih Metrik untuk Analitik Mendalam (Drill-Down):
+                            </span>
+                            <button id="lap-btn-view-all" onclick="switchLaporanTab('all')"
+                                class="text-xs text-primary font-bold hover:underline flex items-center gap-1 transition-all py-1 px-2.5 rounded-lg bg-primary/10 hover:bg-primary/20">
+                                <span class="material-symbols-outlined text-[15px]">dashboard</span> Tampilkan Semua Rekap
+                            </button>
                         </div>
 
-                        <!-- KPI 2: Okupansi Asrama -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Okupansi Asrama</span>
-                                <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58]">
-                                    <span class="material-symbols-outlined text-[18px]">apartment</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 lg:gap-3.5">
+                            <!-- KPI 1: Santri Aktif -->
+                            <div id="lap-card-santri" onclick="switchLaporanTab('santri')"
+                                class="lap-stat-card bg-surface-container-lowest border-2 border-primary ring-2 ring-primary/20 shadow-md rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Santri Aktif</span>
+                                    <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">group</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="lap-stat-santri-total" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                    <div class="flex items-center gap-1.5 mt-1.5 text-[11px]">
+                                        <span class="text-blue-600 font-semibold flex items-center gap-0.5">
+                                            <span class="material-symbols-outlined text-[12px]">male</span> <span id="lap-stat-santri-putra">0</span>
+                                        </span>
+                                        <span class="text-pink-600 font-semibold flex items-center gap-0.5">
+                                            <span class="material-symbols-outlined text-[12px]">female</span> <span id="lap-stat-santri-putri">0</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-primary">
+                                    <span>Demografi 360°</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
-                            <div>
-                                <div class="flex items-baseline gap-1">
-                                    <h3 id="lap-stat-okupansi-persen" class="font-display text-2xl font-bold text-on-surface leading-none">0%</h3>
-                                    <span class="text-xs text-on-surface-variant">Kapasitas</span>
-                                </div>
-                                <div class="w-full bg-surface-container-high rounded-full h-1.5 mt-2 overflow-hidden">
-                                    <div id="lap-bar-okupansi" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
-                                </div>
-                                <p class="text-[10px] text-on-surface-variant mt-1.5"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Kasur</p>
-                            </div>
-                        </div>
 
-                        <!-- KPI 3: Kedisiplinan & Poin -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kedisiplinan</span>
-                                <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-700">
-                                    <span class="material-symbols-outlined text-[18px]">gavel</span>
+                            <!-- KPI 2: Okupansi Asrama -->
+                            <div id="lap-card-asrama" onclick="switchLaporanTab('asrama')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Okupansi</span>
+                                    <div class="w-7 h-7 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58] group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">apartment</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex items-baseline gap-1">
+                                        <h3 id="lap-stat-okupansi-persen" class="font-display text-2xl font-bold text-on-surface leading-none">0%</h3>
+                                        <span class="text-[10px] text-on-surface-variant">Kasur</span>
+                                    </div>
+                                    <div class="w-full bg-surface-container-high rounded-full h-1.5 mt-1.5 overflow-hidden">
+                                        <div id="lap-bar-okupansi" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                    </div>
+                                    <p class="text-[9px] text-on-surface-variant mt-1"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Terisi</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-primary">
+                                    <span>Detail Kamar</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
-                            <div>
-                                <h3 id="lap-stat-bebas-sp" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
-                                    <span>Santri Bersih (Bebas SP)</span>
-                                </div>
-                                <p class="text-[10px] text-error font-semibold mt-1">Total <span id="lap-stat-kasus-pelanggaran">0</span> Kasus</p>
-                            </div>
-                        </div>
 
-                        <!-- KPI 4: Presensi / Kehadiran Global -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Presensi</span>
-                                <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                            <!-- KPI 3: Kedisiplinan -->
+                            <div id="lap-card-disiplin" onclick="switchLaporanTab('disiplin')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Kedisiplinan</span>
+                                    <div class="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-700 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">gavel</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="lap-stat-bebas-sp" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                    <p class="text-[10px] text-on-surface-variant mt-1">Santri Bebas SP</p>
+                                    <p class="text-[9px] text-error font-semibold mt-0.5"><span id="lap-stat-kasus-pelanggaran">0</span> Kasus Pelanggaran</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-amber-700">
+                                    <span>Audit Poin & SP</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
-                            <div>
-                                <h3 id="lap-stat-kehadiran-persen" class="font-display text-2xl font-bold text-emerald-700 leading-none">96.4%</h3>
-                                <div class="flex items-center gap-1 mt-1 text-xs text-emerald-700 font-medium">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> Sangat Baik
-                                </div>
-                                <p class="text-[10px] text-emerald-700 font-semibold mt-1">Presensi Terverifikasi</p>
-                            </div>
-                        </div>
 
-                        <!-- KPI 5: Kesehatan Santri (UKS) -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kesehatan</span>
-                                <div class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600">
-                                    <span class="material-symbols-outlined text-[18px]">medical_services</span>
+                            <!-- KPI 4: Presensi -->
+                            <div id="lap-card-presensi" onclick="switchLaporanTab('presensi')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Presensi</span>
+                                    <div class="w-7 h-7 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">verified</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="lap-stat-kehadiran-persen" class="font-display text-2xl font-bold text-emerald-700 leading-none">96.4%</h3>
+                                    <div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium">
+                                        <span class="material-symbols-outlined text-[12px]">trending_up</span> Sangat Baik
+                                    </div>
+                                    <p class="text-[9px] text-on-surface-variant mt-0.5">Seluruh Aktivitas</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-emerald-700">
+                                    <span>Rekap Absensi</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
-                            <div>
-                                <h3 id="lap-stat-kunjungan-medis" class="font-display text-2xl font-bold text-blue-700 leading-none">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
-                                    <span>Kunjungan Medis UKS</span>
-                                </div>
-                                <p class="text-[10px] text-blue-700 font-semibold mt-1">Pemeriksaan / Rawat</p>
-                            </div>
-                        </div>
 
-                        <!-- KPI 6: Izin Keluar & Perpulangan -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Izin Keluar</span>
-                                <div class="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-600">
-                                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                            <!-- KPI 5: Kesehatan -->
+                            <div id="lap-card-kesehatan" onclick="switchLaporanTab('kesehatan')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Kesehatan</span>
+                                    <div class="w-7 h-7 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">medical_services</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="lap-stat-kunjungan-medis" class="font-display text-2xl font-bold text-blue-700 leading-none">0</h3>
+                                    <p class="text-[10px] text-on-surface-variant mt-1">Kunjungan Medis UKS</p>
+                                    <p class="text-[9px] text-blue-700 font-semibold mt-0.5">Pemeriksaan / Rawat</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-blue-700">
+                                    <span>Rekam Penyakit</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
                                 </div>
                             </div>
-                            <div>
-                                <h3 id="lap-stat-izin-aktif-card" class="font-display text-2xl font-bold text-purple-700 leading-none">0</h3>
-                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
-                                    <span>Santri Sedang Berizin</span>
+
+                            <!-- KPI 6: Izin Keluar -->
+                            <div id="lap-card-izin" onclick="switchLaporanTab('izin')"
+                                class="lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Izin Keluar</span>
+                                    <div class="w-7 h-7 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-600 group-hover:scale-110 transition-transform">
+                                        <span class="material-symbols-outlined text-[16px]">logout</span>
+                                    </div>
                                 </div>
-                                <p class="text-[10px] text-purple-700 font-semibold mt-1">Keluar / Perpulangan</p>
+                                <div>
+                                    <h3 id="lap-stat-izin-aktif-card" class="font-display text-2xl font-bold text-purple-700 leading-none">0</h3>
+                                    <p class="text-[10px] text-on-surface-variant mt-1">Santri Sedang Izin</p>
+                                    <p class="text-[9px] text-purple-700 font-semibold mt-0.5">Keluar / Pulang</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-outline-variant/30 flex items-center justify-between text-[9px] font-bold text-purple-700">
+                                    <span>Log Perizinan</span>
+                                    <span class="material-symbols-outlined text-[12px]">arrow_forward</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Analytic Breakdown Section -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
-                        <!-- Card 1: Distribusi Jenjang Formal & Diniyah -->
-                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
-                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
-                                <span class="material-symbols-outlined text-primary text-[20px]">school</span> Demografi Pendidikan Formal & Diniyah
-                            </h4>
-                            <div id="lap-breakdown-jenjang-container" class="space-y-3">
-                                <!-- Populated dynamically by JS -->
-                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data demografi...</div>
-                            </div>
-                        </div>
+                    <!-- ======================================================== -->
+                    <!-- DYNAMIC DRILL-DOWN ANALYTICS PANELS CONTAINER            -->
+                    <!-- ======================================================== -->
+                    <div id="lap-dynamic-panels-container" class="space-y-4">
 
-                        <!-- Card 2: Top Pelanggaran & Poin SP -->
-                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
-                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
-                                <span class="material-symbols-outlined text-error text-[20px]">warning</span> Rekapitulasi Kasus Kedisiplinan Terbanyak
-                            </h4>
-                            <div id="lap-top-pelanggaran-container" class="space-y-3">
-                                <!-- Populated dynamically by JS -->
-                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data kedisiplinan...</div>
-                            </div>
-                        </div>
-
-                        <!-- Card 3: Rekap Kesehatan & Kunjungan UKS -->
-                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
-                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-4">
-                                <span class="material-symbols-outlined text-blue-600 text-[20px]">medical_services</span> Tren Keluhan Kesehatan & Medis UKS
-                            </h4>
-                            <div id="lap-top-kesehatan-container" class="space-y-3">
-                                <!-- Populated dynamically by JS -->
-                                <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data rekam medis...</div>
-                            </div>
-                        </div>
-
-                        <!-- Card 4: Ringkasan Siklus Santri (PSB & Alumni) -->
-                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft flex flex-col justify-between">
-                            <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-3">
-                                <span class="material-symbols-outlined text-primary text-[20px]">sync_alt</span> Siklus Santri (Penerimaan & Kelulusan)
-                            </h4>
-                            <div class="grid grid-cols-2 gap-3 flex-1 items-center">
-                                <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
-                                    <span class="material-symbols-outlined text-[24px] text-primary mb-1">person_add</span>
-                                    <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Pendaftar PSB</p>
-                                    <h3 id="lap-stat-psb" class="text-xl font-bold text-on-surface mt-1">0</h3>
-                                    <span class="text-[10px] text-primary font-medium">Tahun Ajaran Baru</span>
+                        <!-- ================= PANEL 0: OVERVIEW SEMUA METRIK (DEFAULT) ================= -->
+                        <div id="lap-panel-all" class="space-y-4 animate-fade-in">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+                                <!-- Card 1: Distribusi Jenjang -->
+                                <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-primary text-[20px]">school</span> Demografi Pendidikan Formal & Diniyah
+                                        </h4>
+                                        <button onclick="switchLaporanTab('santri')" class="text-xs text-primary font-semibold hover:underline">Detail ➔</button>
+                                    </div>
+                                    <div id="lap-breakdown-jenjang-container" class="space-y-3">
+                                        <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data demografi...</div>
+                                    </div>
                                 </div>
-                                <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
-                                    <span class="material-symbols-outlined text-[24px] text-amber-700 mb-1">school</span>
-                                    <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Total Alumni</p>
-                                    <h3 id="lap-stat-alumni" class="text-xl font-bold text-on-surface mt-1">0</h3>
-                                    <span class="text-[10px] text-amber-700 font-medium">Tersinkronisasi</span>
+
+                                <!-- Card 2: Top Pelanggaran -->
+                                <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-error text-[20px]">warning</span> Rekapitulasi Kasus Kedisiplinan
+                                        </h4>
+                                        <button onclick="switchLaporanTab('disiplin')" class="text-xs text-error font-semibold hover:underline">Detail ➔</button>
+                                    </div>
+                                    <div id="lap-top-pelanggaran-container" class="space-y-3">
+                                        <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data kedisiplinan...</div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 3: Rekap Kesehatan -->
+                                <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-blue-600 text-[20px]">medical_services</span> Tren Keluhan Kesehatan & Medis UKS
+                                        </h4>
+                                        <button onclick="switchLaporanTab('kesehatan')" class="text-xs text-blue-600 font-semibold hover:underline">Detail ➔</button>
+                                    </div>
+                                    <div id="lap-top-kesehatan-container" class="space-y-3">
+                                        <div class="text-center py-6 text-xs text-on-surface-variant">Memuat data rekam medis...</div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 4: Ringkasan Siklus Santri -->
+                                <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft flex flex-col justify-between">
+                                    <h4 class="font-display text-sm font-bold text-on-surface flex items-center gap-2 mb-3">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">sync_alt</span> Siklus Santri (Penerimaan & Kelulusan)
+                                    </h4>
+                                    <div class="grid grid-cols-2 gap-3 flex-1 items-center">
+                                        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
+                                            <span class="material-symbols-outlined text-[24px] text-primary mb-1">person_add</span>
+                                            <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Pendaftar PSB</p>
+                                            <h3 id="lap-stat-psb" class="text-xl font-bold text-on-surface mt-1">0</h3>
+                                            <span class="text-[10px] text-primary font-medium">Tahun Ajaran Baru</span>
+                                        </div>
+                                        <div class="p-4 rounded-xl bg-surface border border-outline-variant/50 text-center">
+                                            <span class="material-symbols-outlined text-[24px] text-amber-700 mb-1">school</span>
+                                            <p class="text-[11px] font-semibold text-on-surface-variant uppercase">Total Alumni</p>
+                                            <h3 id="lap-stat-alumni" class="text-xl font-bold text-on-surface mt-1">0</h3>
+                                            <span class="text-[10px] text-amber-700 font-medium">Tersinkronisasi</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 pt-3 border-t border-outline-variant/40 text-[11px] text-on-surface-variant flex justify-between">
+                                        <span>Status Database: <strong class="text-emerald-700 font-semibold">Tersinkron Real-time</strong></span>
+                                        <span id="lap-footer-time">-</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="mt-3 pt-3 border-t border-outline-variant/40 text-[11px] text-on-surface-variant flex justify-between">
-                                <span>Status Database: <strong class="text-emerald-700 font-semibold">Tersinkron Real-time</strong></span>
-                                <span id="lap-footer-time">-</span>
+                        </div>
+
+                        <!-- ================= PANEL 1: DETAIL SANTRI AKTIF & DEMOGRAFI ================= -->
+                        <div id="lap-panel-santri" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">group</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Analitik Komprehensif: Santri Aktif & Demografi</h3>
+                                            <p class="text-xs text-on-surface-variant">Sebaran rasio gender, jenjang pendidikan formal, madrasah diniyah, dan status mukim.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Data Santri')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">folder_shared</span> Buka Data Santri
+                                        </button>
+                                        <button onclick="renderContent('kesantrian', 'Penerimaan Santri Baru')" class="px-3.5 py-1.5 rounded-xl bg-surface border border-outline-variant text-on-surface text-xs font-semibold flex items-center gap-1.5 hover:bg-surface-container transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">person_add</span> PSB
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- Gender Ratio Widget -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60 flex flex-col justify-between">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-2">Rasio Gender Santri</h5>
+                                        <div class="flex items-center justify-center gap-6 my-2">
+                                            <div class="text-center">
+                                                <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-1">
+                                                    <span class="material-symbols-outlined text-[24px]">male</span>
+                                                </div>
+                                                <h4 id="lap-santri-putra-val" class="text-lg font-bold text-blue-700">0</h4>
+                                                <span id="lap-santri-putra-pct" class="text-[10px] font-semibold text-blue-600">0% Putra</span>
+                                            </div>
+                                            <div class="text-2xl font-light text-outline-variant">:</div>
+                                            <div class="text-center">
+                                                <div class="w-12 h-12 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center mx-auto mb-1">
+                                                    <span class="material-symbols-outlined text-[24px]">female</span>
+                                                </div>
+                                                <h4 id="lap-santri-putri-val" class="text-lg font-bold text-pink-700">0</h4>
+                                                <span id="lap-santri-putri-pct" class="text-[10px] font-semibold text-pink-600">0% Putri</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-full bg-pink-200 rounded-full h-2 overflow-hidden mt-2">
+                                            <div id="lap-santri-gender-bar" class="bg-blue-600 h-full transition-all duration-500" style="width: 50%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Jenjang Formal Widget -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Distribusi Jenjang Formal</h5>
+                                        <div id="lap-santri-formal-list" class="space-y-2">
+                                            <!-- Dynamic items -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Diniyah Widget -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Madrasah Diniyah</h5>
+                                        <div id="lap-santri-diniyah-list" class="space-y-2">
+                                            <!-- Dynamic items -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= PANEL 2: DETAIL OKUPANSI & ASRAMA ================= -->
+                        <div id="lap-panel-asrama" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-[#adedd3]/50 text-[#306d58] flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">apartment</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Analitik Okupansi & Manajemen Kamar Asrama</h3>
+                                            <p class="text-xs text-on-surface-variant">Pemetaan keterisian kasur, status kamar penuh/tersedia, dan distribusi asrama.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Kamar & Asrama')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">bed</span> Kelola Kamar & Asrama
+                                        </button>
+                                        <button onclick="renderContent('kesantrian', 'Mutasi & Kenaikan Kelas')" class="px-3.5 py-1.5 rounded-xl bg-surface border border-outline-variant text-on-surface text-xs font-semibold flex items-center gap-1.5 hover:bg-surface-container transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">swap_horiz</span> Mutasi Santri
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+                                    <div class="p-3.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
+                                        <span class="text-[10px] font-bold uppercase text-on-surface-variant">Total Kamar</span>
+                                        <h4 id="lap-asrama-total-kamar" class="text-xl font-bold text-on-surface mt-1">0</h4>
+                                        <span class="text-[10px] text-primary font-medium">Unit Terdaftar</span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
+                                        <span class="text-[10px] font-bold uppercase text-on-surface-variant">Kamar Penuh</span>
+                                        <h4 id="lap-asrama-kamar-penuh" class="text-xl font-bold text-error mt-1">0</h4>
+                                        <span class="text-[10px] text-error font-medium">100% Terisi</span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
+                                        <span class="text-[10px] font-bold uppercase text-on-surface-variant">Kamar Tersedia</span>
+                                        <h4 id="lap-asrama-kamar-tersedia" class="text-xl font-bold text-emerald-700 mt-1">0</h4>
+                                        <span class="text-[10px] text-emerald-700 font-medium">Ada Slot Kasur</span>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-surface border border-outline-variant/60 text-center">
+                                        <span class="text-[10px] font-bold uppercase text-on-surface-variant">Sisa Kasur Kosong</span>
+                                        <h4 id="lap-asrama-sisa-kasur" class="text-xl font-bold text-primary mt-1">0</h4>
+                                        <span class="text-[10px] text-primary font-medium">Siap Ditempati</span>
+                                    </div>
+                                </div>
+
+                                <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-2.5">Daftar Kamar & Tingkat Keterisian</h5>
+                                <div id="lap-asrama-kamar-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <!-- Dynamic Room cards -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= PANEL 3: DETAIL KEDISIPLINAN & TATA TERTIB ================= -->
+                        <div id="lap-panel-disiplin" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-700 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">gavel</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Audit Kedisiplinan & Penegakan Tata Tertib</h3>
+                                            <p class="text-xs text-on-surface-variant">Status Surat Peringatan (SP), tingkat kepatuhan santri, dan klasifikasi pelanggaran.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Kedisiplinan')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">add_alert</span> Catat Pelanggaran
+                                        </button>
+                                        <button onclick="renderContent('kesantrian', 'Tata Tertib & UUD')" class="px-3.5 py-1.5 rounded-xl bg-surface border border-outline-variant text-on-surface text-xs font-semibold flex items-center gap-1.5 hover:bg-surface-container transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">menu_book</span> Buku Saku UUD
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- SP Distribution -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Distribusi Surat Peringatan (SP)</h5>
+                                        <div class="space-y-2.5">
+                                            <div class="flex justify-between items-center p-2 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">verified</span> Bebas SP (Bersih)</span>
+                                                <span id="lap-disiplin-bebas-sp" class="font-bold">0 Santri</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2 rounded-lg bg-yellow-50 text-yellow-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">warning</span> Surat Peringatan 1 (SP 1)</span>
+                                                <span id="lap-disiplin-sp1" class="font-bold">0 Kasus</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2 rounded-lg bg-orange-50 text-orange-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">error</span> Surat Peringatan 2 (SP 2)</span>
+                                                <span id="lap-disiplin-sp2" class="font-bold">0 Kasus</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2 rounded-lg bg-red-50 text-red-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">cancel</span> Surat Peringatan 3 (SP 3)</span>
+                                                <span id="lap-disiplin-sp3" class="font-bold">0 Kasus</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Kategori Pelanggaran -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Kategori Bobot Pelanggaran</h5>
+                                        <div class="space-y-3 pt-1">
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span class="text-amber-700">Pelanggaran Ringan</span>
+                                                    <span id="lap-disiplin-kat-ringan" class="font-bold">0</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div id="lap-disiplin-bar-ringan" class="bg-amber-500 h-full rounded-full" style="width: 70%;"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span class="text-orange-700">Pelanggaran Sedang</span>
+                                                    <span id="lap-disiplin-kat-sedang" class="font-bold">0</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div id="lap-disiplin-bar-sedang" class="bg-orange-500 h-full rounded-full" style="width: 20%;"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span class="text-red-700">Pelanggaran Berat</span>
+                                                    <span id="lap-disiplin-kat-berat" class="font-bold">0</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div id="lap-disiplin-bar-berat" class="bg-red-600 h-full rounded-full" style="width: 10%;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Top 5 Kasus -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Top Kasus Pelanggaran</h5>
+                                        <div id="lap-disiplin-top-list" class="space-y-2">
+                                            <!-- Dynamic items -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= PANEL 4: DETAIL PRESENSI SANTRI ================= -->
+                        <div id="lap-panel-presensi" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">verified</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Evaluasi Presensi & Kehadiran Santri</h3>
+                                            <p class="text-xs text-on-surface-variant">Tingkat kehadiran per kegiatan shalat, diniyah, formal, dan halaqah tahfidz.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Absensi Santri')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">how_to_reg</span> Buka Absensi Santri
+                                        </button>
+                                        <button onclick="renderContent('kesantrian', 'Jadwal Kegiatan')" class="px-3.5 py-1.5 rounded-xl bg-surface border border-outline-variant text-on-surface text-xs font-semibold flex items-center gap-1.5 hover:bg-surface-container transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">calendar_month</span> Jadwal Harian
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- Presensi per Kegiatan -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60 space-y-3">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider">Kehadiran per Jenis Kegiatan</h5>
+                                        <div class="space-y-2.5">
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span>Shalat Berjamaah 5 Waktu</span>
+                                                    <span class="text-emerald-700 font-bold">98.2%</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div class="bg-emerald-600 h-full rounded-full" style="width: 98.2%;"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span>Madrasah Diniyah & Sorogan</span>
+                                                    <span class="text-emerald-700 font-bold">96.8%</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div class="bg-emerald-600 h-full rounded-full" style="width: 96.8%;"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span>Sekolah Pendidikan Formal</span>
+                                                    <span class="text-emerald-700 font-bold">97.5%</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div class="bg-emerald-600 h-full rounded-full" style="width: 97.5%;"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                                    <span>Halaqah Tahfidz & Al-Qur'an</span>
+                                                    <span class="text-emerald-700 font-bold">95.4%</span>
+                                                </div>
+                                                <div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+                                                    <div class="bg-emerald-600 h-full rounded-full" style="width: 95.4%;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Alasan Tidak Hadir -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60 flex flex-col justify-between">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-2">Klasifikasi Absensi Santri</h5>
+                                        <div class="grid grid-cols-2 gap-2.5 my-2">
+                                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                                                <span class="text-emerald-800 font-bold text-lg leading-none">96.4%</span>
+                                                <p class="text-[10px] text-emerald-700 font-semibold mt-1">Hadir Tepat Waktu</p>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-center">
+                                                <span class="text-blue-800 font-bold text-lg leading-none">1.8%</span>
+                                                <p class="text-[10px] text-blue-700 font-semibold mt-1">Sakit (Klinik/UKS)</p>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-center">
+                                                <span class="text-purple-800 font-bold text-lg leading-none">1.2%</span>
+                                                <p class="text-[10px] text-purple-700 font-semibold mt-1">Izin Resmi</p>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-center">
+                                                <span class="text-red-800 font-bold text-lg leading-none">0.6%</span>
+                                                <p class="text-[10px] text-red-700 font-semibold mt-1">Alpha / Tanpa Izin</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-[10px] text-on-surface-variant italic">Rekapitulasi otomatis diperbarui dari form presensi harian pengurus.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= PANEL 5: DETAIL KESEHATAN UKS ================= -->
+                        <div id="lap-panel-kesehatan" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">medical_services</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Rekam Medis & Kesehatan Santri (UKS)</h3>
+                                            <p class="text-xs text-on-surface-variant">Pemantauan keluhan klinis, riwayat rawat jalan, istirahat asrama, dan rujukan.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Kesehatan Santri')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">stethoscope</span> Buka Modul Kesehatan
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- Top Keluhan -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Top Diagnosa Keluhan</h5>
+                                        <div id="lap-kesehatan-top-list" class="space-y-2">
+                                            <!-- Dynamic items -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Tindakan Medis -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Status Tindakan Medis</h5>
+                                        <div class="space-y-2.5">
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-blue-50 text-blue-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">medication</span> Rawat Jalan & Obat UKS</span>
+                                                <span id="lap-kes-rawat-val" class="font-bold">0</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">hotel</span> Istirahat di Asrama</span>
+                                                <span id="lap-kes-istirahat-val" class="font-bold">0</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-red-50 text-red-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">emergency</span> Rujuk RS / Puskesmas</span>
+                                                <span id="lap-kes-rujuk-val" class="font-bold">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Protokol Kesehatan -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60 flex flex-col justify-between">
+                                        <div>
+                                            <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-2">Kesiapan Tim Medis UKS</h5>
+                                            <p class="text-xs text-on-surface leading-relaxed mt-1">Stok obat-obatan dasar, P3K asrama, dan perawat jaga tersedia 24 jam untuk melayani seluruh santri.</p>
+                                        </div>
+                                        <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-[18px]">health_and_safety</span>
+                                            <span>Kondisi Umum: <strong>Terkendali & Prima</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= PANEL 6: DETAIL IZIN KELUAR ================= -->
+                        <div id="lap-panel-izin" class="hidden space-y-4 animate-fade-in">
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5 shadow-soft">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-outline-variant/50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-[24px]">logout</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-base font-bold text-on-surface">Log Perizinan Keluar & Perpulangan Santri</h3>
+                                            <p class="text-xs text-on-surface-variant">Pemantauan santri yang sedang di luar pesantren, izin harian, dan ketepatan jam kembali.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="renderContent('kesantrian', 'Izin Keluar / Perpulangan')" class="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">fact_check</span> Buka Modul Izin
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <!-- Jenis Izin -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Kategori Izin Aktif</h5>
+                                        <div class="space-y-2.5">
+                                            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200">
+                                                <div class="flex justify-between items-center text-xs font-semibold text-purple-900 mb-1">
+                                                    <span>Izin Singkat (Harian)</span>
+                                                    <span id="lap-izin-harian-val" class="font-bold">0</span>
+                                                </div>
+                                                <p class="text-[10px] text-purple-700">Keperluan belanja, berobat, atau dinas luar.</p>
+                                            </div>
+                                            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                                                <div class="flex justify-between items-center text-xs font-semibold text-indigo-900 mb-1">
+                                                    <span>Izin Pulang (Bermalam)</span>
+                                                    <span id="lap-izin-malam-val" class="font-bold">0</span>
+                                                </div>
+                                                <p class="text-[10px] text-indigo-700">Liburan semester, acara keluarga, atau sakit di rumah.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Kedisiplinan Kembali -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60">
+                                        <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-3">Ketepatan Waktu Kembali</h5>
+                                        <div class="space-y-2.5">
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">check_circle</span> Kembali Tepat Waktu</span>
+                                                <span id="lap-izin-tepat-val" class="font-bold">0</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-blue-50 text-blue-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">schedule</span> Sedang di Luar (Aktif)</span>
+                                                <span id="lap-izin-aktif-val" class="font-bold">0</span>
+                                            </div>
+                                            <div class="flex justify-between items-center p-2.5 rounded-lg bg-red-50 text-red-800 text-xs font-semibold">
+                                                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">alarm_off</span> Terlambat / Melebihi Batas</span>
+                                                <span id="lap-izin-terlambat-val" class="font-bold">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ringkasan Mobilitas -->
+                                    <div class="p-4 rounded-xl bg-surface border border-outline-variant/60 flex flex-col justify-between">
+                                        <div>
+                                            <h5 class="text-xs font-bold uppercase text-on-surface-variant tracking-wider mb-2">Ketertiban Gerbang & Pos Satpam</h5>
+                                            <p class="text-xs text-on-surface leading-relaxed mt-1">Setiap kepulangan dan keberangkatan santri tercatat dengan validasi surat izin berbasis QR/Petugas.</p>
+                                        </div>
+                                        <div class="mt-3 p-2.5 rounded-xl bg-surface-container text-[11px] text-on-surface-variant flex items-center justify-between">
+                                            <span>Sistem Verifikasi:</span>
+                                            <strong class="text-primary">QR Presensi Satpam</strong>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -23531,9 +24028,10 @@
         }
 
         // =============================================================
-        // MODUL KESANTRIAN: LAPORAN KESANTRIAN CONTROLLER
+        // MODUL KESANTRIAN: LAPORAN KESANTRIAN CONTROLLER (DRILL-DOWN COCKPIT)
         // =============================================================
         let globalLaporanKesantrian = null;
+        let activeLaporanTab = 'all';
 
         const fallbackLaporanKesantrian = {
             ringkasan: {
@@ -23543,15 +24041,32 @@
                 totalKapasitasAsrama: 180,
                 totalTerisiAsrama: 156,
                 persenOkupansiAsrama: 87,
-                rataKehadiranPresensi: 96.8,
+                totalKamar: 24,
+                kamarPenuh: 18,
+                kamarTersedia: 6,
+                rataKehadiranPresensi: 96.4,
                 totalKasusPelanggaran: 14,
-                santriBebasSP: 147,
-                distribusiSP: { sp1: 6, sp2: 2, sp3: 1 },
+                santriBebasSP: 146,
+                distribusiSP: { sp1: 7, sp2: 2, sp3: 1 },
+                kategoriPelanggaran: { ringan: 9, sedang: 4, berat: 1 },
                 totalKunjunganMedis: 9,
-                totalIzinAktif: 4,
+                tindakanMedis: { rawatUKS: 6, istirahat: 2, rujukRS: 1 },
+                totalIzinAktif: 6,
+                tipeIzin: { harian: 9, bermalam: 4 },
+                statusIzinKembali: { tepatWaktu: 12, aktif: 6, terlambat: 1 },
                 totalAlumni: 48,
                 totalPendaftarPSB: 62
             },
+            kamarList: [
+                { nama: 'Kamar Abu Bakar 01', gedung: 'Gedung Umar (Putra)', kapasitas: 8, terisi: 8, sisa: 0, persen: 100 },
+                { nama: 'Kamar Abu Bakar 02', gedung: 'Gedung Umar (Putra)', kapasitas: 8, terisi: 7, sisa: 1, persen: 88 },
+                { nama: 'Kamar Ali 01', gedung: 'Gedung Ali (Putra)', kapasitas: 6, terisi: 6, sisa: 0, persen: 100 },
+                { nama: 'Kamar Ali 02', gedung: 'Gedung Ali (Putra)', kapasitas: 6, terisi: 5, sisa: 1, persen: 83 },
+                { nama: 'Kamar Khadijah 01', gedung: 'Gedung Aisyah (Putri)', kapasitas: 8, terisi: 8, sisa: 0, persen: 100 },
+                { nama: 'Kamar Khadijah 02', gedung: 'Gedung Aisyah (Putri)', kapasitas: 8, terisi: 6, sisa: 2, persen: 75 },
+                { nama: 'Kamar Fatimah 01', gedung: 'Gedung Fatimah (Putri)', kapasitas: 6, terisi: 6, sisa: 0, persen: 100 },
+                { nama: 'Kamar Fatimah 02', gedung: 'Gedung Fatimah (Putri)', kapasitas: 6, terisi: 4, sisa: 2, persen: 67 }
+            ],
             breakdownJenjang: {
                 'MTs': 82,
                 'MA': 64,
@@ -23578,6 +24093,50 @@
             periodeLaporan: 'Semester Ganjil 2026/2027',
             tanggalCetak: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         };
+
+        function switchLaporanTab(tabKey) {
+            activeLaporanTab = tabKey;
+            const tabs = ['santri', 'asrama', 'disiplin', 'presensi', 'kesehatan', 'izin'];
+            
+            // Highlight Stat Cards
+            tabs.forEach(t => {
+                const card = document.getElementById(`lap-card-${t}`);
+                if (card) {
+                    if (t === tabKey) {
+                        card.className = "lap-stat-card bg-surface-container-lowest border-2 border-primary ring-2 ring-primary/20 shadow-md rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group scale-[1.02]";
+                    } else {
+                        card.className = "lap-stat-card bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3.5 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer select-none relative overflow-hidden group";
+                    }
+                }
+            });
+
+            // Toggle Panels
+            const panelAll = document.getElementById('lap-panel-all');
+            if (panelAll) {
+                if (tabKey === 'all') panelAll.classList.remove('hidden');
+                else panelAll.classList.add('hidden');
+            }
+
+            tabs.forEach(t => {
+                const panel = document.getElementById(`lap-panel-${t}`);
+                if (panel) {
+                    if (t === tabKey) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                }
+            });
+
+            const btnViewAll = document.getElementById('lap-btn-view-all');
+            if (btnViewAll) {
+                if (tabKey === 'all') {
+                    btnViewAll.className = "text-xs text-primary font-bold flex items-center gap-1 transition-all py-1 px-2.5 rounded-lg bg-primary/20 ring-1 ring-primary";
+                } else {
+                    btnViewAll.className = "text-xs text-primary font-bold hover:underline flex items-center gap-1 transition-all py-1 px-2.5 rounded-lg bg-primary/10 hover:bg-primary/20";
+                }
+            }
+        }
 
         function loadLaporanKesantrianData() {
             const periode = document.getElementById('lap-kes-filter-periode')?.value || 'Semester Ganjil 2026/2027';
@@ -23606,7 +24165,8 @@
             if (!data || !data.ringkasan) return;
             const r = data.ringkasan;
 
-            // KPI 1
+            // ================= 6 STAT CARDS =================
+            // Card 1: Santri
             const elTotal = document.getElementById('lap-stat-santri-total');
             const elPutra = document.getElementById('lap-stat-santri-putra');
             const elPutri = document.getElementById('lap-stat-santri-putri');
@@ -23614,7 +24174,7 @@
             if (elPutra) elPutra.innerText = `${r.santriPutra || 0} Putra`;
             if (elPutri) elPutri.innerText = `${r.santriPutri || 0} Putri`;
 
-            // KPI 2
+            // Card 2: Asrama
             const elOkupansi = document.getElementById('lap-stat-okupansi-persen');
             const elBar = document.getElementById('lap-bar-okupansi');
             const elTerisi = document.getElementById('lap-stat-kamar-terisi');
@@ -23624,21 +24184,21 @@
             if (elTerisi) elTerisi.innerText = r.totalTerisiAsrama || 0;
             if (elKapasitas) elKapasitas.innerText = r.totalKapasitasAsrama || 0;
 
-            // KPI 3
+            // Card 3: Disiplin
             const elBebasSP = document.getElementById('lap-stat-bebas-sp');
             const elPelanggaran = document.getElementById('lap-stat-kasus-pelanggaran');
             if (elBebasSP) elBebasSP.innerText = `${r.santriBebasSP || 0} Santri`;
             if (elPelanggaran) elPelanggaran.innerText = r.totalKasusPelanggaran || 0;
 
-            // KPI 4
+            // Card 4: Presensi
             const elPresensi = document.getElementById('lap-stat-kehadiran-persen');
             if (elPresensi) elPresensi.innerText = `${r.rataKehadiranPresensi || 96.4}%`;
 
-            // KPI 5: Kesehatan
+            // Card 5: Kesehatan
             const elKesehatan = document.getElementById('lap-stat-kunjungan-medis');
             if (elKesehatan) elKesehatan.innerText = `${r.totalKunjunganMedis || 0} Santri`;
 
-            // KPI 6: Izin Keluar
+            // Card 6: Izin Keluar
             const elIzinCard = document.getElementById('lap-stat-izin-aktif-card');
             const elIzin = document.getElementById('lap-stat-izin-aktif');
             if (elIzinCard) elIzinCard.innerText = `${r.totalIzinAktif || 0} Santri`;
@@ -23659,14 +24219,193 @@
             if (elPrintDate) elPrintDate.innerText = nowFormatted;
             if (elPrintSub) elPrintSub.innerText = `Pondok Pesantren KHODIM • ${data.periodeLaporan || 'Semester Aktif'}`;
 
-            // Card 1: Demografi Jenjang
+            // ================= DETAIL PANEL 1: SANTRI AKTIF =================
+            const sTot = (r.santriPutra || 0) + (r.santriPutri || 0) || 1;
+            const pPct = Math.round(((r.santriPutra || 0) / sTot) * 100);
+            const wPct = 100 - pPct;
+            const elPutraVal = document.getElementById('lap-santri-putra-val');
+            const elPutraPct = document.getElementById('lap-santri-putra-pct');
+            const elPutriVal = document.getElementById('lap-santri-putri-val');
+            const elPutriPct = document.getElementById('lap-santri-putri-pct');
+            const elGenderBar = document.getElementById('lap-santri-gender-bar');
+            if (elPutraVal) elPutraVal.innerText = r.santriPutra || 0;
+            if (elPutraPct) elPutraPct.innerText = `${pPct}% Putra`;
+            if (elPutriVal) elPutriVal.innerText = r.santriPutri || 0;
+            if (elPutriPct) elPutriPct.innerText = `${wPct}% Putri`;
+            if (elGenderBar) elGenderBar.style.width = `${pPct}%`;
+
+            const contFormalList = document.getElementById('lap-santri-formal-list');
+            if (contFormalList) {
+                const jenjangs = data.breakdownJenjang || {};
+                const totalFormal = Object.values(jenjangs).reduce((a, b) => a + Number(b), 0) || 1;
+                let html = '';
+                Object.entries(jenjangs).forEach(([k, v]) => {
+                    const pct = Math.round((v / totalFormal) * 100);
+                    html += `
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span>${k}</span>
+                                <span class="text-primary font-mono">${v} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                                <div class="bg-primary h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                contFormalList.innerHTML = html;
+            }
+
+            const contDiniyahList = document.getElementById('lap-santri-diniyah-list');
+            if (contDiniyahList) {
+                const diniyahs = data.breakdownDiniyah || {};
+                const totalDin = Object.values(diniyahs).reduce((a, b) => a + Number(b), 0) || 1;
+                let html = '';
+                Object.entries(diniyahs).forEach(([k, v]) => {
+                    const pct = Math.round((v / totalDin) * 100);
+                    html += `
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span>${k}</span>
+                                <span class="text-emerald-700 font-mono">${v} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                                <div class="bg-emerald-600 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                contDiniyahList.innerHTML = html;
+            }
+
+            // ================= DETAIL PANEL 2: ASRAMA =================
+            const elAsrTot = document.getElementById('lap-asrama-total-kamar');
+            const elAsrFull = document.getElementById('lap-asrama-kamar-penuh');
+            const elAsrAvail = document.getElementById('lap-asrama-kamar-tersedia');
+            const elAsrBeds = document.getElementById('lap-asrama-sisa-kasur');
+            if (elAsrTot) elAsrTot.innerText = r.totalKamar || 24;
+            if (elAsrFull) elAsrFull.innerText = r.kamarPenuh || 18;
+            if (elAsrAvail) elAsrAvail.innerText = r.kamarTersedia || 6;
+            if (elAsrBeds) elAsrBeds.innerText = Math.max(0, (r.totalKapasitasAsrama || 180) - (r.totalTerisiAsrama || 156));
+
+            const contKamarList = document.getElementById('lap-asrama-kamar-list-container');
+            if (contKamarList) {
+                const kmrList = data.kamarList || fallbackLaporanKesantrian.kamarList;
+                let html = '';
+                kmrList.forEach(k => {
+                    const isFull = k.terisi >= k.kapasitas;
+                    html += `
+                        <div class="p-3 rounded-xl bg-surface border border-outline-variant/60 flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-start mb-1">
+                                    <h6 class="text-xs font-bold text-on-surface truncate">${k.nama}</h6>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                                        ${isFull ? 'Penuh' : `${k.sisa} Kasur`}
+                                    </span>
+                                </div>
+                                <p class="text-[10px] text-on-surface-variant truncate mb-2">${k.gedung}</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] font-semibold mb-1">
+                                    <span>${k.terisi} / ${k.kapasitas} Kasur</span>
+                                    <span>${k.persen}%</span>
+                                </div>
+                                <div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+                                    <div class="${isFull ? 'bg-error' : 'bg-primary'} h-full rounded-full" style="width: ${k.persen}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                contKamarList.innerHTML = html;
+            }
+
+            // ================= DETAIL PANEL 3: KEDISIPLINAN =================
+            const spDist = r.distribusiSP || { sp1: 7, sp2: 2, sp3: 1 };
+            const elDisBebas = document.getElementById('lap-disiplin-bebas-sp');
+            const elDisSp1 = document.getElementById('lap-disiplin-sp1');
+            const elDisSp2 = document.getElementById('lap-disiplin-sp2');
+            const elDisSp3 = document.getElementById('lap-disiplin-sp3');
+            if (elDisBebas) elDisBebas.innerText = `${r.santriBebasSP || 146} Santri`;
+            if (elDisSp1) elDisSp1.innerText = `${spDist.sp1 || 0} Kasus`;
+            if (elDisSp2) elDisSp2.innerText = `${spDist.sp2 || 0} Kasus`;
+            if (elDisSp3) elDisSp3.innerText = `${spDist.sp3 || 0} Kasus`;
+
+            const katPel = r.kategoriPelanggaran || { ringan: 9, sedang: 4, berat: 1 };
+            const elKatR = document.getElementById('lap-disiplin-kat-ringan');
+            const elKatS = document.getElementById('lap-disiplin-kat-sedang');
+            const elKatB = document.getElementById('lap-disiplin-kat-berat');
+            if (elKatR) elKatR.innerText = `${katPel.ringan || 0} Kasus`;
+            if (elKatS) elKatS.innerText = `${katPel.sedang || 0} Kasus`;
+            if (elKatB) elKatB.innerText = `${katPel.berat || 0} Kasus`;
+
+            const contDisTop = document.getElementById('lap-disiplin-top-list');
+            if (contDisTop) {
+                const list = data.topPelanggaran || fallbackLaporanKesantrian.topPelanggaran;
+                let html = '';
+                list.forEach(([k, v], idx) => {
+                    html += `
+                        <div class="p-2 rounded-lg bg-surface-container-low/60 flex items-center justify-between text-xs">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-800 text-[10px] flex items-center justify-center font-bold">${idx + 1}</span>
+                                <span class="truncate">${k}</span>
+                            </span>
+                            <span class="font-bold text-amber-800 shrink-0">${v}x</span>
+                        </div>
+                    `;
+                });
+                contDisTop.innerHTML = html;
+            }
+
+            // ================= DETAIL PANEL 5: KESEHATAN =================
+            const tindMed = r.tindakanMedis || { rawatUKS: 6, istirahat: 2, rujukRS: 1 };
+            const elKesRawat = document.getElementById('lap-kes-rawat-val');
+            const elKesIst = document.getElementById('lap-kes-istirahat-val');
+            const elKesRujuk = document.getElementById('lap-kes-rujuk-val');
+            if (elKesRawat) elKesRawat.innerText = `${tindMed.rawatUKS || 0} Kasus`;
+            if (elKesIst) elKesIst.innerText = `${tindMed.istirahat || 0} Santri`;
+            if (elKesRujuk) elKesRujuk.innerText = `${tindMed.rujukRS || 0} Santri`;
+
+            const contKesTop = document.getElementById('lap-kesehatan-top-list');
+            if (contKesTop) {
+                const list = data.topKeluhanMedis || fallbackLaporanKesantrian.topKeluhanMedis;
+                let html = '';
+                list.forEach(([k, v], idx) => {
+                    html += `
+                        <div class="p-2 rounded-lg bg-blue-50/60 text-blue-900 flex items-center justify-between text-xs">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <span class="material-symbols-outlined text-[16px] text-blue-600">health_and_safety</span>
+                                <span class="truncate">${k}</span>
+                            </span>
+                            <span class="font-bold text-blue-700 shrink-0">${v} Pasien</span>
+                        </div>
+                    `;
+                });
+                contKesTop.innerHTML = html;
+            }
+
+            // ================= DETAIL PANEL 6: IZIN =================
+            const tpIzin = r.tipeIzin || { harian: 9, bermalam: 4 };
+            const stKembali = r.statusIzinKembali || { tepatWaktu: 12, aktif: 6, terlambat: 1 };
+            const elIzHarian = document.getElementById('lap-izin-harian-val');
+            const elIzMalam = document.getElementById('lap-izin-malam-val');
+            const elIzTepat = document.getElementById('lap-izin-tepat-val');
+            const elIzAktif = document.getElementById('lap-izin-aktif-val');
+            const elIzTerlambat = document.getElementById('lap-izin-terlambat-val');
+            if (elIzHarian) elIzHarian.innerText = `${tpIzin.harian || 0} Surat`;
+            if (elIzMalam) elIzMalam.innerText = `${tpIzin.bermalam || 0} Surat`;
+            if (elIzTepat) elIzTepat.innerText = `${stKembali.tepatWaktu || 0} Santri`;
+            if (elIzAktif) elIzAktif.innerText = `${stKembali.aktif || r.totalIzinAktif || 0} Santri`;
+            if (elIzTerlambat) elIzTerlambat.innerText = `${stKembali.terlambat || 0} Kasus`;
+
+            // ================= PANEL 0: OVERVIEW BREAKDOWNS =================
+            // Overview Jenjang
             const contJenjang = document.getElementById('lap-breakdown-jenjang-container');
             if (contJenjang) {
                 const jenjangs = data.breakdownJenjang || {};
                 const diniyahs = data.breakdownDiniyah || {};
                 let html = '<div class="space-y-2.5">';
 
-                // Formal
                 html += '<p class="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider">Jenjang Pendidikan Formal</p>';
                 const totalFormal = Object.values(jenjangs).reduce((a, b) => a + Number(b), 0) || 1;
                 Object.entries(jenjangs).forEach(([k, v]) => {
@@ -23684,7 +24423,6 @@
                     `;
                 });
 
-                // Diniyah
                 html += '<p class="text-[10px] font-bold uppercase text-on-surface-variant tracking-wider mt-3 pt-2 border-t border-outline-variant/40">Tingkat Madrasah Diniyah</p>';
                 const totalDiniyah = Object.values(diniyahs).reduce((a, b) => a + Number(b), 0) || 1;
                 Object.entries(diniyahs).forEach(([k, v]) => {
@@ -23706,7 +24444,7 @@
                 contJenjang.innerHTML = html;
             }
 
-            // Card 2: Top Pelanggaran
+            // Overview Top Pelanggaran
             const contPel = document.getElementById('lap-top-pelanggaran-container');
             if (contPel) {
                 const list = data.topPelanggaran || [];
@@ -23737,7 +24475,7 @@
                 }
             }
 
-            // Card 3: Top Keluhan Medis
+            // Overview Top Keluhan Medis
             const contKes = document.getElementById('lap-top-kesehatan-container');
             if (contKes) {
                 const list = data.topKeluhanMedis || [];

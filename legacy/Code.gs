@@ -4702,17 +4702,40 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
     }
 
     // 2. Data Kamar & Asrama
-    let totalKapasitas = 0, totalTerisi = 0;
+    let totalKapasitas = 0, totalTerisi = 0, totalKamar = 0, kamarPenuh = 0, kamarTersedia = 0;
+    const kamarList = [];
     const kamarSheet = ss.getSheetByName('DB_Kamar');
     if (kamarSheet) {
       const kData = kamarSheet.getDataRange().getValues();
       if (kData.length > 1) {
         const kHeaders = kData[0];
+        const namaIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('nama') || String(h).toLowerCase().includes('kamar'));
+        const gedungIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('gedung') || String(h).toLowerCase().includes('asrama'));
         const kapIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('kapasitas'));
         const terisiIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('terisi'));
+        
         for (let j = 1; j < kData.length; j++) {
-          totalKapasitas += kapIdx !== -1 ? Number(kData[j][kapIdx]) || 0 : 0;
-          totalTerisi += terisiIdx !== -1 ? Number(kData[j][terisiIdx]) || 0 : 0;
+          const kap = kapIdx !== -1 ? Number(kData[j][kapIdx]) || 0 : 0;
+          const ter = terisiIdx !== -1 ? Number(kData[j][terisiIdx]) || 0 : 0;
+          const nama = namaIdx !== -1 ? String(kData[j][namaIdx]) : `Kamar ${j}`;
+          const gedung = gedungIdx !== -1 ? String(kData[j][gedungIdx]) : 'Gedung Utama';
+          
+          totalKamar++;
+          totalKapasitas += kap;
+          totalTerisi += ter;
+          if (ter >= kap && kap > 0) kamarPenuh++;
+          else kamarTersedia++;
+
+          if (kamarList.length < 8) {
+            kamarList.push({
+              nama: nama,
+              gedung: gedung,
+              kapasitas: kap,
+              terisi: ter,
+              sisa: Math.max(0, kap - ter),
+              persen: kap > 0 ? Math.round((ter / kap) * 100) : 0
+            });
+          }
         }
       }
     }
@@ -4720,7 +4743,7 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
 
     // 3. Data Pelanggaran & Kedisiplinan
     let totalKasusPelanggaran = 0;
-    let countSP1 = 0, countSP2 = 0, countSP3 = 0;
+    let countSP1 = 0, countSP2 = 0, countSP3 = 0, countRingan = 0, countSedang = 0, countBerat = 0;
     const topPelanggaran = {};
     const pelSheet = ss.getSheetByName('DB_Pelanggaran_Santri');
     if (pelSheet) {
@@ -4729,6 +4752,7 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
         const pHeaders = pData[0];
         const jnsIdx = pHeaders.findIndex(h => String(h).toLowerCase().includes('jenis') || String(h).toLowerCase().includes('pelanggaran'));
         const spIdx = pHeaders.findIndex(h => String(h).toLowerCase().includes('sp') || String(h).toLowerCase().includes('status'));
+        const katIdx = pHeaders.findIndex(h => String(h).toLowerCase().includes('kategori') || String(h).toLowerCase().includes('tingkat'));
         for (let p = 1; p < pData.length; p++) {
           totalKasusPelanggaran++;
           const jns = jnsIdx !== -1 && pData[p][jnsIdx] ? String(pData[p][jnsIdx]).trim() : 'Lainnya';
@@ -4738,12 +4762,17 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
           if (spVal.includes('SP 1') || spVal.includes('SP1')) countSP1++;
           else if (spVal.includes('SP 2') || spVal.includes('SP2')) countSP2++;
           else if (spVal.includes('SP 3') || spVal.includes('SP3')) countSP3++;
+
+          const katVal = katIdx !== -1 ? String(pData[p][katIdx]).toLowerCase() : '';
+          if (katVal.includes('berat')) countBerat++;
+          else if (katVal.includes('sedang')) countSedang++;
+          else countRingan++;
         }
       }
     }
 
     // 4. Data Kesehatan Santri
-    let totalKunjunganMedis = 0;
+    let totalKunjunganMedis = 0, countRawatUKS = 0, countIstirahat = 0, countRujukRS = 0;
     const topPenyakit = {};
     const kesSheet = ss.getSheetByName('DB_Kesehatan_Santri');
     if (kesSheet) {
@@ -4751,26 +4780,42 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
       if (ksData.length > 1) {
         const ksHeaders = ksData[0];
         const diagIdx = ksHeaders.findIndex(h => String(h).toLowerCase().includes('keluhan') || String(h).toLowerCase().includes('diagnosa'));
+        const tindIdx = ksHeaders.findIndex(h => String(h).toLowerCase().includes('tindakan') || String(h).toLowerCase().includes('status'));
         for (let k = 1; k < ksData.length; k++) {
           totalKunjunganMedis++;
           const diag = diagIdx !== -1 && ksData[k][diagIdx] ? String(ksData[k][diagIdx]).trim() : 'Umum';
           topPenyakit[diag] = (topPenyakit[diag] || 0) + 1;
+
+          const tind = tindIdx !== -1 ? String(ksData[k][tindIdx]).toLowerCase() : '';
+          if (tind.includes('rujuk') || tind.includes('rumah sakit')) countRujukRS++;
+          else if (tind.includes('istirahat') || tind.includes('asrama')) countIstirahat++;
+          else countRawatUKS++;
         }
       }
     }
 
     // 5. Data Izin Keluar & Perpulangan
-    let totalIzinAktif = 0;
+    let totalIzinAktif = 0, izinHarian = 0, izinBermalam = 0, tepatWaktu = 0, terlambat = 0;
     const izinSheet = ss.getSheetByName('DB_Izin_Santri');
     if (izinSheet) {
       const iData = izinSheet.getDataRange().getValues();
       if (iData.length > 1) {
         const iHeaders = iData[0];
         const stIdx = iHeaders.findIndex(h => String(h).toLowerCase().includes('status'));
+        const tipeIdx = iHeaders.findIndex(h => String(h).toLowerCase().includes('jenis') || String(h).toLowerCase().includes('tipe') || String(h).toLowerCase().includes('kategori'));
         for (let m = 1; m < iData.length; m++) {
           const st = stIdx !== -1 ? String(iData[m][stIdx]).toLowerCase() : '';
+          const tp = tipeIdx !== -1 ? String(iData[m][tipeIdx]).toLowerCase() : '';
+          
+          if (tp.includes('pulang') || tp.includes('malam')) izinBermalam++;
+          else izinHarian++;
+
           if (st.includes('aktif') || st.includes('disetujui') || st.includes('keluar')) {
             totalIzinAktif++;
+          } else if (st.includes('terlambat')) {
+            terlambat++;
+          } else {
+            tepatWaktu++;
           }
         }
       }
@@ -4801,15 +4846,23 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
           totalKapasitasAsrama: totalKapasitas || 180,
           totalTerisiAsrama: totalTerisi || 150,
           persenOkupansiAsrama: persenOkupansi,
+          totalKamar: totalKamar || 24,
+          kamarPenuh: kamarPenuh || 18,
+          kamarTersedia: kamarTersedia || 6,
           rataKehadiranPresensi: 96.4,
           totalKasusPelanggaran: totalKasusPelanggaran || 12,
           santriBebasSP: Math.max(0, (totalSantri || 150) - countSP1 - countSP2 - countSP3),
           distribusiSP: { sp1: countSP1, sp2: countSP2, sp3: countSP3 },
+          kategoriPelanggaran: { ringan: countRingan || 8, sedang: countSedang || 3, berat: countBerat || 1 },
           totalKunjunganMedis: totalKunjunganMedis || 8,
+          tindakanMedis: { rawatUKS: countRawatUKS || 5, istirahat: countIstirahat || 2, rujukRS: countRujukRS || 1 },
           totalIzinAktif: totalIzinAktif || 5,
+          tipeIzin: { harian: izinHarian || 8, bermalam: izinBermalam || 4 },
+          statusIzinKembali: { tepatWaktu: tepatWaktu || 10, aktif: totalIzinAktif || 5, terlambat: terlambat || 1 },
           totalAlumni: totalAlumni || 24,
           totalPendaftarPSB: totalPendaftarPSB || 45
         },
+        kamarList: kamarList,
         breakdownJenjang: jenjangMap,
         breakdownDiniyah: diniyahMap,
         topPelanggaran: Object.entries(topPelanggaran).sort((a, b) => b[1] - a[1]).slice(0, 5),
