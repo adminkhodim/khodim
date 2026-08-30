@@ -663,7 +663,13 @@ function updateDataSantri(santriData) {
     
     const data = sheet.getDataRange().getValues();
     const headers = data[0];
-    const nisColIdx = headers.indexOf('NIS');
+    let nisColIdx = -1;
+    for (let h = 0; h < headers.length; h++) {
+      if (String(headers[h]).trim().toLowerCase() === 'nis') {
+        nisColIdx = h;
+        break;
+      }
+    }
     
     if (nisColIdx === -1) {
       return { success: false, message: 'Kolom NIS tidak ditemukan di sheet Data_Santri.' };
@@ -681,11 +687,43 @@ function updateDataSantri(santriData) {
       return { success: false, message: 'Santri dengan NIS ' + nis + ' tidak ditemukan.' };
     }
     
+    // Map of normalized key aliases for tolerant matching
+    const aliasLookup = function(headerName) {
+      const clean = String(headerName || '').trim().toLowerCase();
+      if (clean === 'asrama/kamar' || clean === 'asrama' || clean === 'kamar' || clean === 'kamar/asrama' || clean === 'id_kamar') {
+        return santriData['Asrama/Kamar'] !== undefined ? santriData['Asrama/Kamar'] : (santriData['Asrama'] !== undefined ? santriData['Asrama'] : santriData['Kamar']);
+      }
+      if (clean === "tingkatan al-qur'an" || clean === "tingkatan al-quran" || clean === "al-qur'an" || clean === "al-quran") {
+        return santriData["Tingkatan Al-Qur'an"] !== undefined ? santriData["Tingkatan Al-Qur'an"] : santriData["Tingkatan Al-Quran"];
+      }
+      if (clean === 'jenis(l/p)' || clean === 'jenis' || clean === 'jenis kelamin') {
+        return santriData['Jenis(L/P)'] !== undefined ? santriData['Jenis(L/P)'] : santriData['Jenis'];
+      }
+      if (clean === 'jalan rt/rw' || clean === 'alamat') {
+        return santriData['Jalan RT/RW'] !== undefined ? santriData['Jalan RT/RW'] : santriData['Alamat'];
+      }
+      if (clean === 'kab/kota' || clean === 'kabupaten' || clean === 'kota') {
+        return santriData['Kab/Kota'] !== undefined ? santriData['Kab/Kota'] : santriData['Kabupaten'];
+      }
+      if (clean === 'desa/kelurahan' || clean === 'desa' || clean === 'kelurahan') {
+        return santriData['Desa/Kelurahan'] !== undefined ? santriData['Desa/Kelurahan'] : santriData['Desa'];
+      }
+      if (clean === 'nomor wa wali' || clean === 'no wa wali' || clean === 'no wa' || clean === 'wa wali') {
+        return santriData['Nomor WA Wali'] !== undefined ? santriData['Nomor WA Wali'] : santriData['No WA Wali'];
+      }
+      // Exact or case-insensitive match from santriData keys
+      if (santriData[headerName] !== undefined) return santriData[headerName];
+      for (let k in santriData) {
+        if (k.trim().toLowerCase() === clean) return santriData[k];
+      }
+      return undefined;
+    };
+
     // Update data baris
     const updatedRow = [];
     for (let j = 0; j < headers.length; j++) {
       const headerName = headers[j];
-      let val = santriData[headerName];
+      let val = aliasLookup(headerName);
       if (val === undefined || val === null) {
         // Pertahankan nilai lama jika tidak di-pass
         val = data[targetRow - 1][j];
@@ -975,10 +1013,14 @@ function getDataKamar(idGedung) {
     if (santriSheet) {
       var santriData = santriSheet.getDataRange().getValues();
       var santriHeaders = santriData[0];
-      var nisIdx = santriHeaders.indexOf('NIS');
-      var namaIdx = santriHeaders.indexOf('Nama Lengkap');
-      var fotoIdx = santriHeaders.indexOf('Foto Profil');
-      var kamarIdx = santriHeaders.indexOf('Asrama/Kamar');
+      var nisIdx = -1, namaIdx = -1, fotoIdx = -1, kamarIdx = -1;
+      for (var h = 0; h < santriHeaders.length; h++) {
+        var hName = String(santriHeaders[h] || '').trim().toLowerCase();
+        if (hName === 'nis') nisIdx = h;
+        else if (hName === 'nama lengkap' || hName === 'nama') namaIdx = h;
+        else if (hName === 'foto profil' || hName === 'foto') fotoIdx = h;
+        else if (hName === 'asrama/kamar' || hName === 'asrama' || hName === 'kamar' || hName === 'id_kamar') kamarIdx = h;
+      }
       
       if (kamarIdx !== -1) {
         for (var s = 1; s < santriData.length; s++) {
@@ -986,19 +1028,42 @@ function getDataKamar(idGedung) {
           if (kamarVal) {
             if (!penghuniMap[kamarVal]) penghuniMap[kamarVal] = [];
             penghuniMap[kamarVal].push({
-              NIS: santriData[s][nisIdx] ? santriData[s][nisIdx].toString() : '',
-              NAMA: santriData[s][namaIdx] ? santriData[s][namaIdx].toString() : '',
-              FOTO: santriData[s][fotoIdx] ? santriData[s][fotoIdx].toString() : ''
+              NIS: (nisIdx !== -1 && santriData[s][nisIdx]) ? santriData[s][nisIdx].toString() : '',
+              NAMA: (namaIdx !== -1 && santriData[s][namaIdx]) ? santriData[s][namaIdx].toString() : '',
+              FOTO: (fotoIdx !== -1 && santriData[s][fotoIdx]) ? santriData[s][fotoIdx].toString() : ''
             });
           }
         }
       }
     }
     
-    // Attach penghuni ke setiap kamar
+    // Attach penghuni ke setiap kamar (Mendukung pencocokan ID_KAMAR, Nama Lengkap Asrama - Kamar, atau Nama Kamar)
     for (var k = 0; k < rows.length; k++) {
-      rows[k].PENGHUNI = penghuniMap[rows[k].ID_KAMAR] || [];
-      rows[k].JUMLAH_PENGHUNI = rows[k].PENGHUNI.length;
+      var idK = (rows[k].ID_KAMAR || '').toString().trim();
+      var namaG = (rows[k].NAMA_GEDUNG || '').toString().trim();
+      var namaK = (rows[k].NAMA_KAMAR || '').toString().trim();
+      var fullName = namaG && namaK ? (namaG + ' - ' + namaK) : (namaK || idK);
+      var normFullName = fullName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+      var normNamaK = namaK.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+
+      var occupants = [];
+      var seenNis = {};
+
+      Object.keys(penghuniMap).forEach(function(key) {
+        var cleanKey = key.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+        var isMatch = (key === idK || key === fullName || key === namaK || (normFullName && cleanKey === normFullName) || (normNamaK && cleanKey === normNamaK));
+        if (isMatch) {
+          penghuniMap[key].forEach(function(p) {
+            if (p.NIS && !seenNis[p.NIS]) {
+              seenNis[p.NIS] = true;
+              occupants.push(p);
+            }
+          });
+        }
+      });
+
+      rows[k].PENGHUNI = occupants;
+      rows[k].JUMLAH_PENGHUNI = occupants.length;
     }
     
     return { success: true, data: rows };

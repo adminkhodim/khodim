@@ -15879,6 +15879,12 @@
             for (let [key, value] of formData.entries()) {
                 santriData[key] = value;
             }
+            // Pastikan field yang disabled (seperti cascading alamat) tetap terbawa jika memiliki nilai
+            Array.from(form.elements).forEach(el => {
+                if (el.name && (santriData[el.name] === undefined || santriData[el.name] === '') && el.value) {
+                    santriData[el.name] = el.value;
+                }
+            });
 
             function resetForm() {
                 form.reset();
@@ -17299,27 +17305,45 @@
                 }
             }).migrateToDataSantri(id);
         }
-        function populateAsramaDropdown(callback) {
+        let cachedKamarDropdownList = null;
+        function populateAsramaDropdown(callback, forceReload = false) {
             const select = document.getElementById('select-asrama-kamar-form');
-            if(select.options.length > 1) { 
-                if(callback) callback();
-                return;
-            }
-            select.innerHTML = '<option value="">Memuat data...</option>';
-            google.script.run.withSuccessHandler(res => {
+            if(!select) { if(callback) callback(); return; }
+
+            const renderOptions = (kamarList) => {
                 select.innerHTML = '<option value="">Pilih Asrama/Kamar</option>';
-                if(res.success && res.data) {
-                    res.data.forEach(kamar => {
+                if(Array.isArray(kamarList)) {
+                    kamarList.forEach(kamar => {
                         const opt = document.createElement('option');
                         const namaGedung = kamar['NAMA_GEDUNG'] || kamar['ID_GEDUNG'] || 'Asrama';
                         const namaKamar = kamar['NAMA_KAMAR'] || '';
                         opt.textContent = `${namaGedung} - ${namaKamar}`;
-                        opt.value = opt.textContent; 
+                        opt.value = opt.textContent;
+                        opt.setAttribute('data-id-kamar', kamar['ID_KAMAR'] || '');
+                        opt.setAttribute('data-nama-kamar', namaKamar);
+                        opt.setAttribute('data-nama-gedung', namaGedung);
                         select.appendChild(opt);
                     });
+                }
+                if(callback) callback();
+            };
+
+            if(cachedKamarDropdownList && !forceReload) {
+                renderOptions(cachedKamarDropdownList);
+                return;
+            }
+
+            select.innerHTML = '<option value="">Memuat data...</option>';
+            google.script.run.withSuccessHandler(res => {
+                if(res && res.success && res.data) {
+                    cachedKamarDropdownList = res.data;
+                    renderOptions(cachedKamarDropdownList);
                 } else {
                     select.innerHTML = '<option value="">Gagal memuat</option>';
+                    if(callback) callback();
                 }
+            }).withFailureHandler(() => {
+                select.innerHTML = '<option value="">Gagal memuat</option>';
                 if(callback) callback();
             }).getDataKamar();
         }
@@ -17362,15 +17386,19 @@
                 populateReferensiDropdowns(() => {
                     for(let key in santri) {
                         if(form.elements[key]) {
+                            if (key === 'Asrama/Kamar') {
+                                // Handled specifically below to avoid duplicate dirty options
+                                continue;
+                            }
                             if (form.elements[key].type === 'date' && santri[key]) {
                                  let d = new Date(santri[key]);
                                  if(!isNaN(d)) {
                                     form.elements[key].value = d.toISOString().split('T')[0];
                                  }
                             } else {
-                                form.elements[key].value = santri[key];
+                                form.elements[key].value = santri[key] || '';
                                 // ADD TEMPORARY OPTION FOR ALL SELECTS IF NOT FOUND
-                                if (form.elements[key].tagName === 'SELECT' && form.elements[key].value !== santri[key]) {
+                                if (form.elements[key].tagName === 'SELECT' && santri[key] && form.elements[key].value !== santri[key]) {
                                     const opt = document.createElement('option');
                                     opt.value = santri[key];
                                     opt.textContent = santri[key];
@@ -17386,22 +17414,37 @@
                         loadAddressCascading('santri-', santri['Provinsi'], santri['Kab/Kota'], santri['Kecamatan'], santri['Desa/Kelurahan']);
                     }
                     
-                    if(santri['Asrama/Kamar'] && form.elements['Asrama/Kamar']) {
+                    // Smart match for Asrama/Kamar
+                    if(form.elements['Asrama/Kamar']) {
                         const select = form.elements['Asrama/Kamar'];
-                        let found = false;
-                        for(let i=0; i<select.options.length; i++) {
-                            if(select.options[i].value === santri['Asrama/Kamar']) {
-                                select.selectedIndex = i;
-                                found = true;
-                                break;
+                        const currentVal = String(santri['Asrama/Kamar'] || '').trim();
+                        if (currentVal) {
+                            let found = false;
+                            const normCurrent = currentVal.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+                            
+                            for(let i = 0; i < select.options.length; i++) {
+                                const opt = select.options[i];
+                                const optVal = String(opt.value || '').trim();
+                                const optId = String(opt.getAttribute('data-id-kamar') || '').trim();
+                                const optNamaK = String(opt.getAttribute('data-nama-kamar') || '').trim();
+                                const normOpt = optVal.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+                                const normNamaK = optNamaK.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+
+                                if(optVal === currentVal || optId === currentVal || (normOpt && normOpt === normCurrent) || (normNamaK && normNamaK === normCurrent)) {
+                                    select.selectedIndex = i;
+                                    found = true;
+                                    break;
+                                }
                             }
-                        }
-                        if (!found) {
-                             const opt = document.createElement('option');
-                             opt.value = santri['Asrama/Kamar'];
-                             opt.textContent = santri['Asrama/Kamar'];
-                             opt.selected = true;
-                             select.appendChild(opt);
+                            if (!found) {
+                                 const opt = document.createElement('option');
+                                 opt.value = currentVal;
+                                 opt.textContent = currentVal;
+                                 opt.selected = true;
+                                 select.appendChild(opt);
+                            }
+                        } else {
+                            select.selectedIndex = 0;
                         }
                     }
 
