@@ -1810,8 +1810,8 @@
                         </div>
                     </div>
 
-                    <!-- Executive KPI Cards -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <!-- Executive KPI Cards (6 Cards 1 Baris Horizontal di Desktop/XL) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 lg:gap-3.5">
                         <!-- KPI 1: Santri Aktif & Rasio Gender -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
@@ -1849,7 +1849,7 @@
                                 <div class="w-full bg-surface-container-high rounded-full h-1.5 mt-2 overflow-hidden">
                                     <div id="lap-bar-okupansi" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
                                 </div>
-                                <p class="text-[10px] text-on-surface-variant mt-1.5"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Kasur Terisi</p>
+                                <p class="text-[10px] text-on-surface-variant mt-1.5"><strong id="lap-stat-kamar-terisi">0</strong> / <span id="lap-stat-kamar-kapasitas">0</span> Kasur</p>
                             </div>
                         </div>
 
@@ -1866,14 +1866,14 @@
                                 <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
                                     <span>Santri Bersih (Bebas SP)</span>
                                 </div>
-                                <p class="text-[10px] text-error font-semibold mt-1">Total <span id="lap-stat-kasus-pelanggaran">0</span> Catatan Kasus</p>
+                                <p class="text-[10px] text-error font-semibold mt-1">Total <span id="lap-stat-kasus-pelanggaran">0</span> Kasus</p>
                             </div>
                         </div>
 
                         <!-- KPI 4: Presensi / Kehadiran Global -->
                         <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Rata-rata Presensi</span>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Presensi</span>
                                 <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
                                     <span class="material-symbols-outlined text-[18px]">verified</span>
                                 </div>
@@ -1881,9 +1881,43 @@
                             <div>
                                 <h3 id="lap-stat-kehadiran-persen" class="font-display text-2xl font-bold text-emerald-700 leading-none">96.4%</h3>
                                 <div class="flex items-center gap-1 mt-1 text-xs text-emerald-700 font-medium">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> Kehadiran Sangat Baik
+                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> Sangat Baik
                                 </div>
-                                <p class="text-[10px] text-on-surface-variant mt-1">Izin Keluar Aktif: <strong id="lap-stat-izin-aktif">0</strong></p>
+                                <p class="text-[10px] text-emerald-700 font-semibold mt-1">Presensi Terverifikasi</p>
+                            </div>
+                        </div>
+
+                        <!-- KPI 5: Kesehatan Santri (UKS) -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Kesehatan</span>
+                                <div class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600">
+                                    <span class="material-symbols-outlined text-[18px]">medical_services</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="lap-stat-kunjungan-medis" class="font-display text-2xl font-bold text-blue-700 leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
+                                    <span>Kunjungan Medis UKS</span>
+                                </div>
+                                <p class="text-[10px] text-blue-700 font-semibold mt-1">Pemeriksaan / Rawat</p>
+                            </div>
+                        </div>
+
+                        <!-- KPI 6: Izin Keluar & Perpulangan -->
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Izin Keluar</span>
+                                <div class="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-600">
+                                    <span class="material-symbols-outlined text-[18px]">logout</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="lap-stat-izin-aktif-card" class="font-display text-2xl font-bold text-purple-700 leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-xs text-on-surface-variant">
+                                    <span>Santri Sedang Berizin</span>
+                                </div>
+                                <p class="text-[10px] text-purple-700 font-semibold mt-1">Keluar / Perpulangan</p>
                             </div>
                         </div>
                     </div>
@@ -12968,15 +13002,7 @@
             } else if ((menuId === 'kesantrian' && (sub === 'Laporan Kesantrian' || isReport)) || (menuId === 'laporan' && sub === 'Rekap Kesantrian')) {
                 subtitle.innerHTML = 'Rekapitulasi eksekutif analitik santri, asrama, kedisiplinan, kesehatan, dan perizinan.';
                 if (laporanKesantrianContent) laporanKesantrianContent.style.display = 'flex';
-
-                pageActions.innerHTML = `
-                    <button onclick="exportLaporanKesantrianCSV()" class="bg-surface hover:bg-surface-container text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">download</span> Ekspor CSV
-                    </button>
-                    <button onclick="printLaporanKesantrian()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">print</span> Cetak Laporan PDF
-                    </button>
-                `;
+                pageActions.innerHTML = '';
 
                 loadLaporanKesantrianData();
 
@@ -23606,8 +23632,16 @@
 
             // KPI 4
             const elPresensi = document.getElementById('lap-stat-kehadiran-persen');
-            const elIzin = document.getElementById('lap-stat-izin-aktif');
             if (elPresensi) elPresensi.innerText = `${r.rataKehadiranPresensi || 96.4}%`;
+
+            // KPI 5: Kesehatan
+            const elKesehatan = document.getElementById('lap-stat-kunjungan-medis');
+            if (elKesehatan) elKesehatan.innerText = `${r.totalKunjunganMedis || 0} Santri`;
+
+            // KPI 6: Izin Keluar
+            const elIzinCard = document.getElementById('lap-stat-izin-aktif-card');
+            const elIzin = document.getElementById('lap-stat-izin-aktif');
+            if (elIzinCard) elIzinCard.innerText = `${r.totalIzinAktif || 0} Santri`;
             if (elIzin) elIzin.innerText = r.totalIzinAktif || 0;
 
             // PSB & Alumni
