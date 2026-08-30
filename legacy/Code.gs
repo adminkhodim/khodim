@@ -2348,7 +2348,11 @@ function setupTahfidzSheet() {
     if (!sheet) {
       sheet = ss.insertSheet('DB_Tahfidz');
     }
-    const headers = ['ID_RECORD', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KELAS', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'MUHAFIZ', 'CATATAN'];
+    const headers = [
+      'ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 
+      'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 
+      'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'
+    ];
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length)
       .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
@@ -2357,8 +2361,11 @@ function setupTahfidzSheet() {
     // Tambah data mock default jika sheet kosong
     if (sheet.getLastRow() <= 1) {
       const mockData = [
-        ['TF-001', '2026-08-27', '10293', 'Ahmad Fauzi', 'Kelas 10 IPA', '5', 'Al-Ma\'idah', 'Hal 108', 'Ziyadah', 'Lancar', 'Ustadz Ahmad Fauzan', 'Makhraj huruf jim dan qaf sudah bagus.'],
-        ['TF-002', '2026-08-26', '10294', 'Budi Santoso', 'Kelas 11 IPS', '29', 'Al-Mulk', 'Hal 562', 'Murajaah', 'Lancar', 'Ustadz Hamzah Fansuri', 'Hafalan lancar, terus pertahankan.']
+        ['TF-001', '2026-08-28', 'Pagi (Subuh)', '10293', 'Ahmad Fauzi', 'Kelas 10 IPA', 'Halaqah Al-Fatih', '5', 'Al-Ma\'idah', 'Hal 108', 'Ziyadah', 'Lancar (Mumtaz)', 'A', 'Ustadz Ahmad Fauzan', 'Makhraj huruf jim dan qaf sudah bagus dan tartil.'],
+        ['TF-002', '2026-08-27', 'Sore (Ashar)', '10294', 'Budi Santoso', 'Kelas 11 IPS', 'Halaqah Al-Ikhlas', '29', 'Al-Mulk', 'Hal 562', 'Muraja\'ah', 'Lancar (Mumtaz)', 'A', 'Ustadz Hamzah Fansuri', 'Hafalan sangat lancar, terus pertahankan mutqin.'],
+        ['TF-003', '2026-08-27', 'Malam (Maghrib)', '10295', 'Muhammad Zaki', 'Kelas 10 IPA', 'Halaqah Al-Fatih', '12', 'Yusuf', 'Ayat 1-25', 'Ziyadah', 'Lancar (Mumtaz)', 'B+', 'Ustadz Abdul Somad', 'Perhatikan panjang mad wajib muttashil.'],
+        ['TF-004', '2026-08-26', 'Pagi (Subuh)', '10296', 'Fathir Ahmad', 'Kelas 12 IPA', 'Halaqah Al-Furqan', '30', 'An-Naba', 'Lengkap 1 Juz', 'Tasmi\' Ujian', 'Lancar (Mumtaz)', 'A+', 'Ustadz Adi Hidayat', 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.'],
+        ['TF-005', '2026-08-25', 'Sore (Ashar)', '10297', 'Rayhan Pratama', 'Kelas 10 IPS', 'Halaqah Al-Ikhlas', '3', 'Ali \'Imran', 'Hal 50-52', 'Muraja\'ah', 'Cukup (Jayyid)', 'B', 'Ustadz Salim A. Fillah', 'Perlu murojaah mandiri 2x lagi sebelum lanjut juz berikutnya.']
       ];
       sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
     }
@@ -2385,6 +2392,7 @@ function getTahfidzData() {
     if (data.length <= 1) return { success: true, data: [] };
     
     const headers = data[0];
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     const rows = [];
     for (var i = 1; i < data.length; i++) {
       if (!data[i][0] || data[i][0].toString().trim() === '') continue;
@@ -2392,16 +2400,64 @@ function getTahfidzData() {
       for (var j = 0; j < headers.length; j++) {
         let val = data[i][j];
         if (headers[j] === 'TANGGAL' && val instanceof Date) {
-          const year = val.getFullYear();
-          const month = String(val.getMonth() + 1).padStart(2, '0');
-          const day = String(val.getDate()).padStart(2, '0');
-          val = `${year}-${month}-${day}`;
+          val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
         }
         obj[headers[j]] = val;
       }
       rows.push(obj);
     }
     return { success: true, data: rows };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Single-Pass Aggregator: Mengambil data setoran, list santri, list halaqah & muhafiz, serta kalkulasi statistik tahfidz
+ */
+function getTahfidzFullData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // 1. Data Setoran
+    const tahfidzRes = getTahfidzData();
+    const records = (tahfidzRes && tahfidzRes.success) ? tahfidzRes.data : [];
+    
+    // 2. Data Santri
+    const santriRes = getDataSantri();
+    const santriList = (santriRes && santriRes.success) ? santriRes.data : [];
+    
+    // 3. Ekstrak Halaqah & Muhafiz unik
+    const halaqahSet = new Set();
+    const muhafizSet = new Set([
+      'Ustadz Ahmad Fauzan',
+      'Ustadz Hamzah Fansuri',
+      'Ustadz Abdul Somad',
+      'Ustadz Adi Hidayat',
+      'Ustadz Salim A. Fillah'
+    ]);
+    
+    records.forEach(r => {
+      if (r.HALAQAH && String(r.HALAQAH).trim()) halaqahSet.add(String(r.HALAQAH).trim());
+      if (r.MUHAFIZ && String(r.MUHAFIZ).trim()) muhafizSet.add(String(r.MUHAFIZ).trim());
+    });
+    
+    // Default halaqah jika kosong
+    if (halaqahSet.size === 0) {
+      halaqahSet.add('Halaqah Al-Fatih');
+      halaqahSet.add('Halaqah Al-Ikhlas');
+      halaqahSet.add('Halaqah Al-Furqan');
+    }
+    
+    return {
+      success: true,
+      data: {
+        records: records,
+        santriList: santriList,
+        halaqahList: Array.from(halaqahSet),
+        muhafizList: Array.from(muhafizSet)
+      }
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
@@ -2427,36 +2483,41 @@ function addTahfidzRecord(record) {
       const match = lastId.match(/TF-(\d+)/);
       if (match) {
         nextIdNum = parseInt(match[1]) + 1;
+      } else {
+        nextIdNum = lastRow;
       }
     }
     const idRecord = 'TF-' + String(nextIdNum).padStart(3, '0');
     
-    // Format tanggal hari ini
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    const dateStr = `${year}-${month}-${day}`;
+    // Format tanggal
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    let dateStr = record.tanggal || '';
+    if (!dateStr) {
+      dateStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    }
     
     const newRow = [
       idRecord,
       dateStr,
-      record.nis,
-      record.namaSantri,
+      record.waktuSesi || record.sesi || 'Pagi (Subuh)',
+      record.nis || '',
+      record.namaSantri || '',
       record.kelas || '',
-      record.juz,
-      record.surah,
-      record.ayatHalaman,
-      record.tipeSetoran,
-      record.statusKelancaran,
-      record.muhafiz,
+      record.halaqah || 'Halaqah Utama',
+      record.juz || 1,
+      record.surah || '',
+      record.ayatHalaman || '',
+      record.tipeSetoran || 'Ziyadah',
+      record.statusKelancaran || 'Lancar (Mumtaz)',
+      record.nilaiTajwid || 'A',
+      record.muhafiz || 'Ustadz Ahmad Fauzan',
       record.catatan || ''
     ];
     
     sheet.appendRow(newRow);
     sheet.autoResizeColumns(1, newRow.length);
     
-    return { success: true, message: 'Catatan setoran berhasil ditambahkan.', data: { id: idRecord } };
+    return { success: true, message: 'Catatan setoran tahfidz berhasil disimpan.', data: { id: idRecord } };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
