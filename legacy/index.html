@@ -11829,23 +11829,117 @@
             }).join('');
         }
 
+        // Router & Navigation Persistence Helper
+        function updateRoute(menuId, menuLabel, sub = null, isReport = false) {
+            try {
+                if (sub) {
+                    const hash = `#menu=${encodeURIComponent(menuId)}&sub=${encodeURIComponent(sub)}${isReport ? '&report=1' : ''}`;
+                    if (window.location.hash !== hash) {
+                        history.replaceState(null, '', hash);
+                    }
+                } else {
+                    const hash = `#menu=${encodeURIComponent(menuId)}`;
+                    if (window.location.hash !== hash) {
+                        history.replaceState(null, '', hash);
+                    }
+                }
+                sessionStorage.setItem('khodim_active_route', JSON.stringify({ menuId, menuLabel, sub, isReport }));
+            } catch (e) {
+                console.warn("Router update error:", e);
+            }
+        }
+
+        function restoreActiveRoute() {
+            try {
+                let targetMenuId = null;
+                let targetSub = null;
+                let targetIsReport = false;
+
+                // Priority 1: Check window.location.hash
+                const hash = window.location.hash;
+                if (hash && hash.startsWith('#')) {
+                    const params = new URLSearchParams(hash.slice(1));
+                    targetMenuId = params.get('menu');
+                    targetSub = params.get('sub');
+                    targetIsReport = params.get('report') === '1';
+                }
+
+                // Priority 2: Check sessionStorage fallback
+                if (!targetMenuId) {
+                    const saved = sessionStorage.getItem('khodim_active_route');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        targetMenuId = parsed.menuId;
+                        targetSub = parsed.sub;
+                        targetIsReport = !!parsed.isReport;
+                    }
+                }
+
+                if (targetMenuId) {
+                    const m = menus.find(x => x.id === targetMenuId);
+                    if (m) {
+                        if (targetSub) {
+                            const subExists = m.sub.some(s => (typeof s === 'string' ? s : s.label) === targetSub);
+                            if (subExists) {
+                                activeMenu = targetMenuId;
+                                openMenu = targetMenuId;
+                                activeSub = targetSub;
+                                renderNav();
+                                renderContent(targetMenuId, m.label, targetSub, targetIsReport);
+                                return true;
+                            }
+                        } else {
+                            activeMenu = targetMenuId;
+                            openMenu = m.sub.length > 0 ? targetMenuId : null;
+                            activeSub = null;
+                            renderNav();
+                            renderContent(targetMenuId, m.label, null, false);
+                            return true;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn("Failed to restore route:", err);
+            }
+            
+            // Fallback default (Dashboard)
+            activeMenu = 'dashboard';
+            openMenu = null;
+            activeSub = null;
+            renderNav();
+            renderContent('dashboard', 'Dashboard', null, false);
+            return false;
+        }
+
+        window.addEventListener('hashchange', function () {
+            restoreActiveRoute();
+        });
+
         function clickMenu(id, label) {
             const m = menus.find(x => x.id === id);
             if (m.sub.length === 0) {
                 activeMenu = id;
                 activeSub = null;
                 openMenu = null;
+                updateRoute(id, label, null, false);
+                renderNav();
+                renderContent(id, label, null, false);
             } else {
                 openMenu = (openMenu === id ? null : id);
                 activeMenu = id;
+                renderNav();
+                if (openMenu === id) {
+                    updateRoute(id, label, null, false);
+                    renderContent(id, label, null, false);
+                }
             }
-            renderNav();
-            renderContent(id, label, null, false);
         }
 
         function clickSub(menuId, menuLabel, sub, isReport = false) {
             activeMenu = menuId;
+            openMenu = menuId;
             activeSub = sub;
+            updateRoute(menuId, menuLabel, sub, isReport);
             renderNav();
             renderContent(menuId, menuLabel, sub, isReport);
         }
@@ -12551,7 +12645,8 @@
         let currentApprovalId = "";
 
         document.addEventListener('DOMContentLoaded', function () {
-            renderNav();
+            // Pulihkan rute aktif dari URL hash atau session
+            restoreActiveRoute();
 
             // Sesi aktif dibaca dari sessionStorage (per tab) atau localStorage jika dicentang "Ingat saya"
             const savedSession = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
@@ -12571,8 +12666,10 @@
                         .withSuccessHandler(function (res) {
                             if (res && res.is_logged_in) {
                                 applyUserProfile(res);
+                                // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
+                                restoreActiveRoute();
 
-                                // Muat dashboard utama
+                                // Muat data dashboard di latar belakang
                                 google.script.run
                                     .withSuccessHandler(populateDashboard)
                                     .withFailureHandler(err => console.warn("Dashboard warning:", err))
@@ -12598,6 +12695,7 @@
                         })
                         .checkUserSession(savedSession);
                 } else {
+                    restoreActiveRoute();
                     populateDashboard({
                         stats: { totalSantri: 42, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
                         approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
