@@ -3429,6 +3429,328 @@
                     </div>
                 </aside>
 
+                <!-- MODAL ALUMNI: TAMBAH & EDIT -->
+                <aside id="modal-alumni-form"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[750px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[20px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">school</span>
+                                <span id="modal-alumni-title">Tambah Data Alumni</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-alumni-form')"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+                            <form id="form-alumni" onsubmit="submitAlumniForm(event)" class="space-y-6">
+                                <input type="hidden" name="ID_ALUMNI" id="alumni-form-id" value="">
+                                
+                                <div>
+                                    <h4 class="text-[12px] font-bold text-primary uppercase tracking-widest mb-3 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                        <span class="material-symbols-outlined text-[16px]">badge</span> Data Diri Santri
+                                    </h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">NIS</label>
+                                            <input type="text" name="NIS" id="alumni-form-nis" placeholder="NIS Santri"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Lengkap <span class="text-error">*</span></label>
+                                            <input type="text" name="NAMA_LENGKAP" id="alumni-form-nama" required placeholder="Nama Lengkap Alumni"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Kelamin</label>
+                                            <select name="JENIS_KELAMIN" id="alumni-form-jenis"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <option value="L">Laki-laki (L)</option>
+                                                <option value="P">Perempuan (P)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Angkatan Lulus <span class="text-error">*</span></label>
+                                            <input type="number" name="ANGKATAN_LULUS" id="alumni-form-angkatan" required placeholder="Contoh: 2024"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Tahun Masuk</label>
+                                            <input type="text" name="TAHUN_MASUK" id="alumni-form-masuk" placeholder="Contoh: 2021"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="text-[12px] font-bold text-primary uppercase tracking-widest mb-3 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                        <span class="material-symbols-outlined text-[16px]">trending_up</span> Status Aktivitas & Tracer Study
+                                    </h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Status Aktivitas</label>
+                                            <select name="STATUS_AKTIVITAS" id="alumni-form-status"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                                <option value="Studi">Melanjutkan Studi (Kuliah)</option>
+                                                <option value="Bekerja">Bekerja</option>
+                                                <option value="Wirausaha">Wirausaha / Bisnis</option>
+                                                <option value="Mengabdi">Mengabdi di Pesantren</option>
+                                                <option value="Lainnya">Lainnya</option>
+                                            </select>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Kampus / Perusahaan / Usaha</label>
+                                            <input type="text" name="INSTITUSI" id="alumni-form-institusi" placeholder="Contoh: Universitas Al-Azhar / PT Telkom"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div class="md:col-span-3">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jurusan / Posisi / Jabatan</label>
+                                            <input type="text" name="JURUSAN_POSISI" id="alumni-form-posisi" placeholder="Contoh: Jurusan Ushuluddin / Software Engineer / Owner"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="text-[12px] font-bold text-primary uppercase tracking-widest mb-3 flex items-center gap-2 border-b border-outline-variant/30 pb-2">
+                                        <span class="material-symbols-outlined text-[16px]">contact_phone</span> Kontak & Domisili
+                                    </h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nomor WhatsApp / HP</label>
+                                            <input type="text" name="NO_WA" id="alumni-form-wa" placeholder="08xxxxxxxxxx"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Email</label>
+                                            <input type="email" name="EMAIL" id="alumni-form-email" placeholder="alumni@email.com"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Kota / Domisili Saat Ini</label>
+                                            <input type="text" name="KOTA_DOMISILI" id="alumni-form-kota" placeholder="Contoh: Kairo / Semarang"
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        </div>
+                                        <div class="md:col-span-3">
+                                            <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan / Prestasi / Keterangan Tambahan</label>
+                                            <textarea name="CATATAN" id="alumni-form-catatan" rows="2" placeholder="Catatan tambahan prestasi atau aktivitas alumni..."
+                                                class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" id="btn-submit-alumni-hidden" class="hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-alumni-form')"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-save-alumni" onclick="document.getElementById('btn-submit-alumni-hidden').click()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan Data
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL ALUMNI: DETAIL PROFILE -->
+                <aside id="modal-alumni-detail"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[90vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">badge</span>
+                                <span>Profil Lengkap Alumni</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-alumni-detail')"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar space-y-6">
+                            <div class="flex items-center gap-4 bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/40">
+                                <div id="alumni-detail-avatar" class="w-16 h-16 rounded-full bg-primary/10 text-primary font-bold text-xl flex items-center justify-center border border-primary/20 shrink-0">
+                                    A
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 id="alumni-detail-nama" class="text-base font-bold text-on-surface truncate">-</h4>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">NIS: <span id="alumni-detail-nis">-</span> &bull; Angkatan: <strong id="alumni-detail-angkatan">-</strong></p>
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <span id="alumni-detail-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">Studi</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="p-3.5 bg-surface rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">Institusi / Kampus</span>
+                                    <p id="alumni-detail-institusi" class="text-sm font-semibold text-on-surface leading-snug">-</p>
+                                </div>
+                                <div class="p-3.5 bg-surface rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">Jurusan / Posisi</span>
+                                    <p id="alumni-detail-posisi" class="text-sm font-semibold text-on-surface leading-snug">-</p>
+                                </div>
+                                <div class="p-3.5 bg-surface rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">No. WhatsApp</span>
+                                    <p id="alumni-detail-wa" class="text-sm font-semibold text-on-surface">-</p>
+                                </div>
+                                <div class="p-3.5 bg-surface rounded-xl border border-outline-variant/40">
+                                    <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">Domisili Saat Ini</span>
+                                    <p id="alumni-detail-kota" class="text-sm font-semibold text-on-surface">-</p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-surface rounded-xl border border-outline-variant/40">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">Catatan Tambahan</span>
+                                <p id="alumni-detail-catatan" class="text-xs text-on-surface-variant italic leading-relaxed">-</p>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-between items-center rounded-b-3xl">
+                            <a id="alumni-detail-wa-btn" href="#" target="_blank"
+                                class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 flex items-center gap-1.5 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">chat</span> Hubungi via WhatsApp
+                            </a>
+                            <button type="button" onclick="closeModal('modal-alumni-detail')"
+                                class="px-5 py-2 rounded-xl text-xs font-semibold bg-surface-container-high hover:bg-surface-container text-on-surface transition-colors">Tutup</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL PERMINTAAN LEGALISIR -->
+                <aside id="modal-legalisir-form"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[550px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <h3 class="text-[18px] font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">verified</span>
+                                <span>Permohonan Legalisir Dokumen</span>
+                            </h3>
+                            <button type="button" onclick="closeModal('modal-legalisir-form')"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar">
+                            <form id="form-legalisir" onsubmit="submitLegalisirForm(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama Alumni <span class="text-error">*</span></label>
+                                    <input type="text" name="NAMA_ALUMNI" id="legalisir-form-nama" required placeholder="Nama Alumni Pemohon"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">No. WhatsApp <span class="text-error">*</span></label>
+                                        <input type="text" name="NO_WA" id="legalisir-form-wa" required placeholder="08xxxxxxxxxx"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jumlah Lembar</label>
+                                        <input type="number" name="JUMLAH_LEMBAR" id="legalisir-form-lembar" value="5" min="1" max="50"
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Jenis Dokumen</label>
+                                    <select name="JENIS_DOKUMEN" id="legalisir-form-jenis"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                        <option value="Ijazah & Transkrip Nilai">Ijazah & Transkrip Nilai</option>
+                                        <option value="Ijazah Saja">Ijazah Saja</option>
+                                        <option value="SKHUN / SKL">SKHUN / Surat Keterangan Lulus</option>
+                                        <option value="Syahadah Tahfidz">Syahadah Tahfidz Al-Qur'an</option>
+                                        <option value="Raport & Piagam">Raport & Piagam Prestasi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Keperluan</label>
+                                    <input type="text" name="KEPERLUAN" id="legalisir-form-keperluan" placeholder="Contoh: Pendaftaran Beasiswa Luar Negeri"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[12px] font-semibold text-on-surface-variant mb-1">Catatan Tambahan</label>
+                                    <textarea name="CATATAN" id="legalisir-form-catatan" rows="2" placeholder="Catatan permohonan..."
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                                </div>
+                                <button type="submit" id="btn-submit-legalisir-hidden" class="hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-legalisir-form')"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-save-legalisir" onclick="document.getElementById('btn-submit-legalisir-hidden').click()"
+                                class="px-5 py-2.5 rounded-xl text-[13px] font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">send</span> Ajukan Permohonan
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL KELOLA SEMUA DAFTAR LEGALISIR -->
+                <aside id="modal-daftar-legalisir"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[850px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[90vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+                                <div>
+                                    <h3 class="text-[18px] font-bold text-on-surface leading-tight">Manajemen Permintaan Legalisir</h3>
+                                    <p class="text-xs text-on-surface-variant">Daftar seluruh antrean legalisir dokumen alumni</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-daftar-legalisir')"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-4 border-b border-outline-variant/40 flex items-center justify-between gap-3 bg-surface">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-on-surface-variant">Filter Status:</span>
+                                <select id="filter-modal-legalisir" onchange="loadDaftarLegalisirFull(this.value)"
+                                    class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg px-2.5 py-1 text-xs text-on-surface outline-none cursor-pointer">
+                                    <option value="Semua">Semua Status</option>
+                                    <option value="Menunggu">Menunggu</option>
+                                    <option value="Diproses">Diproses</option>
+                                    <option value="Selesai">Selesai</option>
+                                    <option value="Ditolak">Ditolak</option>
+                                </select>
+                            </div>
+                            <button onclick="openModalLegalisir()"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-white flex items-center gap-1 hover:bg-primary-container shadow-sm transition-all">
+                                <span class="material-symbols-outlined text-[16px]">add</span> Ajukan Baru
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[650px]">
+                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                        <tr>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Pemohon</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Dokumen</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Jumlah</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Tgl Pengajuan</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Status</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-daftar-legalisir" class="divide-y divide-outline-variant/30 text-xs">
+                                        <tr>
+                                            <td colspan="6" class="py-8 text-center text-on-surface-variant">Memuat daftar legalisir...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-daftar-legalisir')"
+                                class="px-5 py-2 rounded-xl text-xs font-semibold bg-surface-container-high hover:bg-surface-container text-on-surface transition-colors">Tutup</button>
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL INPUT ABSENSI (BULK & SCANNER) -->
                 <aside id="modal-input-absensi"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -4979,7 +5301,7 @@
                 <div id="data-alumni-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <!-- Stat 1: Total Alumni -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Alumni</span>
                                 <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
@@ -4987,15 +5309,15 @@
                                 </div>
                             </div>
                             <div>
-                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">12,450</h3>
+                                <h3 id="val-total-alumni" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
                                 <div class="flex items-center gap-1 mt-1 text-primary text-xs font-semibold">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> +120
+                                    <span class="material-symbols-outlined text-[14px]">groups</span> Data Terdata
                                 </div>
                             </div>
                         </div>
 
                         <!-- Stat 2: Melanjutkan Studi -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Lanjut Studi</span>
                                 <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58]">
@@ -5003,15 +5325,15 @@
                                 </div>
                             </div>
                             <div>
-                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">68<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
-                                <div class="flex items-center gap-1 mt-1 text-[#006948] text-xs font-semibold">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> +5%
+                                <h3 id="val-lanjut-studi-pct" class="font-display text-2xl font-bold text-on-surface leading-none">0<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
+                                <div id="val-lanjut-studi-count" class="flex items-center gap-1 mt-1 text-[#006948] text-xs font-semibold">
+                                    0 Santri Melanjutkan
                                 </div>
                             </div>
                         </div>
 
                         <!-- Stat 3: Bekerja/Wirausaha -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Bekerja/Wirausaha</span>
                                 <div class="w-8 h-8 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary">
@@ -5019,15 +5341,15 @@
                                 </div>
                             </div>
                             <div>
-                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">25<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
-                                <div class="flex items-center gap-1 mt-1 text-tertiary text-xs font-semibold">
-                                    <span class="material-symbols-outlined text-[14px]">trending_up</span> +2%
+                                <h3 id="val-kerja-pct" class="font-display text-2xl font-bold text-on-surface leading-none">0<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span></h3>
+                                <div id="val-kerja-count" class="flex items-center gap-1 mt-1 text-tertiary text-xs font-semibold">
+                                    0 Santri Aktif
                                 </div>
                             </div>
                         </div>
 
                         <!-- Stat 4: Permintaan Legalisir -->
-                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Legalisir</span>
                                 <div class="w-8 h-8 rounded-full bg-[#ffdf99]/30 flex items-center justify-center text-[#ba8a1a]">
@@ -5035,7 +5357,7 @@
                                 </div>
                             </div>
                             <div>
-                                <h3 class="font-display text-2xl font-bold text-on-surface leading-none">15</h3>
+                                <h3 id="val-legalisir-pending" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
                                 <div class="flex items-center gap-1 mt-1 text-[#ba8a1a] text-xs font-semibold">
                                     Pending Review
                                 </div>
@@ -5044,273 +5366,109 @@
                     </div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-5">
-                        <div
-                            class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
+                        <div class="xl:col-span-2 bg-surface-container-lowest rounded-2xl flex flex-col overflow-hidden shadow-soft border border-outline-variant">
 
+                            <!-- Angkatan Tab Navigation -->
                             <div class="border-b border-outline-variant/50 bg-surface-bright pt-2 px-2">
-                                <div class="flex overflow-x-auto gap-2 no-scrollbar px-3">
-                                    <button
-                                        class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap">Semua
-                                        Angkatan</button>
-                                    <button
-                                        class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap">Angkatan
-                                        2023</button>
-                                    <button
-                                        class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap">Angkatan
-                                        2022</button>
-                                    <button
-                                        class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap">Angkatan
-                                        2021</button>
+                                <div id="alumni-angkatan-tabs" class="flex overflow-x-auto gap-2 no-scrollbar px-3">
+                                    <button onclick="setAlumniAngkatanFilter('Semua Angkatan')" class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap">Semua Angkatan</button>
                                 </div>
                             </div>
 
-                            <div
-                                class="p-4 border-b border-outline-variant/50 bg-surface-container-lowest flex flex-wrap gap-3 items-center">
+                            <!-- Filter & Search Toolbar -->
+                            <div class="p-4 border-b border-outline-variant/50 bg-surface-container-lowest flex flex-wrap gap-3 items-center">
                                 <div class="relative flex-1 min-w-[200px]">
-                                    <span
-                                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                                    <input
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                    <input id="alumni-search-input" onkeyup="filterAlumniList()"
                                         class="w-full bg-surface border border-outline-variant/60 rounded-lg py-2 pl-9 pr-4 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-colors outline-none"
-                                        placeholder="Cari nama alumni..." type="text">
+                                        placeholder="Cari nama atau NIS alumni..." type="text">
                                 </div>
-                                <select
+                                <select id="alumni-status-filter" onchange="filterAlumniList()"
                                     class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-colors outline-none cursor-pointer">
-                                    <option>Semua Status</option>
-                                    <option>Studi</option>
-                                    <option>Bekerja</option>
-                                    <option>Wirausaha</option>
+                                    <option value="Semua">Semua Status</option>
+                                    <option value="Studi">Studi (Kuliah)</option>
+                                    <option value="Bekerja">Bekerja</option>
+                                    <option value="Wirausaha">Wirausaha</option>
+                                    <option value="Mengabdi">Mengabdi</option>
                                 </select>
-                                <select
-                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-colors outline-none cursor-pointer">
-                                    <option>Semua Universitas</option>
-                                    <option>Al-Azhar Cairo</option>
-                                    <option>UIN Sunan Kalijaga</option>
-                                    <option>UGM</option>
+                                <select id="alumni-uni-filter" onchange="filterAlumniList()"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-colors outline-none cursor-pointer max-w-[200px]">
+                                    <option value="Semua">Semua Institusi</option>
                                 </select>
-                                <button
+                                <button onclick="resetAlumniFilter()" title="Reset Filter"
                                     class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/60">
-                                    <span class="material-symbols-outlined text-[20px] block">filter_list</span>
+                                    <span class="material-symbols-outlined text-[20px] block">refresh</span>
                                 </button>
                             </div>
 
+                            <!-- Alumni Data Table -->
                             <div class="overflow-x-auto flex-grow">
                                 <table class="w-full text-left border-collapse min-w-[700px]">
                                     <thead class="bg-surface-container-low border-b border-outline-variant/50">
                                         <tr>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Nama Alumni</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Angkatan</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Status Saat Ini</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Kontak</th>
-                                            <th
-                                                class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">
-                                                Aksi</th>
+                                            <th class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Nama Alumni</th>
+                                            <th class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Angkatan</th>
+                                            <th class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Status & Institusi</th>
+                                            <th class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kontak</th>
+                                            <th class="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="font-semibold text-on-surface">Ahmad Rifai</div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant">2023</td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-primary/10 text-primary rounded text-[11px] font-semibold shrink-0">Studi</span>
-                                                    <span class="text-on-surface-variant truncate max-w-[150px]"
-                                                        title="Universitas Al-Azhar">Universitas Al-Azhar</span>
+                                    <tbody id="tbody-alumni-list" class="divide-y divide-outline-variant/30 text-sm">
+                                        <tr>
+                                            <td colspan="5" class="py-12 text-center text-on-surface-variant">
+                                                <div class="flex flex-col items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined text-3xl animate-spin text-primary">progress_activity</span>
+                                                    <span>Memuat data alumni...</span>
                                                 </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">0812...</td>
-                                            <td class="px-5 py-4 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100">
-                                                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="font-semibold text-on-surface">Fatimah Azzahra</div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant">2023</td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-primary/10 text-primary rounded text-[11px] font-semibold shrink-0">Studi</span>
-                                                    <span
-                                                        class="text-on-surface-variant truncate max-w-[150px]">Universitas
-                                                        Gadjah Mada</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">0813...</td>
-                                            <td class="px-5 py-4 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100">
-                                                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="font-semibold text-on-surface">Budi Santoso</div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant">2022</td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-tertiary-container/20 text-tertiary rounded text-[11px] font-semibold shrink-0">Kerja</span>
-                                                    <span
-                                                        class="text-on-surface-variant truncate max-w-[150px]">Wirausaha</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">0857...</td>
-                                            <td class="px-5 py-4 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100">
-                                                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                            <td class="px-5 py-4">
-                                                <div class="font-semibold text-on-surface">Zainab</div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant">2021</td>
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-2">
-                                                    <span
-                                                        class="px-2 py-0.5 bg-primary/10 text-primary rounded text-[11px] font-semibold shrink-0">Studi</span>
-                                                    <span
-                                                        class="text-on-surface-variant truncate max-w-[150px]">Universitas
-                                                        Brawijaya</span>
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-4 text-on-surface-variant font-medium">0811...</td>
-                                            <td class="px-5 py-4 text-right">
-                                                <button
-                                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-md transition-colors opacity-0 group-hover:opacity-100">
-                                                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                                                </button>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
-                            <div
-                                class="p-4 border-t border-outline-variant/50 bg-surface-container-lowest text-center flex justify-between items-center rounded-b-2xl">
-                                <span class="text-xs text-on-surface-variant font-medium">Menampilkan 1-4 dari 12.450
-                                    alumni</span>
-                                <div class="flex items-center gap-1">
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50"
-                                        disabled>
-                                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-                                    </button>
-                                    <button
-                                        class="w-7 h-7 rounded bg-primary text-white font-bold flex items-center justify-center text-xs">1</button>
-                                    <button
-                                        class="w-7 h-7 rounded hover:bg-surface-container text-on-surface font-semibold flex items-center justify-center text-xs transition-colors">2</button>
-                                    <button
-                                        class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors">
-                                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-                                    </button>
+
+                            <!-- Pagination Controls -->
+                            <div class="p-4 border-t border-outline-variant/50 bg-surface-container-lowest text-center flex justify-between items-center rounded-b-2xl">
+                                <span id="alumni-pagination-info" class="text-xs text-on-surface-variant font-medium">Menampilkan 0 alumni</span>
+                                <div id="alumni-pagination-controls" class="flex items-center gap-1">
+                                    <!-- Dynamic pagination buttons -->
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Right Widgets -->
                         <div class="flex flex-col gap-6 lg:gap-8">
 
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6">
-                                <h3 class="font-display text-lg font-semibold text-on-surface mb-6">Sebaran Universitas
-                                </h3>
+                            <!-- Sebaran Universitas Donut Chart -->
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6">
+                                <h3 class="font-display text-lg font-semibold text-on-surface mb-6">Sebaran Universitas / Institusi</h3>
                                 <div class="flex-grow flex items-center justify-center flex-col gap-6">
-                                    <div class="relative w-36 h-36 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high transition-transform hover:scale-105"
-                                        style="background: conic-gradient(#006948 0% 35%, #68dba9 35% 60%, #b0f0d6 60% 80%, #dee4de 80% 100%);">
-                                        <div
-                                            class="w-20 h-20 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center flex-col">
-                                            <span class="text-lg font-bold text-on-surface leading-none">68%</span>
-                                            <span
-                                                class="text-[9px] font-semibold text-on-surface-variant uppercase tracking-wider mt-1">Studi</span>
+                                    <div id="alumni-uni-chart-donut" class="relative w-36 h-36 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high transition-transform hover:scale-105"
+                                        style="background: conic-gradient(#006948 0% 100%);">
+                                        <div class="w-20 h-20 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center flex-col">
+                                            <span id="alumni-chart-center-pct" class="text-lg font-bold text-on-surface leading-none">0%</span>
+                                            <span class="text-[9px] font-semibold text-on-surface-variant uppercase tracking-wider mt-1">Studi</span>
                                         </div>
                                     </div>
-                                    <div class="w-full space-y-3 mt-2">
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-primary"></div>
-                                                <span class="text-on-surface-variant font-medium">Al-Azhar Cairo</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">35%</span>
-                                        </div>
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-[#68dba9]"></div>
-                                                <span class="text-on-surface-variant font-medium">UIN Sunan
-                                                    Kalijaga</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">25%</span>
-                                        </div>
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-[#b0f0d6]"></div>
-                                                <span class="text-on-surface-variant font-medium">UGM</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">15%</span>
-                                        </div>
-                                        <div class="flex items-center justify-between text-sm">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-3 h-3 rounded-sm bg-[#dee4de]"></div>
-                                                <span class="text-on-surface-variant font-medium">Univ. Brawijaya</span>
-                                            </div>
-                                            <span class="font-bold text-on-surface">15%</span>
-                                        </div>
+                                    <div id="alumni-uni-chart-legend" class="w-full space-y-3 mt-2">
+                                        <p class="text-xs text-center text-on-surface-variant italic">Belum ada data studi yang tercatat.</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div
-                                class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6 relative overflow-hidden">
-                                <div
-                                    class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ba8a1a] to-[#ffdf99]">
-                                </div>
+                            <!-- Permintaan Legalisir Widget -->
+                            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft p-6 relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ba8a1a] to-[#ffdf99]"></div>
                                 <div class="flex justify-between items-center mb-5">
-                                    <h3 class="font-display text-lg font-semibold text-on-surface">Permintaan Legalisir
-                                    </h3>
-                                    <button class="text-primary hover:underline text-xs font-semibold">Lihat
-                                        Semua</button>
+                                    <h3 class="font-display text-lg font-semibold text-on-surface">Permintaan Legalisir</h3>
+                                    <button onclick="openModalDaftarLegalisir()" class="text-primary hover:underline text-xs font-semibold">Lihat Semua</button>
                                 </div>
-                                <div class="space-y-3">
-                                    <div
-                                        class="p-3.5 rounded-xl border border-[#ffdf99] bg-[#fffbf0] transition-colors cursor-pointer group">
-                                        <div class="flex justify-between items-start mb-1">
-                                            <div class="text-sm font-semibold text-on-surface">Ahmad Rifai</div>
-                                            <span
-                                                class="text-[10px] font-bold text-[#ba8a1a] bg-[#ba8a1a]/10 px-2 py-0.5 rounded uppercase tracking-wider">Menunggu</span>
-                                        </div>
-                                        <div class="text-xs text-on-surface-variant flex items-center gap-1.5 mt-1">
-                                            <span class="material-symbols-outlined text-[14px]">description</span>
-                                            Ijazah & Transkrip
-                                        </div>
-                                    </div>
-                                    <div
-                                        class="p-3.5 rounded-xl border border-outline-variant/40 bg-surface hover:bg-surface-container-low transition-colors cursor-pointer group">
-                                        <div class="flex justify-between items-start mb-1">
-                                            <div class="text-sm font-semibold text-on-surface">Zainab</div>
-                                            <span
-                                                class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded uppercase tracking-wider">Selesai</span>
-                                        </div>
-                                        <div class="text-xs text-on-surface-variant flex items-center gap-1.5 mt-1">
-                                            <span class="material-symbols-outlined text-[14px]">description</span> SKHUN
-                                        </div>
-                                    </div>
+                                <div id="alumni-legalisir-widget-list" class="space-y-3">
+                                    <p class="text-xs text-on-surface-variant text-center py-4">Memuat data permintaan legalisir...</p>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-outline-variant/30 flex justify-center">
+                                    <button onclick="openModalLegalisir()" class="w-full py-2 rounded-xl text-xs font-semibold bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center justify-center gap-1.5 transition-colors">
+                                        <span class="material-symbols-outlined text-[16px] text-primary">add_circle</span> Buat Permohonan Baru
+                                    </button>
                                 </div>
                             </div>
 
@@ -12226,13 +12384,18 @@
                 dataAlumniContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Mengekspor data alumni...', true)" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportAlumniCSV()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">download</span> Export Data
                     </button>
-                    <button onclick="showToast('Buka formulir tambah alumni', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scaleconst dataalumni-95 shrink-0">
+                    <button onclick="syncAlumniSantri()" class="bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0" title="Tarik santri berstatus Lulus/Alumni dari database santri">
+                        <span class="material-symbols-outlined text-[18px] text-primary">sync</span> Sinkronkan Santri
+                    </button>
+                    <button onclick="openModalAlumni()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">person_add</span> Tambah Alumni
                     </button>
                 `;
+
+                loadAlumniData();
 
             } else if (menuId === 'kepegawaian' && sub === 'Data Ustadz & Pegawai') {
                 subtitle.innerHTML = 'Manajemen data profil, status, dan penempatan tenaga pendidik dan kependidikan.';
@@ -21184,6 +21347,858 @@
                 </html>
             `);
             printWindow.document.close();
+        }
+
+        // =============================================================
+        // MODUL KESANTRIAN: ALUMNI & TRACER STUDY CONTROLLER
+        // =============================================================
+        let globalAlumniData = [];
+        let globalFilteredAlumni = [];
+        let globalAlumniStats = {};
+        let globalLegalisirList = [];
+        let currentAlumniAngkatan = 'Semua Angkatan';
+        let currentAlumniPage = 1;
+        const alumniPageSize = 10;
+
+        const fallbackAlumniData = [
+            { ID_ALUMNI: 'ALM-0001', NIS: '2020001', NAMA_LENGKAP: 'Ahmad Rifai', JENIS_KELAMIN: 'L', ANGKATAN_LULUS: '2023', TAHUN_MASUK: '2020', STATUS_AKTIVITAS: 'Studi', INSTITUSI: 'Universitas Al-Azhar Cairo', JURUSAN_POSISI: 'Fakultas Ushuluddin', NO_WA: '081234567890', EMAIL: 'ahmad.rifai@email.com', KOTA_DOMISILI: 'Kairo, Mesir', CATATAN: 'Mendapat beasiswa penuh Al-Azhar' },
+            { ID_ALUMNI: 'ALM-0002', NIS: '2020002', NAMA_LENGKAP: 'Fatimah Azzahra', JENIS_KELAMIN: 'P', ANGKATAN_LULUS: '2023', TAHUN_MASUK: '2020', STATUS_AKTIVITAS: 'Studi', INSTITUSI: 'Universitas Gadjah Mada', JURUSAN_POSISI: 'Sastra Arab', NO_WA: '081345678901', EMAIL: 'fatimah.az@email.com', KOTA_DOMISILI: 'Yogyakarta', CATATAN: 'Juara 1 Debat Bahasa Arab Nasional' },
+            { ID_ALUMNI: 'ALM-0003', NIS: '2019003', NAMA_LENGKAP: 'Budi Santoso', JENIS_KELAMIN: 'L', ANGKATAN_LULUS: '2022', TAHUN_MASUK: '2019', STATUS_AKTIVITAS: 'Wirausaha', INSTITUSI: 'CV Santri Mandiri', JURUSAN_POSISI: 'Owner / Founder', NO_WA: '085712345678', EMAIL: 'budi.santoso@email.com', KOTA_DOMISILI: 'Semarang', CATATAN: 'Bisnis busana muslim dan kurma' },
+            { ID_ALUMNI: 'ALM-0004', NIS: '2018004', NAMA_LENGKAP: 'Zainab binti Hasan', JENIS_KELAMIN: 'P', ANGKATAN_LULUS: '2021', TAHUN_MASUK: '2018', STATUS_AKTIVITAS: 'Studi', INSTITUSI: 'Universitas Brawijaya', JURUSAN_POSISI: 'Ilmu Komunikasi', NO_WA: '081198765432', EMAIL: 'zainab@email.com', KOTA_DOMISILI: 'Malang', CATATAN: 'Penerima Beasiswa Prestasi Santri' },
+            { ID_ALUMNI: 'ALM-0005', NIS: '2019005', NAMA_LENGKAP: 'Muhammad Haidar', JENIS_KELAMIN: 'L', ANGKATAN_LULUS: '2022', TAHUN_MASUK: '2019', STATUS_AKTIVITAS: 'Bekerja', INSTITUSI: 'PT Bank Syariah Indonesia', JURUSAN_POSISI: 'Customer Service Officer', NO_WA: '081987654321', EMAIL: 'haidar@email.com', KOTA_DOMISILI: 'Jakarta Selatan', CATATAN: '' },
+            { ID_ALUMNI: 'ALM-0006', NIS: '2020006', NAMA_LENGKAP: 'Nurul Hidayah', JENIS_KELAMIN: 'P', ANGKATAN_LULUS: '2023', TAHUN_MASUK: '2020', STATUS_AKTIVITAS: 'Mengabdi', INSTITUSI: 'PP Al-Anwar', JURUSAN_POSISI: 'Pengajar Tahfidz Putri', NO_WA: '082134567890', EMAIL: 'nurul@email.com', KOTA_DOMISILI: 'Rembang', CATATAN: 'Khatam 30 Juz Bil Ghaib' }
+        ];
+
+        const fallbackLegalisirData = [
+            { ID_LEGALISIR: 'LEG-0001', ID_ALUMNI: 'ALM-0001', NAMA_ALUMNI: 'Ahmad Rifai', NO_WA: '081234567890', JENIS_DOKUMEN: 'Ijazah & Transkrip Nilai', JUMLAH_LEMBAR: 5, KEPERLUAN: 'Pendaftaran S2 Al-Azhar', TANGGAL_PERMINTAAN: '28/08/2026 10:15', STATUS: 'Menunggu', CATATAN: 'Mohon dikirim scan PDF terlebih dahulu' },
+            { ID_LEGALISIR: 'LEG-0002', ID_ALUMNI: 'ALM-0004', NAMA_ALUMNI: 'Zainab binti Hasan', NO_WA: '081198765432', JENIS_DOKUMEN: 'SKHUN / SKL', JUMLAH_LEMBAR: 3, KEPERLUAN: 'Kelengkapan Berkas Skripsi', TANGGAL_PERMINTAAN: '25/08/2026 14:20', STATUS: 'Selesai', CATATAN: 'Sudah diambil langsung' }
+        ];
+
+        function loadAlumniData(filterAngkatan = null, filterStatus = null) {
+            const tbody = document.getElementById('tbody-alumni-list');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-3xl animate-spin text-primary">progress_activity</span>
+                                <span>Memuat data alumni & tracer study...</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success && res.data) {
+                            globalAlumniData = res.data.alumni || [];
+                            globalAlumniStats = res.data.stats || {};
+                            globalLegalisirList = res.data.legalisir || [];
+                            const uniChartData = res.data.uniChart || [];
+                            const availableAngkatan = res.data.availableAngkatan || [];
+
+                            renderAlumniStats(globalAlumniStats);
+                            renderAlumniAngkatanTabs(availableAngkatan);
+                            populateUniFilterDropdown(globalAlumniData);
+                            renderUniChart(uniChartData, globalAlumniStats.studiPct || 0);
+                            renderLegalisirWidget(globalLegalisirList);
+                            filterAlumniList();
+                        } else {
+                            renderAlumniFallback();
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        console.warn("Gagal memuat data alumni:", err);
+                        renderAlumniFallback();
+                    })
+                    .getAlumniData(filterAngkatan, filterStatus);
+            } else {
+                renderAlumniFallback();
+            }
+        }
+
+        function renderAlumniFallback() {
+            globalAlumniData = fallbackAlumniData;
+            globalAlumniStats = {
+                totalAlumni: fallbackAlumniData.length,
+                studiCount: 3,
+                studiPct: 50,
+                kerjaWirausahaCount: 2,
+                kerjaPct: 33,
+                pendingLegalisir: 1
+            };
+            globalLegalisirList = fallbackLegalisirData;
+
+            const angkatanSet = Array.from(new Set(fallbackAlumniData.map(a => a.ANGKATAN_LULUS))).sort((a, b) => b - a);
+            const uniChart = [
+                { name: 'Universitas Al-Azhar Cairo', count: 1, pct: 33, color: '#006948' },
+                { name: 'Universitas Gadjah Mada', count: 1, pct: 33, color: '#68dba9' },
+                { name: 'Universitas Brawijaya', count: 1, pct: 33, color: '#b0f0d6' }
+            ];
+
+            renderAlumniStats(globalAlumniStats);
+            renderAlumniAngkatanTabs(angkatanSet);
+            populateUniFilterDropdown(globalAlumniData);
+            renderUniChart(uniChart, globalAlumniStats.studiPct);
+            renderLegalisirWidget(globalLegalisirList);
+            filterAlumniList();
+        }
+
+        function renderAlumniStats(stats) {
+            const totalEl = document.getElementById('val-total-alumni');
+            const studiPctEl = document.getElementById('val-lanjut-studi-pct');
+            const studiCountEl = document.getElementById('val-lanjut-studi-count');
+            const kerjaPctEl = document.getElementById('val-kerja-pct');
+            const kerjaCountEl = document.getElementById('val-kerja-count');
+            const legalisirEl = document.getElementById('val-legalisir-pending');
+
+            if (totalEl) totalEl.innerText = Number(stats.totalAlumni || 0).toLocaleString();
+            if (studiPctEl) studiPctEl.innerHTML = `${stats.studiPct || 0}<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span>`;
+            if (studiCountEl) studiCountEl.innerText = `${stats.studiCount || 0} Santri Melanjutkan`;
+            if (kerjaPctEl) kerjaPctEl.innerHTML = `${stats.kerjaPct || 0}<span class="text-sm font-semibold text-on-surface-variant ml-0.5">%</span>`;
+            if (kerjaCountEl) kerjaCountEl.innerText = `${stats.kerjaWirausahaCount || 0} Santri Aktif`;
+            if (legalisirEl) legalisirEl.innerText = stats.pendingLegalisir || 0;
+        }
+
+        function renderAlumniAngkatanTabs(angkatanList) {
+            const container = document.getElementById('alumni-angkatan-tabs');
+            if (!container) return;
+
+            let html = `
+                <button onclick="setAlumniAngkatanFilter('Semua Angkatan')" 
+                    class="px-4 py-3 text-sm font-semibold transition-all whitespace-nowrap ${currentAlumniAngkatan === 'Semua Angkatan' ? 'text-primary border-b-2 border-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-t-lg'}">
+                    Semua Angkatan
+                </button>
+            `;
+
+            (angkatanList || []).forEach(ang => {
+                const isActive = String(currentAlumniAngkatan) === String(ang);
+                html += `
+                    <button onclick="setAlumniAngkatanFilter('${ang}')" 
+                        class="px-4 py-3 text-sm font-medium transition-all whitespace-nowrap ${isActive ? 'text-primary font-semibold border-b-2 border-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-t-lg'}">
+                        Angkatan ${ang}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function setAlumniAngkatanFilter(ang) {
+            currentAlumniAngkatan = ang;
+            const angkatanSet = Array.from(new Set(globalAlumniData.map(a => a.ANGKATAN_LULUS))).filter(Boolean).sort((a, b) => b - a);
+            renderAlumniAngkatanTabs(angkatanSet);
+            filterAlumniList();
+        }
+
+        function populateUniFilterDropdown(alumniList) {
+            const select = document.getElementById('alumni-uni-filter');
+            if (!select) return;
+
+            const unis = new Set();
+            (alumniList || []).forEach(a => {
+                if (a.INSTITUSI && a.INSTITUSI !== '-' && a.INSTITUSI.trim()) {
+                    unis.add(a.INSTITUSI.trim());
+                }
+            });
+
+            let html = '<option value="Semua">Semua Institusi</option>';
+            Array.from(unis).sort().forEach(u => {
+                html += `<option value="${u}">${u}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function filterAlumniList() {
+            const searchInput = document.getElementById('alumni-search-input');
+            const statusSelect = document.getElementById('alumni-status-filter');
+            const uniSelect = document.getElementById('alumni-uni-filter');
+
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const statusFilter = statusSelect ? statusSelect.value : 'Semua';
+            const uniFilter = uniSelect ? uniSelect.value : 'Semua';
+
+            globalFilteredAlumni = globalAlumniData.filter(item => {
+                // 1. Filter Angkatan
+                if (currentAlumniAngkatan !== 'Semua Angkatan' && String(item.ANGKATAN_LULUS) !== String(currentAlumniAngkatan)) {
+                    return false;
+                }
+
+                // 2. Filter Status
+                if (statusFilter !== 'Semua') {
+                    const st = String(item.STATUS_AKTIVITAS || '').toLowerCase();
+                    if (!st.includes(statusFilter.toLowerCase())) return false;
+                }
+
+                // 3. Filter Institusi
+                if (uniFilter !== 'Semua') {
+                    if (String(item.INSTITUSI || '').trim() !== uniFilter.trim()) return false;
+                }
+
+                // 4. Search query
+                if (query) {
+                    const matchNama = String(item.NAMA_LENGKAP || '').toLowerCase().includes(query);
+                    const matchNis = String(item.NIS || '').toLowerCase().includes(query);
+                    const matchInst = String(item.INSTITUSI || '').toLowerCase().includes(query);
+                    const matchKota = String(item.KOTA_DOMISILI || '').toLowerCase().includes(query);
+                    if (!matchNama && !matchNis && !matchInst && !matchKota) return false;
+                }
+
+                return true;
+            });
+
+            currentAlumniPage = 1;
+            renderAlumniTable();
+        }
+
+        function resetAlumniFilter() {
+            if (document.getElementById('alumni-search-input')) document.getElementById('alumni-search-input').value = '';
+            if (document.getElementById('alumni-status-filter')) document.getElementById('alumni-status-filter').value = 'Semua';
+            if (document.getElementById('alumni-uni-filter')) document.getElementById('alumni-uni-filter').value = 'Semua';
+            currentAlumniAngkatan = 'Semua Angkatan';
+            const angkatanSet = Array.from(new Set(globalAlumniData.map(a => a.ANGKATAN_LULUS))).filter(Boolean).sort((a, b) => b - a);
+            renderAlumniAngkatanTabs(angkatanSet);
+            filterAlumniList();
+        }
+
+        function renderAlumniTable() {
+            const tbody = document.getElementById('tbody-alumni-list');
+            const info = document.getElementById('alumni-pagination-info');
+            if (!tbody) return;
+
+            if (globalFilteredAlumni.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-4xl text-on-surface-variant/40">school</span>
+                                <p class="font-medium text-sm">Tidak ada data alumni yang cocok dengan kriteria pencarian.</p>
+                                <button onclick="openModalAlumni()" class="mt-2 text-xs text-primary font-semibold hover:underline">Tambah Alumni Baru</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                if (info) info.innerText = 'Menampilkan 0 alumni';
+                renderAlumniPagination(0);
+                return;
+            }
+
+            const total = globalFilteredAlumni.length;
+            const startIdx = (currentAlumniPage - 1) * alumniPageSize;
+            const pageItems = globalFilteredAlumni.slice(startIdx, startIdx + alumniPageSize);
+
+            let html = '';
+            pageItems.forEach(alm => {
+                const statusStr = alm.STATUS_AKTIVITAS || 'Studi';
+                let statusBadge = '';
+                if (statusStr.toLowerCase().includes('studi') || statusStr.toLowerCase().includes('kuliah')) {
+                    statusBadge = `<span class="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20 rounded text-[11px] font-semibold shrink-0">Studi</span>`;
+                } else if (statusStr.toLowerCase().includes('kerja')) {
+                    statusBadge = `<span class="px-2 py-0.5 bg-blue-500/10 text-blue-600 border border-blue-500/20 rounded text-[11px] font-semibold shrink-0">Kerja</span>`;
+                } else if (statusStr.toLowerCase().includes('wirausaha') || statusStr.toLowerCase().includes('usaha')) {
+                    statusBadge = `<span class="px-2 py-0.5 bg-amber-500/10 text-amber-700 border border-amber-500/20 rounded text-[11px] font-semibold shrink-0">Wirausaha</span>`;
+                } else if (statusStr.toLowerCase().includes('mengabdi')) {
+                    statusBadge = `<span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 rounded text-[11px] font-semibold shrink-0">Mengabdi</span>`;
+                } else {
+                    statusBadge = `<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded text-[11px] font-medium shrink-0">${statusStr}</span>`;
+                }
+
+                const waClean = (alm.NO_WA || '').replace(/[^0-9]/g, '');
+                const waLink = waClean ? `https://wa.me/${waClean.startsWith('0') ? '62' + waClean.slice(1) : waClean}` : '#';
+                const waDisplay = alm.NO_WA ? (alm.NO_WA.length > 10 ? (alm.NO_WA.slice(0, 4) + '...' + alm.NO_WA.slice(-3)) : alm.NO_WA) : '-';
+
+                html += `
+                    <tr class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="px-5 py-4">
+                            <div class="font-semibold text-on-surface flex items-center gap-2">
+                                <span>${alm.NAMA_LENGKAP || '-'}</span>
+                                ${alm.JENIS_KELAMIN === 'P' ? '<span class="text-[10px] font-bold text-pink-500 bg-pink-50 px-1 rounded">P</span>' : '<span class="text-[10px] font-bold text-blue-500 bg-blue-50 px-1 rounded">L</span>'}
+                            </div>
+                            <div class="text-[11px] text-on-surface-variant">NIS: ${alm.NIS || '-'} &bull; ${alm.KOTA_DOMISILI || 'Domisili -'}</div>
+                        </td>
+                        <td class="px-5 py-4 text-on-surface-variant font-medium">
+                            <span class="bg-surface-container px-2 py-1 rounded-md text-xs font-semibold">${alm.ANGKATAN_LULUS || '-'}</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-2 mb-0.5">
+                                ${statusBadge}
+                                <span class="text-on-surface font-medium truncate max-w-[180px]" title="${alm.INSTITUSI || '-'}">${alm.INSTITUSI || '-'}</span>
+                            </div>
+                            <div class="text-[11px] text-on-surface-variant truncate max-w-[200px]" title="${alm.JURUSAN_POSISI || '-'}">${alm.JURUSAN_POSISI || '-'}</div>
+                        </td>
+                        <td class="px-5 py-4">
+                            ${waClean ? `
+                                <a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium">
+                                    <span class="material-symbols-outlined text-[15px] text-[#25D366]">chat</span>
+                                    <span>${waDisplay}</span>
+                                </a>
+                            ` : '<span class="text-xs text-on-surface-variant">-</span>'}
+                        </td>
+                        <td class="px-5 py-4 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="viewAlumniDetail('${alm.ID_ALUMNI}')" title="Lihat Profil Lengkap"
+                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                                <button onclick="openModalAlumni('${alm.ID_ALUMNI}')" title="Edit Data Alumni"
+                                    class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+                                <button onclick="openModalLegalisir('${alm.ID_ALUMNI}', '${(alm.NAMA_LENGKAP || '').replace(/'/g, "\\'")}', '${alm.NO_WA || ''}')" title="Ajukan Legalisir"
+                                    class="p-1.5 text-on-surface-variant hover:text-[#ba8a1a] hover:bg-[#ffdf99]/30 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                                </button>
+                                <button onclick="deleteAlumniData('${alm.ID_ALUMNI}')" title="Hapus Alumni"
+                                    class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            if (info) {
+                const endIdx = Math.min(startIdx + alumniPageSize, total);
+                info.innerText = `Menampilkan ${startIdx + 1}-${endIdx} dari ${total} alumni`;
+            }
+            renderAlumniPagination(total);
+        }
+
+        function renderAlumniPagination(totalItems) {
+            const container = document.getElementById('alumni-pagination-controls');
+            if (!container) return;
+
+            const totalPages = Math.ceil(totalItems / alumniPageSize) || 1;
+            let html = `
+                <button onclick="changeAlumniPage(${currentAlumniPage - 1})" 
+                    class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed" 
+                    ${currentAlumniPage <= 1 ? 'disabled' : ''}>
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+            `;
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (totalPages > 6 && (p > 2 && p < totalPages - 1 && Math.abs(p - currentAlumniPage) > 1)) {
+                    if (p === 3 || p === totalPages - 2) {
+                        html += `<span class="px-1 text-xs text-on-surface-variant">...</span>`;
+                    }
+                    continue;
+                }
+                const isActive = p === currentAlumniPage;
+                html += `
+                    <button onclick="changeAlumniPage(${p})" 
+                        class="w-7 h-7 rounded text-xs font-semibold transition-colors ${isActive ? 'bg-primary text-white font-bold shadow-sm' : 'hover:bg-surface-container text-on-surface'}">
+                        ${p}
+                    </button>
+                `;
+            }
+
+            html += `
+                <button onclick="changeAlumniPage(${currentAlumniPage + 1})" 
+                    class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed" 
+                    ${currentAlumniPage >= totalPages ? 'disabled' : ''}>
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function changeAlumniPage(page) {
+            const totalPages = Math.ceil(globalFilteredAlumni.length / alumniPageSize) || 1;
+            if (page < 1 || page > totalPages) return;
+            currentAlumniPage = page;
+            renderAlumniTable();
+        }
+
+        function renderUniChart(chartData, studiPct) {
+            const donut = document.getElementById('alumni-uni-chart-donut');
+            const centerPct = document.getElementById('alumni-chart-center-pct');
+            const legend = document.getElementById('alumni-uni-chart-legend');
+
+            if (centerPct) centerPct.innerText = (studiPct || 0) + '%';
+
+            if (donut && chartData && chartData.length > 0) {
+                let gradientParts = [];
+                let currentPct = 0;
+                chartData.forEach(item => {
+                    const start = currentPct;
+                    const end = currentPct + item.pct;
+                    gradientParts.push(`${item.color} ${start}% ${end}%`);
+                    currentPct = end;
+                });
+                if (currentPct < 100) {
+                    gradientParts.push(`#e0e4e0 ${currentPct}% 100%`);
+                }
+                donut.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+            } else if (donut) {
+                donut.style.background = 'conic-gradient(#006948 0% 100%)';
+            }
+
+            if (legend) {
+                if (!chartData || chartData.length === 0) {
+                    legend.innerHTML = `<p class="text-xs text-center text-on-surface-variant italic py-2">Belum ada data kampus studi tercatat.</p>`;
+                    return;
+                }
+
+                let html = '';
+                chartData.forEach(u => {
+                    html += `
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2 truncate pr-2">
+                                <div class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: ${u.color}"></div>
+                                <span class="text-on-surface-variant font-medium truncate" title="${u.name}">${u.name}</span>
+                            </div>
+                            <span class="font-bold text-on-surface shrink-0">${u.pct}%</span>
+                        </div>
+                    `;
+                });
+                legend.innerHTML = html;
+            }
+        }
+
+        function renderLegalisirWidget(legList) {
+            const container = document.getElementById('alumni-legalisir-widget-list');
+            if (!container) return;
+
+            if (!legList || legList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-on-surface-variant text-center py-4 italic">Tidak ada antrean legalisir saat ini.</p>`;
+                return;
+            }
+
+            let html = '';
+            legList.slice(0, 3).forEach(leg => {
+                const status = leg.STATUS || 'Menunggu';
+                let badgeClass = 'text-[#ba8a1a] bg-[#ba8a1a]/10 border border-[#ba8a1a]/20';
+                if (status === 'Selesai') badgeClass = 'text-primary bg-primary/10 border border-primary/20';
+                else if (status === 'Diproses') badgeClass = 'text-blue-600 bg-blue-500/10 border border-blue-500/20';
+                else if (status === 'Ditolak') badgeClass = 'text-error bg-error/10 border border-error/20';
+
+                html += `
+                    <div onclick="openModalDaftarLegalisir()" class="p-3 rounded-xl border border-outline-variant/40 bg-surface hover:bg-surface-container-low transition-colors cursor-pointer group">
+                        <div class="flex justify-between items-start mb-1">
+                            <div class="text-xs font-semibold text-on-surface truncate pr-2">${leg.NAMA_ALUMNI || '-'}</div>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider ${badgeClass}">${status}</span>
+                        </div>
+                        <div class="text-[11px] text-on-surface-variant flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[13px] text-primary">description</span>
+                            <span class="truncate">${leg.JENIS_DOKUMEN || 'Ijazah'} (${leg.JUMLAH_LEMBAR || 1} lbr)</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- MODAL ALUMNI FORM (TAMBAH / EDIT) ---
+        function openModalAlumni(idAlumni = null) {
+            const modal = document.getElementById('modal-alumni-form');
+            const title = document.getElementById('modal-alumni-title');
+            const form = document.getElementById('form-alumni');
+            if (!modal || !form) return;
+
+            form.reset();
+            document.getElementById('alumni-form-id').value = '';
+
+            if (idAlumni) {
+                const alm = globalAlumniData.find(x => x.ID_ALUMNI === idAlumni);
+                if (alm) {
+                    if (title) title.innerText = 'Edit Data Alumni: ' + alm.NAMA_LENGKAP;
+                    document.getElementById('alumni-form-id').value = alm.ID_ALUMNI || '';
+                    document.getElementById('alumni-form-nis').value = alm.NIS || '';
+                    document.getElementById('alumni-form-nama').value = alm.NAMA_LENGKAP || '';
+                    document.getElementById('alumni-form-jenis').value = alm.JENIS_KELAMIN || 'L';
+                    document.getElementById('alumni-form-angkatan').value = alm.ANGKATAN_LULUS || '';
+                    document.getElementById('alumni-form-masuk').value = alm.TAHUN_MASUK || '';
+                    document.getElementById('alumni-form-status').value = alm.STATUS_AKTIVITAS || 'Studi';
+                    document.getElementById('alumni-form-institusi').value = alm.INSTITUSI || '';
+                    document.getElementById('alumni-form-posisi').value = alm.JURUSAN_POSISI || '';
+                    document.getElementById('alumni-form-wa').value = alm.NO_WA || '';
+                    document.getElementById('alumni-form-email').value = alm.EMAIL || '';
+                    document.getElementById('alumni-form-kota').value = alm.KOTA_DOMISILI || '';
+                    document.getElementById('alumni-form-catatan').value = alm.CATATAN || '';
+                }
+            } else {
+                if (title) title.innerText = 'Tambah Data Alumni Baru';
+                document.getElementById('alumni-form-angkatan').value = new Date().getFullYear();
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function submitAlumniForm(e) {
+            e.preventDefault();
+            const form = document.getElementById('form-alumni');
+            if (!form) return;
+
+            const formData = new FormData(form);
+            const dataObj = {};
+            formData.forEach((v, k) => { dataObj[k] = v; });
+
+            const idAlumni = dataObj.ID_ALUMNI;
+            const btnSave = document.getElementById('btn-save-alumni');
+            const originalText = btnSave ? btnSave.innerHTML : 'Simpan';
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Menyimpan...`;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                if (idAlumni) {
+                    google.script.run
+                        .withSuccessHandler(function (res) {
+                            if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                            if (res && res.success) {
+                                showToast(res.message || 'Data alumni berhasil diperbarui.', true);
+                                closeModal('modal-alumni-form');
+                                loadAlumniData();
+                            } else {
+                                showToast('Gagal memperbarui: ' + (res.message || 'Error'), false);
+                            }
+                        })
+                        .withFailureHandler(function (err) {
+                            if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                            showToast('Gagal: ' + err, false);
+                        })
+                        .updateAlumni(idAlumni, dataObj);
+                } else {
+                    google.script.run
+                        .withSuccessHandler(function (res) {
+                            if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                            if (res && res.success) {
+                                showToast(res.message || 'Data alumni berhasil ditambahkan.', true);
+                                closeModal('modal-alumni-form');
+                                loadAlumniData();
+                            } else {
+                                showToast('Gagal menambahkan: ' + (res.message || 'Error'), false);
+                            }
+                        })
+                        .withFailureHandler(function (err) {
+                            if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                            showToast('Gagal: ' + err, false);
+                        })
+                        .addAlumni(dataObj);
+                }
+            } else {
+                // Mode Lokal Simpan
+                setTimeout(() => {
+                    if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                    if (idAlumni) {
+                        const idx = globalAlumniData.findIndex(x => x.ID_ALUMNI === idAlumni);
+                        if (idx !== -1) globalAlumniData[idx] = { ...globalAlumniData[idx], ...dataObj };
+                        showToast('[Mode Lokal] Data alumni diperbarui', true);
+                    } else {
+                        dataObj.ID_ALUMNI = 'ALM-' + String(globalAlumniData.length + 1).padStart(4, '0');
+                        globalAlumniData.unshift(dataObj);
+                        showToast('[Mode Lokal] Data alumni berhasil ditambahkan', true);
+                    }
+                    closeModal('modal-alumni-form');
+                    filterAlumniList();
+                }, 400);
+            }
+        }
+
+        function deleteAlumniData(idAlumni) {
+            const alm = globalAlumniData.find(x => x.ID_ALUMNI === idAlumni);
+            const nama = alm ? alm.NAMA_LENGKAP : idAlumni;
+            if (!confirm(`Apakah Anda yakin ingin menghapus data alumni "${nama}"?`)) return;
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                showToast('Menghapus data alumni...', true);
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success) {
+                            showToast(res.message || 'Data alumni berhasil dihapus.', true);
+                            loadAlumniData();
+                        } else {
+                            showToast('Gagal menghapus: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        showToast('Gagal: ' + err, false);
+                    })
+                    .deleteAlumni(idAlumni);
+            } else {
+                globalAlumniData = globalAlumniData.filter(x => x.ID_ALUMNI !== idAlumni);
+                showToast('[Mode Lokal] Alumni berhasil dihapus', true);
+                filterAlumniList();
+            }
+        }
+
+        function viewAlumniDetail(idAlumni) {
+            const alm = globalAlumniData.find(x => x.ID_ALUMNI === idAlumni);
+            if (!alm) return;
+
+            const modal = document.getElementById('modal-alumni-detail');
+            if (!modal) return;
+
+            document.getElementById('alumni-detail-nama').innerText = alm.NAMA_LENGKAP || '-';
+            document.getElementById('alumni-detail-nis').innerText = alm.NIS || '-';
+            document.getElementById('alumni-detail-angkatan').innerText = alm.ANGKATAN_LULUS || '-';
+            document.getElementById('alumni-detail-status-badge').innerText = alm.STATUS_AKTIVITAS || 'Studi';
+            document.getElementById('alumni-detail-institusi').innerText = alm.INSTITUSI || '-';
+            document.getElementById('alumni-detail-posisi').innerText = alm.JURUSAN_POSISI || '-';
+            document.getElementById('alumni-detail-wa').innerText = alm.NO_WA || '-';
+            document.getElementById('alumni-detail-kota').innerText = alm.KOTA_DOMISILI || '-';
+            document.getElementById('alumni-detail-catatan').innerText = alm.CATATAN || 'Tidak ada catatan tambahan.';
+
+            const initial = (alm.NAMA_LENGKAP || 'A').charAt(0).toUpperCase();
+            document.getElementById('alumni-detail-avatar').innerText = initial;
+
+            const waClean = (alm.NO_WA || '').replace(/[^0-9]/g, '');
+            const waBtn = document.getElementById('alumni-detail-wa-btn');
+            if (waBtn) {
+                if (waClean) {
+                    waBtn.href = `https://wa.me/${waClean.startsWith('0') ? '62' + waClean.slice(1) : waClean}`;
+                    waBtn.style.display = 'inline-flex';
+                } else {
+                    waBtn.style.display = 'none';
+                }
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // --- MODAL PERMINTAAN LEGALISIR ---
+        function openModalLegalisir(idAlumni = '', namaAlumni = '', noWa = '') {
+            const modal = document.getElementById('modal-legalisir-form');
+            const form = document.getElementById('form-legalisir');
+            if (!modal || !form) return;
+
+            form.reset();
+            document.getElementById('legalisir-form-nama').value = namaAlumni || '';
+            document.getElementById('legalisir-form-wa').value = noWa || '';
+            document.getElementById('legalisir-form-lembar').value = '5';
+
+            modal.classList.remove('hidden');
+        }
+
+        function submitLegalisirForm(e) {
+            e.preventDefault();
+            const form = document.getElementById('form-legalisir');
+            if (!form) return;
+
+            const formData = new FormData(form);
+            const dataObj = {};
+            formData.forEach((v, k) => { dataObj[k] = v; });
+
+            const btnSave = document.getElementById('btn-save-legalisir');
+            const originalText = btnSave ? btnSave.innerHTML : 'Ajukan Permohonan';
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Mengirim...`;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                        if (res && res.success) {
+                            showToast(res.message || 'Permohonan legalisir berhasil dikirim.', true);
+                            closeModal('modal-legalisir-form');
+                            loadAlumniData();
+                        } else {
+                            showToast('Gagal mengajukan legalisir: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                        showToast('Gagal: ' + err, false);
+                    })
+                    .submitPermintaanLegalisir(dataObj);
+            } else {
+                setTimeout(() => {
+                    if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                    dataObj.ID_LEGALISIR = 'LEG-' + String(globalLegalisirList.length + 1).padStart(4, '0');
+                    dataObj.STATUS = 'Menunggu';
+                    dataObj.TANGGAL_PERMINTAAN = 'Hari ini';
+                    globalLegalisirList.unshift(dataObj);
+                    showToast('[Mode Lokal] Permohonan legalisir berhasil diajukan', true);
+                    closeModal('modal-legalisir-form');
+                    renderLegalisirWidget(globalLegalisirList);
+                }, 400);
+            }
+        }
+
+        // --- MODAL KELOLA DAFTAR LEGALISIR LENGKAP ---
+        function openModalDaftarLegalisir() {
+            const modal = document.getElementById('modal-daftar-legalisir');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            loadDaftarLegalisirFull('Semua');
+        }
+
+        function loadDaftarLegalisirFull(statusFilter = 'Semua') {
+            const tbody = document.getElementById('tbody-daftar-legalisir');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-2xl animate-spin text-primary">progress_activity</span>
+                            <p class="text-xs mt-1">Memuat daftar permohonan legalisir...</p>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success && res.data) {
+                            renderTbodyDaftarLegalisir(res.data);
+                        } else {
+                            renderTbodyDaftarLegalisir(globalLegalisirList);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        console.warn("Gagal memuat legalisir:", err);
+                        renderTbodyDaftarLegalisir(globalLegalisirList);
+                    })
+                    .getLegalisirData(statusFilter);
+            } else {
+                let filtered = globalLegalisirList;
+                if (statusFilter !== 'Semua') {
+                    filtered = globalLegalisirList.filter(x => (x.STATUS || '').toLowerCase() === statusFilter.toLowerCase());
+                }
+                renderTbodyDaftarLegalisir(filtered);
+            }
+        }
+
+        function renderTbodyDaftarLegalisir(list) {
+            const tbody = document.getElementById('tbody-daftar-legalisir');
+            if (!tbody) return;
+
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-on-surface-variant italic">Tidak ada data permintaan legalisir.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            list.forEach(leg => {
+                const status = leg.STATUS || 'Menunggu';
+                let badgeClass = 'text-[#ba8a1a] bg-[#ba8a1a]/10 border border-[#ba8a1a]/20';
+                if (status === 'Selesai') badgeClass = 'text-primary bg-primary/10 border border-primary/20';
+                else if (status === 'Diproses') badgeClass = 'text-blue-600 bg-blue-500/10 border border-blue-500/20';
+                else if (status === 'Ditolak') badgeClass = 'text-error bg-error/10 border border-error/20';
+
+                html += `
+                    <tr class="hover:bg-surface-container-low transition-colors">
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-on-surface">${leg.NAMA_ALUMNI || '-'}</div>
+                            <div class="text-[10px] text-on-surface-variant">${leg.NO_WA || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3 font-medium text-on-surface">
+                            <div>${leg.JENIS_DOKUMEN || '-'}</div>
+                            <div class="text-[10px] text-on-surface-variant truncate max-w-[150px]">${leg.KEPERLUAN || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3 text-center font-bold text-on-surface">${leg.JUMLAH_LEMBAR || 1} lbr</td>
+                        <td class="px-4 py-3 text-on-surface-variant text-[11px]">${leg.TANGGAL_PERMINTAAN || '-'}</td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${badgeClass}">${status}</span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <select onchange="ubahStatusLegalisir('${leg.ID_LEGALISIR}', this.value)"
+                                class="bg-surface-container-lowest border border-outline-variant/60 rounded px-2 py-1 text-[11px] text-on-surface outline-none cursor-pointer">
+                                <option value="Menunggu" ${status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                                <option value="Diproses" ${status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                                <option value="Selesai" ${status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                                <option value="Ditolak" ${status === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function ubahStatusLegalisir(idLegalisir, newStatus) {
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                showToast(`Mengubah status legalisir #${idLegalisir}...`, true);
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success) {
+                            showToast(res.message || 'Status berhasil diubah.', true);
+                            loadAlumniData();
+                            const currentFilter = document.getElementById('filter-modal-legalisir') ? document.getElementById('filter-modal-legalisir').value : 'Semua';
+                            loadDaftarLegalisirFull(currentFilter);
+                        } else {
+                            showToast('Gagal mengubah status: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        showToast('Gagal: ' + err, false);
+                    })
+                    .updateStatusLegalisir(idLegalisir, newStatus, '');
+            } else {
+                const leg = globalLegalisirList.find(x => x.ID_LEGALISIR === idLegalisir);
+                if (leg) leg.STATUS = newStatus;
+                showToast(`[Mode Lokal] Status legalisir diubah ke ${newStatus}`, true);
+                renderLegalisirWidget(globalLegalisirList);
+            }
+        }
+
+        // --- SINKRONISASI DARI DATA SANTRI ---
+        function syncAlumniSantri() {
+            if (!confirm('Apakah Anda ingin memindai sheet "Data_Santri" dan mengimpor santri berstatus Lulus atau Alumni ke basis data alumni?')) return;
+
+            showToast('Menyinkronkan santri lulus ke data alumni...', true);
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success) {
+                            showToast(res.message || 'Sinkronisasi selesai.', true);
+                            loadAlumniData();
+                        } else {
+                            showToast('Gagal sinkronisasi: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        showToast('Gagal sinkronisasi: ' + err, false);
+                    })
+                    .syncAlumniFromDataSantri();
+            } else {
+                showToast('[Mode Lokal] Sinkronisasi santri selesai (simulasi).', true);
+            }
+        }
+
+        // --- EXPORT DATA ALUMNI KE CSV ---
+        function exportAlumniCSV() {
+            if (!globalAlumniData || globalAlumniData.length === 0) {
+                showToast('Tidak ada data alumni untuk diekspor.', false);
+                return;
+            }
+
+            const headers = ['ID_ALUMNI', 'NIS', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'ANGKATAN_LULUS', 'TAHUN_MASUK', 'STATUS_AKTIVITAS', 'INSTITUSI', 'JURUSAN_POSISI', 'NO_WA', 'EMAIL', 'KOTA_DOMISILI', 'CATATAN'];
+            let csvContent = '\uFEFF' + headers.join(',') + '\n';
+
+            globalAlumniData.forEach(row => {
+                const values = headers.map(h => {
+                    const val = String(row[h] || '').replace(/"/g, '""');
+                    return `"${val}"`;
+                });
+                csvContent += values.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Data_Alumni_Pesantren_${new Date().getFullYear()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Data alumni berhasil diekspor ke format CSV.', true);
         }
     </script>
 </body>

@@ -3748,5 +3748,466 @@ function getUUDPesantrenFull() {
   }
 }
 
+// =============================================================
+// MODUL KESANTRIAN: ALUMNI & LEGALISIR DOKUMEN
+// =============================================================
+
+/**
+ * Setup otomatis Tab DB_Alumni dan DB_Legalisir_Alumni
+ */
+function setupAlumniSheets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // 1. Tab DB_Alumni
+    let sheetAlumni = ss.getSheetByName('DB_Alumni');
+    if (!sheetAlumni) {
+      sheetAlumni = ss.insertSheet('DB_Alumni');
+    }
+    const headersAlumni = [
+      'ID_ALUMNI', 'NIS', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'ANGKATAN_LULUS', 
+      'TAHUN_MASUK', 'STATUS_AKTIVITAS', 'INSTITUSI', 'JURUSAN_POSISI', 
+      'NO_WA', 'EMAIL', 'KOTA_DOMISILI', 'CATATAN'
+    ];
+    sheetAlumni.getRange(1, 1, 1, headersAlumni.length).setValues([headersAlumni]);
+    sheetAlumni.getRange(1, 1, 1, headersAlumni.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetAlumni.setFrozenRows(1);
+    sheetAlumni.autoResizeColumns(1, headersAlumni.length);
+
+    // 2. Tab DB_Legalisir_Alumni
+    let sheetLegalisir = ss.getSheetByName('DB_Legalisir_Alumni');
+    if (!sheetLegalisir) {
+      sheetLegalisir = ss.insertSheet('DB_Legalisir_Alumni');
+    }
+    const headersLegalisir = [
+      'ID_LEGALISIR', 'ID_ALUMNI', 'NAMA_ALUMNI', 'NO_WA', 'JENIS_DOKUMEN', 
+      'JUMLAH_LEMBAR', 'KEPERLUAN', 'TANGGAL_PERMINTAAN', 'STATUS', 'CATATAN'
+    ];
+    sheetLegalisir.getRange(1, 1, 1, headersLegalisir.length).setValues([headersLegalisir]);
+    sheetLegalisir.getRange(1, 1, 1, headersLegalisir.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetLegalisir.setFrozenRows(1);
+    sheetLegalisir.autoResizeColumns(1, headersLegalisir.length);
+
+    return { success: true, message: 'Tab DB_Alumni dan DB_Legalisir_Alumni siap digunakan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil data alumni lengkap, statistik tracer, dan daftar legalisir
+ */
+function getAlumniData(filterAngkatan, filterStatus) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheetAlumni = ss.getSheetByName('DB_Alumni');
+    if (!sheetAlumni) {
+      setupAlumniSheets();
+      sheetAlumni = ss.getSheetByName('DB_Alumni');
+    }
+
+    const data = sheetAlumni.getDataRange().getValues();
+    const rows = [];
+    const angkatanSet = new Set();
+    let studiCount = 0;
+    let kerjaWirausahaCount = 0;
+    const uniMap = {};
+
+    if (data.length > 1) {
+      const headers = data[0];
+      for (let i = 1; i < data.length; i++) {
+        if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+        const obj = {};
+        for (let j = 0; j < headers.length; j++) {
+          obj[headers[j]] = data[i][j];
+        }
+
+        const angkatan = String(obj['ANGKATAN_LULUS'] || '').trim();
+        if (angkatan) angkatanSet.add(angkatan);
+
+        const statusAktif = String(obj['STATUS_AKTIVITAS'] || '').toLowerCase();
+        if (statusAktif.includes('studi') || statusAktif.includes('kuliah') || statusAktif.includes('belajar')) {
+          studiCount++;
+          const inst = String(obj['INSTITUSI'] || '').trim();
+          if (inst && inst !== '-') {
+            uniMap[inst] = (uniMap[inst] || 0) + 1;
+          }
+        } else if (statusAktif.includes('kerja') || statusAktif.includes('wirausaha') || statusAktif.includes('bisnis') || statusAktif.includes('usaha')) {
+          kerjaWirausahaCount++;
+        }
+
+        // Apply filters if provided
+        let match = true;
+        if (filterAngkatan && filterAngkatan !== 'Semua Angkatan' && String(obj['ANGKATAN_LULUS']) !== String(filterAngkatan)) {
+          match = false;
+        }
+        if (filterStatus && filterStatus !== 'Semua Status' && !statusAktif.includes(String(filterStatus).toLowerCase())) {
+          match = false;
+        }
+
+        if (match) {
+          rows.push(obj);
+        }
+      }
+    }
+
+    const totalAlumni = data.length > 1 ? (data.length - 1) : 0;
+    const studiPct = totalAlumni > 0 ? Math.round((studiCount / totalAlumni) * 100) : 0;
+    const kerjaPct = totalAlumni > 0 ? Math.round((kerjaWirausahaCount / totalAlumni) * 100) : 0;
+
+    // Sebaran Universitas top 4
+    const sortedUnis = Object.keys(uniMap).map(k => ({ name: k, count: uniMap[k] })).sort((a, b) => b.count - a.count);
+    const topUnis = sortedUnis.slice(0, 4);
+    const totalStudiRecorded = sortedUnis.reduce((acc, curr) => acc + curr.count, 0) || 1;
+    const uniChartData = topUnis.map((u, idx) => ({
+      name: u.name,
+      count: u.count,
+      pct: Math.round((u.count / totalStudiRecorded) * 100),
+      color: ['#006948', '#68dba9', '#b0f0d6', '#dee4de'][idx] || '#006948'
+    }));
+
+    // Data Permintaan Legalisir
+    let sheetLegalisir = ss.getSheetByName('DB_Legalisir_Alumni');
+    const legalisirList = [];
+    let pendingLegalisirCount = 0;
+
+    if (sheetLegalisir) {
+      const legData = sheetLegalisir.getDataRange().getValues();
+      if (legData.length > 1) {
+        const legHeaders = legData[0];
+        for (let i = 1; i < legData.length; i++) {
+          if (!legData[i][0] || legData[i][0].toString().trim() === '') continue;
+          const legObj = {};
+          for (let j = 0; j < legHeaders.length; j++) {
+            legObj[legHeaders[j]] = legData[i][j];
+          }
+          if (String(legObj['STATUS'] || '').toLowerCase() === 'menunggu') {
+            pendingLegalisirCount++;
+          }
+          legalisirList.push(legObj);
+        }
+      }
+    }
+
+    const availableAngkatan = Array.from(angkatanSet).sort((a, b) => b - a);
+
+    return {
+      success: true,
+      data: {
+        alumni: rows,
+        stats: {
+          totalAlumni: totalAlumni,
+          studiCount: studiCount,
+          studiPct: studiPct,
+          kerjaWirausahaCount: kerjaWirausahaCount,
+          kerjaPct: kerjaPct,
+          pendingLegalisir: pendingLegalisirCount
+        },
+        uniChart: uniChartData,
+        legalisir: legalisirList.reverse().slice(0, 10), // 10 permintaan terbaru
+        availableAngkatan: availableAngkatan
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menambahkan data alumni baru
+ */
+function addAlumni(alumniData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Alumni');
+    if (!sheet) {
+      setupAlumniSheets();
+      sheet = ss.getSheetByName('DB_Alumni');
+    }
+
+    const lastRow = sheet.getLastRow();
+    const newId = 'ALM-' + String(lastRow).padStart(4, '0');
+
+    const newRow = [
+      newId,
+      alumniData.NIS || '',
+      alumniData.NAMA_LENGKAP || '',
+      alumniData.JENIS_KELAMIN || 'L',
+      alumniData.ANGKATAN_LULUS || new Date().getFullYear(),
+      alumniData.TAHUN_MASUK || '',
+      alumniData.STATUS_AKTIVITAS || 'Studi',
+      alumniData.INSTITUSI || '-',
+      alumniData.JURUSAN_POSISI || '-',
+      alumniData.NO_WA || '',
+      alumniData.EMAIL || '',
+      alumniData.KOTA_DOMISILI || '',
+      alumniData.CATATAN || ''
+    ];
+
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Data alumni berhasil ditambahkan.', id: newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Memperbarui data alumni
+ */
+function updateAlumni(idAlumni, alumniData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Alumni');
+    if (!sheet) return { success: false, message: 'Tab DB_Alumni tidak ditemukan.' };
+
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const idIdx = headers.indexOf('ID_ALUMNI');
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][idIdx]).trim() === String(idAlumni).trim()) {
+        const rowNum = i + 1;
+        if (alumniData.NIS !== undefined) sheet.getRange(rowNum, headers.indexOf('NIS') + 1).setValue(alumniData.NIS);
+        if (alumniData.NAMA_LENGKAP !== undefined) sheet.getRange(rowNum, headers.indexOf('NAMA_LENGKAP') + 1).setValue(alumniData.NAMA_LENGKAP);
+        if (alumniData.JENIS_KELAMIN !== undefined) sheet.getRange(rowNum, headers.indexOf('JENIS_KELAMIN') + 1).setValue(alumniData.JENIS_KELAMIN);
+        if (alumniData.ANGKATAN_LULUS !== undefined) sheet.getRange(rowNum, headers.indexOf('ANGKATAN_LULUS') + 1).setValue(alumniData.ANGKATAN_LULUS);
+        if (alumniData.TAHUN_MASUK !== undefined) sheet.getRange(rowNum, headers.indexOf('TAHUN_MASUK') + 1).setValue(alumniData.TAHUN_MASUK);
+        if (alumniData.STATUS_AKTIVITAS !== undefined) sheet.getRange(rowNum, headers.indexOf('STATUS_AKTIVITAS') + 1).setValue(alumniData.STATUS_AKTIVITAS);
+        if (alumniData.INSTITUSI !== undefined) sheet.getRange(rowNum, headers.indexOf('INSTITUSI') + 1).setValue(alumniData.INSTITUSI);
+        if (alumniData.JURUSAN_POSISI !== undefined) sheet.getRange(rowNum, headers.indexOf('JURUSAN_POSISI') + 1).setValue(alumniData.JURUSAN_POSISI);
+        if (alumniData.NO_WA !== undefined) sheet.getRange(rowNum, headers.indexOf('NO_WA') + 1).setValue(alumniData.NO_WA);
+        if (alumniData.EMAIL !== undefined) sheet.getRange(rowNum, headers.indexOf('EMAIL') + 1).setValue(alumniData.EMAIL);
+        if (alumniData.KOTA_DOMISILI !== undefined) sheet.getRange(rowNum, headers.indexOf('KOTA_DOMISILI') + 1).setValue(alumniData.KOTA_DOMISILI);
+        if (alumniData.CATATAN !== undefined) sheet.getRange(rowNum, headers.indexOf('CATATAN') + 1).setValue(alumniData.CATATAN);
+
+        return { success: true, message: 'Data alumni berhasil diperbarui.' };
+      }
+    }
+    return { success: false, message: 'Alumni tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Hapus data alumni
+ */
+function deleteAlumni(idAlumni) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Alumni');
+    if (!sheet) return { success: false, message: 'Tab DB_Alumni tidak ditemukan.' };
+
+    const data = sheet.getDataRange().getValues();
+    const idIdx = data[0].indexOf('ID_ALUMNI');
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][idIdx]).trim() === String(idAlumni).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Alumni berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Alumni tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Sinkronisasi otomatis santri berstatus 'Alumni' atau 'Lulus' dari Data_Santri
+ */
+function syncAlumniFromDataSantri() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const santriSheet = ss.getSheetByName('Data_Santri');
+    if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+
+    let alumniSheet = ss.getSheetByName('DB_Alumni');
+    if (!alumniSheet) {
+      setupAlumniSheets();
+      alumniSheet = ss.getSheetByName('DB_Alumni');
+    }
+
+    const sData = santriSheet.getDataRange().getValues();
+    if (sData.length <= 1) return { success: true, message: 'Tidak ada data santri.', synced: 0 };
+
+    const sHeaders = sData[0];
+    const nisIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase() === 'nis');
+    const namaIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase().includes('nama'));
+    const jenisIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase().includes('jenis'));
+    const statusIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase() === 'status');
+    const thnMasukIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase().includes('tahun'));
+    const waIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase().includes('wa'));
+    const kotaIdx = sHeaders.findIndex(h => String(h).trim().toLowerCase().includes('kab') || String(h).trim().toLowerCase().includes('kota'));
+
+    // Ambil daftar NIS alumni yang sudah ada
+    const aData = alumniSheet.getDataRange().getValues();
+    const existingNisSet = new Set();
+    if (aData.length > 1) {
+      const aNisIdx = aData[0].indexOf('NIS');
+      for (let k = 1; k < aData.length; k++) {
+        if (aData[k][aNisIdx]) existingNisSet.add(String(aData[k][aNisIdx]).trim());
+      }
+    }
+
+    let nextIdNum = aData.length;
+    let syncedCount = 0;
+    const currentYear = new Date().getFullYear();
+
+    for (let i = 1; i < sData.length; i++) {
+      const row = sData[i];
+      const statusVal = String(statusIdx !== -1 ? row[statusIdx] : '').toLowerCase();
+      const isLulus = statusVal.includes('lulus') || statusVal.includes('alumni');
+
+      if (isLulus) {
+        const nisVal = String(nisIdx !== -1 ? row[nisIdx] : '').trim();
+        if (nisVal && !existingNisSet.has(nisVal)) {
+          const newId = 'ALM-' + String(nextIdNum).padStart(4, '0');
+          const thnMasuk = thnMasukIdx !== -1 ? row[thnMasukIdx] : '';
+          const angkatanLulus = thnMasuk ? (parseInt(thnMasuk) + 3) : currentYear;
+
+          alumniSheet.appendRow([
+            newId,
+            nisVal,
+            namaIdx !== -1 ? row[namaIdx] : '',
+            jenisIdx !== -1 ? (String(row[jenisIdx]).toUpperCase().includes('P') ? 'P' : 'L') : 'L',
+            angkatanLulus,
+            thnMasuk,
+            'Studi',
+            '-',
+            '-',
+            waIdx !== -1 ? row[waIdx] : '',
+            '',
+            kotaIdx !== -1 ? row[kotaIdx] : '',
+            'Migrasi otomatis dari Data_Santri'
+          ]);
+
+          existingNisSet.add(nisVal);
+          nextIdNum++;
+          syncedCount++;
+        }
+      }
+    }
+
+    return { 
+      success: true, 
+      message: syncedCount > 0 ? ('Berhasil menyinkronkan ' + syncedCount + ' data alumni baru.') : 'Semua alumni sudah tersinkronisasi.',
+      synced: syncedCount 
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil semua data permintaan legalisir
+ */
+function getLegalisirData(statusFilter) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Legalisir_Alumni');
+    if (!sheet) {
+      setupAlumniSheets();
+      sheet = ss.getSheetByName('DB_Legalisir_Alumni');
+    }
+
+    const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: [] };
+
+    const headers = data[0];
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const rows = [];
+
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+      const obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        let val = data[i][j];
+        if (val instanceof Date) {
+          val = Utilities.formatDate(val, tz, 'dd/MM/yyyy');
+        }
+        obj[headers[j]] = val;
+      }
+
+      if (!statusFilter || statusFilter === 'Semua' || String(obj['STATUS']).toLowerCase() === String(statusFilter).toLowerCase()) {
+        rows.push(obj);
+      }
+    }
+
+    return { success: true, data: rows.reverse() };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Submit permohonan legalisir baru
+ */
+function submitPermintaanLegalisir(legData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('DB_Legalisir_Alumni');
+    if (!sheet) {
+      setupAlumniSheets();
+      sheet = ss.getSheetByName('DB_Legalisir_Alumni');
+    }
+
+    const lastRow = sheet.getLastRow();
+    const newId = 'LEG-' + String(lastRow).padStart(4, '0');
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const tgl = Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm');
+
+    const newRow = [
+      newId,
+      legData.ID_ALUMNI || '',
+      legData.NAMA_ALUMNI || '',
+      legData.NO_WA || '',
+      legData.JENIS_DOKUMEN || 'Ijazah & Transkrip',
+      legData.JUMLAH_LEMBAR || 5,
+      legData.KEPERLUAN || 'Kelengkapan Berkas Kuliah / Kerja',
+      tgl,
+      'Menunggu',
+      legData.CATATAN || ''
+    ];
+
+    sheet.appendRow(newRow);
+    return { success: true, message: 'Permohonan legalisir berhasil dikirim.', id: newId };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Update status permohonan legalisir
+ */
+function updateStatusLegalisir(idLegalisir, newStatus, catatan) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Legalisir_Alumni');
+    if (!sheet) return { success: false, message: 'Tab DB_Legalisir_Alumni tidak ditemukan.' };
+
+    const data = sheet.getDataRange().getValues();
+    const headers = data[0];
+    const idIdx = headers.indexOf('ID_LEGALISIR');
+    const statusIdx = headers.indexOf('STATUS');
+    const catatanIdx = headers.indexOf('CATATAN');
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][idIdx]).trim() === String(idLegalisir).trim()) {
+        const rowNum = i + 1;
+        if (statusIdx !== -1) sheet.getRange(rowNum, statusIdx + 1).setValue(newStatus);
+        if (catatan && catatanIdx !== -1) sheet.getRange(rowNum, catatanIdx + 1).setValue(catatan);
+        return { success: true, message: 'Status legalisir berhasil diubah menjadi ' + newStatus + '.' };
+      }
+    }
+    return { success: false, message: 'Data legalisir tidak ditemukan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+
 
 
