@@ -14612,6 +14612,7 @@
 
         function showToast(message, isSuccess = false) {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             toast.className = `transform transition-all duration-300 translate-y-8 opacity-0 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg font-medium text-sm pointer-events-auto ${isSuccess ? 'bg-[#e9efe9] text-primary border border-[#006948]/20' : 'bg-[#ffdad6] text-[#93000a] border border-[#ba1a1a]/20'}`;
             toast.innerHTML = `<span class="material-symbols-outlined text-[20px]">${isSuccess ? 'check_circle' : 'info'}</span> ${message}`;
@@ -16907,18 +16908,10 @@
                     })
                     .getDataSantri();
             } else {
-                const webAppUrl = window.APPS_SCRIPT_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
-                fetch(webAppUrl + "?action=getDataSantri")
-                    .then(response => response.json())
-                    .then(result => {
-                        renderDataSantri(result);
-                    })
-                    .catch(err => {
-                        console.warn("Gagal mengambil API data santri:", err);
-                        if (!hasRenderedFromCache && tbody) {
-                            tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data dari API: ${err}</td></tr>`;
-                        }
-                    });
+                console.warn("Koneksi google.script.run tidak tersedia.");
+                if (!hasRenderedFromCache && tbody) {
+                    tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Layanan backend tidak terhubung.</td></tr>`;
+                }
             }
         }
 
@@ -18503,35 +18496,81 @@
 
         let globalPSBGelombang = [];
         let globalPSBPendaftar = [];
-        let psbStats = {};
-
         function loadPSBData() {
             showToast("Memuat data PSB...", true);
 
-            google.script.run.withSuccessHandler(res => {
-                if (res && res.success) {
-                    globalPSBGelombang = res.data || [];
-                    renderGelombangCards();
-                    populateGelombangDropdowns();
-                    renderPSBStats();
-                }
-            }).getGelombangData();
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success && res.data) {
+                            globalPSBGelombang = res.data.gelombang || [];
+                            globalPSBPendaftar = res.data.pendaftar || [];
+                            psbStats = res.data.stats || {};
+                            populateGelombangDropdowns();
+                            renderGelombangCards();
+                            renderPSBTable();
+                            renderPSBStats();
+                        } else {
+                            loadPSBDataFallback();
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        console.warn("Gagal memuat data PSB full, beralih ke fallback:", err);
+                        loadPSBDataFallback();
+                    })
+                    .getPSBFullData();
+            } else {
+                loadPSBDataFallback();
+            }
+        }
 
-            google.script.run.withSuccessHandler(res => {
-                if (res && res.success) {
-                    globalPSBPendaftar = res.data || [];
+        function loadPSBDataFallback() {
+            let loadedG = false;
+            let loadedP = false;
+
+            const checkAndRender = () => {
+                if (loadedG && loadedP) {
+                    populateGelombangDropdowns();
+                    renderGelombangCards();
                     renderPSBTable();
                     renderPSBStats();
-                    renderGelombangCards();
                 }
-            }).getPendaftarData();
+            };
 
-            google.script.run.withSuccessHandler(res => {
-                if (res && res.success) {
-                    psbStats = res.data || {};
-                    renderPSBStats();
-                }
-            }).getPSBStats();
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success) {
+                            globalPSBGelombang = res.data || [];
+                        }
+                        loadedG = true;
+                        checkAndRender();
+                    })
+                    .withFailureHandler(() => {
+                        loadedG = true;
+                        checkAndRender();
+                    })
+                    .getGelombangData();
+
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success) {
+                            globalPSBPendaftar = res.data || [];
+                        }
+                        loadedP = true;
+                        checkAndRender();
+                    })
+                    .withFailureHandler(() => {
+                        loadedP = true;
+                        checkAndRender();
+                    })
+                    .getPendaftarData();
+            } else {
+                populateGelombangDropdowns();
+                renderGelombangCards();
+                renderPSBTable();
+                renderPSBStats();
+            }
         }
 
         function renderPSBStats() {

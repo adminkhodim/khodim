@@ -1533,6 +1533,28 @@ function getPSBStats() {
   }
 }
 
+/**
+ * Mengambil seluruh data PSB (Gelombang, Pendaftar, dan Statistik) dalam 1 roundtrip
+ */
+function getPSBFullData() {
+  try {
+    const gelombangRes = getGelombangData();
+    const pendaftarRes = getPendaftarData();
+    const statsRes = getPSBStats();
+    
+    return {
+      success: true,
+      data: {
+        gelombang: gelombangRes.success ? gelombangRes.data : [],
+        pendaftar: pendaftarRes.success ? pendaftarRes.data : [],
+        stats: statsRes.success ? statsRes.data : {}
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
 function getGelombangData() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
