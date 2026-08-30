@@ -1500,6 +1500,270 @@
                     </div>
                 </div>
 
+                <!-- B.3.1. MUTASI & KENAIKAN KELAS CONTENT -->
+                <div id="mutasi-kenaikan-content" style="display: none;" class="flex flex-col gap-4 lg:gap-5 w-full">
+                    <!-- Top Metric Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Total Mutasi</span>
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">published_with_changes</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="stat-mutasi-total" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-primary text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[14px]">history</span> Riwayat Tercatat
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Pindah Kamar</span>
+                                <div class="w-8 h-8 rounded-full bg-[#adedd3]/50 flex items-center justify-center text-[#306d58]">
+                                    <span class="material-symbols-outlined text-[18px]">apartment</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="stat-mutasi-kamar" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-[#006948] text-xs font-semibold">
+                                    Mutasi Hunian
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Promosi Al-Qur'an</span>
+                                <div class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600">
+                                    <span class="material-symbols-outlined text-[18px]">auto_stories</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="stat-mutasi-quran" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-blue-600 text-xs font-semibold">
+                                    Kenaikan Halaqah/Juz
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Diniyah & Formal</span>
+                                <div class="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-700">
+                                    <span class="material-symbols-outlined text-[18px]">school</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 id="stat-mutasi-diniyah-formal" class="font-display text-2xl font-bold text-on-surface leading-none">0</h3>
+                                <div class="flex items-center gap-1 mt-1 text-amber-700 text-xs font-semibold">
+                                    Kenaikan Kelas/Jenjang
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Navigation Tabs -->
+                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-soft overflow-hidden">
+                        <div class="border-b border-outline-variant/50 bg-surface-bright pt-2 px-4 flex overflow-x-auto gap-2 no-scrollbar">
+                            <button id="tab-btn-mutasi-matriks" onclick="switchMutasiTab('matriks')"
+                                class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary flex items-center gap-2 whitespace-nowrap transition-all">
+                                <span class="material-symbols-outlined text-[18px]">grid_view</span> Matriks Penempatan 4 Dimensi
+                            </button>
+                            <button id="tab-btn-mutasi-massal" onclick="switchMutasiTab('massal')"
+                                class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-t-lg flex items-center gap-2 whitespace-nowrap transition-all">
+                                <span class="material-symbols-outlined text-[18px]">upgrade</span> Kenaikan Kelas Massal
+                            </button>
+                            <button id="tab-btn-mutasi-riwayat" onclick="switchMutasiTab('riwayat')"
+                                class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-t-lg flex items-center gap-2 whitespace-nowrap transition-all">
+                                <span class="material-symbols-outlined text-[18px]">history</span> Riwayat & Log Mutasi
+                            </button>
+                        </div>
+
+                        <!-- TAB 1: MATRIKS PENEMPATAN 4 DIMENSI -->
+                        <div id="tab-view-mutasi-matriks" class="p-4 flex flex-col gap-4">
+                            <!-- Filter & Search Toolbar -->
+                            <div class="flex flex-wrap gap-3 items-center">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                    <input id="mutasi-search-input" onkeyup="filterMutasiMatriks()"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-lg py-2 pl-9 pr-4 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                        placeholder="Cari santri berdasarkan nama / NIS..." type="text">
+                                </div>
+                                <select id="mutasi-filter-kamar" onchange="filterMutasiMatriks()"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-xs text-on-surface focus:border-primary outline-none cursor-pointer max-w-[160px]">
+                                    <option value="Semua">Semua Kamar</option>
+                                </select>
+                                <select id="mutasi-filter-diniyah" onchange="filterMutasiMatriks()"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-xs text-on-surface focus:border-primary outline-none cursor-pointer max-w-[160px]">
+                                    <option value="Semua">Semua Diniyah</option>
+                                </select>
+                                <select id="mutasi-filter-quran" onchange="filterMutasiMatriks()"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-xs text-on-surface focus:border-primary outline-none cursor-pointer max-w-[160px]">
+                                    <option value="Semua">Semua Al-Qur'an</option>
+                                </select>
+                                <select id="mutasi-filter-formal" onchange="filterMutasiMatriks()"
+                                    class="bg-surface border border-outline-variant/60 rounded-lg py-2 px-3 text-xs text-on-surface focus:border-primary outline-none cursor-pointer max-w-[160px]">
+                                    <option value="Semua">Semua Formal</option>
+                                </select>
+                                <button onclick="resetMutasiFilter()" title="Reset Filter"
+                                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/60">
+                                    <span class="material-symbols-outlined text-[18px] block">refresh</span>
+                                </button>
+                            </div>
+
+                            <!-- Table Matriks -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[850px]">
+                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                        <tr>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Santri</th>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">🏠 Kamar & Asrama</th>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">📖 Tingkat Al-Qur'an</th>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">📚 Madrasah Diniyah</th>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">🎓 Kelas Formal</th>
+                                            <th class="px-4 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-mutasi-matriks" class="divide-y divide-outline-variant/30 text-xs">
+                                        <tr>
+                                            <td colspan="6" class="py-12 text-center text-on-surface-variant">
+                                                <div class="flex flex-col items-center justify-center gap-2">
+                                                    <span class="material-symbols-outlined text-3xl animate-spin text-primary">progress_activity</span>
+                                                    <span>Memuat data matriks penempatan santri...</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <div class="pt-2 border-t border-outline-variant/40 flex justify-between items-center text-xs text-on-surface-variant">
+                                <span id="mutasi-pagination-info">Menampilkan 0 santri</span>
+                                <div id="mutasi-pagination-controls" class="flex items-center gap-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: KENAIKAN KELAS MASSAL (BULK PROMOTION WIZARD) -->
+                        <div id="tab-view-mutasi-massal" class="p-6 hidden flex-col gap-6">
+                            <div class="bg-primary/5 border border-primary/20 p-4 rounded-2xl flex items-start gap-3">
+                                <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">info</span>
+                                <div class="text-xs leading-relaxed text-on-surface">
+                                    <strong class="text-primary font-bold">Panduan Kenaikan Kelas / Mutasi Massal:</strong><br>
+                                    Pilih kategori penempatan, tentukan rombel/kelas asal, tandai santri yang naik tingkat, lalu tentukan rombel/kelas tujuan dan tahun ajaran baru. Sistem akan mengupdate data seluruh santri terpilih secara serentak.
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1.5">1. Kategori Penempatan <span class="text-error">*</span></label>
+                                    <select id="bulk-kategori" onchange="onBulkKategoriChange()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface font-semibold focus:border-primary outline-none cursor-pointer">
+                                        <option value="Madrasah Diniyah">📚 Madrasah Diniyah</option>
+                                        <option value="Kelas Formal">🎓 Kelas Formal / Sekolah</option>
+                                        <option value="Tingkat Al-Qur'an">📖 Tingkat Al-Qur'an / Tahfidz</option>
+                                        <option value="Kamar & Asrama">🏠 Kamar & Asrama</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1.5">2. Rombel / Kelas Asal <span class="text-error">*</span></label>
+                                    <select id="bulk-rombel-asal" onchange="loadBulkSantriList()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary outline-none cursor-pointer">
+                                        <option value="">- Pilih Rombel Asal -</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1.5">3. Rombel / Kelas Tujuan <span class="text-error">*</span></label>
+                                    <input type="text" id="bulk-rombel-tujuan" placeholder="Contoh: Awaliyah 2 / VIII-A"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2.5 text-xs text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Tahun Ajaran Baru</label>
+                                    <input type="text" id="bulk-tahun-ajaran" placeholder="Contoh: 2026/2027"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-on-surface-variant mb-1">Catatan Kenaikan Massal</label>
+                                    <input type="text" id="bulk-catatan" placeholder="Contoh: Kenaikan semester genap 2026"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Checklist Santri Box -->
+                            <div class="border border-outline-variant/60 rounded-2xl overflow-hidden flex flex-col bg-surface-container-lowest">
+                                <div class="p-3.5 bg-surface-container-low/50 border-b border-outline-variant/40 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="bulk-check-all" onchange="toggleBulkCheckAll(this.checked)"
+                                            class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer">
+                                        <label for="bulk-check-all" class="text-xs font-bold text-on-surface cursor-pointer">Pilih Semua Santri</label>
+                                    </div>
+                                    <span id="bulk-selected-counter" class="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">0 Santri Terpilih</span>
+                                </div>
+                                <div id="bulk-santri-container" class="max-h-[300px] overflow-y-auto custom-scrollbar p-3 space-y-1 text-xs">
+                                    <p class="text-center py-6 text-on-surface-variant italic">Silakan pilih Rombel / Kelas Asal terlebih dahulu.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end gap-3 pt-2">
+                                <button type="button" onclick="resetBulkPromotionForm()"
+                                    class="px-5 py-2.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Reset Formulir</button>
+                                <button type="button" id="btn-submit-bulk-promotion" onclick="executeBulkPromotion()"
+                                    class="px-6 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95">
+                                    <span class="material-symbols-outlined text-[18px]">upgrade</span> Proses Kenaikan Kelas Massal
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: RIWAYAT & LOG MUTASI -->
+                        <div id="tab-view-mutasi-riwayat" class="p-4 hidden flex-col gap-4">
+                            <div class="flex flex-wrap gap-3 items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-on-surface-variant">Filter Kategori:</span>
+                                    <select id="riwayat-filter-kategori" onchange="loadRiwayatMutasiFiltered()"
+                                        class="bg-surface border border-outline-variant/60 rounded-lg px-3 py-1.5 text-xs text-on-surface outline-none cursor-pointer">
+                                        <option value="Semua">Semua Kategori</option>
+                                        <option value="Kamar">Kamar & Asrama</option>
+                                        <option value="Qur">Al-Qur'an / Tahfidz</option>
+                                        <option value="Diniyah">Madrasah Diniyah</option>
+                                        <option value="Formal">Kelas Formal</option>
+                                    </select>
+                                </div>
+                                <button onclick="loadMutasiData()"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">refresh</span> Refresh Log
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[800px]">
+                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                        <tr>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">ID & Waktu</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Santri</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Kategori</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Perubahan (Dari ➔ Menjadi)</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Alasan / Catatan</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase">Operator</th>
+                                            <th class="px-4 py-3 text-[11px] font-bold text-on-surface-variant uppercase text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-riwayat-mutasi" class="divide-y divide-outline-variant/30 text-xs">
+                                        <tr>
+                                            <td colspan="7" class="py-8 text-center text-on-surface-variant">Memuat riwayat mutasi...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ====== MODAL: TAMBAH GEDUNG ====== -->
                 <aside id="modal-tambah-gedung"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -3747,6 +4011,111 @@
                         <div class="p-4 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end rounded-b-3xl">
                             <button type="button" onclick="closeModal('modal-daftar-legalisir')"
                                 class="px-5 py-2 rounded-xl text-xs font-semibold bg-surface-container-high hover:bg-surface-container text-on-surface transition-colors">Tutup</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MODAL MUTASI & PENEMPATAN INDIVIDUAL SANTRI -->
+                <aside id="modal-mutasi-individual"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[95vh] relative"
+                        onclick="event.stopPropagation()">
+                        <div class="p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/30 rounded-t-3xl">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary text-[24px]">published_with_changes</span>
+                                <div>
+                                    <h3 class="text-[18px] font-bold text-on-surface leading-tight">Mutasi & Penempatan Santri</h3>
+                                    <p class="text-xs text-on-surface-variant">Ubah alokasi kamar, tingkat Qur'an, diniyah, atau kelas formal</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-mutasi-individual')"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto custom-scrollbar">
+                            <form id="form-mutasi-individual" onsubmit="submitMutasiIndividual(event)" class="space-y-4">
+                                <input type="hidden" name="NIS" id="mutasi-form-nis" value="">
+                                <input type="hidden" name="NAMA_SANTRI" id="mutasi-form-nama-hidden" value="">
+
+                                <!-- Santri Info Card -->
+                                <div class="p-3.5 bg-surface rounded-2xl border border-outline-variant/50 flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-base" id="mutasi-santri-avatar">A</div>
+                                    <div class="flex-1 min-w-0">
+                                        <h4 id="mutasi-santri-nama" class="text-sm font-bold text-on-surface truncate">-</h4>
+                                        <p class="text-[11px] text-on-surface-variant">NIS: <strong id="mutasi-santri-nis-badge">-</strong> &bull; Status: <span class="text-primary font-semibold">Aktif</span></p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <!-- 1. Kamar & Asrama -->
+                                    <div class="p-3.5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest">
+                                        <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">apartment</span> Kamar & Asrama
+                                        </label>
+                                        <select name="KAMAR_ASRAMA" id="mutasi-form-kamar"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="-">- Belum Dialokasikan -</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 2. Tingkat Al-Qur'an -->
+                                    <div class="p-3.5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest">
+                                        <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">auto_stories</span> Tingkat Al-Qur'an / Tahfidz
+                                        </label>
+                                        <select name="TINGKAT_QURAN" id="mutasi-form-quran"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="-">- Belum Ditentukan -</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 3. Madrasah Diniyah -->
+                                    <div class="p-3.5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest">
+                                        <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">menu_book</span> Madrasah Diniyah
+                                        </label>
+                                        <select name="TINGKAT_DINIYAH" id="mutasi-form-diniyah"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="-">- Belum Ditentukan -</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 4. Kelas Formal -->
+                                    <div class="p-3.5 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest">
+                                        <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">school</span> Kelas Formal / Sekolah
+                                        </label>
+                                        <select name="KELAS_FORMAL" id="mutasi-form-formal"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                            <option value="-">- Belum Ditentukan -</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1">Tahun Ajaran</label>
+                                        <input type="text" name="TAHUN_AJARAN" id="mutasi-form-ta" placeholder="Contoh: 2026/2027"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-1">Alasan / Catatan Mutasi</label>
+                                        <input type="text" name="ALASAN_CATATAN" id="mutasi-form-alasan" placeholder="Contoh: Kenaikan juz / Rekomendasi Ustadz"
+                                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                    </div>
+                                </div>
+
+                                <button type="submit" id="btn-submit-mutasi-hidden" class="hidden"></button>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-mutasi-individual')"
+                                class="px-5 py-2.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-save-mutasi-ind" onclick="document.getElementById('btn-submit-mutasi-hidden').click()"
+                                class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all">
+                                <span class="material-symbols-outlined text-[18px]">save</span> Simpan & Proses Mutasi
+                            </button>
                         </div>
                     </div>
                 </aside>
@@ -11857,7 +12226,7 @@
         // 1. Data Struktur Menu Sidebar Lengkap & Modular
         const menus = [
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
-            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
+            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Mutasi & Kenaikan Kelas', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
             { id: 'kepegawaian', icon: 'badge', label: 'Kepegawaian', sub: ['Data Ustadz & Pegawai', 'Jabatan & Struktur Org', 'Absensi Pegawai', 'Cuti & Izin Pegawai', { label: 'Laporan Kepegawaian', isReport: true }] },
             { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
             { id: 'keuangan', icon: 'payments', label: 'Keuangan', sub: ['Tagihan Santri', 'Uang Saku Santri', 'Donasi & Infaq', 'Penggajian', 'Pengeluaran Operasional', { label: 'Laporan Keuangan', isReport: true }] },
@@ -12115,6 +12484,7 @@
             const dataSantriContent = document.getElementById('data-santri-content');
             const penerimaanSantriContent = document.getElementById('penerimaan-santri-content');
             const kamarAsramaContent = document.getElementById('kamar-asrama-content');
+            const mutasiKenaikanContent = document.getElementById('mutasi-kenaikan-content');
             const jadwalKegiatanContent = document.getElementById('jadwal-kegiatan-content');
             const absensiSantriContent = document.getElementById('absensi-santri-content');
             const kesehatanSantriContent = document.getElementById('kesehatan-santri-content');
@@ -12163,6 +12533,7 @@
             dataSantriContent.style.display = 'none';
             penerimaanSantriContent.style.display = 'none';
             kamarAsramaContent.style.display = 'none';
+            if (mutasiKenaikanContent) mutasiKenaikanContent.style.display = 'none';
             jadwalKegiatanContent.style.display = 'none';
             absensiSantriContent.style.display = 'none';
             kesehatanSantriContent.style.display = 'none';
@@ -12285,6 +12656,21 @@
                 `;
 
                 loadKamarAsramaData();
+
+            } else if (menuId === 'kesantrian' && sub === 'Mutasi & Kenaikan Kelas') {
+                subtitle.innerHTML = 'Manajemen perpindahan hunian, kenaikan tingkat Al-Qur\'an, madrasah diniyah, dan kelas formal.';
+                if (mutasiKenaikanContent) mutasiKenaikanContent.style.display = 'flex';
+
+                pageActions.innerHTML = `
+                    <button onclick="switchMutasiTab('massal')" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">upgrade</span> Kenaikan Kelas Massal
+                    </button>
+                    <button onclick="loadMutasiData()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">refresh</span> Refresh Data
+                    </button>
+                `;
+
+                loadMutasiData();
 
             } else if (menuId === 'kesantrian' && sub === 'Jadwal Kegiatan') {
                 subtitle.innerHTML = 'Kelola jadwal rutin harian, mingguan, bulanan, dan kalender tahunan santri.';
@@ -15552,7 +15938,7 @@
             const modulesData = [
                 {
                     category: 'Kesantrian & Data Induk', icon: 'group',
-                    subs: ['Data Santri', 'Penerimaan Santri Baru', 'Jadwal Kegiatan', 'Kamar & Asrama', 'Kesehatan Santri', 'Absensi Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni']
+                    subs: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Mutasi & Kenaikan Kelas', 'Jadwal Kegiatan', 'Kesehatan Santri', 'Absensi Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni']
                 },
                 {
                     category: 'Kepegawaian & HR', icon: 'badge',
@@ -22199,6 +22585,727 @@
             document.body.removeChild(link);
 
             showToast('Data alumni berhasil diekspor ke format CSV.', true);
+        }
+
+        // =============================================================
+        // MODUL KESANTRIAN: MUTASI & KENAIKAN KELAS CONTROLLER
+        // =============================================================
+        let globalMutasiSantriList = [];
+        let globalFilteredMutasiSantri = [];
+        let globalRiwayatMutasiList = [];
+        let globalMutasiStats = {};
+        let globalMasterMutasiOpsi = { kamar: [], quran: [], diniyah: [], formal: [] };
+        let currentMutasiTab = 'matriks';
+        let currentMutasiPage = 1;
+        const mutasiPageSize = 10;
+        let bulkSelectedNis = new Set();
+
+        const fallbackMutasiSantri = [
+            { NIS: '2023001', NAMA_LENGKAP: 'Ahmad Farhan', JENIS_KELAMIN: 'L', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung A - 101', TINGKAT_QURAN: 'Tahfidz Juz 10', TINGKAT_DINIYAH: 'Wustho 1-A', KELAS_FORMAL: 'MA Kelas X IPA' },
+            { NIS: '2023002', NAMA_LENGKAP: 'Muhammad Bilal', JENIS_KELAMIN: 'L', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung A - 102', TINGKAT_QURAN: 'Tahfidz Juz 15', TINGKAT_DINIYAH: 'Wustho 2-A', KELAS_FORMAL: 'MA Kelas XI IPA' },
+            { NIS: '2024003', NAMA_LENGKAP: 'Fatimah Az-Zahra', JENIS_KELAMIN: 'P', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung Khodijah - 201', TINGKAT_QURAN: 'Bin-Nadzor Juz 20', TINGKAT_DINIYAH: 'Awaliyah 1-B', KELAS_FORMAL: 'MTs Kelas VII-A' },
+            { NIS: '2024004', NAMA_LENGKAP: 'Aisyah Humaira', JENIS_KELAMIN: 'P', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung Khodijah - 202', TINGKAT_QURAN: 'Iqro 6', TINGKAT_DINIYAH: 'Awaliyah 1-B', KELAS_FORMAL: 'MTs Kelas VII-A' },
+            { NIS: '2022005', NAMA_LENGKAP: 'Zaid bin Tsabit', JENIS_KELAMIN: 'L', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung B - 301', TINGKAT_QURAN: 'Khatam 30 Juz', TINGKAT_DINIYAH: 'Ulya 2', KELAS_FORMAL: 'MA Kelas XII Agama' },
+            { NIS: '2023006', NAMA_LENGKAP: 'Khadijah binti Khuwailid', JENIS_KELAMIN: 'P', STATUS: 'Aktif', KAMAR_ASRAMA: 'Gedung Khodijah - 203', TINGKAT_QURAN: 'Tahfidz Juz 5', TINGKAT_DINIYAH: 'Awaliyah 2-A', KELAS_FORMAL: 'MTs Kelas VIII-B' }
+        ];
+
+        const fallbackRiwayatMutasi = [
+            { ID_MUTASI: 'MUT-00001', TANGGAL: '28/08/2026 09:30', NIS: '2023001', NAMA_SANTRI: 'Ahmad Farhan', KATEGORI_MUTASI: 'Madrasah Diniyah', DARI: 'Awaliyah 2', MENJADI: 'Wustho 1-A', TAHUN_AJARAN: '2026/2027', ALASAN_CATATAN: 'Kenaikan kelas semester genap', OPERATOR: 'Ustadz Admin' },
+            { ID_MUTASI: 'MUT-00002', TANGGAL: '25/08/2026 14:15', NIS: '2023002', NAMA_SANTRI: 'Muhammad Bilal', KATEGORI_MUTASI: 'Kamar & Asrama', DARI: 'Gedung A - 101', MENJADI: 'Gedung A - 102', TAHUN_AJARAN: '2026/2027', ALASAN_CATATAN: 'Penyesuaian kapasitas kamar', OPERATOR: 'Lurah Pondok' }
+        ];
+
+        function switchMutasiTab(tabName) {
+            currentMutasiTab = tabName;
+            const tabBtnMatriks = document.getElementById('tab-btn-mutasi-matriks');
+            const tabBtnMassal = document.getElementById('tab-btn-mutasi-massal');
+            const tabBtnRiwayat = document.getElementById('tab-btn-mutasi-riwayat');
+
+            const viewMatriks = document.getElementById('tab-view-mutasi-matriks');
+            const viewMassal = document.getElementById('tab-view-mutasi-massal');
+            const viewRiwayat = document.getElementById('tab-view-mutasi-riwayat');
+
+            const activeBtnClasses = "px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary flex items-center gap-2 whitespace-nowrap transition-all";
+            const inactiveBtnClasses = "px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-t-lg flex items-center gap-2 whitespace-nowrap transition-all";
+
+            if (tabBtnMatriks) tabBtnMatriks.className = tabName === 'matriks' ? activeBtnClasses : inactiveBtnClasses;
+            if (tabBtnMassal) tabBtnMassal.className = tabName === 'massal' ? activeBtnClasses : inactiveBtnClasses;
+            if (tabBtnRiwayat) tabBtnRiwayat.className = tabName === 'riwayat' ? activeBtnClasses : inactiveBtnClasses;
+
+            if (viewMatriks) viewMatriks.style.display = tabName === 'matriks' ? 'flex' : 'none';
+            if (viewMassal) viewMassal.style.display = tabName === 'massal' ? 'flex' : 'none';
+            if (viewRiwayat) viewRiwayat.style.display = tabName === 'riwayat' ? 'flex' : 'none';
+
+            if (tabName === 'massal') {
+                onBulkKategoriChange();
+            } else if (tabName === 'riwayat') {
+                loadRiwayatMutasiFiltered();
+            }
+        }
+
+        function loadMutasiData(filterKategori = null, filterTahun = null) {
+            const tbody = document.getElementById('tbody-mutasi-matriks');
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-3xl animate-spin text-primary">progress_activity</span>
+                                <span>Memuat matriks penempatan & log mutasi...</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success && res.data) {
+                            globalMutasiSantriList = res.data.santri || [];
+                            globalRiwayatMutasiList = res.data.riwayat || [];
+                            globalMutasiStats = res.data.stats || {};
+                            globalMasterMutasiOpsi = res.data.masterOpsi || { kamar: [], quran: [], diniyah: [], formal: [] };
+
+                            renderMutasiStats(globalMutasiStats);
+                            populateMutasiFilterDropdowns(globalMasterMutasiOpsi);
+                            filterMutasiMatriks();
+                            renderRiwayatMutasiTable(globalRiwayatMutasiList);
+                        } else {
+                            renderMutasiFallback();
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        console.warn("Gagal memuat mutasi:", err);
+                        renderMutasiFallback();
+                    })
+                    .getMutasiData(filterKategori, filterTahun);
+            } else {
+                renderMutasiFallback();
+            }
+        }
+
+        function renderMutasiFallback() {
+            globalMutasiSantriList = fallbackMutasiSantri;
+            globalRiwayatMutasiList = fallbackRiwayatMutasi;
+            globalMutasiStats = {
+                totalMutasi: fallbackRiwayatMutasi.length,
+                statKamar: 1,
+                statQuran: 0,
+                statDiniyah: 1,
+                statFormal: 0,
+                totalSantriAktif: fallbackMutasiSantri.length
+            };
+            globalMasterMutasiOpsi = {
+                kamar: ['Gedung A - 101', 'Gedung A - 102', 'Gedung B - 301', 'Gedung Khodijah - 201', 'Gedung Khodijah - 202', 'Gedung Khodijah - 203'],
+                quran: ['Iqro 1-3', 'Iqro 4-6', 'Bin-Nadzor Juz 1-10', 'Bin-Nadzor Juz 11-30', 'Tahfidz Juz 1-5', 'Tahfidz Juz 6-15', 'Tahfidz Juz 16-30', 'Khatam 30 Juz'],
+                diniyah: ['Awaliyah 1-A', 'Awaliyah 1-B', 'Awaliyah 2-A', 'Wustho 1-A', 'Wustho 2-A', 'Ulya 1', 'Ulya 2', 'Musyawarah'],
+                formal: ['MTs Kelas VII-A', 'MTs Kelas VII-B', 'MTs Kelas VIII-A', 'MTs Kelas VIII-B', 'MTs Kelas IX', 'MA Kelas X IPA', 'MA Kelas XI IPA', 'MA Kelas XII Agama']
+            };
+
+            renderMutasiStats(globalMutasiStats);
+            populateMutasiFilterDropdowns(globalMasterMutasiOpsi);
+            filterMutasiMatriks();
+            renderRiwayatMutasiTable(globalRiwayatMutasiList);
+        }
+
+        function renderMutasiStats(stats) {
+            const elTotal = document.getElementById('stat-mutasi-total');
+            const elKamar = document.getElementById('stat-mutasi-kamar');
+            const elQuran = document.getElementById('stat-mutasi-quran');
+            const elDiniyahFormal = document.getElementById('stat-mutasi-diniyah-formal');
+
+            if (elTotal) elTotal.innerText = stats.totalMutasi || 0;
+            if (elKamar) elKamar.innerText = stats.statKamar || 0;
+            if (elQuran) elQuran.innerText = stats.statQuran || 0;
+            if (elDiniyahFormal) elDiniyahFormal.innerText = (stats.statDiniyah || 0) + (stats.statFormal || 0);
+        }
+
+        function populateMutasiFilterDropdowns(master) {
+            const selKamar = document.getElementById('mutasi-filter-kamar');
+            const selDiniyah = document.getElementById('mutasi-filter-diniyah');
+            const selQuran = document.getElementById('mutasi-filter-quran');
+            const selFormal = document.getElementById('mutasi-filter-formal');
+
+            if (selKamar && master.kamar) {
+                selKamar.innerHTML = '<option value="Semua">Semua Kamar</option>' + master.kamar.map(x => `<option value="${x}">${x}</option>`).join('');
+            }
+            if (selDiniyah && master.diniyah) {
+                selDiniyah.innerHTML = '<option value="Semua">Semua Diniyah</option>' + master.diniyah.map(x => `<option value="${x}">${x}</option>`).join('');
+            }
+            if (selQuran && master.quran) {
+                selQuran.innerHTML = '<option value="Semua">Semua Al-Qur\'an</option>' + master.quran.map(x => `<option value="${x}">${x}</option>`).join('');
+            }
+            if (selFormal && master.formal) {
+                selFormal.innerHTML = '<option value="Semua">Semua Formal</option>' + master.formal.map(x => `<option value="${x}">${x}</option>`).join('');
+            }
+        }
+
+        function filterMutasiMatriks() {
+            const query = (document.getElementById('mutasi-search-input')?.value || '').toLowerCase().trim();
+            const fKamar = document.getElementById('mutasi-filter-kamar')?.value || 'Semua';
+            const fDiniyah = document.getElementById('mutasi-filter-diniyah')?.value || 'Semua';
+            const fQuran = document.getElementById('mutasi-filter-quran')?.value || 'Semua';
+            const fFormal = document.getElementById('mutasi-filter-formal')?.value || 'Semua';
+
+            globalFilteredMutasiSantri = globalMutasiSantriList.filter(s => {
+                if (fKamar !== 'Semua' && String(s.KAMAR_ASRAMA || '') !== fKamar) return false;
+                if (fDiniyah !== 'Semua' && String(s.TINGKAT_DINIYAH || '') !== fDiniyah) return false;
+                if (fQuran !== 'Semua' && String(s.TINGKAT_QURAN || '') !== fQuran) return false;
+                if (fFormal !== 'Semua' && String(s.KELAS_FORMAL || '') !== fFormal) return false;
+
+                if (query) {
+                    const matchNama = String(s.NAMA_LENGKAP || '').toLowerCase().includes(query);
+                    const matchNis = String(s.NIS || '').toLowerCase().includes(query);
+                    if (!matchNama && !matchNis) return false;
+                }
+                return true;
+            });
+
+            currentMutasiPage = 1;
+            renderMutasiMatriksTable();
+        }
+
+        function resetMutasiFilter() {
+            if (document.getElementById('mutasi-search-input')) document.getElementById('mutasi-search-input').value = '';
+            if (document.getElementById('mutasi-filter-kamar')) document.getElementById('mutasi-filter-kamar').value = 'Semua';
+            if (document.getElementById('mutasi-filter-diniyah')) document.getElementById('mutasi-filter-diniyah').value = 'Semua';
+            if (document.getElementById('mutasi-filter-quran')) document.getElementById('mutasi-filter-quran').value = 'Semua';
+            if (document.getElementById('mutasi-filter-formal')) document.getElementById('mutasi-filter-formal').value = 'Semua';
+            filterMutasiMatriks();
+        }
+
+        function renderMutasiMatriksTable() {
+            const tbody = document.getElementById('tbody-mutasi-matriks');
+            const info = document.getElementById('mutasi-pagination-info');
+            if (!tbody) return;
+
+            if (globalFilteredMutasiSantri.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-on-surface-variant italic">
+                            Tidak ada santri yang sesuai dengan kriteria filter.
+                        </td>
+                    </tr>
+                `;
+                if (info) info.innerText = 'Menampilkan 0 santri';
+                renderMutasiPagination(0);
+                return;
+            }
+
+            const total = globalFilteredMutasiSantri.length;
+            const startIdx = (currentMutasiPage - 1) * mutasiPageSize;
+            const pageItems = globalFilteredMutasiSantri.slice(startIdx, startIdx + mutasiPageSize);
+
+            let html = '';
+            pageItems.forEach(s => {
+                const jkBadge = s.JENIS_KELAMIN === 'P'
+                    ? '<span class="text-[10px] font-bold text-pink-600 bg-pink-50 px-1 py-0.5 rounded">P</span>'
+                    : '<span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1 py-0.5 rounded">L</span>';
+
+                html += `
+                    <tr class="hover:bg-surface-container-low transition-colors group">
+                        <td class="px-4 py-3.5">
+                            <div class="font-bold text-on-surface flex items-center gap-1.5">
+                                <span>${s.NAMA_LENGKAP || '-'}</span>
+                                ${jkBadge}
+                            </div>
+                            <div class="text-[10px] text-on-surface-variant font-mono">NIS: ${s.NIS || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2 py-1 rounded-md bg-surface-container font-medium text-on-surface border border-outline-variant/40 truncate block max-w-[150px]" title="${s.KAMAR_ASRAMA || '-'}">
+                                ${s.KAMAR_ASRAMA || '-'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2 py-1 rounded-md bg-blue-50 text-blue-700 font-medium border border-blue-200 truncate block max-w-[160px]" title="${s.TINGKAT_QURAN || '-'}">
+                                ${s.TINGKAT_QURAN || '-'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-medium border border-emerald-200 truncate block max-w-[150px]" title="${s.TINGKAT_DINIYAH || '-'}">
+                                ${s.TINGKAT_DINIYAH || '-'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2 py-1 rounded-md bg-amber-50 text-amber-800 font-medium border border-amber-200 truncate block max-w-[150px]" title="${s.KELAS_FORMAL || '-'}">
+                                ${s.KELAS_FORMAL || '-'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5 text-right">
+                            <button onclick="openModalMutasiIndividual('${s.NIS}')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-1 ml-auto shadow-sm active:scale-95 transition-all">
+                                <span class="material-symbols-outlined text-[16px]">published_with_changes</span>
+                                <span>Mutasi</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            if (info) {
+                const endIdx = Math.min(startIdx + mutasiPageSize, total);
+                info.innerText = `Menampilkan ${startIdx + 1}-${endIdx} dari ${total} santri`;
+            }
+            renderMutasiPagination(total);
+        }
+
+        function renderMutasiPagination(totalItems) {
+            const container = document.getElementById('mutasi-pagination-controls');
+            if (!container) return;
+
+            const totalPages = Math.ceil(totalItems / mutasiPageSize) || 1;
+            let html = `
+                <button onclick="changeMutasiPage(${currentMutasiPage - 1})" 
+                    class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed" 
+                    ${currentMutasiPage <= 1 ? 'disabled' : ''}>
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+            `;
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (totalPages > 6 && (p > 2 && p < totalPages - 1 && Math.abs(p - currentMutasiPage) > 1)) {
+                    if (p === 3 || p === totalPages - 2) {
+                        html += `<span class="px-1 text-xs text-on-surface-variant">...</span>`;
+                    }
+                    continue;
+                }
+                const isActive = p === currentMutasiPage;
+                html += `
+                    <button onclick="changeMutasiPage(${p})" 
+                        class="w-7 h-7 rounded text-xs font-semibold transition-colors ${isActive ? 'bg-primary text-white font-bold shadow-sm' : 'hover:bg-surface-container text-on-surface'}">
+                        ${p}
+                    </button>
+                `;
+            }
+
+            html += `
+                <button onclick="changeMutasiPage(${currentMutasiPage + 1})" 
+                    class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed" 
+                    ${currentMutasiPage >= totalPages ? 'disabled' : ''}>
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function changeMutasiPage(page) {
+            const totalPages = Math.ceil(globalFilteredMutasiSantri.length / mutasiPageSize) || 1;
+            if (page < 1 || page > totalPages) return;
+            currentMutasiPage = page;
+            renderMutasiMatriksTable();
+        }
+
+        // --- MODAL MUTASI INDIVIDUAL ---
+        function openModalMutasiIndividual(nis) {
+            const santri = globalMutasiSantriList.find(s => String(s.NIS).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const modal = document.getElementById('modal-mutasi-individual');
+            if (!modal) return;
+
+            document.getElementById('mutasi-form-nis').value = santri.NIS || '';
+            document.getElementById('mutasi-form-nama-hidden').value = santri.NAMA_LENGKAP || '';
+            document.getElementById('mutasi-santri-nama').innerText = santri.NAMA_LENGKAP || '-';
+            document.getElementById('mutasi-santri-nis-badge').innerText = santri.NIS || '-';
+            document.getElementById('mutasi-santri-avatar').innerText = (santri.NAMA_LENGKAP || 'A').charAt(0).toUpperCase();
+
+            // Populate Dropdowns with Current Selected
+            const selKamar = document.getElementById('mutasi-form-kamar');
+            const selQuran = document.getElementById('mutasi-form-quran');
+            const selDiniyah = document.getElementById('mutasi-form-diniyah');
+            const selFormal = document.getElementById('mutasi-form-formal');
+
+            if (selKamar) {
+                let options = '<option value="-">- Belum Dialokasikan -</option>';
+                (globalMasterMutasiOpsi.kamar || []).forEach(k => {
+                    options += `<option value="${k}" ${santri.KAMAR_ASRAMA === k ? 'selected' : ''}>${k}</option>`;
+                });
+                if (santri.KAMAR_ASRAMA && !globalMasterMutasiOpsi.kamar.includes(santri.KAMAR_ASRAMA)) {
+                    options += `<option value="${santri.KAMAR_ASRAMA}" selected>${santri.KAMAR_ASRAMA}</option>`;
+                }
+                selKamar.innerHTML = options;
+            }
+
+            if (selQuran) {
+                let options = '<option value="-">- Belum Ditentukan -</option>';
+                (globalMasterMutasiOpsi.quran || []).forEach(q => {
+                    options += `<option value="${q}" ${santri.TINGKAT_QURAN === q ? 'selected' : ''}>${q}</option>`;
+                });
+                if (santri.TINGKAT_QURAN && !globalMasterMutasiOpsi.quran.includes(santri.TINGKAT_QURAN)) {
+                    options += `<option value="${santri.TINGKAT_QURAN}" selected>${santri.TINGKAT_QURAN}</option>`;
+                }
+                selQuran.innerHTML = options;
+            }
+
+            if (selDiniyah) {
+                let options = '<option value="-">- Belum Ditentukan -</option>';
+                (globalMasterMutasiOpsi.diniyah || []).forEach(d => {
+                    options += `<option value="${d}" ${santri.TINGKAT_DINIYAH === d ? 'selected' : ''}>${d}</option>`;
+                });
+                if (santri.TINGKAT_DINIYAH && !globalMasterMutasiOpsi.diniyah.includes(santri.TINGKAT_DINIYAH)) {
+                    options += `<option value="${santri.TINGKAT_DINIYAH}" selected>${santri.TINGKAT_DINIYAH}</option>`;
+                }
+                selDiniyah.innerHTML = options;
+            }
+
+            if (selFormal) {
+                let options = '<option value="-">- Belum Ditentukan -</option>';
+                (globalMasterMutasiOpsi.formal || []).forEach(f => {
+                    options += `<option value="${f}" ${santri.KELAS_FORMAL === f ? 'selected' : ''}>${f}</option>`;
+                });
+                if (santri.KELAS_FORMAL && !globalMasterMutasiOpsi.formal.includes(santri.KELAS_FORMAL)) {
+                    options += `<option value="${santri.KELAS_FORMAL}" selected>${santri.KELAS_FORMAL}</option>`;
+                }
+                selFormal.innerHTML = options;
+            }
+
+            const currentYear = new Date().getFullYear();
+            document.getElementById('mutasi-form-ta').value = `${currentYear}/${currentYear + 1}`;
+            document.getElementById('mutasi-form-alasan').value = '';
+
+            modal.classList.remove('hidden');
+        }
+
+        function submitMutasiIndividual(e) {
+            e.preventDefault();
+            const form = document.getElementById('form-mutasi-individual');
+            if (!form) return;
+
+            const formData = new FormData(form);
+            const payload = {};
+            formData.forEach((v, k) => { payload[k] = v; });
+
+            const btnSave = document.getElementById('btn-save-mutasi-ind');
+            const originalText = btnSave ? btnSave.innerHTML : 'Simpan';
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Menyimpan...`;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                        if (res && res.success) {
+                            showToast(res.message || 'Mutasi berhasil diproses.', true);
+                            closeModal('modal-mutasi-individual');
+                            loadMutasiData();
+                        } else {
+                            showToast('Gagal memproses mutasi: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                        showToast('Gagal: ' + err, false);
+                    })
+                    .prosesMutasiIndividual(payload);
+            } else {
+                setTimeout(() => {
+                    if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = originalText; }
+                    const santri = globalMutasiSantriList.find(s => String(s.NIS) === String(payload.NIS));
+                    if (santri) {
+                        santri.KAMAR_ASRAMA = payload.KAMAR_ASRAMA;
+                        santri.TINGKAT_QURAN = payload.TINGKAT_QURAN;
+                        santri.TINGKAT_DINIYAH = payload.TINGKAT_DINIYAH;
+                        santri.KELAS_FORMAL = payload.KELAS_FORMAL;
+                    }
+                    globalRiwayatMutasiList.unshift({
+                        ID_MUTASI: 'MUT-' + String(globalRiwayatMutasiList.length + 1).padStart(5, '0'),
+                        TANGGAL: 'Hari ini',
+                        NIS: payload.NIS,
+                        NAMA_SANTRI: payload.NAMA_SANTRI,
+                        KATEGORI_MUTASI: 'Multi Dimensi',
+                        DARI: 'Sebelumnya',
+                        MENJADI: `${payload.KAMAR_ASRAMA} / ${payload.TINGKAT_DINIYAH}`,
+                        TAHUN_AJARAN: payload.TAHUN_AJARAN,
+                        ALASAN_CATATAN: payload.ALASAN_CATATAN,
+                        OPERATOR: 'Admin'
+                    });
+                    showToast('[Mode Lokal] Perubahan penempatan santri berhasil disimpan.', true);
+                    closeModal('modal-mutasi-individual');
+                    filterMutasiMatriks();
+                }, 400);
+            }
+        }
+
+        // --- KENAIKAN KELAS MASSAL (BULK PROMOTION) ---
+        function onBulkKategoriChange() {
+            const kategori = document.getElementById('bulk-kategori')?.value || 'Madrasah Diniyah';
+            const selAsal = document.getElementById('bulk-rombel-asal');
+            const inpTujuan = document.getElementById('bulk-rombel-tujuan');
+            if (!selAsal) return;
+
+            let sourceList = [];
+            if (kategori === 'Madrasah Diniyah') sourceList = globalMasterMutasiOpsi.diniyah || [];
+            else if (kategori === 'Kelas Formal') sourceList = globalMasterMutasiOpsi.formal || [];
+            else if (kategori === 'Tingkat Al-Qur\'an') sourceList = globalMasterMutasiOpsi.quran || [];
+            else if (kategori === 'Kamar & Asrama') sourceList = globalMasterMutasiOpsi.kamar || [];
+
+            let html = '<option value="">- Pilih Rombel / Kelas Asal -</option>';
+            sourceList.forEach(item => {
+                html += `<option value="${item}">${item}</option>`;
+            });
+            selAsal.innerHTML = html;
+            if (inpTujuan) inpTujuan.value = '';
+
+            const currentYear = new Date().getFullYear();
+            if (document.getElementById('bulk-tahun-ajaran')) {
+                document.getElementById('bulk-tahun-ajaran').value = `${currentYear}/${currentYear + 1}`;
+            }
+
+            loadBulkSantriList();
+        }
+
+        function loadBulkSantriList() {
+            const kategori = document.getElementById('bulk-kategori')?.value || 'Madrasah Diniyah';
+            const rombelAsal = document.getElementById('bulk-rombel-asal')?.value || '';
+            const container = document.getElementById('bulk-santri-container');
+            const checkAll = document.getElementById('bulk-check-all');
+            if (!container) return;
+
+            bulkSelectedNis.clear();
+            if (checkAll) checkAll.checked = false;
+            updateBulkSelectedCounter();
+
+            if (!rombelAsal) {
+                container.innerHTML = `<p class="text-center py-6 text-on-surface-variant italic">Silakan pilih Rombel / Kelas Asal terlebih dahulu.</p>`;
+                return;
+            }
+
+            const matchedSantri = globalMutasiSantriList.filter(s => {
+                if (kategori === 'Madrasah Diniyah') return String(s.TINGKAT_DINIYAH || '').trim() === rombelAsal.trim();
+                if (kategori === 'Kelas Formal') return String(s.KELAS_FORMAL || '').trim() === rombelAsal.trim();
+                if (kategori === 'Tingkat Al-Qur\'an') return String(s.TINGKAT_QURAN || '').trim() === rombelAsal.trim();
+                if (kategori === 'Kamar & Asrama') return String(s.KAMAR_ASRAMA || '').trim() === rombelAsal.trim();
+                return false;
+            });
+
+            if (matchedSantri.length === 0) {
+                container.innerHTML = `<p class="text-center py-6 text-on-surface-variant italic">Tidak ada santri yang terdaftar di ${rombelAsal}.</p>`;
+                return;
+            }
+
+            let html = '';
+            matchedSantri.forEach(s => {
+                html += `
+                    <label class="flex items-center justify-between p-2.5 rounded-xl border border-outline-variant/40 bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" value="${s.NIS}" onchange="onBulkSantriCheckChange('${s.NIS}', this.checked)"
+                                class="bulk-item-check rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer">
+                            <div>
+                                <span class="font-bold text-on-surface">${s.NAMA_LENGKAP || '-'}</span>
+                                <span class="text-[10px] text-on-surface-variant ml-2 font-mono">NIS: ${s.NIS}</span>
+                            </div>
+                        </div>
+                        <span class="text-[11px] text-on-surface-variant">${s.JENIS_KELAMIN === 'P' ? 'Putri' : 'Putra'}</span>
+                    </label>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleBulkCheckAll(checked) {
+            const checkboxes = document.querySelectorAll('.bulk-item-check');
+            checkboxes.forEach(cb => {
+                cb.checked = checked;
+                if (checked) bulkSelectedNis.add(cb.value);
+                else bulkSelectedNis.delete(cb.value);
+            });
+            updateBulkSelectedCounter();
+        }
+
+        function onBulkSantriCheckChange(nis, checked) {
+            if (checked) bulkSelectedNis.add(nis);
+            else bulkSelectedNis.delete(nis);
+
+            const checkAll = document.getElementById('bulk-check-all');
+            const checkboxes = document.querySelectorAll('.bulk-item-check');
+            if (checkAll) {
+                checkAll.checked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
+            }
+            updateBulkSelectedCounter();
+        }
+
+        function updateBulkSelectedCounter() {
+            const el = document.getElementById('bulk-selected-counter');
+            if (el) el.innerText = `${bulkSelectedNis.size} Santri Terpilih`;
+        }
+
+        function resetBulkPromotionForm() {
+            document.getElementById('bulk-rombel-tujuan').value = '';
+            document.getElementById('bulk-catatan').value = '';
+            onBulkKategoriChange();
+        }
+
+        function executeBulkPromotion() {
+            const kategori = document.getElementById('bulk-kategori')?.value || '';
+            const dari = document.getElementById('bulk-rombel-asal')?.value || '';
+            const menjadi = (document.getElementById('bulk-rombel-tujuan')?.value || '').trim();
+            const tahunAjaran = (document.getElementById('bulk-tahun-ajaran')?.value || '').trim();
+            const catatan = (document.getElementById('bulk-catatan')?.value || '').trim();
+
+            if (!dari) {
+                showToast('Pilih rombel / kelas asal terlebih dahulu.', false);
+                return;
+            }
+            if (!menjadi) {
+                showToast('Tentukan rombel / kelas tujuan kenaikan kelas.', false);
+                return;
+            }
+            if (bulkSelectedNis.size === 0) {
+                showToast('Pilih minimal 1 santri untuk dinaikkan / dipromosikan.', false);
+                return;
+            }
+
+            if (!confirm(`Apakah Anda yakin ingin memindahkan ${bulkSelectedNis.size} santri dari "${dari}" ke "${menjadi}"?`)) return;
+
+            const payload = {
+                KATEGORI: kategori,
+                DARI: dari,
+                MENJADI: menjadi,
+                NIS_LIST: Array.from(bulkSelectedNis),
+                TAHUN_AJARAN: tahunAjaran,
+                CATATAN: catatan,
+                OPERATOR: 'Admin'
+            };
+
+            const btn = document.getElementById('btn-submit-bulk-promotion');
+            const origText = btn ? btn.innerHTML : 'Proses Kenaikan';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Memproses ${bulkSelectedNis.size} Santri...`;
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                        if (res && res.success) {
+                            showToast(res.message || 'Kenaikan kelas massal berhasil!', true);
+                            loadMutasiData();
+                            switchMutasiTab('matriks');
+                        } else {
+                            showToast('Gagal: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                        showToast('Gagal memproses: ' + err, false);
+                    })
+                    .prosesKenaikanKelasMassal(payload);
+            } else {
+                setTimeout(() => {
+                    if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                    payload.NIS_LIST.forEach(nis => {
+                        const s = globalMutasiSantriList.find(x => String(x.NIS) === String(nis));
+                        if (s) {
+                            if (kategori === 'Madrasah Diniyah') s.TINGKAT_DINIYAH = menjadi;
+                            else if (kategori === 'Kelas Formal') s.KELAS_FORMAL = menjadi;
+                            else if (kategori === 'Tingkat Al-Qur\'an') s.TINGKAT_QURAN = menjadi;
+                            else if (kategori === 'Kamar & Asrama') s.KAMAR_ASRAMA = menjadi;
+                        }
+                    });
+                    showToast(`[Mode Lokal] Berhasil memproses kenaikan ${payload.NIS_LIST.length} santri ke ${menjadi}`, true);
+                    switchMutasiTab('matriks');
+                    filterMutasiMatriks();
+                }, 500);
+            }
+        }
+
+        // --- TAB RIWAYAT & LOG MUTASI ---
+        function loadRiwayatMutasiFiltered() {
+            const filterKat = document.getElementById('riwayat-filter-kategori')?.value || 'Semua';
+            let list = globalRiwayatMutasiList;
+            if (filterKat !== 'Semua') {
+                list = globalRiwayatMutasiList.filter(x => String(x.KATEGORI_MUTASI || '').toLowerCase().includes(filterKat.toLowerCase()));
+            }
+            renderRiwayatMutasiTable(list);
+        }
+
+        function renderRiwayatMutasiTable(list) {
+            const tbody = document.getElementById('tbody-riwayat-mutasi');
+            if (!tbody) return;
+
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-on-surface-variant italic">Belum ada riwayat mutasi penempatan santri.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            list.forEach(r => {
+                html += `
+                    <tr class="hover:bg-surface-container-low transition-colors">
+                        <td class="px-4 py-3">
+                            <span class="font-bold text-on-surface font-mono">${r.ID_MUTASI || '-'}</span>
+                            <div class="text-[10px] text-on-surface-variant">${r.TANGGAL || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-on-surface">${r.NAMA_SANTRI || '-'}</div>
+                            <div class="text-[10px] text-on-surface-variant">NIS: ${r.NIS || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                                ${r.KATEGORI_MUTASI || '-'}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-1.5 text-xs font-semibold">
+                                <span class="text-error line-through opacity-75">${r.DARI || '-'}</span>
+                                <span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+                                <span class="text-primary font-bold">${r.MENJADI || '-'}</span>
+                            </div>
+                            <div class="text-[10px] text-on-surface-variant">TA: ${r.TAHUN_AJARAN || '-'}</div>
+                        </td>
+                        <td class="px-4 py-3 text-on-surface-variant text-[11px] max-w-[180px] truncate" title="${r.ALASAN_CATATAN || '-'}">
+                            ${r.ALASAN_CATATAN || '-'}
+                        </td>
+                        <td class="px-4 py-3 text-[11px] font-medium text-on-surface">
+                            ${r.OPERATOR || 'Admin'}
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="batalkanMutasiAction('${r.ID_MUTASI}')" title="Batalkan / Rollback Mutasi"
+                                class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">undo</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function batalkanMutasiAction(idMutasi) {
+            if (!confirm(`Apakah Anda yakin ingin membatalkan mutasi #${idMutasi} dan mengembalikan posisi santri ke semula?`)) return;
+
+            showToast(`Membatalkan mutasi #${idMutasi}...`, true);
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success) {
+                            showToast(res.message || 'Mutasi berhasil dibatalkan.', true);
+                            loadMutasiData();
+                        } else {
+                            showToast('Gagal membatalkan: ' + (res.message || 'Error'), false);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
+                        showToast('Gagal: ' + err, false);
+                    })
+                    .batalkanMutasi(idMutasi);
+            } else {
+                globalRiwayatMutasiList = globalRiwayatMutasiList.filter(x => x.ID_MUTASI !== idMutasi);
+                showToast(`[Mode Lokal] Mutasi #${idMutasi} berhasil dibatalkan.`, true);
+                loadRiwayatMutasiFiltered();
+            }
         }
     </script>
 </body>

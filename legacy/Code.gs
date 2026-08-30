@@ -4208,6 +4208,454 @@ function updateStatusLegalisir(idLegalisir, newStatus, catatan) {
   }
 }
 
+// =============================================================
+// MODUL KESANTRIAN: MUTASI & KENAIKAN TINGKAT SANTRI (4 DIMENSI)
+// =============================================================
+
+/**
+ * Setup otomatis Tab DB_Riwayat_Mutasi
+ */
+function setupMutasiSheets() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheetMutasi = ss.getSheetByName('DB_Riwayat_Mutasi');
+    if (!sheetMutasi) {
+      sheetMutasi = ss.insertSheet('DB_Riwayat_Mutasi');
+    }
+    const headers = [
+      'ID_MUTASI', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KATEGORI_MUTASI', 
+      'DARI', 'MENJADI', 'TAHUN_AJARAN', 'ALASAN_CATATAN', 'OPERATOR'
+    ];
+    sheetMutasi.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetMutasi.getRange(1, 1, 1, headers.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheetMutasi.setFrozenRows(1);
+    sheetMutasi.autoResizeColumns(1, headers.length);
+
+    return { success: true, message: 'Tab DB_Riwayat_Mutasi siap digunakan.' };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil data matriks penempatan santri, riwayat mutasi, dan opsi master
+ */
+function getMutasiData(filterKategori, filterTahun) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let santriSheet = ss.getSheetByName('Data_Santri');
+    if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+
+    let mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    if (!mutasiSheet) {
+      setupMutasiSheets();
+      mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    }
+
+    const sData = santriSheet.getDataRange().getValues();
+    const sHeaders = sData[0] || [];
+    
+    // Header index resolver
+    const findIdx = (keywords) => {
+      return sHeaders.findIndex(h => {
+        const str = String(h).trim().toLowerCase();
+        return keywords.some(k => str.includes(k));
+      });
+    };
+
+    const nisIdx = findIdx(['nis']);
+    const namaIdx = findIdx(['nama']);
+    const jenisIdx = findIdx(['jenis']);
+    const statusIdx = findIdx(['status']);
+    const kamarIdx = findIdx(['kamar', 'asrama']);
+    const quranIdx = findIdx(['qur', 'tahfidz', 'halaqah']);
+    const diniyahIdx = findIdx(['diniyah']);
+    const formalIdx = findIdx(['formal', 'sekolah', 'kelas']);
+
+    const santriList = [];
+    const kamarSet = new Set();
+    const quranSet = new Set();
+    const diniyahSet = new Set();
+    const formalSet = new Set();
+
+    for (let i = 1; i < sData.length; i++) {
+      const row = sData[i];
+      if (!row[nisIdx] && !row[namaIdx]) continue;
+      
+      const st = String(statusIdx !== -1 ? row[statusIdx] : 'Aktif').trim();
+      if (st.toLowerCase().includes('alumni') || st.toLowerCase().includes('lulus') || st.toLowerCase().includes('keluar')) {
+        continue; // Santri nonaktif diabaikan dari penempatan aktif
+      }
+
+      const kamarVal = kamarIdx !== -1 && row[kamarIdx] ? String(row[kamarIdx]).trim() : '-';
+      const quranVal = quranIdx !== -1 && row[quranIdx] ? String(row[quranIdx]).trim() : '-';
+      const diniyahVal = diniyahIdx !== -1 && row[diniyahIdx] ? String(row[diniyahIdx]).trim() : '-';
+      const formalVal = formalIdx !== -1 && row[formalIdx] ? String(row[formalIdx]).trim() : '-';
+
+      if (kamarVal !== '-') kamarSet.add(kamarVal);
+      if (quranVal !== '-') quranSet.add(quranVal);
+      if (diniyahVal !== '-') diniyahSet.add(diniyahVal);
+      if (formalVal !== '-') formalSet.add(formalVal);
+
+      santriList.push({
+        NIS: String(nisIdx !== -1 ? row[nisIdx] : '').trim(),
+        NAMA_LENGKAP: String(namaIdx !== -1 ? row[namaIdx] : '').trim(),
+        JENIS_KELAMIN: jenisIdx !== -1 ? (String(row[jenisIdx]).toUpperCase().includes('P') ? 'P' : 'L') : 'L',
+        STATUS: st,
+        KAMAR_ASRAMA: kamarVal,
+        TINGKAT_QURAN: quranVal,
+        TINGKAT_DINIYAH: diniyahVal,
+        KELAS_FORMAL: formalVal,
+        ROW_INDEX: i + 1
+      });
+    }
+
+    // Ambil riwayat mutasi
+    const mData = mutasiSheet.getDataRange().getValues();
+    const mHeaders = mData[0] || [];
+    const riwayatList = [];
+    let statKamar = 0, statQuran = 0, statDiniyah = 0, statFormal = 0;
+    const currentYear = String(new Date().getFullYear());
+
+    if (mData.length > 1) {
+      const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+      for (let j = 1; j < mData.length; j++) {
+        if (!mData[j][0] || mData[j][0].toString().trim() === '') continue;
+        const obj = {};
+        for (let k = 0; k < mHeaders.length; k++) {
+          let val = mData[j][k];
+          if (val instanceof Date) {
+            val = Utilities.formatDate(val, tz, 'dd/MM/yyyy HH:mm');
+          }
+          obj[mHeaders[k]] = val;
+        }
+
+        const kat = String(obj['KATEGORI_MUTASI'] || '').toLowerCase();
+        if (kat.includes('kamar') || kat.includes('asrama')) statKamar++;
+        else if (kat.includes('qur') || kat.includes('tahfidz')) statQuran++;
+        else if (kat.includes('diniyah')) statDiniyah++;
+        else if (kat.includes('formal') || kat.includes('sekolah')) statFormal++;
+
+        // Filter riwayat jika ada
+        let match = true;
+        if (filterKategori && filterKategori !== 'Semua' && !kat.includes(filterKategori.toLowerCase())) {
+          match = false;
+        }
+        if (filterTahun && filterTahun !== 'Semua' && String(obj['TAHUN_AJARAN']) !== String(filterTahun)) {
+          match = false;
+        }
+
+        if (match) {
+          riwayatList.push(obj);
+        }
+      }
+    }
+
+    // Ambil daftar master kamar dari DB_Kamar jika ada
+    let sheetKamar = ss.getSheetByName('DB_Kamar');
+    if (sheetKamar) {
+      const kData = sheetKamar.getDataRange().getValues();
+      if (kData.length > 1) {
+        const kHeaders = kData[0];
+        const namaKamarIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('nama') || String(h).toLowerCase().includes('kamar'));
+        const gedungIdx = kHeaders.findIndex(h => String(h).toLowerCase().includes('gedung'));
+        for (let x = 1; x < kData.length; x++) {
+          const nm = namaKamarIdx !== -1 ? kData[x][namaKamarIdx] : '';
+          const gd = gedungIdx !== -1 ? kData[x][gedungIdx] : '';
+          if (nm) {
+            kamarSet.add(gd ? `${gd} - ${nm}` : String(nm));
+          }
+        }
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        santri: santriList,
+        riwayat: riwayatList.reverse(),
+        stats: {
+          totalMutasi: mData.length > 1 ? mData.length - 1 : 0,
+          statKamar: statKamar,
+          statQuran: statQuran,
+          statDiniyah: statDiniyah,
+          statFormal: statFormal,
+          totalSantriAktif: santriList.length
+        },
+        masterOpsi: {
+          kamar: Array.from(kamarSet).sort(),
+          quran: Array.from(quranSet).length > 0 ? Array.from(quranSet).sort() : ['Iqro 1-3', 'Iqro 4-6', 'Bin-Nadzor Juz 1-10', 'Bin-Nadzor Juz 11-30', 'Tahfidz Juz 1-5', 'Tahfidz Juz 6-15', 'Tahfidz Juz 16-30', 'Khatam 30 Juz'],
+          diniyah: Array.from(diniyahSet).length > 0 ? Array.from(diniyahSet).sort() : ['Awaliyah 1', 'Awaliyah 2', 'Wustho 1', 'Wustho 2', 'Ulya 1', 'Ulya 2', 'Musyawarah'],
+          formal: Array.from(formalSet).length > 0 ? Array.from(formalSet).sort() : ['MTs Kelas VII', 'MTs Kelas VIII', 'MTs Kelas IX', 'MA Kelas X', 'MA Kelas XI', 'MA Kelas XII']
+        }
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Proses Mutasi Individual Santri (1 atau lebih dimensi sekaligus)
+ */
+function prosesMutasiIndividual(payload) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const santriSheet = ss.getSheetByName('Data_Santri');
+    if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+
+    let mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    if (!mutasiSheet) {
+      setupMutasiSheets();
+      mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    }
+
+    const sData = santriSheet.getDataRange().getValues();
+    const sHeaders = sData[0];
+
+    const findIdx = (keywords) => {
+      return sHeaders.findIndex(h => {
+        const str = String(h).trim().toLowerCase();
+        return keywords.some(k => str.includes(k));
+      });
+    };
+
+    const nisIdx = findIdx(['nis']);
+    const kamarIdx = findIdx(['kamar', 'asrama']);
+    const quranIdx = findIdx(['qur', 'tahfidz', 'halaqah']);
+    const diniyahIdx = findIdx(['diniyah']);
+    const formalIdx = findIdx(['formal', 'sekolah', 'kelas']);
+
+    const targetNis = String(payload.NIS).trim();
+    let rowNum = -1;
+    let currentRow = null;
+
+    for (let i = 1; i < sData.length; i++) {
+      if (String(sData[i][nisIdx]).trim() === targetNis) {
+        rowNum = i + 1;
+        currentRow = sData[i];
+        break;
+      }
+    }
+
+    if (rowNum === -1) return { success: false, message: 'Santri dengan NIS ' + targetNis + ' tidak ditemukan.' };
+
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const nowStr = Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm');
+    const tahunAjaran = payload.TAHUN_AJARAN || `${new Date().getFullYear()}/${new Date().getFullYear() + 1}`;
+    const operator = payload.OPERATOR || 'Admin';
+    const catatan = payload.ALASAN_CATATAN || 'Mutasi individual';
+
+    let lastMutasiRow = mutasiSheet.getLastRow();
+    const mutations = [];
+
+    // 1. Cek Kamar
+    if (payload.KAMAR_ASRAMA !== undefined && kamarIdx !== -1) {
+      const oldVal = String(currentRow[kamarIdx] || '-').trim();
+      const newVal = String(payload.KAMAR_ASRAMA).trim();
+      if (oldVal !== newVal) {
+        santriSheet.getRange(rowNum, kamarIdx + 1).setValue(newVal);
+        lastMutasiRow++;
+        const idMut = 'MUT-' + String(lastMutasiRow).padStart(5, '0');
+        mutations.push([idMut, nowStr, targetNis, payload.NAMA_SANTRI, 'Kamar & Asrama', oldVal, newVal, tahunAjaran, catatan, operator]);
+      }
+    }
+
+    // 2. Cek Al-Qur'an
+    if (payload.TINGKAT_QURAN !== undefined && quranIdx !== -1) {
+      const oldVal = String(currentRow[quranIdx] || '-').trim();
+      const newVal = String(payload.TINGKAT_QURAN).trim();
+      if (oldVal !== newVal) {
+        santriSheet.getRange(rowNum, quranIdx + 1).setValue(newVal);
+        lastMutasiRow++;
+        const idMut = 'MUT-' + String(lastMutasiRow).padStart(5, '0');
+        mutations.push([idMut, nowStr, targetNis, payload.NAMA_SANTRI, 'Tingkat Al-Qur\'an', oldVal, newVal, tahunAjaran, catatan, operator]);
+      }
+    }
+
+    // 3. Cek Diniyah
+    if (payload.TINGKAT_DINIYAH !== undefined && diniyahIdx !== -1) {
+      const oldVal = String(currentRow[diniyahIdx] || '-').trim();
+      const newVal = String(payload.TINGKAT_DINIYAH).trim();
+      if (oldVal !== newVal) {
+        santriSheet.getRange(rowNum, diniyahIdx + 1).setValue(newVal);
+        lastMutasiRow++;
+        const idMut = 'MUT-' + String(lastMutasiRow).padStart(5, '0');
+        mutations.push([idMut, nowStr, targetNis, payload.NAMA_SANTRI, 'Madrasah Diniyah', oldVal, newVal, tahunAjaran, catatan, operator]);
+      }
+    }
+
+    // 4. Cek Formal
+    if (payload.KELAS_FORMAL !== undefined && formalIdx !== -1) {
+      const oldVal = String(currentRow[formalIdx] || '-').trim();
+      const newVal = String(payload.KELAS_FORMAL).trim();
+      if (oldVal !== newVal) {
+        santriSheet.getRange(rowNum, formalIdx + 1).setValue(newVal);
+        lastMutasiRow++;
+        const idMut = 'MUT-' + String(lastMutasiRow).padStart(5, '0');
+        mutations.push([idMut, nowStr, targetNis, payload.NAMA_SANTRI, 'Kelas Formal', oldVal, newVal, tahunAjaran, catatan, operator]);
+      }
+    }
+
+    // Catat seluruh mutasi yang terjadi ke tab DB_Riwayat_Mutasi
+    if (mutations.length > 0) {
+      mutasiSheet.getRange(mutasiSheet.getLastRow() + 1, 1, mutations.length, 10).setValues(mutations);
+      return { success: true, message: `Berhasil memproses ${mutations.length} perubahan penempatan untuk ${payload.NAMA_SANTRI}.` };
+    } else {
+      return { success: true, message: 'Tidak ada perubahan penempatan yang dipilih.' };
+    }
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Proses Kenaikan Tingkat / Mutasi Massal (Bulk Promotion)
+ */
+function prosesKenaikanKelasMassal(payload) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const santriSheet = ss.getSheetByName('Data_Santri');
+    if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+
+    let mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    if (!mutasiSheet) {
+      setupMutasiSheets();
+      mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    }
+
+    const sData = santriSheet.getDataRange().getValues();
+    const sHeaders = sData[0];
+
+    const findIdx = (keywords) => {
+      return sHeaders.findIndex(h => {
+        const str = String(h).trim().toLowerCase();
+        return keywords.some(k => str.includes(k));
+      });
+    };
+
+    const nisIdx = findIdx(['nis']);
+    const namaIdx = findIdx(['nama']);
+    let targetColIdx = -1;
+
+    const kategori = payload.KATEGORI || 'Madrasah Diniyah';
+    if (kategori === 'Kamar & Asrama') targetColIdx = findIdx(['kamar', 'asrama']);
+    else if (kategori === 'Tingkat Al-Qur\'an') targetColIdx = findIdx(['qur', 'tahfidz', 'halaqah']);
+    else if (kategori === 'Madrasah Diniyah') targetColIdx = findIdx(['diniyah']);
+    else if (kategori === 'Kelas Formal') targetColIdx = findIdx(['formal', 'sekolah', 'kelas']);
+
+    if (targetColIdx === -1) return { success: false, message: 'Kolom penempatan untuk kategori ' + kategori + ' tidak ditemukan di sheet Data_Santri.' };
+
+    const selectedNisSet = new Set((payload.NIS_LIST || []).map(x => String(x).trim()));
+    if (selectedNisSet.size === 0) return { success: false, message: 'Pilih minimal 1 santri untuk dipromosikan.' };
+
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const nowStr = Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm');
+    const tahunAjaran = payload.TAHUN_AJARAN || `${new Date().getFullYear()}/${new Date().getFullYear() + 1}`;
+    const operator = payload.OPERATOR || 'Admin';
+    const catatan = payload.CATATAN || `Kenaikan Kelas Massal dari ${payload.DARI} ke ${payload.MENJADI}`;
+
+    let lastMutasiRow = mutasiSheet.getLastRow();
+    const logRows = [];
+    let updatedCount = 0;
+
+    for (let i = 1; i < sData.length; i++) {
+      const nisVal = String(sData[i][nisIdx]).trim();
+      if (selectedNisSet.has(nisVal)) {
+        const namaSantri = namaIdx !== -1 ? sData[i][namaIdx] : nisVal;
+        const oldVal = String(sData[i][targetColIdx] || '-').trim();
+        const newVal = String(payload.MENJADI).trim();
+
+        // Update di Data_Santri
+        santriSheet.getRange(i + 1, targetColIdx + 1).setValue(newVal);
+
+        lastMutasiRow++;
+        const idMut = 'MUT-' + String(lastMutasiRow).padStart(5, '0');
+        logRows.push([idMut, nowStr, nisVal, namaSantri, kategori, oldVal, newVal, tahunAjaran, catatan, operator]);
+        updatedCount++;
+      }
+    }
+
+    if (logRows.length > 0) {
+      mutasiSheet.getRange(mutasiSheet.getLastRow() + 1, 1, logRows.length, 10).setValues(logRows);
+    }
+
+    return { 
+      success: true, 
+      updatedCount: updatedCount,
+      message: `Kenaikan massal berhasil! ${updatedCount} santri berhasil dipindahkan dari ${payload.DARI} ke ${payload.MENJADI}.` 
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Batalkan / Rollback Mutasi
+ */
+function batalkanMutasi(idMutasi) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const santriSheet = ss.getSheetByName('Data_Santri');
+    const mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
+    if (!santriSheet || !mutasiSheet) return { success: false, message: 'Sheet tidak ditemukan.' };
+
+    const mData = mutasiSheet.getDataRange().getValues();
+    const mHeaders = mData[0];
+    const idIdx = mHeaders.indexOf('ID_MUTASI');
+    const nisIdx = mHeaders.indexOf('NIS');
+    const katIdx = mHeaders.indexOf('KATEGORI_MUTASI');
+    const dariIdx = mHeaders.indexOf('DARI');
+
+    let targetRow = -1;
+    let targetObj = null;
+
+    for (let i = 1; i < mData.length; i++) {
+      if (String(mData[i][idIdx]).trim() === String(idMutasi).trim()) {
+        targetRow = i + 1;
+        targetObj = {
+          nis: String(mData[i][nisIdx]).trim(),
+          kategori: String(mData[i][katIdx]).trim(),
+          dari: String(mData[i][dariIdx]).trim()
+        };
+        break;
+      }
+    }
+
+    if (targetRow === -1) return { success: false, message: 'Log mutasi tidak ditemukan.' };
+
+    // Rollback di sheet Data_Santri
+    const sData = santriSheet.getDataRange().getValues();
+    const sHeaders = sData[0];
+    const findIdx = (keywords) => sHeaders.findIndex(h => keywords.some(k => String(h).toLowerCase().includes(k)));
+
+    const sNisIdx = findIdx(['nis']);
+    let colIdx = -1;
+    if (targetObj.kategori.includes('Kamar')) colIdx = findIdx(['kamar', 'asrama']);
+    else if (targetObj.kategori.includes('Qur')) colIdx = findIdx(['qur', 'tahfidz', 'halaqah']);
+    else if (targetObj.kategori.includes('Diniyah')) colIdx = findIdx(['diniyah']);
+    else if (targetObj.kategori.includes('Formal')) colIdx = findIdx(['formal', 'sekolah', 'kelas']);
+
+    if (colIdx !== -1) {
+      for (let k = 1; k < sData.length; k++) {
+        if (String(sData[k][sNisIdx]).trim() === targetObj.nis) {
+          santriSheet.getRange(k + 1, colIdx + 1).setValue(targetObj.dari);
+          break;
+        }
+      }
+    }
+
+    // Hapus baris log mutasi atau tandai dibatalkan
+    mutasiSheet.deleteRow(targetRow);
+
+    return { success: true, message: `Mutasi #${idMutasi} berhasil dibatalkan dan posisi santri dikembalikan ke ${targetObj.dari}.` };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+
 
 
 
