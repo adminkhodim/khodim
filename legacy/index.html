@@ -345,12 +345,18 @@
             </div>
 
             <form onsubmit="handleLoginAction(event)" class="space-y-4">
+                <!-- Login Error Alert Banner -->
+                <div id="login-error-box" class="hidden p-3 bg-red-50 border border-red-200 text-error text-xs font-semibold rounded-xl flex items-center gap-2.5 transition-all animate-fade-in">
+                    <span class="material-symbols-outlined text-[18px] text-error flex-shrink-0">error</span>
+                    <span id="login-error-text">Email atau kata sandi tidak valid.</span>
+                </div>
+
                 <div>
                     <label
                         class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[16px]">mail</span> Alamat Email
                     </label>
-                    <input type="email" id="login-email" required
+                    <input type="email" id="login-email" required oninput="hideLoginError()"
                         class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
                         placeholder="contoh@pesantren.com">
                 </div>
@@ -365,7 +371,7 @@
                             class="text-[11px] font-bold text-secondary hover:underline">Lupa Sandi?</a>
                     </div>
                     <div class="relative flex items-center">
-                        <input type="password" id="login-password" required
+                        <input type="password" id="login-password" required oninput="hideLoginError()"
                             class="w-full pl-4 pr-11 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
                             placeholder="••••••••">
                         <button type="button" onclick="togglePasswordVisibility('login-password', this)"
@@ -13893,6 +13899,22 @@
             localStorage.removeItem('khodim_edu_session');
         }
 
+        function showLoginError(msg) {
+            const errorBox = document.getElementById('login-error-box');
+            const errorText = document.getElementById('login-error-text');
+            if (errorBox && errorText) {
+                errorText.textContent = msg || 'Email atau kata sandi tidak valid.';
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function hideLoginError() {
+            const errorBox = document.getElementById('login-error-box');
+            if (errorBox) {
+                errorBox.classList.add('hidden');
+            }
+        }
+
         if (typeof google === 'undefined') {
             function callAppsScriptJSONP(action, args, successHandler, failureHandler) {
                 const callbackName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -15191,6 +15213,8 @@
                                     loginView.style.display = 'flex';
                                     loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
                                 }
+                                showLoginError('Sesi telah berakhir atau tidak valid. Silakan login kembali.');
+                                showToast('Sesi telah berakhir atau tidak valid.', false);
                             }
                         })
                         .withFailureHandler(function (err) {
@@ -15200,6 +15224,7 @@
                                 loginView.style.display = 'flex';
                                 loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
                             }
+                            showLoginError('Email atau kata sandi tidak valid.');
                         })
                         .checkUserSession(sessionIdentifier);
                 } else {
@@ -15235,6 +15260,7 @@
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
             clearKhodimSession();
+            hideLoginError();
             const loginView = document.getElementById('login-view');
             const emailInput = document.getElementById('login-email');
             const passwordInput = document.getElementById('login-password');
@@ -17855,6 +17881,7 @@
         // =========================================================
         function handleLoginAction(event) {
             event.preventDefault();
+            hideLoginError();
 
             const email = document.getElementById('login-email').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
@@ -17877,6 +17904,7 @@
                 google.script.run
                     .withSuccessHandler(function (response) {
                         if (response && response.success) {
+                            hideLoginError();
                             const isRemember = document.getElementById('login-remember')?.checked;
                             const token = response.sessionToken || response.token || '';
                             setKhodimSession(token, response, isRemember);
@@ -17919,8 +17947,10 @@
                                 }, 600);
                             }
                         } else {
-                            // Gagal Login: Kembalikan tombol ke keadaan normal semula
-                            showToast(response ? response.message : "Email atau kata sandi salah.", false);
+                            // Gagal Login: Kembalikan tombol ke keadaan normal semula & tampilkan pesan error
+                            const errMsg = (response && response.message) ? response.message : "Email atau kata sandi tidak valid.";
+                            showToast(errMsg, false);
+                            showLoginError(errMsg);
                             submitBtn.disabled = false;
                             submitBtn.innerHTML = originalBtnHtml;
                             submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
@@ -17928,7 +17958,9 @@
                     })
                     .withFailureHandler(function (err) {
                         // Error Koneksi Server: Kembalikan tombol ke keadaan normal semula
-                        showToast('Koneksi Gagal: ' + (err.message || err), false);
+                        const errMsg = "Email atau kata sandi tidak valid.";
+                        showToast('Koneksi Gagal: ' + (err && (err.message || err) ? (err.message || err) : errMsg), false);
+                        showLoginError(errMsg);
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = originalBtnHtml;
                         submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
