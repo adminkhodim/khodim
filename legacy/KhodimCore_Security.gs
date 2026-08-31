@@ -1,0 +1,330 @@
+/**
+ * KHODIM.id - Multi-Tenant Security & Authentication Engine
+ * File: KhodimCore_Security.gs
+ * Version: 1.3.0
+ * 
+ * Bertanggung jawab atas:
+ * 1. SessionTokenService: Pembuatan & verifikasi KHODIM Signed Session Token via HMAC-SHA256 MAC.
+ * 2. AuthFreshnessGuard: Read-only server-side authorization state lookup ke DB_USERS tenant.
+ * 3. RBACGuard: Role-Based Access Control validator.
+ */
+
+var KhodimSecurity = (function () {
+    'use strict';
+
+    /**
+     * 1. SessionTokenService
+     * Menggunakan Symmetric Message Authentication Code (MAC) via HMAC-SHA256.
+     */
+    var SessionTokenService = {
+        /**
+         * Mengambil kunci rahasia server dari ScriptProperties
+         * Otomatis menginisialisasi jika belum diset.
+         */
+        getSecretKey: function () {
+            var props = PropertiesService.getScriptProperties();
+            if (!props) {
+                throw new Error("SECURITY_INITIALIZATION_ERROR: ScriptProperties is unavailable (FAIL-CLOSED).");
+            }
+            var key = props.getProperty('KHODIM_HMAC_SECRET_KEY');
+            if (!key) {
+                // Generate securely formatted 256-bit random key
+                key = Utilities.getUuid() + '-' + Utilities.getUuid() + '-' + Utilities.getUuid();
+                props.setProperty('KHODIM_HMAC_SECRET_KEY', key);
+            }
+            if (!key) {
+                throw new Error("SECURITY_INITIALIZATION_ERROR: Server secret key is unavailable (FAIL-CLOSED).");
+            }
+            return key;
+        },
+
+        /**
+         * Mengubah objek/string menjadi Base64URL string
+         */
+        base64UrlEncode: function (input) {
+            var str = (typeof input === 'object') ? JSON.stringify(input) : String(input);
+            var encoded = Utilities.base64EncodeWebSafe(str);
+            return encoded.replace(/=+$/, '');
+        },
+
+        /**
+         * Mengubah Base64URL string kembali ke objek JSON
+         */
+        base64UrlDecode: function (str) {
+            try {
+                var padded = str;
+                while (padded.length % 4 !== 0) {
+                    padded += '=';
+                }
+                var decodedBytes = Utilities.base64DecodeWebSafe(padded);
+                var decodedStr = Utilities.newBlob(decodedBytes).getDataAsString();
+                return JSON.parse(decodedStr);
+            } catch (e) {
+                return null;
+            }
+        },
+
+        /**
+         * Membuat KHODIM Signed Session Token
+         * @param {Object} userObj { id, username, role, ... }
+         * @param {string} tenantId ID Tenant yang sah
+         * @param {number} expiresInSeconds Masa berlaku token (default 24 jam)
+         * @returns {string} Compact Token: Header.Payload.MAC
+         */
+        createSessionToken: function (userObj, tenantId, expiresInSeconds) {
+            if (!userObj || !tenantId) {
+                throw new Error("Cannot create session token without user and tenant ID.");
+            }
+
+            var ttl = expiresInSeconds || (24 * 60 * 60); // 24 jam
+            var nowSec = Math.floor(new Date().getTime() / 1000);
+
+            var header = {
+                alg: "HS256",
+                typ: "KHODIM_SESSION"
+            };
+
+            var payload = {
+                sub: String(userObj.id || userObj.userId || userObj.username),
+                tenant_id: String(tenantId).trim().toLowerCase(),
+                username: String(userObj.username || ''),
+                role: String(userObj.role || 'GUEST').toUpperCase(),
+                iat: nowSec,
+                exp: nowSec + ttl
+            };
+
+            var headerB64 = this.base64UrlEncode(header);
+            var payloadB64 = this.base64UrlEncode(payload);
+            var unsignedData = headerB64 + "." + payloadB64;
+
+            var secretKey = this.getSecretKey();
+            var macBytes = Utilities.computeHmacSha256Signature(unsignedData, secretKey);
+            var macB64 = Utilities.base64EncodeWebSafe(macBytes).replace(/=+$/, '');
+
+            return unsignedData + "." + macB64;
+        },
+
+        /**
+         * Memverifikasi Message Authentication Code (MAC) dan masa berlaku token
+         * @param {string} tokenString
+         * @returns {Object|null} Payload terverifikasi atau null jika tidak sah/rusak/expired
+         */
+        verifyAndDecodeMAC: function (tokenString) {
+            if (!tokenString || typeof tokenString !== 'string') {
+                return null;
+            }
+
+            var parts = tokenString.split('.');
+            if (parts.length !== 3) {
+                return null;
+            }
+
+            var headerB64 = parts[0];
+            var payloadB64 = parts[1];
+            var receivedMacB64 = parts[2];
+            var unsignedData = headerB64 + "." + payloadB64;
+
+            // 1. Verifikasi MAC secara kriptografis
+            var secretKey = this.getSecretKey();
+            var expectedMacBytes = Utilities.computeHmacSha256Signature(unsignedData, secretKey);
+            var expectedMacB64 = Utilities.base64EncodeWebSafe(expectedMacBytes).replace(/=+$/, '');
+
+            if (receivedMacB64 !== expectedMacB64) {
+                // MAC Invalid / Tampered
+                return null;
+            }
+
+            // 2. Decode payload
+            var payload = this.base64UrlDecode(payloadB64);
+            if (!payload || !payload.tenant_id || !payload.exp) {
+                return null;
+            }
+
+            // 3. Verifikasi Expiration Time
+            var nowSec = Math.floor(new Date().getTime() / 1000);
+            if (payload.exp < nowSec) {
+                // Token Expired
+                return null;
+            }
+
+            return {
+                userId: payload.sub,
+                tenantId: payload.tenant_id,
+                username: payload.username,
+                role: payload.role,
+                issuedAt: payload.iat,
+                expiresAt: payload.exp
+            };
+        }
+    };
+
+    /**
+     * 2. AuthFreshnessGuard
+     * Melakukan read-only authorization state lookup ke DB_USERS tenant
+     * guna memastikan status keaktifan user dan kesegaran hak akses (Authorization Freshness).
+     */
+    var AuthFreshnessGuard = {
+        /**
+         * Memverifikasi status keaktifan user pada database tenant
+         * @param {Object} tenantContext
+         * @param {string} userId
+         * @param {string} claimedRole
+         * @returns {Object} Fresh user authorization state
+         */
+        verifyUserFreshness: function (tenantContext, userId, claimedRole) {
+            if (!tenantContext || !tenantContext.spreadsheetId) {
+                var errCtx = new Error("AUTH_FRESHNESS_ERROR: Invalid tenant context.");
+                errCtx.statusCode = 401;
+                throw errCtx;
+            }
+
+            // Superadmin root bypass or specific system worker
+            if (claimedRole === 'SUPERADMIN' && userId === 'ROOT_SUPERADMIN') {
+                return {
+                    userId: userId,
+                    username: 'Superadmin',
+                    role: 'SUPERADMIN',
+                    status: 'ACTIVE',
+                    isFresh: true
+                };
+            }
+
+            try {
+                // Read-Only Authorization Lookup ke DB_USERS tenant
+                var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+                var userSheet = ss.getSheetByName('DB_USERS');
+                
+                if (!userSheet) {
+                    var errNoSheet = new Error("AUTH_FORBIDDEN: Table 'DB_USERS' not found in tenant database (FAIL-CLOSED).");
+                    errNoSheet.statusCode = 403;
+                    throw errNoSheet;
+                }
+
+                var data = userSheet.getDataRange().getValues();
+                if (data.length <= 1) {
+                    var errEmpty = new Error("AUTH_FORBIDDEN: User authorization database is empty (FAIL-CLOSED).");
+                    errEmpty.statusCode = 403;
+                    throw errEmpty;
+                }
+
+                var headers = data[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                var idCol = headers.indexOf('USER_ID');
+                if (idCol < 0) idCol = headers.indexOf('ID');
+                var userCol = headers.indexOf('USERNAME');
+                var emailCol = headers.indexOf('EMAIL');
+                var statusCol = headers.indexOf('STATUS');
+                if (statusCol < 0) statusCol = headers.indexOf('STATUS_AKUN');
+                var roleCol = headers.indexOf('ROLE');
+
+                var matchedRow = null;
+                for (var i = 1; i < data.length; i++) {
+                    var row = data[i];
+                    var rowId = idCol >= 0 ? String(row[idCol]) : '';
+                    var rowUsername = userCol >= 0 ? String(row[userCol]) : '';
+                    var rowEmail = emailCol >= 0 ? String(row[emailCol]) : '';
+
+                    if ((rowId && rowId === String(userId)) || 
+                        (rowUsername && rowUsername.toLowerCase() === String(userId).toLowerCase()) ||
+                        (rowEmail && rowEmail.toLowerCase() === String(userId).toLowerCase())) {
+                        matchedRow = row;
+                        break;
+                    }
+                }
+
+                if (!matchedRow) {
+                    var errNotFound = new Error("AUTH_FORBIDDEN: User account not found in tenant database (FAIL-CLOSED).");
+                    errNotFound.statusCode = 403;
+                    throw errNotFound;
+                }
+
+                if (statusCol < 0) {
+                    var errStatusCol = new Error("AUTH_FORBIDDEN: Column 'STATUS' not found in DB_USERS schema (FAIL-CLOSED).");
+                    errStatusCol.statusCode = 403;
+                    throw errStatusCol;
+                }
+
+                var status = String(matchedRow[statusCol] || '').trim().toUpperCase();
+                var freshRole = roleCol >= 0 ? String(matchedRow[roleCol]).trim().toUpperCase() : claimedRole;
+
+                if (!status || status === 'NONAKTIF' || status === 'DISABLED' || status === 'SUSPENDED' || status === 'INACTIVE') {
+                    var errDisabled = new Error("AUTH_FORBIDDEN: User account has been deactivated (ACCOUNT_DISABLED).");
+                    errDisabled.statusCode = 403;
+                    throw errDisabled;
+                }
+
+                return {
+                    userId: userId,
+                    username: (userCol >= 0 ? matchedRow[userCol] : userId) || userId,
+                    role: freshRole || claimedRole,
+                    status: 'ACTIVE',
+                    isFresh: true
+                };
+            } catch (err) {
+                if (err.statusCode || (err.message && err.message.indexOf("AUTH_FORBIDDEN") >= 0)) {
+                    throw err;
+                }
+                var errIo = new Error("AUTH_FORBIDDEN: Authorization state verification failed (FAIL-CLOSED): " + err.message);
+                errIo.statusCode = 403;
+                throw errIo;
+            }
+        }
+    };
+
+    /**
+     * 3. RBACGuard
+     * Memeriksa apakah role pengguna memiliki izin menjalankan target aksi.
+     */
+    var RBACGuard = {
+        // Matriks izin per role
+        rolePermissions: {
+            'SUPERADMIN': ['*'],
+            'ADMIN_KESANTRIAN': [
+                'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
+                'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail',
+                'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
+                'getRolesList', 'saveRolePermissions',
+                'getAbsensiData', 'saveBulkAbsensi', 'getIzinSantriList', 'approveIzinSantri', 'rejectIzinSantri',
+                'getPelanggaranSantri', 'savePelanggaranSantri', 'getMutasiData', 'submitMutasiIndividual'
+            ],
+            'USTADZ': [
+                'getSantriList', 'getDataSantri', 'getSantriDetail', 'getTahfidzRecords', 'saveTahfidzRecord',
+                'getAbsensiData', 'saveBulkAbsensi'
+            ],
+            'ADMIN_KEUANGAN': [
+                'getSantriList', 'getDataSantri', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'
+            ],
+            'WALI_SANTRI': [
+                'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri'
+            ]
+        },
+
+        /**
+         * Validasi hak akses role
+         * @param {string} role
+         * @param {string} action
+         * @returns {boolean}
+         */
+        checkPermission: function (role, action) {
+            if (!role || !action) return false;
+            var upperRole = String(role).trim().toUpperCase();
+
+            // Superadmin memiliki akses ke semua action
+            if (upperRole === 'SUPERADMIN') return true;
+
+            var allowedActions = this.rolePermissions[upperRole];
+            if (!allowedActions) return false;
+
+            if (allowedActions.indexOf('*') >= 0 || allowedActions.indexOf(action) >= 0) {
+                return true;
+            }
+
+            return false;
+        }
+    };
+
+    return {
+        SessionTokenService: SessionTokenService,
+        AuthFreshnessGuard: AuthFreshnessGuard,
+        RBACGuard: RBACGuard
+    };
+})();

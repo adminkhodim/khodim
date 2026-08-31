@@ -3,6 +3,237 @@
  * File: Code.gs
  */
 
+/**
+ * Helper untuk mengecek apakah Pilot Modul Santri via Repository Layer aktif.
+ * Phase 2 Safe Behavior:
+ * - 'false': Rollback mode (menjalankan query terisolasi tenant spreadsheet).
+ * - 'true' / default: Pilot SantriRepository aktif.
+ * - Jika ScriptProperties error/tidak dapat dibaca: throw error agar tidak silent failure.
+ */
+function isPilotSantriRepoEnabled() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props) {
+    throw new Error("CONFIGURATION_ERROR: ScriptProperties is unavailable (FAIL-CLOSED).");
+  }
+  var prop = props.getProperty('FEATURE_PILOT_SANTRI_REPO_ENABLED');
+  if (prop === 'false') return false;
+  return true; // Explicit default: Pilot Santri aktif
+}
+
+/**
+ * Pipeline Eksekusi Aman Khodim (Strict 7-Stage Pipeline)
+ * FAIL-CLOSED: Request tanpa valid session token DITOLAK 401.
+ * Non-Pilot actions DITOLAK dengan MODULE_NOT_MIGRATED (403).
+ */
+function executeSecurePipeline(action, args, payload, e) {
+  var sessionToken = (payload && payload.sessionToken) || (e && e.parameter && e.parameter.sessionToken);
+
+  // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
+  if (!sessionToken) {
+    // Dedicated pre-authentication bootstrap path (HANYA otentikasi login / ping)
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession') {
+      var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
+      if (authFn) {
+        return authFn.apply(null, args);
+      }
+    }
+    var errUnauth = new Error("UNAUTHORIZED: Valid session token is required. (NO TOKEN -> 401 -> NO DATABASE ACCESS)");
+    errUnauth.statusCode = 401;
+    throw errUnauth;
+  }
+
+  // 2. Stage 1, 2, 3: Auth & MAC Guard, Tenant Resolver, Immutable TenantContext
+  var tenantContext = KhodimTenant.TenantResolver.resolve(payload, e);
+
+  // 3. Stage 4: AuthFreshnessGuard (Read-only authorization lookup ke DB_USERS)
+  var freshUser = KhodimSecurity.AuthFreshnessGuard.verifyUserFreshness(tenantContext, tenantContext.userId, tenantContext.role);
+
+  // 4. Stage 5: RBAC Guard
+  var isPermitted = KhodimSecurity.RBACGuard.checkPermission(freshUser.role, action);
+  if (!isPermitted) {
+    var errRbac = new Error("FORBIDDEN: Insufficient permissions for role '" + freshUser.role + "' on action '" + action + "'.");
+    errRbac.statusCode = 403;
+    throw errRbac;
+  }
+
+  // 5. Stage 6 & 7: Business Repository & Tenant Database Adapter (Pilot Modul Santri & Settings)
+  if (action === 'getDataSantri' || action === 'getSantriList') {
+    if (isPilotSantriRepoEnabled()) {
+      var santriRepo = new KhodimRepository.SantriRepository();
+      var filter = (args && args[0]) ? args[0] : {};
+      var list = santriRepo.findAllSantri(tenantContext, filter);
+      return { success: true, data: list };
+    } else {
+      // Rollback mode: Jalankan query legacy tapi terisolasi pada spreadsheet tenant (BUKAN getActiveSpreadsheet)
+      return getLegacyDataSantriForTenant(tenantContext);
+    }
+  } else if (action === 'addDataSantri' || action === 'addSantri') {
+    if (isPilotSantriRepoEnabled()) {
+      var santriRepoAdd = new KhodimRepository.SantriRepository();
+      var newSantri = (args && args[0]) ? args[0] : {};
+      var created = santriRepoAdd.createSantri(tenantContext, newSantri);
+      return { success: true, message: 'Data santri berhasil ditambahkan.', data: created };
+    } else {
+      return addLegacyDataSantriForTenant(tenantContext, args && args[0]);
+    }
+  } else if (action === 'updateDataSantri' || action === 'updateSantri') {
+    if (isPilotSantriRepoEnabled()) {
+      var santriRepoUpd = new KhodimRepository.SantriRepository();
+      var updPayload = (args && args[0]) ? args[0] : {};
+      var nis = updPayload.NIS || (args && args[1]);
+      var updated = santriRepoUpd.updateSantri(tenantContext, nis, updPayload);
+      return { success: true, message: 'Data santri berhasil diperbarui.', data: updated };
+    } else {
+      return updateLegacyDataSantriForTenant(tenantContext, args && args[0]);
+    }
+  } else if (action === 'deleteDataSantri' || action === 'deleteSantri') {
+    if (isPilotSantriRepoEnabled()) {
+      var santriRepoDel = new KhodimRepository.SantriRepository();
+      var delNis = (args && args[0]) ? (typeof args[0] === 'object' ? args[0].NIS : args[0]) : '';
+      var deleted = santriRepoDel.deleteSantri(tenantContext, delNis);
+      return { success: true, message: 'Data santri berhasil dihapus.', deleted: deleted };
+    } else {
+      return deleteLegacyDataSantriForTenant(tenantContext, args && args[0]);
+    }
+  } else if (action === 'importSantriBulk') {
+    if (isPilotSantriRepoEnabled()) {
+      var santriRepoBulk = new KhodimRepository.SantriRepository();
+      var bulkData = (args && args[0]) ? args[0] : [];
+      return santriRepoBulk.importBulkSantri(tenantContext, bulkData);
+    } else {
+      return importLegacySantriBulkForTenant(tenantContext, args && args[0]);
+    }
+  } else if (action === 'getUsersList' || action === 'getUserList') {
+    // Vertical Slice: Manajemen Pengguna
+    var userRepo = new KhodimRepository.UserRepository();
+    var userFilter = (args && args[0]) ? args[0] : {};
+    var users = userRepo.findAllUsers(tenantContext, userFilter);
+    return { success: true, data: users };
+  } else if (action === 'saveUser' || action === 'addUser' || action === 'updateUser') {
+    var userRepoSave = new KhodimRepository.UserRepository();
+    var userData = (args && args[0]) ? args[0] : {};
+    var savedUser = userRepoSave.saveUser(tenantContext, userData);
+    return { success: true, message: 'Data pengguna berhasil disimpan.', data: savedUser };
+  } else if (action === 'deleteUser') {
+    var userRepoDel = new KhodimRepository.UserRepository();
+    var delUserId = (args && args[0]) ? (typeof args[0] === 'object' ? args[0].userId || args[0].id : args[0]) : '';
+    var delUserRes = userRepoDel.deleteUser(tenantContext, delUserId);
+    return { success: true, message: 'Pengguna berhasil dinonaktifkan.', data: delUserRes };
+  } else if (action === 'getRolesList') {
+    // Vertical Slice: Manajemen Role & Permission
+    var roleRepo = new KhodimRepository.RoleRepository();
+    var roles = roleRepo.getRolesList(tenantContext);
+    return { success: true, data: roles };
+  } else if (action === 'saveRolePermissions') {
+    var roleRepoSave = new KhodimRepository.RoleRepository();
+    var roleName = args && args[0];
+    var permissions = args && args[1];
+    return roleRepoSave.saveRolePermissions(tenantContext, roleName, permissions);
+  }
+
+  // 6. Non-Pilot Actions: Wajib DITOLAK pada Fase 2 (Scope: Santri Pilot & Settings)
+  var errNotMigrated = new Error("MODULE_NOT_MIGRATED: Action '" + action + "' is not enabled for multi-tenant execution in Phase 2 (Scope: Santri Pilot & Settings).");
+  errNotMigrated.statusCode = 403;
+  throw errNotMigrated;
+}
+
+// -------------------------------------------------------------
+// Legacy Rollback Helpers (Scoping ke Tenant Database Spreadsheet)
+// -------------------------------------------------------------
+function getLegacyDataSantriForTenant(tenantContext) {
+  var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+  var sheet = ss.getSheetByName('Data_Santri');
+  if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+  var data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return { success: true, data: [] };
+  var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+  var headers = data[0];
+  var rows = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    if (!row[0] || row[0].toString().trim() === '') continue;
+    var santri = {};
+    for (var j = 0; j < headers.length; j++) {
+      var val = row[j];
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+      }
+      santri[headers[j]] = val;
+    }
+    rows.push(santri);
+  }
+  return { success: true, data: rows };
+}
+
+function addLegacyDataSantriForTenant(tenantContext, santriData) {
+  var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+  var sheet = ss.getSheetByName('Data_Santri');
+  if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var newRow = headers.map(function(h) {
+    var val = santriData[h];
+    return (val === undefined || val === null) ? '' : val;
+  });
+  sheet.appendRow(newRow);
+  return { success: true, message: 'Data santri berhasil ditambahkan (Legacy Rollback Mode).' };
+}
+
+function updateLegacyDataSantriForTenant(tenantContext, santriData) {
+  var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+  var sheet = ss.getSheetByName('Data_Santri');
+  if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+  var nis = String(santriData.NIS || '').trim();
+  if (!nis) return { success: false, message: 'NIS santri tidak boleh kosong.' };
+  var data = sheet.getDataRange().getValues();
+  var headers = data[0];
+  var nisColIdx = headers.indexOf('NIS');
+  if (nisColIdx < 0) return { success: false, message: 'Kolom NIS tidak ditemukan.' };
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][nisColIdx]).trim() === nis) {
+      var updatedRow = headers.map(function(h, idx) {
+        return santriData[h] !== undefined ? santriData[h] : data[i][idx];
+      });
+      sheet.getRange(i + 1, 1, 1, updatedRow.length).setValues([updatedRow]);
+      return { success: true, message: 'Data santri berhasil diperbarui (Legacy Rollback Mode).' };
+    }
+  }
+  return { success: false, message: 'Santri dengan NIS ' + nis + ' tidak ditemukan.' };
+}
+
+function deleteLegacyDataSantriForTenant(tenantContext, nisValue) {
+  var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+  var sheet = ss.getSheetByName('Data_Santri');
+  if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+  var nis = String(nisValue || '').trim();
+  var data = sheet.getDataRange().getValues();
+  var headers = data[0];
+  var nisColIdx = headers.indexOf('NIS');
+  if (nisColIdx < 0) return { success: false, message: 'Kolom NIS tidak ditemukan.' };
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][nisColIdx]).trim() === nis) {
+      sheet.deleteRow(i + 1);
+      return { success: true, message: 'Data santri berhasil dihapus (Legacy Rollback Mode).' };
+    }
+  }
+  return { success: false, message: 'Santri dengan NIS ' + nis + ' tidak ditemukan.' };
+}
+
+function importLegacySantriBulkForTenant(tenantContext, bulkData) {
+  var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+  var sheet = ss.getSheetByName('Data_Santri');
+  if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var matrix = bulkData.map(function(item) {
+    return headers.map(function(h) {
+      return item[h] !== undefined ? item[h] : '';
+    });
+  });
+  if (matrix.length > 0) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, matrix.length, headers.length).setValues(matrix);
+  }
+  return { success: true, totalInserted: matrix.length, message: 'Import bulk berhasil (Legacy Rollback Mode).' };
+}
+
 // 1A. Fungsi doPost() untuk menerima API Call dari Vercel via Fetch atau Iframe Form Post (Bypass CORS)
 function doPost(e) {
   var payload = {};
@@ -35,16 +266,9 @@ function doPost(e) {
     requestId = payload.requestId || '';
     if (payload.isIframe) isIframe = true;
 
-    // Cari fungsi di globalThis / this scope
-    var fn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
-    
-    var resultPayload = {};
-    if (fn) {
-      var result = fn.apply(null, args);
-      resultPayload = { success: true, result: result, requestId: requestId };
-    } else {
-      resultPayload = { success: false, error: 'Function not found: ' + action, requestId: requestId };
-    }
+    // Eksekusi via Secure Multi-Tenant Pipeline
+    var result = executeSecurePipeline(action, args, payload, e);
+    var resultPayload = { success: true, result: result, requestId: requestId };
 
     // Jika dipanggil via Hidden IFrame Form (Bypass CORS 100% untuk Vercel)
     if (isIframe) {
@@ -88,15 +312,8 @@ function doGet(e) {
         }
       }
       
-      var fn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
-      var resultPayload = {};
-      
-      if (fn) {
-        var result = fn.apply(null, args);
-        resultPayload = { result: result };
-      } else {
-        resultPayload = { error: 'Function not found: ' + action };
-      }
+      var result = executeSecurePipeline(action, args, e.parameter, e);
+      var resultPayload = { success: true, result: result };
       
       // Jika request meminta JSONP (via callback), kembalikan script JavaScript
       if (e.parameter.callback) {
@@ -109,7 +326,7 @@ function doGet(e) {
       return ContentService.createTextOutput(JSON.stringify(resultPayload))
         .setMimeType(ContentService.MimeType.JSON);
     } catch (err) {
-      var errPayload = { error: err.toString() };
+      var errPayload = { success: false, error: err.toString() };
       if (e.parameter && e.parameter.callback) {
         return ContentService.createTextOutput(e.parameter.callback + '(' + JSON.stringify(errPayload) + ');')
           .setMimeType(ContentService.MimeType.JAVASCRIPT);
@@ -280,63 +497,94 @@ function findColIdx(headers, aliases) {
 }
 
 /**
- * Memeriksa status session email saat page di-refresh (F5)
- * Membaca langsung data dari Tab DB_USERS
+ * Memeriksa status session token / email saat page di-refresh (F5)
+ * Mendukung verifikasi cryptographical sessionToken dan fallback email
  */
-function checkUserSession(email) {
+function checkUserSession(tokenOrEmail) {
   try {
-    const inputEmail = String(email || '').toLowerCase().trim();
-    if (!inputEmail) {
+    var rawInput = String(tokenOrEmail || '').trim();
+    if (!rawInput) {
       return { is_logged_in: false };
     }
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheetUsers = ss.getSheetByName("DB_USERS");
-    
-    if (!sheetUsers) {
-      return { is_logged_in: false, message: "Tab DB_USERS tidak ditemukan di Spreadsheet." };
+    // 1. Jika parameter adalah KHODIM Signed Session Token (format xxx.yyy.zzz)
+    if (rawInput.split('.').length === 3) {
+      var decoded = KhodimSecurity.SessionTokenService.verifyAndDecodeMAC(rawInput);
+      if (!decoded) {
+        return { is_logged_in: false, message: "Session token kedaluwarsa atau tidak valid." };
+      }
+
+      var tenantContext = KhodimTenant.TenantResolver.resolve({ sessionToken: rawInput }, null);
+      var freshUser = KhodimSecurity.AuthFreshnessGuard.verifyUserFreshness(tenantContext, decoded.userId, decoded.role);
+
+      return {
+        is_logged_in: true,
+        sessionToken: rawInput,
+        has_lembaga: true,
+        user_id: freshUser.userId,
+        nama_pengguna: freshUser.username,
+        role: freshUser.role,
+        id_lembaga: tenantContext.tenantId,
+        nama_lembaga: tenantContext.tenantName,
+        status: freshUser.status
+      };
     }
 
-    const dataUsers = sheetUsers.getDataRange().getValues();
+    // 2. Lookup DB_USERS jika input adalah email
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetUsers = ss ? ss.getSheetByName("DB_USERS") : null;
+    if (!sheetUsers) {
+      return { is_logged_in: false, message: "Tab DB_USERS tidak ditemukan." };
+    }
+
+    var dataUsers = sheetUsers.getDataRange().getValues();
     if (dataUsers.length <= 1) {
       return { is_logged_in: false };
     }
 
-    const headers = dataUsers[0];
-    const userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
-    const namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
-    const jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
-    const emailCol = findColIdx(headers, ['EMAIL']);
-    const noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
-    const roleCol = findColIdx(headers, ['ROLE']);
-    const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
-    const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
-    const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
-    const subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
+    var headers = dataUsers[0];
+    var userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
+    var namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+    var jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
+    var emailCol = findColIdx(headers, ['EMAIL']);
+    var noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
+    var roleCol = findColIdx(headers, ['ROLE']);
+    var statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
+    var lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
+    var namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
+    var subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
 
-    const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
+    var targetEmailIdx = emailCol !== -1 ? emailCol : 3;
 
-    for (let i = 1; i < dataUsers.length; i++) {
-      const row = dataUsers[i];
-      const dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
+    for (var i = 1; i < dataUsers.length; i++) {
+      var row = dataUsers[i];
+      var dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
       
-      if (dbEmail === inputEmail) {
-        const statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
-        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED') {
+      if (dbEmail === rawInput.toLowerCase()) {
+        var statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
+        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED' || statusAkun === 'DISABLED') {
           return { is_logged_in: false, message: "Akun berstatus " + statusAkun };
         }
 
-        const namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
-        const jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : '';
-        const role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'SUPER_ADMIN';
-        const lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : '';
-        const namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : '';
-        const subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
-        const userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : '';
-        const noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
+        var namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
+        var jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : '';
+        var role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'ADMIN_KESANTRIAN';
+        var lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : 'default';
+        var namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : 'Pesantren';
+        var subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
+        var userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : ('USR-' + i);
+        var noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
+
+        // Buat Session Token terenkripsi MAC
+        var token = KhodimSecurity.SessionTokenService.createSessionToken(
+          { id: userId, userId: userId, username: dbEmail, role: role },
+          lembagaId,
+          24 * 3600
+        );
 
         return {
           is_logged_in: true,
+          sessionToken: token,
           has_lembaga: Boolean(namaLembaga || lembagaId),
           user_id: userId,
           nama_pengguna: namaLengkap,
@@ -345,7 +593,7 @@ function checkUserSession(email) {
           no_wa: noWa,
           role: role,
           id_lembaga: lembagaId,
-          nama_lembaga: namaLembaga || 'Pesantren',
+          nama_lembaga: namaLembaga,
           subdomain: subdomain
         };
       }
@@ -359,50 +607,50 @@ function checkUserSession(email) {
 
 /**
  * Memverifikasi kombinasi email dan password secara riil dari sheet DB_USERS
+ * Menerbitkan KHODIM Signed Session Token setelah otentikasi sukses.
  */
 function verifyLogin(email, password) {
   try {
-    const inputEmail = String(email || '').toLowerCase().trim();
-    const inputPass = String(password || '').trim();
+    var inputEmail = String(email || '').toLowerCase().trim();
+    var inputPass = String(password || '').trim();
 
     if (!inputEmail || !inputPass) {
       return { success: false, message: "Email dan kata sandi wajib diisi." };
     }
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheetUsers = ss.getSheetByName("DB_USERS");
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetUsers = ss ? ss.getSheetByName("DB_USERS") : null;
     
     if (!sheetUsers) {
       return { success: false, message: "Tab database 'DB_USERS' tidak ditemukan di Spreadsheet." };
     }
 
-    const dataUsers = sheetUsers.getDataRange().getValues();
+    var dataUsers = sheetUsers.getDataRange().getValues();
     if (dataUsers.length <= 1) {
       return { success: false, message: "Sheet DB_USERS masih kosong." };
     }
 
-    const headers = dataUsers[0];
-    const userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
-    const namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
-    const jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
-    const emailCol = findColIdx(headers, ['EMAIL']);
-    const noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
-    const passCol = findColIdx(headers, ['PASSWORD', 'KATA_SANDI', 'PASS']);
-    const roleCol = findColIdx(headers, ['ROLE']);
-    const paketCol = findColIdx(headers, ['PAKET_PILIHAN', 'PAKET']);
-    const statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
-    const lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
-    const namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
-    const subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
-    const alamatCol = findColIdx(headers, ['ALAMAT_PONDOK', 'ALAMAT']);
-    const kotaKabCol = findColIdx(headers, ['KOTA_KABUPATEN', 'KOTA_KAB', 'KOTA', 'KABUPATEN']);
-    const lastLoginCol = findColIdx(headers, ['TERAKHIR_LOGIN', 'LAST_LOGIN']);
+    var headers = dataUsers[0];
+    var userIdCol = findColIdx(headers, ['USER_ID', 'ID']);
+    var namaCol = findColIdx(headers, ['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+    var jabatanCol = findColIdx(headers, ['JABATAN', 'TITLE']);
+    var emailCol = findColIdx(headers, ['EMAIL']);
+    var noWaCol = findColIdx(headers, ['NO_WA', 'NO_HP']);
+    var passCol = findColIdx(headers, ['PASSWORD', 'KATA_SANDI', 'PASS']);
+    var roleCol = findColIdx(headers, ['ROLE']);
+    var paketCol = findColIdx(headers, ['PAKET_PILIHAN', 'PAKET']);
+    var statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
+    var lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
+    var namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
+    var subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
+    var alamatCol = findColIdx(headers, ['ALAMAT_PONDOK', 'ALAMAT']);
+    var kotaKabCol = findColIdx(headers, ['KOTA_KABUPATEN', 'KOTA_KAB', 'KOTA', 'KABUPATEN']);
+    var lastLoginCol = findColIdx(headers, ['TERAKHIR_LOGIN', 'LAST_LOGIN']);
 
-    const targetEmailIdx = emailCol !== -1 ? emailCol : 3;
-    const targetPassIdx = passCol !== -1 ? passCol : 5;
+    var targetEmailIdx = emailCol !== -1 ? emailCol : 3;
+    var targetPassIdx = passCol !== -1 ? passCol : 5;
 
-    // Hitung juga hash SHA-256 untuk input kata sandi jika di sheet tersimpan dalam format hash
-    let inputSha256 = '';
+    var inputSha256 = '';
     try {
       inputSha256 = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, inputPass)
         .map(function(b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); })
@@ -410,47 +658,53 @@ function verifyLogin(email, password) {
     } catch(e) {}
 
     // Cari user di DB_USERS
-    for (let i = 1; i < dataUsers.length; i++) {
-      const row = dataUsers[i];
-      const dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
+    for (var i = 1; i < dataUsers.length; i++) {
+      var row = dataUsers[i];
+      var dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
       
       if (dbEmail === inputEmail) {
-        const dbPass = String(row[targetPassIdx] || '').trim();
+        var dbPass = String(row[targetPassIdx] || '').trim();
         
-        // Verifikasi password: cocok langsung (plaintext) ATAU cocok hash SHA-256
-        const isPassMatch = (dbPass === inputPass) || (inputSha256 && dbPass.toLowerCase() === inputSha256.toLowerCase());
+        var isPassMatch = (dbPass === inputPass) || (inputSha256 && dbPass.toLowerCase() === inputSha256.toLowerCase());
         
         if (!isPassMatch) {
           return { success: false, message: "Kata sandi yang Anda masukkan salah." };
         }
 
-        // Cek status akun
-        const statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
-        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED') {
+        var statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
+        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED' || statusAkun === 'DISABLED') {
           return { success: false, message: "Akun Anda berstatus nonaktif (" + statusAkun + "). Silakan hubungi Administrator." };
         }
 
-        const namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
-        const jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : 'Pengurus';
-        const role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'SUPER_ADMIN';
-        const lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : '';
-        const namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : '';
-        const subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
-        const userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : '';
-        const noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
-        const paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : '';
-        const alamat = alamatCol !== -1 ? String(row[alamatCol] || '').trim() : '';
-        const kotaKab = kotaKabCol !== -1 ? String(row[kotaKabCol] || '').trim() : '';
+        var namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
+        var jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : 'Pengurus';
+        var role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'ADMIN_KESANTRIAN';
+        var lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : 'default';
+        var namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : 'Pesantren';
+        var subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
+        var userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : ('USR-' + i);
+        var noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
+        var paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : '';
+        var alamat = alamatCol !== -1 ? String(row[alamatCol] || '').trim() : '';
+        var kotaKab = kotaKabCol !== -1 ? String(row[kotaKabCol] || '').trim() : '';
 
-        // Catat timestamp login terakhir jika ada kolomnya
+        // Catat timestamp login terakhir
         if (lastLoginCol !== -1) {
           try {
             sheetUsers.getRange(i + 1, lastLoginCol + 1).setValue(new Date());
           } catch(e) {}
         }
 
+        // Penerbitan KHODIM Signed Session Token (24 jam)
+        var sessionToken = KhodimSecurity.SessionTokenService.createSessionToken(
+          { id: userId, userId: userId, username: dbEmail, role: role },
+          lembagaId,
+          24 * 3600
+        );
+
         return {
           success: true,
+          sessionToken: sessionToken,
           has_lembaga: Boolean(namaLembaga || lembagaId),
           user_id: userId,
           nama_pengguna: namaLengkap,
@@ -461,7 +715,7 @@ function verifyLogin(email, password) {
           paket_pilihan: paket,
           status_akun: statusAkun,
           id_lembaga: lembagaId,
-          nama_lembaga: namaLembaga || 'Pesantren',
+          nama_lembaga: namaLembaga,
           subdomain: subdomain,
           alamat_pondok: alamat,
           kota_kab: kotaKab,
