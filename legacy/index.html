@@ -13867,6 +13867,32 @@
         // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + IFRAME POST ENGINE) ---
         window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTJsVY3fYw6gaWuWSa21IukpxUsVOsguoCInnAGGxR_1Wk07605cihlFCTJFs-lOBE9Q/exec";
 
+        // --- SESSION & TOKEN HELPER (KHODIM SAAS PIPELINE) ---
+        function getKhodimSessionToken() {
+            return sessionStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_token') || '';
+        }
+
+        function setKhodimSession(token, userObj, remember) {
+            if (token) {
+                sessionStorage.setItem('khodim_edu_token', token);
+                if (remember) localStorage.setItem('khodim_edu_token', token);
+                else localStorage.removeItem('khodim_edu_token');
+            }
+            if (userObj) {
+                const sessionStr = typeof userObj === 'string' ? userObj : JSON.stringify(userObj);
+                sessionStorage.setItem('khodim_edu_session', sessionStr);
+                if (remember) localStorage.setItem('khodim_edu_session', sessionStr);
+                else localStorage.removeItem('khodim_edu_session');
+            }
+        }
+
+        function clearKhodimSession() {
+            sessionStorage.removeItem('khodim_edu_token');
+            localStorage.removeItem('khodim_edu_token');
+            sessionStorage.removeItem('khodim_edu_session');
+            localStorage.removeItem('khodim_edu_session');
+        }
+
         if (typeof google === 'undefined') {
             function callAppsScriptJSONP(action, args, successHandler, failureHandler) {
                 const callbackName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -13908,7 +13934,9 @@
                 };
 
                 const argsJson = JSON.stringify(args || []);
-                script.src = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(action) + '&args=' + encodeURIComponent(argsJson) + '&callback=' + callbackName;
+                const currentToken = getKhodimSessionToken();
+                const tokenParam = currentToken ? ('&sessionToken=' + encodeURIComponent(currentToken)) : '';
+                script.src = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(action) + '&args=' + encodeURIComponent(argsJson) + tokenParam + '&callback=' + callbackName;
                 document.body.appendChild(script);
             }
 
@@ -13934,6 +13962,7 @@
                 input.value = JSON.stringify({
                     action: action,
                     args: args,
+                    sessionToken: getKhodimSessionToken(),
                     requestId: requestId,
                     isIframe: true
                 });
@@ -15124,12 +15153,14 @@
             // Pulihkan rute aktif dari URL hash atau session
             restoreActiveRoute();
 
-            // Sesi aktif dibaca dari sessionStorage (per tab) atau localStorage jika dicentang "Ingat saya"
+            // Sesi aktif dibaca dari token (prioritas) atau legacy email session
+            const savedToken = getKhodimSessionToken();
             const savedSession = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+            const sessionIdentifier = savedToken || savedSession;
             const loginView = document.getElementById('login-view');
             const setupView = document.getElementById('setup-view');
 
-            if (savedSession) {
+            if (sessionIdentifier) {
                 if (loginView) {
                     loginView.style.display = 'none';
                     loginView.classList.add('hidden');
@@ -15141,6 +15172,9 @@
                     google.script.run
                         .withSuccessHandler(function (res) {
                             if (res && res.is_logged_in) {
+                                const isRemember = Boolean(localStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_session'));
+                                const tokenToSave = res.sessionToken || savedToken || '';
+                                setKhodimSession(tokenToSave, res, isRemember);
                                 applyUserProfile(res);
                                 // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
                                 restoreActiveRoute();
@@ -15152,8 +15186,7 @@
                                     .getDashboardData();
                             } else {
                                 // Sesi tidak valid, bersihkan dan tampilkan login
-                                sessionStorage.removeItem('khodim_edu_session');
-                                localStorage.removeItem('khodim_edu_session');
+                                clearKhodimSession();
                                 if (loginView) {
                                     loginView.style.display = 'flex';
                                     loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
@@ -15162,14 +15195,13 @@
                         })
                         .withFailureHandler(function (err) {
                             console.warn("Session check fallback:", err);
-                            sessionStorage.removeItem('khodim_edu_session');
-                            localStorage.removeItem('khodim_edu_session');
+                            clearKhodimSession();
                             if (loginView) {
                                 loginView.style.display = 'flex';
                                 loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
                             }
                         })
-                        .checkUserSession(savedSession);
+                        .checkUserSession(sessionIdentifier);
                 } else {
                     restoreActiveRoute();
                     populateDashboard({
@@ -15202,8 +15234,7 @@
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
-            sessionStorage.removeItem('khodim_edu_session');
-            localStorage.removeItem('khodim_edu_session');
+            clearKhodimSession();
             const loginView = document.getElementById('login-view');
             const emailInput = document.getElementById('login-email');
             const passwordInput = document.getElementById('login-password');
@@ -17847,12 +17878,8 @@
                     .withSuccessHandler(function (response) {
                         if (response && response.success) {
                             const isRemember = document.getElementById('login-remember')?.checked;
-                            sessionStorage.setItem('khodim_edu_session', email);
-                            if (isRemember) {
-                                localStorage.setItem('khodim_edu_session', email);
-                            } else {
-                                localStorage.removeItem('khodim_edu_session');
-                            }
+                            const token = response.sessionToken || response.token || '';
+                            setKhodimSession(token, response, isRemember);
 
                             if (response.has_lembaga) {
                                 showToast('Selamat datang kembali, ' + (response.nama_pengguna || 'Pengguna') + '! Membuka dasbor...', true);
@@ -17877,8 +17904,8 @@
                                 showToast('Login Sukses! Silakan lengkapi profil institusi Anda...', true);
                                 setTimeout(() => {
                                     loginView.classList.add('opacity-0', 'scale-95');
-                                    setTimeout(() => {
-                                        loginView.style.display = 'none';
+                                    setTimeout(() => { 
+                                        loginView.style.display = 'none'; 
                                         loginView.classList.add('hidden');
                                         setupView.style.display = 'flex';
                                         submitBtn.disabled = false;
@@ -17910,7 +17937,7 @@
             } else {
                 // Fallback Offline Mode untuk Testing lokal
                 console.warn("Berjalan offline. Menggunakan sistem bypass demo.");
-                sessionStorage.setItem('khodim_edu_session', email);
+                setKhodimSession('mock_token_demo', { email: email, nama_pengguna: 'Demo User' }, false);
                 setTimeout(() => {
                     loginView.style.display = 'none';
                     loginView.classList.add('hidden');
