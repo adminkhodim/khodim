@@ -1203,11 +1203,17 @@
                                     <span class="material-symbols-outlined text-primary">person_add</span> Tambah Data
                                     Santri
                                 </h3>
-                                <button type="button"
-                                    onclick="closeTambahSantri()"
-                                    class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
-                                    <span class="material-symbols-outlined text-[20px]">close</span>
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="downloadTemplateSantri()"
+                                        class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-primary border border-primary/30 bg-primary/5 hover:bg-primary/10 flex items-center gap-1.5 transition-all active:scale-95 shadow-sm">
+                                        <span class="material-symbols-outlined text-[17px]">download</span> Download Template
+                                    </button>
+                                    <button type="button"
+                                        onclick="closeTambahSantri()"
+                                        class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors">
+                                        <span class="material-symbols-outlined text-[20px]">close</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Body / Form -->
