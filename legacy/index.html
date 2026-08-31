@@ -15240,49 +15240,53 @@
                 
                 showToast('Memulihkan sesi login...', true);
                 
+                const onSessionSuccess = function (res) {
+                    if (res && res.is_logged_in) {
+                        const isRemember = Boolean(localStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_session'));
+                        const tokenToSave = res.sessionToken || savedToken || '';
+                        setKhodimSession(tokenToSave, res, isRemember);
+                        applyUserProfile(res);
+                        // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
+                        restoreActiveRoute();
+
+                        // Muat data dashboard di latar belakang
+                        if (typeof google !== 'undefined' && google.script && google.script.run) {
+                            google.script.run
+                                .withSuccessHandler(populateDashboard)
+                                .withFailureHandler(err => console.warn("Dashboard warning:", err))
+                                .getDashboardData();
+                        } else if (typeof callAppsScriptJSONP === 'function') {
+                            callAppsScriptJSONP('getDashboardData', [], populateDashboard, err => console.warn("Dashboard warning:", err));
+                        }
+                    } else {
+                        // Sesi tidak valid, bersihkan dan tampilkan login
+                        clearKhodimSession();
+                        if (loginView) {
+                            loginView.style.display = 'flex';
+                            loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                        }
+                        showLoginError('Sesi telah berakhir atau tidak valid. Silakan login kembali.');
+                        showToast('Sesi telah berakhir atau tidak valid.', false);
+                    }
+                };
+
+                const onSessionError = function (err) {
+                    console.warn("Session check fallback:", err);
+                    clearKhodimSession();
+                    if (loginView) {
+                        loginView.style.display = 'flex';
+                        loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                    }
+                    showLoginError('Email atau kata sandi tidak valid.');
+                };
+
                 if (typeof google !== 'undefined' && google.script && google.script.run) {
                     google.script.run
-                        .withSuccessHandler(function (res) {
-                            if (res && res.is_logged_in) {
-                                const isRemember = Boolean(localStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_session'));
-                                const tokenToSave = res.sessionToken || savedToken || '';
-                                setKhodimSession(tokenToSave, res, isRemember);
-                                applyUserProfile(res);
-                                // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
-                                restoreActiveRoute();
-
-                                // Muat data dashboard di latar belakang
-                                google.script.run
-                                    .withSuccessHandler(populateDashboard)
-                                    .withFailureHandler(err => console.warn("Dashboard warning:", err))
-                                    .getDashboardData();
-                            } else {
-                                // Sesi tidak valid, bersihkan dan tampilkan login
-                                clearKhodimSession();
-                                if (loginView) {
-                                    loginView.style.display = 'flex';
-                                    loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
-                                }
-                                showLoginError('Sesi telah berakhir atau tidak valid. Silakan login kembali.');
-                                showToast('Sesi telah berakhir atau tidak valid.', false);
-                            }
-                        })
-                        .withFailureHandler(function (err) {
-                            console.warn("Session check fallback:", err);
-                            clearKhodimSession();
-                            if (loginView) {
-                                loginView.style.display = 'flex';
-                                loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
-                            }
-                            showLoginError('Email atau kata sandi tidak valid.');
-                        })
+                        .withSuccessHandler(onSessionSuccess)
+                        .withFailureHandler(onSessionError)
                         .checkUserSession(sessionIdentifier);
-                } else {
-                    restoreActiveRoute();
-                    populateDashboard({
-                        stats: { totalSantri: 42, kehadiranSubuh: 92, tagihanLunas: 85, izinPending: 4 },
-                        approval: { id: "APP-123", nama: "Ahmad Fulan", detail: "Izin Sakit", tanggal: "Sekarang" }
-                    });
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('checkUserSession', [sessionIdentifier], onSessionSuccess, onSessionError);
                 }
             } else {
                 // Belum login, tampilkan layar login
@@ -17949,84 +17953,83 @@
 
             showToast('Memverifikasi akun Anda...', true);
 
-            if (typeof google !== 'undefined' && google.script) {
-                // Jalankan verifikasi ke database Google Sheets
-                google.script.run
-                    .withSuccessHandler(function (response) {
-                        if (response && response.success) {
-                            hideLoginError();
-                            const isRemember = document.getElementById('login-remember')?.checked;
-                            const token = response.sessionToken || response.token || '';
-                            setKhodimSession(token, response, isRemember);
+            const onLoginSuccess = function (response) {
+                if (response && response.success) {
+                    hideLoginError();
+                    const isRemember = document.getElementById('login-remember')?.checked;
+                    const token = response.sessionToken || response.token || '';
+                    setKhodimSession(token, response, isRemember);
 
-                            if (response.has_lembaga) {
-                                showToast('Selamat datang kembali, ' + (response.nama_pengguna || 'Pengguna') + '! Membuka dasbor...', true);
-                                applyUserProfile(response);
+                    if (response.has_lembaga) {
+                        showToast('Selamat datang kembali, ' + (response.nama_pengguna || 'Pengguna') + '! Membuka dasbor...', true);
+                        applyUserProfile(response);
 
-                                setTimeout(() => {
-                                    loginView.classList.add('opacity-0', 'scale-95');
-                                    setTimeout(() => { 
-                                        loginView.style.display = 'none'; 
-                                        loginView.classList.add('hidden');
-                                        submitBtn.disabled = false;
-                                        submitBtn.innerHTML = originalBtnHtml;
-                                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                                    }, 500);
-                                }, 600);
+                        setTimeout(() => {
+                            loginView.classList.add('opacity-0', 'scale-95');
+                            setTimeout(() => { 
+                                loginView.style.display = 'none'; 
+                                loginView.classList.add('hidden');
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalBtnHtml;
+                                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                            }, 500);
+                        }, 600);
 
-                                google.script.run
-                                    .withSuccessHandler(populateDashboard)
-                                    .withFailureHandler(err => console.warn(err))
-                                    .getDashboardData();
-                            } else {
-                                showToast('Login Sukses! Silakan lengkapi profil institusi Anda...', true);
-                                setTimeout(() => {
-                                    loginView.classList.add('opacity-0', 'scale-95');
-                                    setTimeout(() => { 
-                                        loginView.style.display = 'none'; 
-                                        loginView.classList.add('hidden');
-                                        setupView.style.display = 'flex';
-                                        submitBtn.disabled = false;
-                                        submitBtn.innerHTML = originalBtnHtml;
-                                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                                        setTimeout(() => {
-                                            setupView.classList.remove('opacity-0', 'scale-95');
-                                            setupView.classList.add('opacity-100', 'scale-100');
-                                        }, 50);
-                                    }, 500);
-                                }, 600);
-                            }
-                        } else {
-                            // Gagal Login: Kembalikan tombol ke keadaan normal semula & tampilkan pesan error
-                            const errMsg = (response && response.message) ? response.message : "Email atau kata sandi tidak valid.";
-                            showToast(errMsg, false);
-                            showLoginError(errMsg);
-                            submitBtn.disabled = false;
-                            submitBtn.innerHTML = originalBtnHtml;
-                            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                        if (typeof google !== 'undefined' && google.script && google.script.run) {
+                            google.script.run
+                                .withSuccessHandler(populateDashboard)
+                                .withFailureHandler(err => console.warn(err))
+                                .getDashboardData();
+                        } else if (typeof callAppsScriptJSONP === 'function') {
+                            callAppsScriptJSONP('getDashboardData', [], populateDashboard, err => console.warn(err));
                         }
-                    })
-                    .withFailureHandler(function (err) {
-                        // Error Koneksi Server: Kembalikan tombol ke keadaan normal semula
-                        const errMsg = "Email atau kata sandi tidak valid.";
-                        showToast('Koneksi Gagal: ' + (err && (err.message || err) ? (err.message || err) : errMsg), false);
-                        showLoginError(errMsg);
-                        submitBtn.disabled = false;
-                        submitBtn.innerHTML = originalBtnHtml;
-                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                    })
-                    .verifyLogin(email, password);
-            } else {
-                // Fallback Offline Mode untuk Testing lokal
-                console.warn("Berjalan offline. Menggunakan sistem bypass demo.");
-                setKhodimSession('mock_token_demo', { email: email, nama_pengguna: 'Demo User' }, false);
-                setTimeout(() => {
-                    loginView.style.display = 'none';
-                    loginView.classList.add('hidden');
+                    } else {
+                        showToast('Login Sukses! Silakan lengkapi profil institusi Anda...', true);
+                        setTimeout(() => {
+                            loginView.classList.add('opacity-0', 'scale-95');
+                            setTimeout(() => { 
+                                loginView.style.display = 'none'; 
+                                loginView.classList.add('hidden');
+                                setupView.style.display = 'flex';
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalBtnHtml;
+                                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                                setTimeout(() => {
+                                    setupView.classList.remove('opacity-0', 'scale-95');
+                                    setupView.classList.add('opacity-100', 'scale-100');
+                                }, 50);
+                            }, 500);
+                        }, 600);
+                    }
+                } else {
+                    const errMsg = (response && response.message) ? response.message : "Email atau kata sandi tidak valid.";
+                    showToast(errMsg, false);
+                    showLoginError(errMsg);
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHtml;
                     submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                }, 1000);
+                }
+            };
+
+            const onLoginError = function (err) {
+                const errMsg = "Email atau kata sandi tidak valid.";
+                showToast('Koneksi Gagal: ' + (err && (err.message || err) ? (err.message || err) : errMsg), false);
+                showLoginError(errMsg);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onLoginSuccess)
+                    .withFailureHandler(onLoginError)
+                    .verifyLogin(email, password);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('verifyLogin', [email, password], onLoginSuccess, onLoginError);
+            } else {
+                console.warn("Apps Script API tidak tersedia.");
+                onLoginError('Koneksi ke backend Apps Script tidak tersedia.');
             }
         }
 
@@ -28811,7 +28814,7 @@
         }
 
         function handleUsersLoadSuccess(res) {
-            const rawUsers = (res && res.users) ? res.users : (Array.isArray(res) ? res : []);
+            const rawUsers = (res && (res.users || res.data)) ? (res.users || res.data) : (Array.isArray(res) ? res : []);
             window.cachedUsersList = rawUsers.map(u => ({
                 userId: u.userId || u.ID || u.USER_ID || '',
                 namaLengkap: u.namaLengkap || u.NAMA_LENGKAP || u.nama || 'Pengguna',

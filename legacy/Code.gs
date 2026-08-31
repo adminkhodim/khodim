@@ -108,22 +108,22 @@ function executeSecurePipeline(action, args, payload, e) {
     var userRepo = new KhodimRepository.UserRepository();
     var userFilter = (args && args[0]) ? args[0] : {};
     var users = userRepo.findAllUsers(tenantContext, userFilter);
-    return { success: true, data: users };
+    return { success: true, data: users, users: users };
   } else if (action === 'saveUser' || action === 'addUser' || action === 'updateUser') {
     var userRepoSave = new KhodimRepository.UserRepository();
     var userData = (args && args[0]) ? args[0] : {};
     var savedUser = userRepoSave.saveUser(tenantContext, userData);
-    return { success: true, message: 'Data pengguna berhasil disimpan.', data: savedUser };
+    return { success: true, message: 'Data pengguna berhasil disimpan.', data: savedUser, user: savedUser };
   } else if (action === 'deleteUser') {
     var userRepoDel = new KhodimRepository.UserRepository();
     var delUserId = (args && args[0]) ? (typeof args[0] === 'object' ? args[0].userId || args[0].id : args[0]) : '';
     var delUserRes = userRepoDel.deleteUser(tenantContext, delUserId);
-    return { success: true, message: 'Pengguna berhasil dinonaktifkan.', data: delUserRes };
+    return { success: true, message: 'Pengguna berhasil dinonaktifkan.', data: delUserRes, deleted: delUserRes };
   } else if (action === 'getRolesList') {
     // Vertical Slice: Manajemen Role & Permission
     var roleRepo = new KhodimRepository.RoleRepository();
     var roles = roleRepo.getRolesList(tenantContext);
-    return { success: true, data: roles };
+    return { success: true, data: roles, roles: roles };
   } else if (action === 'saveRolePermissions') {
     var roleRepoSave = new KhodimRepository.RoleRepository();
     var roleName = args && args[0];
