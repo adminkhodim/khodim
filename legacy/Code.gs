@@ -129,6 +129,21 @@ function executeSecurePipeline(action, args, payload, e) {
     var roleName = args && args[0];
     var permissions = args && args[1];
     return roleRepoSave.saveRolePermissions(tenantContext, roleName, permissions);
+  } else if (action === 'getDashboardData') {
+    var totalSantriCount = 0;
+    try {
+      var ssDb = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+      var santriSheet = ssDb.getSheetByName('Data_Santri');
+      if (santriSheet) {
+        var lastRow = santriSheet.getLastRow();
+        totalSantriCount = lastRow > 1 ? lastRow - 1 : 0;
+      }
+    } catch(e) {}
+    return {
+      success: true,
+      stats: { totalSantri: totalSantriCount, kehadiranSubuh: 0, tagihanLunas: 0, izinPending: 0 },
+      approval: null
+    };
   }
 
   // 6. Non-Pilot Actions: Wajib DITOLAK pada Fase 2 (Scope: Santri Pilot & Settings)

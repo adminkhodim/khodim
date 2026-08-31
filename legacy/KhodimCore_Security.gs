@@ -272,7 +272,9 @@ var KhodimSecurity = (function () {
         // Matriks izin per role
         rolePermissions: {
             'SUPERADMIN': ['*'],
+            'SUPER_ADMIN': ['*'],
             'ADMIN_KESANTRIAN': [
+                'getDashboardData',
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
                 'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail',
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
@@ -281,13 +283,16 @@ var KhodimSecurity = (function () {
                 'getPelanggaranSantri', 'savePelanggaranSantri', 'getMutasiData', 'submitMutasiIndividual'
             ],
             'USTADZ': [
+                'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail', 'getTahfidzRecords', 'saveTahfidzRecord',
                 'getAbsensiData', 'saveBulkAbsensi'
             ],
             'ADMIN_KEUANGAN': [
+                'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'
             ],
             'WALI_SANTRI': [
+                'getDashboardData',
                 'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri'
             ]
         },
@@ -301,11 +306,21 @@ var KhodimSecurity = (function () {
         checkPermission: function (role, action) {
             if (!role || !action) return false;
             var upperRole = String(role).trim().toUpperCase();
+            var normRole = upperRole.replace(/[\s\-_]+/g, '');
 
             // Superadmin memiliki akses ke semua action
-            if (upperRole === 'SUPERADMIN') return true;
+            if (normRole === 'SUPERADMIN' || upperRole === 'SUPERADMIN' || upperRole === 'SUPER_ADMIN') return true;
 
-            var allowedActions = this.rolePermissions[upperRole];
+            var allowedActions = this.rolePermissions[upperRole] || this.rolePermissions[normRole];
+            if (!allowedActions) {
+                // Cek pencocokan tanpa underscore
+                for (var key in this.rolePermissions) {
+                    if (key.replace(/[\s\-_]+/g, '') === normRole) {
+                        allowedActions = this.rolePermissions[key];
+                        break;
+                    }
+                }
+            }
             if (!allowedActions) return false;
 
             if (allowedActions.indexOf('*') >= 0 || allowedActions.indexOf(action) >= 0) {
