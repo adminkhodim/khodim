@@ -326,12 +326,22 @@ var KhodimRepository = (function () {
     };
 
     UserRepository.prototype.saveUser = function (tenantContext, userData) {
-        if (!userData || !userData.email) {
+        if (!userData) {
+            throw new Error("VALIDATION_ERROR: User payload is required.");
+        }
+
+        var userId = String(userData.userId || userData.id || '').trim();
+        var existingUser = userId ? this.findById(tenantContext, userId) : null;
+
+        if (!existingUser && !userData.email) {
             throw new Error("VALIDATION_ERROR: User email is required.");
         }
 
-        var email = String(userData.email).trim().toLowerCase();
-        var userId = String(userData.userId || userData.id || ('USR-' + Math.floor(Math.random() * 100000)));
+        var email = userData.email ? String(userData.email).trim().toLowerCase() : (existingUser ? String(existingUser['EMAIL'] || '').trim().toLowerCase() : '');
+        if (!userId) {
+            userId = 'USR-' + Math.floor(100000 + Math.random() * 900000);
+        }
+
         var rawPass = String(userData.password || userData.kataSandi || '');
         var passHash = '';
 
@@ -345,7 +355,6 @@ var KhodimRepository = (function () {
             }
         }
 
-        var existingUser = this.findById(tenantContext, userId);
         if (!existingUser) {
             // Cek apakah email sudah terdaftar
             var all = this.findAll(tenantContext);

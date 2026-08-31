@@ -732,6 +732,34 @@ function verifyLogin(email, password) {
 }
 
 /**
+ * TAHAP SETTINGS: Manajemen Pengguna (Vertical Slice Phase 2)
+ * Menggunakan executeSecurePipeline untuk jaminan isolasi tenant, auth freshness, dan RBAC.
+ */
+function getUsersList(filterOptions, sessionToken) {
+  var token = sessionToken || '';
+  if (!token && typeof filterOptions === 'object' && filterOptions !== null && filterOptions.sessionToken) {
+    token = filterOptions.sessionToken;
+  }
+  return executeSecurePipeline('getUsersList', [filterOptions || {}], { sessionToken: token }, null);
+}
+
+function saveUser(userData, sessionToken) {
+  var token = sessionToken || '';
+  if (!token && typeof userData === 'object' && userData !== null && userData.sessionToken) {
+    token = userData.sessionToken;
+  }
+  return executeSecurePipeline('saveUser', [userData || {}], { sessionToken: token }, null);
+}
+
+function deleteUser(userId, sessionToken) {
+  var token = sessionToken || '';
+  if (!token && typeof userId === 'object' && userId !== null && userId.sessionToken) {
+    token = userId.sessionToken;
+  }
+  return executeSecurePipeline('deleteUser', [userId], { sessionToken: token }, null);
+}
+
+/**
  * Fungsi untuk melakukan Setup (Pembuatan Kolom) otomatis untuk Sheet Data Santri.
  * Bisa dijalankan langsung dari editor Apps Script atau dipanggil via frontend.
  */
@@ -5849,9 +5877,35 @@ function initMasterTenantsDatabase() {
 }
 
 /**
+ * =========================================================================
+ * KHODIM SAAS PIPELINE: MANAJEMEN PENGGUNA & ROLE ENTRYPOINTS
+ * =========================================================================
+ */
+function getUsersList(sessionToken, filter) {
+  return executeSecurePipeline('getUsersList', [filter || {}], { sessionToken: sessionToken });
+}
+
+function saveUser(userData, sessionToken) {
+  return executeSecurePipeline('saveUser', [userData], { sessionToken: sessionToken });
+}
+
+function deleteUser(userId, sessionToken) {
+  return executeSecurePipeline('deleteUser', [userId], { sessionToken: sessionToken });
+}
+
+function getRolesList(sessionToken) {
+  return executeSecurePipeline('getRolesList', [], { sessionToken: sessionToken });
+}
+
+function saveRolePermissions(roleName, permissions, sessionToken) {
+  return executeSecurePipeline('saveRolePermissions', [roleName, permissions], { sessionToken: sessionToken });
+}
+
+/**
  * Wrapper Test Suite agar langsung muncul di dropdown Code.gs
  */
 function runKhodimTestSuite() {
   return runKhodimSecurityTestSuite();
 }
+
 
