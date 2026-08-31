@@ -18,6 +18,8 @@
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- SheetJS for Native Excel .xlsx Generation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <!-- Custom Tailwind Configuration from DESIGN.md -->
     <script id="tailwind-config">
@@ -28532,88 +28534,124 @@
         }
 
         function downloadTemplateSantri() {
-            const headers = [
-                'NIS',
-                'Nama Lengkap',
-                'Jenis(L/P)',
-                'Tempat Lahir',
-                'Tanggal Lahir',
-                'Kategori',
-                'Tahun Masuk',
-                'Asrama/Kamar',
-                'Tingkatan Al-Qur\'an',
-                'Tingkatan Diniyah',
-                'Tingkatan Formal',
-                'Jalan RT/RW',
-                'Desa/Kelurahan',
-                'Kecamatan',
-                'Kab/Kota',
-                'Provinsi',
-                'Nama Wali',
-                'Nomor WA Wali',
-                'Status'
-            ];
+            const generateAndDownloadXLSX = () => {
+                const data = [
+                    [
+                        'NIS',
+                        'Nama Lengkap',
+                        'Jenis(L/P)',
+                        'Tempat Lahir',
+                        'Tanggal Lahir',
+                        'Kategori',
+                        'Tahun Masuk',
+                        'Asrama/Kamar',
+                        'Tingkatan Al-Qur\'an',
+                        'Tingkatan Diniyah',
+                        'Tingkatan Formal',
+                        'Jalan RT/RW',
+                        'Desa/Kelurahan',
+                        'Kecamatan',
+                        'Kab/Kota',
+                        'Provinsi',
+                        'Nama Wali',
+                        'Nomor WA Wali',
+                        'Status'
+                    ],
+                    [
+                        '2026001',
+                        'Ahmad Fauzi',
+                        'L',
+                        'Sleman',
+                        '2010-05-14',
+                        'Tahfidz Anak',
+                        '2026',
+                        'Al Firdaus - A-001',
+                        'Yanbua 1-5',
+                        'TA',
+                        'MI 4',
+                        'Jl. Kaliurang KM 10',
+                        'Sardonoharjo',
+                        'Ngaglik',
+                        'Kab. Sleman',
+                        'D.I. Yogyakarta',
+                        'H. Abdullah',
+                        '081234567890',
+                        'Aktif'
+                    ],
+                    [
+                        '2026002',
+                        'Fatimah Azzahra',
+                        'P',
+                        'Yogyakarta',
+                        '2011-08-20',
+                        'Tahfidz Anak',
+                        '2026',
+                        'Khadijah - B-002',
+                        'Juz 1-5',
+                        'Ula 1',
+                        'MI 5',
+                        'Jl. Palagan KM 8',
+                        'Sariharjo',
+                        'Ngaglik',
+                        'Kab. Sleman',
+                        'D.I. Yogyakarta',
+                        'dr. Hendra Setiawan',
+                        '081298765432',
+                        'Aktif'
+                    ]
+                ];
 
-            const sampleRows = [
-                [
-                    '2026001',
-                    'Ahmad Fauzi',
-                    'L',
-                    'Sleman',
-                    '2010-05-14',
-                    'Tahfidz Anak',
-                    '2026',
-                    'Al Firdaus - A-001',
-                    'Yanbua 1-5',
-                    'TA',
-                    'MI 4',
-                    'Jl. Kaliurang KM 10',
-                    'Sardonoharjo',
-                    'Ngaglik',
-                    'Kab. Sleman',
-                    'D.I. Yogyakarta',
-                    'H. Abdullah',
-                    '081234567890',
-                    'Aktif'
-                ],
-                [
-                    '2026002',
-                    'Fatimah Azzahra',
-                    'P',
-                    'Yogyakarta',
-                    '2011-08-20',
-                    'Tahfidz Anak',
-                    '2026',
-                    'Khadijah - B-002',
-                    'Juz 1-5',
-                    'Ula 1',
-                    'MI 5',
-                    'Jl. Palagan KM 8',
-                    'Sariharjo',
-                    'Ngaglik',
-                    'Kab. Sleman',
-                    'D.I. Yogyakarta',
-                    'dr. Hendra Setiawan',
-                    '081298765432',
-                    'Aktif'
-                ]
-            ];
+                try {
+                    // Buat worksheet dan workbook
+                    const ws = XLSX.utils.aoa_to_sheet(data);
 
-            let csvContent = '\uFEFF'; // UTF-8 BOM agar terbaca rapi di Microsoft Excel
-            csvContent += headers.map(h => `"${h.replace(/"/g, '""')}"`).join(',') + '\r\n';
-            sampleRows.forEach(row => {
-                csvContent += row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',') + '\r\n';
-            });
+                    // Set lebar kolom yang rapi & presisi
+                    ws['!cols'] = [
+                        { wch: 12 }, // NIS
+                        { wch: 26 }, // Nama Lengkap
+                        { wch: 12 }, // Jenis(L/P)
+                        { wch: 16 }, // Tempat Lahir
+                        { wch: 16 }, // Tanggal Lahir
+                        { wch: 18 }, // Kategori
+                        { wch: 14 }, // Tahun Masuk
+                        { wch: 22 }, // Asrama/Kamar
+                        { wch: 20 }, // Tingkatan Al-Qur'an
+                        { wch: 18 }, // Tingkatan Diniyah
+                        { wch: 18 }, // Tingkatan Formal
+                        { wch: 25 }, // Jalan RT/RW
+                        { wch: 18 }, // Desa/Kelurahan
+                        { wch: 16 }, // Kecamatan
+                        { wch: 18 }, // Kab/Kota
+                        { wch: 18 }, // Provinsi
+                        { wch: 24 }, // Nama Wali
+                        { wch: 18 }, // Nomor WA Wali
+                        { wch: 12 }  // Status
+                    ];
 
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `Template_Import_Daftar_Santri.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, 'Template_Data_Santri');
 
-            showToast('Template isian daftar santri berhasil diunduh (CSV/Excel).', true);
+                    // Ekspor berkas .xlsx Excel resmi
+                    XLSX.writeFile(wb, 'Template_Import_Daftar_Santri.xlsx');
+                    showToast('Template isian santri berhasil diunduh (.xlsx Excel).', true);
+                } catch (err) {
+                    console.error("Error generating XLSX:", err);
+                    showToast('Terjadi kendala saat membuat file XLSX.', false);
+                }
+            };
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Memuat modul Excel...', true);
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+                script.onload = () => generateAndDownloadXLSX();
+                script.onerror = () => {
+                    showToast('Gagal memuat pustaka XLSX. Periksa koneksi internet.', false);
+                };
+                document.head.appendChild(script);
+            } else {
+                generateAndDownloadXLSX();
+            }
         }
     </script>
 </body>
