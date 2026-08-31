@@ -355,6 +355,7 @@ var KhodimRepository = (function () {
                 }
             }
 
+            var userStatus = String(userData.status || 'ACTIVE').toUpperCase();
             var newRecord = {
                 'USER_ID': userId,
                 'NAMA_LENGKAP': userData.namaLengkap || userData.namaPengguna || 'Staf Pesantren',
@@ -364,7 +365,8 @@ var KhodimRepository = (function () {
                 'ROLE': String(userData.role || 'ADMIN_KESANTRIAN').toUpperCase(),
                 'JABATAN': userData.jabatan || 'Pengurus',
                 'NO_WA': userData.noWa || userData.noHp || '',
-                'STATUS': String(userData.status || 'ACTIVE').toUpperCase(),
+                'STATUS': userStatus,
+                'STATUS_AKUN': userStatus,
                 'LEMBAGA_ID': tenantContext.tenantId,
                 'NAMA_LEMBAGA': tenantContext.tenantName,
                 'TERAKHIR_LOGIN': ''
@@ -372,12 +374,14 @@ var KhodimRepository = (function () {
 
             return this.create(tenantContext, newRecord);
         } else {
+            var updateStatus = userData.status ? String(userData.status).toUpperCase() : (existingUser['STATUS'] || existingUser['STATUS_AKUN'] || 'ACTIVE');
             var updateObj = {
                 'NAMA_LENGKAP': userData.namaLengkap || userData.namaPengguna || existingUser['NAMA_LENGKAP'],
                 'ROLE': userData.role ? String(userData.role).toUpperCase() : existingUser['ROLE'],
                 'JABATAN': userData.jabatan !== undefined ? userData.jabatan : existingUser['JABATAN'],
                 'NO_WA': userData.noWa !== undefined ? userData.noWa : existingUser['NO_WA'],
-                'STATUS': userData.status ? String(userData.status).toUpperCase() : existingUser['STATUS']
+                'STATUS': updateStatus,
+                'STATUS_AKUN': updateStatus
             };
 
             if (passHash) {
@@ -393,7 +397,7 @@ var KhodimRepository = (function () {
             throw new Error("VALIDATION_ERROR: userId is required.");
         }
         // Soft delete: set status to NONAKTIF
-        return this.update(tenantContext, userId, { 'STATUS': 'NONAKTIF' });
+        return this.update(tenantContext, userId, { 'STATUS': 'NONAKTIF', 'STATUS_AKUN': 'NONAKTIF' });
     };
 
     /**

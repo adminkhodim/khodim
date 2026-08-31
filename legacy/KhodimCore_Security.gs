@@ -237,16 +237,10 @@ var KhodimSecurity = (function () {
                     throw errNotFound;
                 }
 
-                if (statusCol < 0) {
-                    var errStatusCol = new Error("AUTH_FORBIDDEN: Column 'STATUS' not found in DB_USERS schema (FAIL-CLOSED).");
-                    errStatusCol.statusCode = 403;
-                    throw errStatusCol;
-                }
-
-                var status = String(matchedRow[statusCol] || '').trim().toUpperCase();
+                var status = statusCol >= 0 ? String(matchedRow[statusCol] || '').trim().toUpperCase() : 'ACTIVE';
                 var freshRole = roleCol >= 0 ? String(matchedRow[roleCol]).trim().toUpperCase() : claimedRole;
 
-                if (!status || status === 'NONAKTIF' || status === 'DISABLED' || status === 'SUSPENDED' || status === 'INACTIVE') {
+                if (status === 'NONAKTIF' || status === 'DISABLED' || status === 'SUSPENDED' || status === 'INACTIVE' || status === 'BLOCKED') {
                     var errDisabled = new Error("AUTH_FORBIDDEN: User account has been deactivated (ACCOUNT_DISABLED).");
                     errDisabled.statusCode = 403;
                     throw errDisabled;

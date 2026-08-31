@@ -5780,3 +5780,78 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
     return { success: false, message: error.toString() };
   }
 }
+
+/**
+ * Fungsi Setup Master Database SaaS KHODIM.id
+ * Jalankan fungsi ini 1x dari Editor Apps Script untuk:
+ * 1. Membuat tab sheet 'MASTER_TENANTS' di Spreadsheet.
+ * 2. Mendaftarkan tenant aktif dari sheet DB_USERS (misal LBG-106989 / Al Anwar).
+ * 3. Menginisialisasi HMAC Secret Key di ScriptProperties jika belum ada.
+ */
+function initMasterTenantsDatabase() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      Logger.log("Error: Spreadsheet aktif tidak ditemukan.");
+      return;
+    }
+
+    // 1. Inisialisasi Sheet MASTER_TENANTS
+    var sheetMaster = KhodimTenant.MasterTenantsConfig.ensureMasterTenantsSheet();
+    Logger.log("Tab MASTER_TENANTS berhasil diinisialisasi.");
+
+    // 2. Daftarkan Tenant dari DB_USERS jika ada
+    var userSheet = ss.getSheetByName('DB_USERS');
+    if (userSheet) {
+      var usersData = userSheet.getDataRange().getValues();
+      if (usersData.length > 1) {
+        var headers = usersData[0];
+        var lbgIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
+        var nmLbgCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
+        var emailCol = findColIdx(headers, ['EMAIL']);
+
+        for (var i = 1; i < usersData.length; i++) {
+          var row = usersData[i];
+          var lbgId = lbgIdCol >= 0 ? String(row[lbgIdCol] || '').trim() : '';
+          var nmLbg = nmLbgCol >= 0 ? String(row[nmLbgCol] || '').trim() : '';
+          var email = emailCol >= 0 ? String(row[emailCol] || '').trim() : '';
+
+          if (lbgId && lbgId.trim() !== '' && lbgId !== 'default') {
+            KhodimTenant.MasterTenantsConfig.registerOrUpdateTenant({
+              tenantId: lbgId,
+              namaLembaga: nmLbg || ('Pesantren ' + lbgId),
+              spreadsheetId: ss.getId(),
+              status: 'ACTIVE',
+              plan: 'PRO',
+              adminEmail: email || 'admin@khodim.id'
+            });
+            Logger.log("Tenant terdaftar: " + lbgId + " (" + nmLbg + ")");
+          }
+        }
+      }
+    }
+
+    // 3. Pastikan HMAC Secret Key tersimpan di ScriptProperties
+    var props = PropertiesService.getScriptProperties();
+    var existingSecret = props.getProperty('KHODIM_HMAC_SECRET');
+    if (!existingSecret) {
+      var newSecret = Utilities.getUuid() + '-' + Utilities.getUuid();
+      props.setProperty('KHODIM_HMAC_SECRET', newSecret);
+      Logger.log("Generated & Saved new KHODIM_HMAC_SECRET in ScriptProperties.");
+    }
+
+    Logger.log("=== SETUP MASTER TENANTS SAAS DATABASE BERHASIL 100% ===");
+    return { success: true, message: "Database Master Tenants berhasil diinisialisasi." };
+  } catch (err) {
+    Logger.log("Error in initMasterTenantsDatabase: " + err.toString());
+    return { success: false, error: err.toString() };
+  }
+}
+
+/**
+ * Wrapper Test Suite agar langsung muncul di dropdown Code.gs
+ */
+function runKhodimTestSuite() {
+  return runKhodimSecurityTestSuite();
+}
+

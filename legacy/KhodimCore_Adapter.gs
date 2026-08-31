@@ -179,13 +179,39 @@ var KhodimAdapter = (function () {
         return ConcurrencyLockService.withLock(function () {
             var sheet = self.getSheet(tableName);
             if (!sheet) {
-                throw new Error("TABLE_NOT_FOUND: Sheet '" + tableName + "' does not exist in tenant spreadsheet.");
+                var ss = self.getSpreadsheet();
+                sheet = ss.insertSheet(tableName);
             }
 
-            var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+            var lastCol = sheet.getLastColumn();
+            var headers = [];
+            if (lastCol > 0) {
+                headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+            }
+            if (headers.length === 0 || !headers[0]) {
+                headers = Object.keys(rowData);
+                sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+            }
+
+            function getFieldValue(data, headerName) {
+                if (data[headerName] !== undefined) return data[headerName];
+                var hUp = headerName.toUpperCase();
+                if (data[hUp] !== undefined) return data[hUp];
+                if ((hUp === 'STATUS_AKUN' || hUp === 'STATUS') && (data.STATUS !== undefined || data.STATUS_AKUN !== undefined || data.status !== undefined)) {
+                    return data.STATUS || data.STATUS_AKUN || data.status || 'ACTIVE';
+                }
+                if ((hUp === 'USER_ID' || hUp === 'ID') && (data.USER_ID !== undefined || data.ID !== undefined || data.userId !== undefined || data.id !== undefined)) {
+                    return data.USER_ID || data.ID || data.userId || data.id;
+                }
+                if ((hUp === 'NAMA_LENGKAP' || hUp === 'NAMA_PENGGUNA' || hUp === 'NAMA') && (data.NAMA_LENGKAP !== undefined || data.namaLengkap !== undefined)) {
+                    return data.NAMA_LENGKAP || data.namaLengkap;
+                }
+                return '';
+            }
+
             var newRow = headers.map(function (h) {
                 var key = String(h).trim();
-                return rowData[key] !== undefined ? rowData[key] : '';
+                return getFieldValue(rowData, key);
             });
 
             sheet.appendRow(newRow);
@@ -236,23 +262,28 @@ var KhodimAdapter = (function () {
             var targetRowIdx = -1;
 
             for (var i = 1; i < values.length; i++) {
-                if (String(values[i][idColIdx] || '').trim().toLowerCase() === cleanId) {
-                    targetRowIdx = i + 1; // 1-indexed for Sheets
+                if (String(values[i][idColIdx]).trim().toLowerCase() === cleanId) {
+                    targetRowIdx = i + 1; // 1-indexed baris sheet
                     break;
                 }
             }
 
             if (targetRowIdx < 0) {
-                throw new Error("RECORD_NOT_FOUND: Record with ID '" + idValue + "' not found.");
+                throw new Error("RECORD_NOT_FOUND: Record with " + idColumnName + " '" + idValue + "' not found.");
             }
 
-            // Ambil baris eksisting dan lakukan merge perubahan
-            var existingRow = values[targetRowIdx - 1];
-            var updatedRow = headers.map(function (h, idx) {
-                if (updateData[h] !== undefined) {
-                    return updateData[h];
+            function getUpdateVal(data, headerName, existingVal) {
+                if (data[headerName] !== undefined) return data[headerName];
+                var hUp = headerName.toUpperCase();
+                if (data[hUp] !== undefined) return data[hUp];
+                if ((hUp === 'STATUS_AKUN' || hUp === 'STATUS') && (data.STATUS !== undefined || data.STATUS_AKUN !== undefined || data.status !== undefined)) {
+                    return data.STATUS || data.STATUS_AKUN || data.status;
                 }
-                return existingRow[idx];
+                return existingVal;
+            }
+
+            var updatedRow = headers.map(function (h, colIdx) {
+                return getUpdateVal(updateData, h, values[targetRowIdx - 1][colIdx]);
             });
 
             sheet.getRange(targetRowIdx, 1, 1, updatedRow.length).setValues([updatedRow]);
