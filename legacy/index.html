@@ -14456,8 +14456,11 @@
                 subtitle.innerHTML = 'Kelola data seluruh santri aktif, perizinan, dan riwayat akademik.';
                 dataSantriContent.style.display = 'flex'; // Gunakan flex untuk layout master-detail
 
-                // Tambahkan tombol Aksi "Tambah Santri"
+                // Tambahkan tombol Aksi "Download Template" dan "Tambah Santri"
                 pageActions.innerHTML = `
+                    <button onclick="downloadTemplateSantri()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">download</span> Download Template
+                    </button>
                     <button onclick="openTambahSantri()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Santri
                     </button>
@@ -28520,6 +28523,91 @@
             document.body.removeChild(link);
 
             showToast('Laporan rekapitulasi kesantrian berhasil diunduh (CSV).', true);
+        }
+
+        function downloadTemplateSantri() {
+            const headers = [
+                'NIS',
+                'Nama Lengkap',
+                'Jenis(L/P)',
+                'Tempat Lahir',
+                'Tanggal Lahir',
+                'Kategori',
+                'Tahun Masuk',
+                'Asrama/Kamar',
+                'Tingkatan Al-Qur\'an',
+                'Tingkatan Diniyah',
+                'Tingkatan Formal',
+                'Jalan RT/RW',
+                'Desa/Kelurahan',
+                'Kecamatan',
+                'Kab/Kota',
+                'Provinsi',
+                'Nama Wali',
+                'Nomor WA Wali',
+                'Status'
+            ];
+
+            const sampleRows = [
+                [
+                    '2026001',
+                    'Ahmad Fauzi',
+                    'L',
+                    'Sleman',
+                    '2010-05-14',
+                    'Tahfidz Anak',
+                    '2026',
+                    'Al Firdaus - A-001',
+                    'Yanbua 1-5',
+                    'TA',
+                    'MI 4',
+                    'Jl. Kaliurang KM 10',
+                    'Sardonoharjo',
+                    'Ngaglik',
+                    'Kab. Sleman',
+                    'D.I. Yogyakarta',
+                    'H. Abdullah',
+                    '081234567890',
+                    'Aktif'
+                ],
+                [
+                    '2026002',
+                    'Fatimah Azzahra',
+                    'P',
+                    'Yogyakarta',
+                    '2011-08-20',
+                    'Tahfidz Anak',
+                    '2026',
+                    'Khadijah - B-002',
+                    'Juz 1-5',
+                    'Ula 1',
+                    'MI 5',
+                    'Jl. Palagan KM 8',
+                    'Sariharjo',
+                    'Ngaglik',
+                    'Kab. Sleman',
+                    'D.I. Yogyakarta',
+                    'dr. Hendra Setiawan',
+                    '081298765432',
+                    'Aktif'
+                ]
+            ];
+
+            let csvContent = '\uFEFF'; // UTF-8 BOM agar terbaca rapi di Microsoft Excel
+            csvContent += headers.map(h => `"${h.replace(/"/g, '""')}"`).join(',') + '\r\n';
+            sampleRows.forEach(row => {
+                csvContent += row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',') + '\r\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Template_Import_Daftar_Santri.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('Template isian daftar santri berhasil diunduh (CSV/Excel).', true);
         }
     </script>
 </body>
