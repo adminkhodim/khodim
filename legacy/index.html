@@ -13919,7 +13919,7 @@
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
         // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + IFRAME POST ENGINE) ---
-        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwrd36M7EBofC_gNMT-pYWi9rTUYKjlumNA08UL6FvgecOR2q2Lu9-feLTBzq1rN8aCHA/exec";
+        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx1Cl8eo8z3HpXarBmy8I-Lds71OkmrWX5F0Y1rKbfwD16mFR1WpOfjtVACrsjHU1Xaxw/exec";
 
         // --- SESSION & TOKEN HELPER (KHODIM SAAS PIPELINE) ---
         function getKhodimSessionToken() {
@@ -28815,17 +28815,26 @@
 
         function handleUsersLoadSuccess(res) {
             const rawUsers = (res && (res.users || res.data)) ? (res.users || res.data) : (Array.isArray(res) ? res : []);
-            window.cachedUsersList = rawUsers.map(u => ({
-                userId: u.userId || u.ID || u.USER_ID || '',
-                namaLengkap: u.namaLengkap || u.NAMA_LENGKAP || u.nama || 'Pengguna',
-                email: u.email || u.EMAIL || '',
-                username: u.username || u.NAMA_PENGGUNA || u.USERNAME || '',
-                role: (u.role || u.ROLE || 'USTADZ').toUpperCase(),
-                status: (u.status || u.STATUS || u.STATUS_AKUN || 'ACTIVE').toUpperCase(),
-                jabatan: u.jabatan || u.JABATAN || '-',
-                noWa: u.noWa || u.NO_WA || u.no_wa || '-',
-                terakhirLogin: u.terakhirLogin || u.TERAKHIR_LOGIN || u.LAST_LOGIN || '-'
-            }));
+            window.cachedUsersList = rawUsers.map(function (u, idx) {
+                const rawId = String(u.userId || u.ID || u.USER_ID || u.user_id || u.Id || '').trim();
+                const email = String(u.email || u.EMAIL || '').trim();
+                const rowNum = u._rowIndex || (idx + 2);
+                const safeId = rawId || (email ? email : ('ROW_' + rowNum));
+
+                return {
+                    userId: safeId,
+                    rawId: rawId,
+                    rowIndex: rowNum,
+                    namaLengkap: u.namaLengkap || u.NAMA_LENGKAP || u.nama || u.NAMA || (email ? email.split('@')[0] : 'Pengguna'),
+                    email: email,
+                    username: u.username || u.NAMA_PENGGUNA || u.USERNAME || '',
+                    role: (u.role || u.ROLE || 'USTADZ').toUpperCase(),
+                    status: (u.status || u.STATUS || u.STATUS_AKUN || 'ACTIVE').toUpperCase(),
+                    jabatan: u.jabatan || u.JABATAN || '-',
+                    noWa: u.noWa || u.NO_WA || u.no_wa || '-',
+                    terakhirLogin: u.terakhirLogin || u.TERAKHIR_LOGIN || u.LAST_LOGIN || '-'
+                };
+            });
 
             // Update stats cards
             updateUserStats(window.cachedUsersList);
@@ -29147,18 +29156,20 @@
         }
 
         function toggleUserStatus(userId, currentStatus) {
-            const user = window.cachedUsersList.find(u => u.userId === userId);
+            const user = (window.cachedUsersList || []).find(u => u.userId === userId || u.email === userId) || {};
             const targetStatus = currentStatus === 'ACTIVE' ? 'NONAKTIF' : 'ACTIVE';
             const actionText = targetStatus === 'ACTIVE' ? 'mengaktifkan' : 'menonaktifkan';
 
-            if (!confirm(`Apakah Anda yakin ingin ${actionText} akun ${user ? user.namaLengkap : userId}?`)) {
+            if (!confirm(`Apakah Anda yakin ingin ${actionText} akun ${user.namaLengkap || userId}?`)) {
                 return;
             }
 
             showToast(`Sedang memperbarui status akun...`, true);
             const token = getKhodimSessionToken();
             const payload = {
-                userId: userId,
+                userId: user.rawId || user.userId || userId,
+                email: user.email || '',
+                rowIndex: user.rowIndex || 0,
                 status: targetStatus
             };
 
@@ -29191,6 +29202,12 @@
 
             showToast(`Menghapus akun pengguna...`, true);
             const token = getKhodimSessionToken();
+            const user = (window.cachedUsersList || []).find(u => u.userId === userId || u.email === userId) || {};
+            const payload = {
+                userId: user.rawId || user.userId || userId,
+                email: user.email || '',
+                rowIndex: user.rowIndex || 0
+            };
 
             const onDeleteSuccess = function () {
                 showToast(`Akun "${userName}" berhasil dihapus.`, true);
@@ -29206,9 +29223,9 @@
                 google.script.run
                     .withSuccessHandler(onDeleteSuccess)
                     .withFailureHandler(onDeleteError)
-                    .deleteUser(userId, token);
+                    .deleteUser(payload, token);
             } else if (typeof callAppsScriptPostIframe === 'function') {
-                callAppsScriptPostIframe('deleteUser', [userId, token], onDeleteSuccess, onDeleteError);
+                callAppsScriptPostIframe('deleteUser', [payload, token], onDeleteSuccess, onDeleteError);
             } else {
                 setTimeout(onDeleteSuccess, 300);
             }

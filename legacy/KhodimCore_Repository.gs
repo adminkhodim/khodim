@@ -321,6 +321,13 @@ var KhodimRepository = (function () {
                     safe[k] = u[k];
                 }
             }
+            safe.userId = String(safe.USER_ID || safe.ID || safe.userId || safe.id || '').trim();
+            safe.email = String(safe.EMAIL || safe.email || '').trim();
+            safe.namaLengkap = String(safe.NAMA_LENGKAP || safe.NAMA_PENGGUNA || safe.nama || safe.NAMA || '').trim();
+            safe.role = String(safe.ROLE || safe.role || 'USTADZ').trim();
+            safe.status = String(safe.STATUS || safe.STATUS_AKUN || safe.status || 'ACTIVE').trim();
+            safe.jabatan = String(safe.JABATAN || safe.jabatan || '').trim();
+            safe.noWa = String(safe.NO_WA || safe.NO_HP || safe.noWa || '').trim();
             return safe;
         });
     };
@@ -388,7 +395,7 @@ var KhodimRepository = (function () {
                 'NAMA_LENGKAP': userData.namaLengkap || userData.namaPengguna || existingUser['NAMA_LENGKAP'],
                 'ROLE': userData.role ? String(userData.role).toUpperCase() : existingUser['ROLE'],
                 'JABATAN': userData.jabatan !== undefined ? userData.jabatan : existingUser['JABATAN'],
-                'NO_WA': userData.noWa !== undefined ? userData.noWa : existingUser['NO_WA'],
+                'NO_WA': (userData.noWa || userData.noHp) !== undefined ? (userData.noWa || userData.noHp) : existingUser['NO_WA'],
                 'STATUS': updateStatus,
                 'STATUS_AKUN': updateStatus
             };
@@ -396,17 +403,86 @@ var KhodimRepository = (function () {
             if (passHash) {
                 updateObj['PASSWORD'] = passHash;
             }
+            if (userData.username) {
+                updateObj['USERNAME'] = userData.username;
+            }
 
             return this.update(tenantContext, userId, updateObj);
         }
     };
 
-    UserRepository.prototype.deleteUser = function (tenantContext, userId) {
-        if (!userId) {
+    UserRepository.prototype.deleteUser = function (tenantContext, userIdentifier) {
+        var userId = '';
+        var email = '';
+        var rowIndex = 0;
+
+        if (typeof userIdentifier === 'object' && userIdentifier !== null) {
+            userId = String(userIdentifier.userId || userIdentifier.id || userIdentifier.rawId || '').trim();
+            email = String(userIdentifier.email || '').trim().toLowerCase();
+            rowIndex = parseInt(userIdentifier.rowIndex, 10) || 0;
+        } else {
+            userId = String(userIdentifier || '').trim();
+        }
+
+        if (!userId && !email && !rowIndex) {
             throw new Error("VALIDATION_ERROR: userId is required.");
         }
-        // Soft delete: set status to NONAKTIF
-        return this.update(tenantContext, userId, { 'STATUS': 'NONAKTIF', 'STATUS_AKUN': 'NONAKTIF' });
+
+        // 1. Jika userId ada, coba update via BaseRepository.update
+        if (userId) {
+            try {
+                return this.update(tenantContext, userId, { 'STATUS': 'NONAKTIF', 'STATUS_AKUN': 'NONAKTIF' });
+            } catch (e) {}
+        }
+
+        // 2. Fallback via Email atau rowIndex langsung pada sheet tenant
+        var adapter = this.getAdapter(tenantContext);
+        return KhodimAdapter.ConcurrencyLockService.withLock(function () {
+            var sheet = adapter.getSheet('DB_USERS');
+            if (!sheet) throw new Error("TABLE_NOT_FOUND: Sheet 'DB_USERS' does not exist.");
+            var values = sheet.getDataRange().getValues();
+            if (values.length <= 1) throw new Error("RECORD_NOT_FOUND: Table is empty.");
+
+            var headers = values[0].map(function (h) { return String(h).trim(); });
+            var emailColIdx = -1;
+            var statusColIdx = -1;
+            var statusAkunColIdx = -1;
+
+            for (var c = 0; c < headers.length; c++) {
+                var hUp = headers[c].toUpperCase();
+                if (hUp === 'EMAIL') emailColIdx = c;
+                if (hUp === 'STATUS') statusColIdx = c;
+                if (hUp === 'STATUS_AKUN') statusAkunColIdx = c;
+            }
+
+            var targetRow = -1;
+            if (email && emailColIdx >= 0) {
+                for (var r = 1; r < values.length; r++) {
+                    if (String(values[r][emailColIdx]).trim().toLowerCase() === email) {
+                        targetRow = r + 1;
+                        break;
+                    }
+                }
+            }
+
+            if (targetRow < 0 && rowIndex > 1 && rowIndex <= values.length) {
+                targetRow = rowIndex;
+            }
+
+            if (targetRow < 0) {
+                throw new Error("RECORD_NOT_FOUND: User '" + (userId || email) + "' not found.");
+            }
+
+            if (statusColIdx >= 0) {
+                sheet.getRange(targetRow, statusColIdx + 1).setValue('NONAKTIF');
+            }
+            if (statusAkunColIdx >= 0) {
+                sheet.getRange(targetRow, statusAkunColIdx + 1).setValue('NONAKTIF');
+            }
+
+            KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'DELETE_DB_USERS', userId || email || String(targetRow), { status: 'NONAKTIF' });
+            return { success: true, message: 'User berhasil dinonaktifkan.' };
+        });
     };
 
     /**

@@ -128,8 +128,8 @@ function executeSecurePipeline(action, args, payload, e) {
     return { success: true, message: 'Data pengguna berhasil disimpan.', data: savedUser, user: savedUser };
   } else if (action === 'deleteUser') {
     var userRepoDel = new KhodimRepository.UserRepository();
-    var delUserId = (args && args[0]) ? (typeof args[0] === 'object' ? args[0].userId || args[0].id : args[0]) : '';
-    var delUserRes = userRepoDel.deleteUser(tenantContext, delUserId);
+    var delUserArg = (args && args[0] !== undefined) ? args[0] : (payload && payload.userId ? payload : '');
+    var delUserRes = userRepoDel.deleteUser(tenantContext, delUserArg);
     return { success: true, message: 'Pengguna berhasil dinonaktifkan.', data: delUserRes, deleted: delUserRes };
   } else if (action === 'getRolesList') {
     // Vertical Slice: Manajemen Role & Permission
