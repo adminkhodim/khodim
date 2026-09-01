@@ -141,6 +141,14 @@ function executeSecurePipeline(action, args, payload, e) {
     var roleName = args && args[0];
     var permissions = args && args[1];
     return roleRepoSave.saveRolePermissions(tenantContext, roleName, permissions);
+  } else if (action === 'saveRole') {
+    var roleRepoCreate = new KhodimRepository.RoleRepository();
+    var rolePayload = args && args[0];
+    return roleRepoCreate.saveRole(tenantContext, rolePayload);
+  } else if (action === 'deleteRole') {
+    var roleRepoDel = new KhodimRepository.RoleRepository();
+    var delRoleId = args && args[0];
+    return roleRepoDel.deleteRole(tenantContext, delRoleId);
   } else if (action === 'getDashboardData') {
     var totalSantriCount = 0;
     try {

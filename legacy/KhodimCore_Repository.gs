@@ -486,28 +486,154 @@ var KhodimRepository = (function () {
     };
 
     /**
-     * 4. RoleRepository (Manajemen Role & Permission)
+     * 4. RoleRepository (Manajemen Role & Permission Dinamis)
+     * Mengelola konfigurasi peran dan hak otorisasi RBAC
      */
-    function RoleRepository() {}
+    function RoleRepository() {
+        BaseRepository.call(this, 'DB_ROLES', 'ROLE_ID');
+    }
+    RoleRepository.prototype = Object.create(BaseRepository.prototype);
+    RoleRepository.prototype.constructor = RoleRepository;
+
+    RoleRepository.prototype.getDefaultRoles = function () {
+        return [
+            {
+                roleId: 'SUPERADMIN',
+                roleName: 'Super Admin',
+                badge: 'Akses Penuh',
+                category: 'AKSES_PENUH',
+                description: 'Kendali penuh atas sistem, database, dan pengaturan global Khodim.',
+                icon: 'shield_person',
+                permissions: ['*'],
+                isSystem: true
+            },
+            {
+                roleId: 'ADMIN_KESANTRIAN',
+                roleName: 'Admin Unit',
+                badge: 'Operasional',
+                category: 'OPERASIONAL',
+                description: 'Mengelola data harian, pendaftaran, dan administrasi umum tanpa akses ke inti sistem.',
+                icon: 'person_outline',
+                permissions: KhodimSecurity.RBACGuard.rolePermissions['ADMIN_KESANTRIAN'] || [],
+                isSystem: true
+            },
+            {
+                roleId: 'ADMIN_KEUANGAN',
+                roleName: 'Bendahara',
+                badge: 'Finansial',
+                category: 'FINANSIAL',
+                description: 'Fokus pada pengelolaan SPP, donasi, laporan keuangan pesantren, dan pengeluaran.',
+                icon: 'payments',
+                permissions: KhodimSecurity.RBACGuard.rolePermissions['ADMIN_KEUANGAN'] || [],
+                isSystem: true
+            },
+            {
+                roleId: 'USTADZ',
+                roleName: 'Ustadz / Pengajar',
+                badge: 'Akademik',
+                category: 'AKADEMIK',
+                description: 'Akses input nilai rapor, hafalan tahfidz, sorogan, dan absensi kelas santri.',
+                icon: 'menu_book',
+                permissions: KhodimSecurity.RBACGuard.rolePermissions['USTADZ'] || [],
+                isSystem: true
+            },
+            {
+                roleId: 'PIMPINAN',
+                roleName: 'Pimpinan / Pengasuh',
+                badge: 'Eksekutif',
+                category: 'EKSEKUTIF',
+                description: 'Akses dasbor eksekutif, laporan global, dan perizinan kepulangan santri.',
+                icon: 'local_police',
+                permissions: KhodimSecurity.RBACGuard.rolePermissions['PIMPINAN'] || [],
+                isSystem: true
+            },
+            {
+                roleId: 'WALI_SANTRI',
+                roleName: 'Wali Santri',
+                badge: 'Eksternal',
+                category: 'EKSTERNAL',
+                description: 'Akses terbatas aplikasi mobile untuk melihat tagihan, nilai, dan rekam jejak anak.',
+                icon: 'family_restroom',
+                permissions: KhodimSecurity.RBACGuard.rolePermissions['WALI_SANTRI'] || [],
+                isSystem: true
+            }
+        ];
+    };
 
     RoleRepository.prototype.getRolesList = function (tenantContext) {
-        var baseRoles = KhodimSecurity.RBACGuard.rolePermissions;
-        var roleArray = [];
+        var defaultRoles = this.getDefaultRoles();
+        var adapter = this.getAdapter(tenantContext);
+        var customRoles = [];
 
-        for (var role in baseRoles) {
-            if (baseRoles.hasOwnProperty(role)) {
-                roleArray.push({
-                    roleName: role,
-                    permissions: baseRoles[role],
-                    description: role === 'SUPERADMIN' ? 'Akses Penuh Seluruh Sistem' :
-                                 role === 'ADMIN_KESANTRIAN' ? 'Akses Operasional Kesantrian & Pengguna' :
-                                 role === 'USTADZ' ? 'Akses Pengajaran & Absensi' :
-                                 role === 'ADMIN_KEUANGAN' ? 'Akses Transaksi & Keuangan' : 'Akses Wali Santri'
-                });
+        try {
+            var sheet = adapter.getSheet('DB_ROLES');
+            if (sheet) {
+                var values = sheet.getDataRange().getValues();
+                if (values.length > 1) {
+                    var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                    var idIdx = headers.indexOf('ROLE_ID');
+                    var nameIdx = headers.indexOf('ROLE_NAME');
+                    var descIdx = headers.indexOf('DESCRIPTION');
+                    var badgeIdx = headers.indexOf('BADGE');
+                    var catIdx = headers.indexOf('CATEGORY');
+                    var iconIdx = headers.indexOf('ICON');
+                    var permIdx = headers.indexOf('PERMISSIONS_JSON');
+                    var isSysIdx = headers.indexOf('IS_SYSTEM');
+
+                    for (var i = 1; i < values.length; i++) {
+                        var row = values[i];
+                        var rId = idIdx >= 0 ? String(row[idIdx] || '').trim().toUpperCase() : '';
+                        if (!rId) continue;
+
+                        var perms = [];
+                        if (permIdx >= 0 && row[permIdx]) {
+                            try {
+                                perms = JSON.parse(row[permIdx]);
+                            } catch (e) {
+                                perms = String(row[permIdx]).split(',').map(function (s) { return s.trim(); });
+                            }
+                        }
+
+                        // Register into RBACGuard runtime memory
+                        KhodimSecurity.RBACGuard.rolePermissions[rId] = perms;
+
+                        customRoles.push({
+                            roleId: rId,
+                            roleName: nameIdx >= 0 ? (row[nameIdx] || rId) : rId,
+                            description: descIdx >= 0 ? (row[descIdx] || '') : '',
+                            badge: badgeIdx >= 0 ? (row[badgeIdx] || 'Kustom') : 'Kustom',
+                            category: catIdx >= 0 ? (row[catIdx] || 'KUSTOM') : 'KUSTOM',
+                            icon: iconIdx >= 0 ? (row[iconIdx] || 'admin_panel_settings') : 'admin_panel_settings',
+                            permissions: perms,
+                            isSystem: isSysIdx >= 0 ? (row[isSysIdx] === true || String(row[isSysIdx]).toUpperCase() === 'TRUE') : false
+                        });
+                    }
+                }
+            }
+        } catch (e) {}
+
+        // Merge default roles with custom sheet roles
+        var map = {};
+        for (var d = 0; d < defaultRoles.length; d++) {
+            var def = defaultRoles[d];
+            map[def.roleId] = def;
+            if (KhodimSecurity.RBACGuard.rolePermissions[def.roleId]) {
+                def.permissions = KhodimSecurity.RBACGuard.rolePermissions[def.roleId];
             }
         }
 
-        return roleArray;
+        for (var c = 0; c < customRoles.length; c++) {
+            var cr = customRoles[c];
+            map[cr.roleId] = cr;
+        }
+
+        var result = [];
+        for (var key in map) {
+            if (map.hasOwnProperty(key)) {
+                result.push(map[key]);
+            }
+        }
+        return result;
     };
 
     RoleRepository.prototype.saveRolePermissions = function (tenantContext, roleName, permissionsArray) {
@@ -517,6 +643,38 @@ var KhodimRepository = (function () {
 
         var cleanRole = String(roleName).trim().toUpperCase();
         KhodimSecurity.RBACGuard.rolePermissions[cleanRole] = permissionsArray;
+
+        // Persist to DB_ROLES sheet if available
+        var adapter = this.getAdapter(tenantContext);
+        KhodimAdapter.ConcurrencyLockService.withLock(function () {
+            try {
+                var sheet = adapter.getSheet('DB_ROLES');
+                if (!sheet) {
+                    var ss = adapter.getSpreadsheet();
+                    sheet = ss.insertSheet('DB_ROLES');
+                    sheet.appendRow(['ROLE_ID', 'ROLE_NAME', 'DESCRIPTION', 'BADGE', 'CATEGORY', 'ICON', 'PERMISSIONS_JSON', 'IS_SYSTEM']);
+                }
+                var values = sheet.getDataRange().getValues();
+                var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                var idIdx = headers.indexOf('ROLE_ID');
+                var permIdx = headers.indexOf('PERMISSIONS_JSON');
+
+                var targetRow = -1;
+                for (var r = 1; r < values.length; r++) {
+                    if (String(values[r][idIdx]).trim().toUpperCase() === cleanRole) {
+                        targetRow = r + 1;
+                        break;
+                    }
+                }
+
+                if (targetRow > 0 && permIdx >= 0) {
+                    sheet.getRange(targetRow, permIdx + 1).setValue(JSON.stringify(permissionsArray));
+                } else if (targetRow < 0) {
+                    sheet.appendRow([cleanRole, cleanRole, 'Peran ' + cleanRole, 'Kustom', 'KUSTOM', 'admin_panel_settings', JSON.stringify(permissionsArray), false]);
+                }
+            } catch (e) {}
+        });
+
         KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'SAVE_ROLE_PERMISSIONS', cleanRole, { permissions: permissionsArray });
 
         return {
@@ -524,6 +682,104 @@ var KhodimRepository = (function () {
             roleName: cleanRole,
             permissions: permissionsArray,
             message: "Hak akses role " + cleanRole + " berhasil diperbarui."
+        };
+    };
+
+    RoleRepository.prototype.saveRole = function (tenantContext, roleData) {
+        if (!roleData || !roleData.roleName) {
+            throw new Error("VALIDATION_ERROR: roleName is required.");
+        }
+
+        var roleName = String(roleData.roleName).trim();
+        var roleId = String(roleData.roleId || roleName.replace(/[\s\W]+/g, '_')).trim().toUpperCase();
+        var description = roleData.description || ('Peran ' + roleName);
+        var badge = roleData.badge || 'Kustom';
+        var category = roleData.category || 'KUSTOM';
+        var icon = roleData.icon || 'admin_panel_settings';
+        var permissions = Array.isArray(roleData.permissions) ? roleData.permissions : ['getSantriList', 'getDataSantri'];
+
+        KhodimSecurity.RBACGuard.rolePermissions[roleId] = permissions;
+
+        var adapter = this.getAdapter(tenantContext);
+        KhodimAdapter.ConcurrencyLockService.withLock(function () {
+            var sheet = adapter.getSheet('DB_ROLES');
+            if (!sheet) {
+                var ss = adapter.getSpreadsheet();
+                sheet = ss.insertSheet('DB_ROLES');
+                sheet.appendRow(['ROLE_ID', 'ROLE_NAME', 'DESCRIPTION', 'BADGE', 'CATEGORY', 'ICON', 'PERMISSIONS_JSON', 'IS_SYSTEM']);
+            }
+            var values = sheet.getDataRange().getValues();
+            var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+            var idIdx = headers.indexOf('ROLE_ID');
+
+            var targetRow = -1;
+            for (var r = 1; r < values.length; r++) {
+                if (String(values[r][idIdx]).trim().toUpperCase() === roleId) {
+                    targetRow = r + 1;
+                    break;
+                }
+            }
+
+            var rowData = [roleId, roleName, description, badge, category, icon, JSON.stringify(permissions), false];
+            if (targetRow > 0) {
+                sheet.getRange(targetRow, 1, 1, rowData.length).setValues([rowData]);
+            } else {
+                sheet.appendRow(rowData);
+            }
+        });
+
+        KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'CREATE_CUSTOM_ROLE', roleId, roleData);
+
+        return {
+            success: true,
+            role: {
+                roleId: roleId,
+                roleName: roleName,
+                description: description,
+                badge: badge,
+                category: category,
+                icon: icon,
+                permissions: permissions,
+                isSystem: false
+            },
+            message: "Peran '" + roleName + "' berhasil disimpan."
+        };
+    };
+
+    RoleRepository.prototype.deleteRole = function (tenantContext, roleId) {
+        if (!roleId) {
+            throw new Error("VALIDATION_ERROR: roleId is required.");
+        }
+
+        var cleanId = String(roleId).trim().toUpperCase();
+        var sysRoles = ['SUPERADMIN', 'SUPER_ADMIN', 'ADMIN_KESANTRIAN', 'ADMIN_KEUANGAN', 'USTADZ', 'PIMPINAN', 'WALI_SANTRI'];
+        if (sysRoles.indexOf(cleanId) >= 0) {
+            throw new Error("VALIDATION_ERROR: Peran bawaan sistem ('" + cleanId + "') tidak dapat dihapus.");
+        }
+
+        var adapter = this.getAdapter(tenantContext);
+        KhodimAdapter.ConcurrencyLockService.withLock(function () {
+            var sheet = adapter.getSheet('DB_ROLES');
+            if (!sheet) return;
+            var values = sheet.getDataRange().getValues();
+            var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+            var idIdx = headers.indexOf('ROLE_ID');
+            if (idIdx < 0) return;
+
+            for (var r = 1; r < values.length; r++) {
+                if (String(values[r][idIdx]).trim().toUpperCase() === cleanId) {
+                    sheet.deleteRow(r + 1);
+                    break;
+                }
+            }
+        });
+
+        delete KhodimSecurity.RBACGuard.rolePermissions[cleanId];
+        KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'DELETE_CUSTOM_ROLE', cleanId, { deleted: true });
+
+        return {
+            success: true,
+            message: "Peran '" + cleanId + "' berhasil dihapus."
         };
     };
 

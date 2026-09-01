@@ -278,7 +278,7 @@ var KhodimSecurity = (function () {
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
                 'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail',
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
-                'getRolesList', 'saveRolePermissions',
+                'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole',
                 'getAbsensiData', 'saveBulkAbsensi', 'getIzinSantriList', 'approveIzinSantri', 'rejectIzinSantri',
                 'getPelanggaranSantri', 'savePelanggaranSantri', 'getMutasiData', 'submitMutasiIndividual'
             ],
@@ -290,6 +290,12 @@ var KhodimSecurity = (function () {
             'ADMIN_KEUANGAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'
+            ],
+            'PIMPINAN': [
+                'checkUserSession', 'verifyLogin', 'getDashboardData',
+                'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri', 'rejectIzinSantri',
+                'getPelanggaranSantri', 'getKeuanganData', 'getRolesList'
             ],
             'WALI_SANTRI': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',

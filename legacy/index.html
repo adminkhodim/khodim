@@ -11555,136 +11555,10 @@
 
                 <!-- J.2. MANAJEMEN PERAN CONTENT -->
                 <div id="manajemen-peran-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <span class="material-symbols-outlined text-[120px]"
-                                    style="font-variation-settings: 'FILL' 1;">security</span>
-                            </div>
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                    <span class="material-symbols-outlined">shield_person</span>
-                                </div><span
-                                    class="bg-[#f5fff7] text-[#006948] border border-[#85f8c4] px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Akses
-                                    Penuh</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Super Admin</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Kendali penuh atas
-                                    sistem, database, dan pengaturan global Khodim.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Super Admin')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
-                        </div>
-
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
-                                    <span class="material-symbols-outlined">person_outline</span>
-                                </div><span
-                                    class="bg-surface-container-high text-on-surface-variant px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Operasional</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Admin Unit</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Mengelola data harian,
-                                    pendaftaran, dan administrasi umum tanpa akses ke inti sistem.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Admin Unit')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
-                        </div>
-
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary">
-                                    <span class="material-symbols-outlined">payments</span>
-                                </div><span
-                                    class="bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99] px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Finansial</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Bendahara</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Fokus pada pengelolaan
-                                    SPP, donasi, laporan keuangan pesantren, dan pengeluaran.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Bendahara')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
-                        </div>
-
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                    <span class="material-symbols-outlined">menu_book</span>
-                                </div><span
-                                    class="bg-surface-container-high text-on-surface-variant px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Akademik</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Ustadz / Pengajar</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Akses input nilai
-                                    rapor, hafalan tahfidz, sorogan, dan absensi kelas santri.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Ustadz / Pengajar')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
-                        </div>
-
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-secondary-container/50 flex items-center justify-center text-[#306d58]">
-                                    <span class="material-symbols-outlined">local_police</span>
-                                </div><span
-                                    class="bg-[#f5fff7] text-[#006948] border border-[#85f8c4] px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Eksekutif</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Pimpinan / Pengasuh</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Akses dasbor
-                                    eksekutif, laporan global, dan perizinan kepulangan santri.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Pimpinan')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
-                        </div>
-
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group">
-                            <div class="flex justify-between items-start relative z-10">
-                                <div
-                                    class="h-12 w-12 rounded-xl bg-outline-variant/30 flex items-center justify-center text-on-surface-variant">
-                                    <span class="material-symbols-outlined">family_restroom</span>
-                                </div><span
-                                    class="bg-surface-container-high text-on-surface-variant px-2.5 py-1 rounded-full text-[10px] font-bold uppercase">Eksternal</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h4 class="font-display text-lg font-bold text-on-surface">Wali Santri</h4>
-                                <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Akses terbatas
-                                    aplikasi mobile untuk melihat tagihan, nilai, dan rekam jejak anak.</p>
-                            </div>
-                            <div class="mt-auto pt-4 relative z-10"><button
-                                    class="w-full py-2.5 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
-                                    onclick="openPermissionModal('Wali Santri')"><span
-                                        class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    Konfigurasi Izin</button></div>
+                    <div id="roles-cards-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+                        <div class="col-span-full py-12 text-center text-on-surface-variant flex flex-col items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
+                            <p class="text-xs font-semibold">Memuat konfigurasi peran dan hak akses...</p>
                         </div>
                     </div>
                 </div>
@@ -13913,13 +13787,146 @@
             </div>
         </div>
     </aside>
+ 
+    <!-- Modal Pop-up: Konfigurasi Izin / Permission Matrix -->
+    <aside id="modal-konfigurasi-izin"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[720px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-5 md:p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-bright rounded-t-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[24px]">admin_panel_settings</span>
+                    </div>
+                    <div>
+                        <h3 id="permission-modal-title" class="text-lg font-bold text-on-surface">Konfigurasi Izin Peran</h3>
+                        <p id="permission-modal-subtitle" class="text-xs text-on-surface-variant">Atur batasan hak akses dan otoritas modul untuk peran ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePermissionModal()"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Body (Permissions Matrix) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-6">
+                <input type="hidden" id="permission-target-role-id">
+
+                <div id="superadmin-permission-notice" class="hidden p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-purple-600 text-[24px]">verified_user</span>
+                    <div>
+                        <p class="text-xs font-bold">Role Super Admin memiliki Akses Penuh (*)</p>
+                        <p class="text-[11px] text-purple-700">Role ini selalu memiliki izin bypass ke semua modul untuk menjamin kontrol sistem.</p>
+                    </div>
+                </div>
+
+                <div id="permissions-matrix-container" class="space-y-5">
+                    <!-- Dynamic permission groups rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-outline-variant/30 flex justify-between items-center bg-surface-container-low/30 rounded-b-3xl">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-select-all-perm" onclick="toggleAllPermissions(true)" class="text-xs font-semibold text-primary hover:underline">Pilih Semua</button>
+                    <span class="text-outline-variant text-xs">&bull;</span>
+                    <button type="button" id="btn-clear-all-perm" onclick="toggleAllPermissions(false)" class="text-xs font-semibold text-on-surface-variant hover:underline">Hapus Semua</button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="closePermissionModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface-container transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" id="btn-save-permission" onclick="submitPermissionModal()"
+                        class="px-5 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan Hak Akses
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Tambah Peran Baru -->
+    <aside id="modal-tambah-role"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[580px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Header -->
+            <div class="p-5 md:p-6 border-b border-outline-variant/40 flex justify-between items-center bg-surface-bright rounded-t-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[24px]">add_moderator</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-on-surface">Tambah Peran (Role) Baru</h3>
+                        <p class="text-xs text-on-surface-variant">Buat kategori peran kustom dengan hak akses khusus</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRoleModal()"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
+                <form id="form-input-role" class="space-y-4" onsubmit="submitFormRole(event)">
+                    <div>
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Nama Peran / Jabatan <span class="text-error">*</span></label>
+                        <input type="text" id="input-role-name" required placeholder="Contoh: Pengurus Keamanan / Wali Asrama"
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Kode Peran (Role ID)</label>
+                            <input type="text" id="input-role-id" placeholder="Otomatis (Contoh: PENGURUS_ASRAMA)"
+                                class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none uppercase font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Kategori Badge</label>
+                            <select id="input-role-badge"
+                                class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-semibold">
+                                <option value="Operasional">Operasional</option>
+                                <option value="Akademik">Akademik</option>
+                                <option value="Finansial">Finansial</option>
+                                <option value="Eksekutif">Eksekutif</option>
+                                <option value="Eksternal">Eksternal</option>
+                                <option value="Kustom" selected>Kustom</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Deskripsi Wewenang</label>
+                        <textarea id="input-role-desc" rows="2" placeholder="Jelaskan wewenang dan cakupan tugas peran ini..."
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none"></textarea>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="pt-4 border-t border-outline-variant/30 flex justify-end gap-3">
+                        <button type="button" onclick="closeRoleModal()"
+                            class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface-container transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" id="btn-submit-role"
+                            class="px-5 py-2.5 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-[16px]">add_moderator</span> Tambahkan Peran
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
 
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
         // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + IFRAME POST ENGINE) ---
-        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby9O06JJQHkZBQ4bYSjrLxIzinj6C6HDE14LBHP9j71ep9fme6OOCM1mmhlaUQTGIxTzw/exec";
+        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyCCOo7lz9Je7zo6xbxsnaCLwC6FMi1-lDnBf8d9bk_300tobkrWJxzWR9c9AhNwOXNBg/exec";
 
         // --- SESSION & TOKEN HELPER (KHODIM SAAS PIPELINE) ---
         function getKhodimSessionToken() {
@@ -15041,15 +15048,18 @@
                 `;
 
                 loadUsersData();
+                loadRolesData();
             } else if (menuId === 'pengaturan' && sub === 'Manajemen Peran (Role)') {
                 subtitle.innerHTML = 'Tentukan tingkat otorisasi dan kontrol keamanan untuk setiap kategori pengguna.';
                 manajemenPeranContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Membuat peran khusus baru', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="openTambahRoleModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">add_moderator</span> Tambah Peran Baru
                     </button>
                 `;
+
+                loadRolesData();
             } else if (menuId === 'pengaturan' && sub === 'Data Pesantren') {
                 subtitle.innerHTML = 'Kelola profil, identitas, dan informasi kontak resmi institusi pesantren.';
                 dataPesantrenContent.style.display = 'flex';
@@ -29226,6 +29236,508 @@
                     .deleteUser(payload, token);
             } else if (typeof callAppsScriptPostIframe === 'function') {
                 callAppsScriptPostIframe('deleteUser', [payload, token], onDeleteSuccess, onDeleteError);
+            } else {
+                setTimeout(onDeleteSuccess, 300);
+            }
+        }
+
+        // =========================================================================
+        // --- MODUL MANAJEMEN PERAN & HAK AKSES (RBAC ROLE PERMISSIONS) ---
+        // =========================================================================
+        window.cachedRolesList = [];
+
+        window.KHODIM_PERMISSION_DEFINITIONS = [
+            {
+                group: 'Kesantrian & Kesiswaan',
+                icon: 'school',
+                items: [
+                    { id: 'getSantriList', label: 'Melihat Data & Profil Santri', desc: 'Akses membaca daftar santri dan rincian data kesantrian' },
+                    { id: 'addSantri', label: 'Pendaftaran Santri Baru', desc: 'Izin menambahkan santri baru ke dalam sistem' },
+                    { id: 'updateSantri', label: 'Mengubah Data Santri', desc: 'Izin memperbarui informasi biodata & wali santri' },
+                    { id: 'deleteSantri', label: 'Menghapus Data Santri', desc: 'Izin menghapus data santri dari database' },
+                    { id: 'importSantriBulk', label: 'Import Excel / Massal', desc: 'Izin mengimpor data santri dari file .xlsx' },
+                    { id: 'getMutasiData', label: 'Mutasi & Kenaikan Kelas', desc: 'Izin memproses mutasi dan riwayat akademik santri' }
+                ]
+            },
+            {
+                group: 'Akademik & Pembelajaran',
+                icon: 'menu_book',
+                items: [
+                    { id: 'getTahfidzRecords', label: 'Tahfidz & Setoran Hafalan', desc: 'Akses melihat dan mencatat setoran hafalan Qur\'an' },
+                    { id: 'getAbsensiData', label: 'Presensi & Absensi Santri', desc: 'Akses melihat dan mencatat absensi harian santri' },
+                    { id: 'saveBulkAbsensi', label: 'Input Presensi Massal', desc: 'Izin simpan kehadiran seluruh kelas secara cepat' }
+                ]
+            },
+            {
+                group: 'Perizinan & Tata Tertib',
+                icon: 'verified_user',
+                items: [
+                    { id: 'getIzinSantriList', label: 'Melihat Rekap Perizinan', desc: 'Akses melihat daftar permohonan izin santri' },
+                    { id: 'approveIzinSantri', label: 'Menyetujui / Menolak Izin', desc: 'Otoritas verifikasi dan persetujuan perizinan perpulangan' },
+                    { id: 'getPelanggaranSantri', label: 'Pelanggaran & Kedisiplinan', desc: 'Akses mencatat dan melihat rekam jejak kedisiplinan' }
+                ]
+            },
+            {
+                group: 'Keuangan & Transaksi',
+                icon: 'payments',
+                items: [
+                    { id: 'getKeuanganData', label: 'Melihat Data Keuangan & SPP', desc: 'Akses membaca laporan keuangan dan status pembayaran' },
+                    { id: 'saveTransaksiKeuangan', label: 'Mencatat Pembayaran & Transaksi', desc: 'Izin memproses transaksi pembayaran santri dan kas' },
+                    { id: 'getTagihanList', label: 'Mengelola Tagihan Santri', desc: 'Izin membuat dan mengelola tagihan santri' }
+                ]
+            },
+            {
+                group: 'Pengaturan & Akun Pengguna',
+                icon: 'manage_accounts',
+                items: [
+                    { id: 'getUsersList', label: 'Melihat Manajemen Pengguna', desc: 'Akses melihat akun staf dan pengguna sistem' },
+                    { id: 'saveUser', label: 'Menambah & Mengubah Pengguna', desc: 'Izin membuat akun baru dan mengedit akses staf' },
+                    { id: 'deleteUser', label: 'Menonaktifkan / Hapus Pengguna', desc: 'Izin menonaktifkan atau menghapus akun pengguna' },
+                    { id: 'getRolesList', label: 'Melihat Manajemen Peran (Role)', desc: 'Akses melihat konfigurasi peran dan izin' },
+                    { id: 'saveRolePermissions', label: 'Mengubah Hak Akses & Peran', desc: 'Otoritas mengonfigurasi matriks keamanan RBAC' }
+                ]
+            }
+        ];
+
+        function loadRolesData() {
+            const token = getKhodimSessionToken();
+
+            const onRolesSuccess = function (res) {
+                const roles = (res && (res.roles || res.data)) ? (res.roles || res.data) : (Array.isArray(res) ? res : []);
+                if (roles && roles.length > 0) {
+                    window.cachedRolesList = roles;
+                } else if (!window.cachedRolesList || window.cachedRolesList.length === 0) {
+                    window.cachedRolesList = getDefaultRolesFallback();
+                }
+
+                renderRolesCards(window.cachedRolesList);
+                syncRoleDropdowns(window.cachedRolesList);
+            };
+
+            const onRolesError = function (err) {
+                console.warn("Gagal memuat roles dari server, menggunakan cached/default:", err);
+                if (!window.cachedRolesList || window.cachedRolesList.length === 0) {
+                    window.cachedRolesList = getDefaultRolesFallback();
+                }
+                renderRolesCards(window.cachedRolesList);
+                syncRoleDropdowns(window.cachedRolesList);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onRolesSuccess)
+                    .withFailureHandler(onRolesError)
+                    .getRolesList(token);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getRolesList', [token], onRolesSuccess, onRolesError);
+            } else {
+                onRolesSuccess({ success: true, roles: getDefaultRolesFallback() });
+            }
+        }
+
+        function getDefaultRolesFallback() {
+            return [
+                {
+                    roleId: 'SUPERADMIN',
+                    roleName: 'Super Admin',
+                    badge: 'Akses Penuh',
+                    category: 'AKSES_PENUH',
+                    description: 'Kendali penuh atas sistem, database, dan pengaturan global Khodim.',
+                    icon: 'shield_person',
+                    permissions: ['*'],
+                    isSystem: true
+                },
+                {
+                    roleId: 'ADMIN_KESANTRIAN',
+                    roleName: 'Admin Unit',
+                    badge: 'Operasional',
+                    category: 'OPERASIONAL',
+                    description: 'Mengelola data harian, pendaftaran, dan administrasi umum tanpa akses ke inti sistem.',
+                    icon: 'person_outline',
+                    permissions: ['getSantriList', 'addSantri', 'updateSantri', 'deleteSantri', 'importSantriBulk', 'getUsersList', 'saveUser', 'deleteUser', 'getRolesList', 'saveRolePermissions', 'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri'],
+                    isSystem: true
+                },
+                {
+                    roleId: 'ADMIN_KEUANGAN',
+                    roleName: 'Bendahara',
+                    badge: 'Finansial',
+                    category: 'FINANSIAL',
+                    description: 'Fokus pada pengelolaan SPP, donasi, laporan keuangan pesantren, dan pengeluaran.',
+                    icon: 'payments',
+                    permissions: ['getSantriList', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'],
+                    isSystem: true
+                },
+                {
+                    roleId: 'USTADZ',
+                    roleName: 'Ustadz / Pengajar',
+                    badge: 'Akademik',
+                    category: 'AKADEMIK',
+                    description: 'Akses input nilai rapor, hafalan tahfidz, sorogan, dan absensi kelas santri.',
+                    icon: 'menu_book',
+                    permissions: ['getSantriList', 'getTahfidzRecords', 'getAbsensiData', 'saveBulkAbsensi'],
+                    isSystem: true
+                },
+                {
+                    roleId: 'PIMPINAN',
+                    roleName: 'Pimpinan / Pengasuh',
+                    badge: 'Eksekutif',
+                    category: 'EKSEKUTIF',
+                    description: 'Akses dasbor eksekutif, laporan global, dan perizinan kepulangan santri.',
+                    icon: 'local_police',
+                    permissions: ['getSantriList', 'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri', 'getPelanggaranSantri', 'getKeuanganData'],
+                    isSystem: true
+                },
+                {
+                    roleId: 'WALI_SANTRI',
+                    roleName: 'Wali Santri',
+                    badge: 'Eksternal',
+                    category: 'EKSTERNAL',
+                    description: 'Akses terbatas aplikasi mobile untuk melihat tagihan, nilai, dan rekam jejak anak.',
+                    icon: 'family_restroom',
+                    permissions: ['getTahfidzRecords', 'getAbsensiData'],
+                    isSystem: true
+                }
+            ];
+        }
+
+        function renderRolesCards(roles) {
+            const container = document.getElementById('roles-cards-container');
+            if (!container) return;
+
+            const list = Array.isArray(roles) && roles.length > 0 ? roles : getDefaultRolesFallback();
+
+            container.innerHTML = list.map((r) => {
+                const isSuper = r.roleId === 'SUPERADMIN' || r.roleId === 'SUPER_ADMIN' || (r.permissions && r.permissions.includes('*'));
+                const isSystem = !!r.isSystem;
+                const permCount = isSuper ? 'Semua Hak Akses' : `${(r.permissions || []).length} Izin Aktif`;
+
+                let badgeStyle = 'bg-surface-container-high text-on-surface-variant';
+                let iconBg = 'bg-secondary-container/50 text-secondary';
+
+                if (isSuper) {
+                    badgeStyle = 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]';
+                    iconBg = 'bg-primary/10 text-primary';
+                } else if (r.category === 'FINANSIAL' || r.badge === 'Finansial') {
+                    badgeStyle = 'bg-[#fffbf0] text-[#ba8a1a] border border-[#ffdf99]';
+                    iconBg = 'bg-amber-50 text-amber-600';
+                } else if (r.category === 'AKADEMIK' || r.badge === 'Akademik') {
+                    badgeStyle = 'bg-teal-50 text-teal-700 border border-teal-200';
+                    iconBg = 'bg-teal-50 text-teal-600';
+                } else if (r.category === 'EKSEKUTIF' || r.badge === 'Eksekutif') {
+                    badgeStyle = 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]';
+                    iconBg = 'bg-emerald-50 text-emerald-700';
+                } else if (r.category === 'EKSTERNAL' || r.badge === 'Eksternal') {
+                    badgeStyle = 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+                    iconBg = 'bg-indigo-50 text-indigo-600';
+                } else if (!isSystem) {
+                    badgeStyle = 'bg-blue-50 text-blue-700 border border-blue-200';
+                    iconBg = 'bg-blue-50 text-blue-600';
+                }
+
+                const icon = r.icon || (isSuper ? 'shield_person' : 'admin_panel_settings');
+
+                return `
+                    <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-soft flex flex-col gap-4 relative overflow-hidden group hover:border-primary/50 transition-all">
+                        <div class="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                            <span class="material-symbols-outlined text-[120px]" style="font-variation-settings: 'FILL' 1;">${escapeHtml(icon)}</span>
+                        </div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <div class="h-12 w-12 rounded-xl ${iconBg} flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[24px]">${escapeHtml(icon)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="${badgeStyle} px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                    ${escapeHtml(r.badge || 'Kustom')}
+                                </span>
+                                ${!isSystem ? `
+                                    <button onclick="deleteRolePermanent('${escapeHtml(r.roleId)}', '${escapeHtml(r.roleName.replace(/'/g, "\\'"))}')" title="Hapus Peran Kustom" class="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-display text-lg font-bold text-on-surface">${escapeHtml(r.roleName)}</h4>
+                                <span class="text-[10px] font-mono text-on-surface-variant/80 bg-surface-container px-2 py-0.5 rounded">${escapeHtml(r.roleId)}</span>
+                            </div>
+                            <p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed min-h-[40px]">${escapeHtml(r.description || 'Pengaturan hak akses wewenang pengguna.')}</p>
+                            <p class="text-xs font-semibold text-primary mt-2 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">lock_open</span>
+                                ${permCount}
+                            </p>
+                        </div>
+                        <div class="mt-auto pt-4 relative z-10">
+                            <button class="w-full py-2.5 rounded-xl border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
+                                onclick="openPermissionModal('${escapeHtml(r.roleId)}')">
+                                <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+                                Konfigurasi Izin
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function syncRoleDropdowns(roles) {
+            const list = Array.isArray(roles) && roles.length > 0 ? roles : getDefaultRolesFallback();
+
+            // 1. Dropdown Form Tambah/Edit Pengguna
+            const selectForm = document.getElementById('input-user-role');
+            if (selectForm) {
+                const currentVal = selectForm.value;
+                selectForm.innerHTML = list.map(r => {
+                    return `<option value="${escapeHtml(r.roleId)}">${escapeHtml(r.roleName)}</option>`;
+                }).join('');
+                if (currentVal && list.some(r => r.roleId === currentVal)) {
+                    selectForm.value = currentVal;
+                }
+            }
+
+            // 2. Dropdown Filter Tabel Pengguna
+            const selectFilter = document.getElementById('filter-user-role');
+            if (selectFilter) {
+                const currentFilter = selectFilter.value;
+                let filterHtml = `<option value="ALL">Semua Peran (Role)</option>`;
+                filterHtml += list.map(r => {
+                    return `<option value="${escapeHtml(r.roleId)}">${escapeHtml(r.roleName)}</option>`;
+                }).join('');
+                selectFilter.innerHTML = filterHtml;
+                if (currentFilter && (currentFilter === 'ALL' || list.some(r => r.roleId === currentFilter))) {
+                    selectFilter.value = currentFilter;
+                }
+            }
+        }
+
+        function openPermissionModal(roleIdentifier) {
+            const role = (window.cachedRolesList || []).find(r => 
+                r.roleId === roleIdentifier || 
+                r.roleName.toLowerCase() === String(roleIdentifier).toLowerCase() ||
+                r.roleId === String(roleIdentifier).toUpperCase().replace(/[\s\W]+/g, '_')
+            ) || { roleId: roleIdentifier, roleName: roleIdentifier, permissions: [] };
+
+            const isSuper = role.roleId === 'SUPERADMIN' || role.roleId === 'SUPER_ADMIN' || (role.permissions && role.permissions.includes('*'));
+
+            const targetInput = document.getElementById('permission-target-role-id');
+            const titleEl = document.getElementById('permission-modal-title');
+            const subEl = document.getElementById('permission-modal-subtitle');
+            if (targetInput) targetInput.value = role.roleId;
+            if (titleEl) titleEl.textContent = `Konfigurasi Izin: ${role.roleName}`;
+            if (subEl) subEl.textContent = `Role ID: ${role.roleId} • ${role.description || ''}`;
+
+            const notice = document.getElementById('superadmin-permission-notice');
+            if (notice) {
+                if (isSuper) notice.classList.remove('hidden');
+                else notice.classList.add('hidden');
+            }
+
+            const btnSave = document.getElementById('btn-save-permission');
+            const btnSelectAll = document.getElementById('btn-select-all-perm');
+            const btnClearAll = document.getElementById('btn-clear-all-perm');
+
+            if (isSuper) {
+                if (btnSave) btnSave.disabled = true;
+                if (btnSelectAll) btnSelectAll.style.display = 'none';
+                if (btnClearAll) btnClearAll.style.display = 'none';
+            } else {
+                if (btnSave) btnSave.disabled = false;
+                if (btnSelectAll) btnSelectAll.style.display = 'inline';
+                if (btnClearAll) btnClearAll.style.display = 'inline';
+            }
+
+            const matrixContainer = document.getElementById('permissions-matrix-container');
+            if (matrixContainer) {
+                const currentPerms = Array.isArray(role.permissions) ? role.permissions : [];
+
+                matrixContainer.innerHTML = (window.KHODIM_PERMISSION_DEFINITIONS || []).map(group => {
+                    const itemsHtml = group.items.map(item => {
+                        const isChecked = isSuper || currentPerms.includes(item.id) || currentPerms.includes('*');
+                        const disabledAttr = isSuper ? 'disabled' : '';
+
+                        return `
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-outline-variant/40 bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer select-none">
+                                <input type="checkbox" name="role_permission_checkbox" value="${escapeHtml(item.id)}" ${isChecked ? 'checked' : ''} ${disabledAttr}
+                                    class="mt-0.5 rounded text-primary focus:ring-primary w-4 h-4 border-outline-variant">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-bold text-on-surface">${escapeHtml(item.label)}</p>
+                                    <p class="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>
+                                </div>
+                            </label>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/60 space-y-3">
+                            <div class="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-[18px]">${escapeHtml(group.icon || 'folder')}</span>
+                                <span>${escapeHtml(group.group)}</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                ${itemsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const modal = document.getElementById('modal-konfigurasi-izin');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closePermissionModal() {
+            const modal = document.getElementById('modal-konfigurasi-izin');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleAllPermissions(checked) {
+            const checkboxes = document.querySelectorAll('input[name="role_permission_checkbox"]:not(:disabled)');
+            checkboxes.forEach(cb => cb.checked = !!checked);
+        }
+
+        function submitPermissionModal() {
+            const roleId = document.getElementById('permission-target-role-id').value;
+            if (!roleId) return;
+
+            const selected = [];
+            const checkboxes = document.querySelectorAll('input[name="role_permission_checkbox"]:checked');
+            checkboxes.forEach(cb => selected.push(cb.value));
+
+            if (!selected.includes('checkUserSession')) selected.push('checkUserSession');
+            if (!selected.includes('verifyLogin')) selected.push('verifyLogin');
+            if (!selected.includes('getDashboardData')) selected.push('getDashboardData');
+
+            const btnSave = document.getElementById('btn-save-permission');
+            const origHtml = btnSave ? btnSave.innerHTML : '';
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Menyimpan...`;
+            }
+
+            const token = getKhodimSessionToken();
+
+            const onSaveSuccess = function (res) {
+                if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origHtml; }
+                closePermissionModal();
+                showToast(`Hak akses peran ${roleId} berhasil disimpan.`, true);
+                loadRolesData();
+            };
+
+            const onSaveError = function (err) {
+                if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origHtml; }
+                console.error("Gagal menyimpan izin:", err);
+                showToast('Gagal menyimpan izin: ' + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onSaveSuccess)
+                    .withFailureHandler(onSaveError)
+                    .saveRolePermissions(roleId, selected, token);
+            } else if (typeof callAppsScriptPostIframe === 'function') {
+                callAppsScriptPostIframe('saveRolePermissions', [roleId, selected, token], onSaveSuccess, onSaveError);
+            } else {
+                setTimeout(onSaveSuccess, 300);
+            }
+        }
+
+        function openTambahRoleModal() {
+            const form = document.getElementById('form-input-role');
+            if (form) form.reset();
+
+            const modal = document.getElementById('modal-tambah-role');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeRoleModal() {
+            const modal = document.getElementById('modal-tambah-role');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitFormRole(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btn-submit-role');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Menyimpan...`;
+            }
+
+            const roleName = (document.getElementById('input-role-name')?.value || '').trim();
+            let roleId = (document.getElementById('input-role-id')?.value || '').trim().toUpperCase();
+            if (!roleId) {
+                roleId = roleName.replace(/[\s\W]+/g, '_').toUpperCase();
+            }
+            const badge = document.getElementById('input-role-badge')?.value || 'Kustom';
+            const desc = (document.getElementById('input-role-desc')?.value || '').trim();
+
+            if (!roleName) {
+                showToast('Nama Peran wajib diisi.', false);
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                return;
+            }
+
+            const payload = {
+                roleId: roleId,
+                roleName: roleName,
+                badge: badge,
+                category: badge.toUpperCase(),
+                description: desc || ('Peran ' + roleName),
+                icon: 'admin_panel_settings',
+                permissions: ['checkUserSession', 'verifyLogin', 'getDashboardData', 'getSantriList', 'getDataSantri']
+            };
+
+            const token = getKhodimSessionToken();
+
+            const onRoleCreateSuccess = function (res) {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                closeRoleModal();
+                showToast(`Peran "${roleName}" berhasil dibuat dan disinkronkan.`, true);
+                loadRolesData();
+            };
+
+            const onRoleCreateError = function (err) {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+                console.error("Gagal membuat peran:", err);
+                showToast('Gagal membuat peran: ' + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onRoleCreateSuccess)
+                    .withFailureHandler(onRoleCreateError)
+                    .saveRole(payload, token);
+            } else if (typeof callAppsScriptPostIframe === 'function') {
+                callAppsScriptPostIframe('saveRole', [payload, token], onRoleCreateSuccess, onRoleCreateError);
+            } else {
+                setTimeout(onRoleCreateSuccess, 300);
+            }
+        }
+
+        function deleteRolePermanent(roleId, roleName) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus peran "${roleName}" (${roleId})?`)) {
+                return;
+            }
+
+            showToast(`Menghapus peran...`, true);
+            const token = getKhodimSessionToken();
+
+            const onDeleteSuccess = function () {
+                showToast(`Peran "${roleName}" berhasil dihapus.`, true);
+                loadRolesData();
+            };
+
+            const onDeleteError = function (err) {
+                console.error("Gagal menghapus peran:", err);
+                showToast('Gagal menghapus peran: ' + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onDeleteSuccess)
+                    .withFailureHandler(onDeleteError)
+                    .deleteRole(roleId, token);
+            } else if (typeof callAppsScriptPostIframe === 'function') {
+                callAppsScriptPostIframe('deleteRole', [roleId, token], onDeleteSuccess, onDeleteError);
             } else {
                 setTimeout(onDeleteSuccess, 300);
             }
