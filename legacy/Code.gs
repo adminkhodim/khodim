@@ -57,10 +57,22 @@ function executeSecurePipeline(action, args, payload, e) {
   }
 
   // 5. Stage 6 & 7: Business Repository & Tenant Database Adapter (Pilot Modul Santri & Settings)
-  if (action === 'getDataSantri' || action === 'getSantriList') {
+  if (action === 'checkUserSession') {
+    return {
+      is_logged_in: true,
+      sessionToken: sessionToken,
+      has_lembaga: true,
+      user_id: freshUser.userId,
+      nama_pengguna: freshUser.username,
+      role: freshUser.role,
+      id_lembaga: tenantContext.tenantId,
+      nama_lembaga: tenantContext.tenantName,
+      status: freshUser.status
+    };
+  } else if (action === 'getDataSantri' || action === 'getSantriList') {
     if (isPilotSantriRepoEnabled()) {
       var santriRepo = new KhodimRepository.SantriRepository();
-      var filter = (args && args[0]) ? args[0] : {};
+      var filter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
       var list = santriRepo.findAllSantri(tenantContext, filter);
       return { success: true, data: list };
     } else {
@@ -106,7 +118,7 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'getUsersList' || action === 'getUserList') {
     // Vertical Slice: Manajemen Pengguna
     var userRepo = new KhodimRepository.UserRepository();
-    var userFilter = (args && args[0]) ? args[0] : {};
+    var userFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
     var users = userRepo.findAllUsers(tenantContext, userFilter);
     return { success: true, data: users, users: users };
   } else if (action === 'saveUser' || action === 'addUser' || action === 'updateUser') {

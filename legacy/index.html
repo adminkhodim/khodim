@@ -13919,7 +13919,7 @@
     <!-- SCRIPT LOGIKA MENU DAN GOOGLE APPS SCRIPT -->
     <script>
         // --- GOOGLE APPS SCRIPT POLYFILL UNTUK VERCEL (JSONP + IFRAME POST ENGINE) ---
-        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwIURuAAouwSd48gOthpG15VYJ7M1PLNrUgxJYP09vzmW6GDewQI1hK-x5MS1C0dTb6qw/exec";
+        window.APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwrd36M7EBofC_gNMT-pYWi9rTUYKjlumNA08UL6FvgecOR2q2Lu9-feLTBzq1rN8aCHA/exec";
 
         // --- SESSION & TOKEN HELPER (KHODIM SAAS PIPELINE) ---
         function getKhodimSessionToken() {
@@ -28857,18 +28857,22 @@
         }
 
         function updateUserStats(users) {
-            const total = users.length;
-            const active = users.filter(u => u.status === 'ACTIVE').length;
-            const admin = users.filter(u => u.role.includes('ADMIN')).length;
-            const ustadz = users.filter(u => u.role === 'USTADZ').length;
+            const list = Array.isArray(users) ? users : [];
+            const total = list.length;
+            const active = list.filter(u => u.status === 'ACTIVE').length;
+            const inactive = list.filter(u => u.status !== 'ACTIVE').length;
+            const admin = list.filter(u => String(u.role).includes('ADMIN')).length;
+            const ustadz = list.filter(u => u.role === 'USTADZ').length;
 
-            const elTotal = document.getElementById('stat-user-total');
-            const elActive = document.getElementById('stat-user-active');
+            const elTotal = document.getElementById('stat-total-users') || document.getElementById('stat-user-total');
+            const elActive = document.getElementById('stat-active-users') || document.getElementById('stat-user-active');
+            const elInactive = document.getElementById('stat-inactive-users') || document.getElementById('stat-user-inactive');
             const elAdmin = document.getElementById('stat-user-admin');
             const elUstadz = document.getElementById('stat-user-ustadz');
 
-            if (elTotal) elTotal.textContent = total;
-            if (elActive) elActive.textContent = active;
+            if (elTotal) elTotal.textContent = total + ' User';
+            if (elActive) elActive.textContent = active + ' User';
+            if (elInactive) elInactive.textContent = inactive + ' User';
             if (elAdmin) elAdmin.textContent = admin;
             if (elUstadz) elUstadz.textContent = ustadz;
         }
@@ -28882,22 +28886,31 @@
             const role = (roleFilter ? roleFilter.value : '').toUpperCase();
             const status = (statusFilter ? statusFilter.value : '').toUpperCase();
 
-            let filtered = window.cachedUsersList.filter(u => {
+            let filtered = (window.cachedUsersList || []).filter(u => {
                 const matchQuery = !query ||
-                    u.namaLengkap.toLowerCase().includes(query) ||
-                    u.email.toLowerCase().includes(query) ||
-                    u.username.toLowerCase().includes(query) ||
-                    u.jabatan.toLowerCase().includes(query) ||
-                    u.noWa.toLowerCase().includes(query);
+                    (u.namaLengkap && u.namaLengkap.toLowerCase().includes(query)) ||
+                    (u.email && u.email.toLowerCase().includes(query)) ||
+                    (u.username && u.username.toLowerCase().includes(query)) ||
+                    (u.jabatan && u.jabatan.toLowerCase().includes(query)) ||
+                    (u.noWa && u.noWa.toLowerCase().includes(query));
 
-                const matchRole = !role || u.role === role;
-                const matchStatus = !status || u.status === status;
+                const normRole = (u.role || '').replace(/[\s\-_]+/g, '');
+                const targetNormRole = role.replace(/[\s\-_]+/g, '');
+                const matchRole = !role || role === 'ALL' || role === 'SEMUA' || u.role === role || normRole === targetNormRole;
+
+                const matchStatus = !status || status === 'ALL' || status === 'SEMUA' || u.status === status;
 
                 return matchQuery && matchRole && matchStatus;
             });
 
             renderUsersTable(filtered);
         }
+
+        function filterUsersTable() {
+            filterUsers();
+        }
+        window.filterUsersTable = filterUsersTable;
+        window.filterUsers = filterUsers;
 
         function renderUsersTable(users) {
             const tbody = document.getElementById('tbody-users');

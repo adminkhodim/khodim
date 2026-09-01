@@ -274,7 +274,7 @@ var KhodimSecurity = (function () {
             'SUPERADMIN': ['*'],
             'SUPER_ADMIN': ['*'],
             'ADMIN_KESANTRIAN': [
-                'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
                 'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail',
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
@@ -283,16 +283,16 @@ var KhodimSecurity = (function () {
                 'getPelanggaranSantri', 'savePelanggaranSantri', 'getMutasiData', 'submitMutasiIndividual'
             ],
             'USTADZ': [
-                'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail', 'getTahfidzRecords', 'saveTahfidzRecord',
                 'getAbsensiData', 'saveBulkAbsensi'
             ],
             'ADMIN_KEUANGAN': [
-                'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'
             ],
             'WALI_SANTRI': [
-                'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri'
             ]
         },
