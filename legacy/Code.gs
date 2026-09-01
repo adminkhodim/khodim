@@ -32,6 +32,13 @@ function executeSecurePipeline(action, args, payload, e) {
   if (!sessionToken) {
     // Dedicated pre-authentication bootstrap path (HANYA otentikasi login / ping)
     if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession') {
+      if (action === 'verifyLogin') {
+        var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
+        if (args && args.length === 2 && tenantIdParam) {
+          args.push(tenantIdParam);
+        }
+        return verifyLogin.apply(null, args);
+      }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
         return authFn.apply(null, args);
@@ -151,8 +158,9 @@ function executeSecurePipeline(action, args, payload, e) {
     return roleRepoDel.deleteRole(tenantContext, delRoleId);
   } else if (action === 'provisionTenant' || action === 'onboardTenant') {
     var normFreshRole = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
-    if (normFreshRole !== 'SUPERADMIN') {
-      var errProvRole = new Error("FORBIDDEN: Only platform-level SUPERADMIN can provision new tenants.");
+    var isPlatformSuperAdmin = (normFreshRole === 'SUPERADMIN') && (tenantContext.tenantId === 'default' || freshUser.userId === 'ROOT_SUPERADMIN');
+    if (!isPlatformSuperAdmin) {
+      var errProvRole = new Error("FORBIDDEN: Only platform-level SUPERADMIN (tenant: default) can provision new tenants.");
       errProvRole.statusCode = 403;
       throw errProvRole;
     }
@@ -834,28 +842,89 @@ function checkUserSession(tokenOrEmail) {
 }
 
 /**
- * Memverifikasi kombinasi email dan password secara riil dari sheet DB_USERS
- * Menerbitkan KHODIM Signed Session Token setelah otentikasi sukses.
+ * Memverifikasi kombinasi tenantId, email dan password secara riil dari sheet DB_USERS tenant yang bersangkutan.
+ * Menerbitkan KHODIM Signed Session Token dengan tenant_id valid dari MASTER_TENANTS.
  */
-function verifyLogin(email, password) {
+function verifyLogin(arg1, arg2, arg3) {
   try {
-    var inputEmail = String(email || '').toLowerCase().trim();
-    var inputPass = String(password || '').trim();
+    var inputTenantId = 'default';
+    var inputEmail = '';
+    var inputPass = '';
+
+    if (arg1 && typeof arg1 === 'object') {
+      inputTenantId = String(arg1.tenantId || arg1.idLembaga || arg1.subdomain || 'default').trim().toLowerCase();
+      inputEmail = String(arg1.email || arg1.username || '').toLowerCase().trim();
+      inputPass = String(arg1.password || arg1.pass || '').trim();
+    } else if (arg3 !== undefined && arg3 !== null) {
+      var s1 = String(arg1 || '').trim();
+      var s2 = String(arg2 || '').trim();
+      var s3 = String(arg3 || '').trim();
+      if (s1.indexOf('@') >= 0) {
+        inputEmail = s1.toLowerCase();
+        inputPass = s2;
+        inputTenantId = s3.toLowerCase();
+      } else {
+        inputTenantId = s1.toLowerCase();
+        inputEmail = s2.toLowerCase();
+        inputPass = s3;
+      }
+    } else {
+      inputEmail = String(arg1 || '').toLowerCase().trim();
+      inputPass = String(arg2 || '').trim();
+      inputTenantId = 'default';
+    }
 
     if (!inputEmail || !inputPass) {
       return { success: false, message: "Email dan kata sandi wajib diisi." };
     }
 
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!inputTenantId) {
+      inputTenantId = 'default';
+    }
+
+    // 1. Resolve Tenant Configuration dari MASTER_TENANTS
+    var tenantConfig = KhodimTenant.MasterTenantsConfig.getTenantConfig(inputTenantId);
+    if (!tenantConfig) {
+      return { 
+        success: false, 
+        message: "ID Lembaga / Pesantren '" + inputTenantId + "' tidak terdaftar di sistem KHODIM." 
+      };
+    }
+
+    // 2. Validasi status keaktifan tenant
+    var tenantStatus = String(tenantConfig.status || 'ACTIVE').toUpperCase().trim();
+    if (tenantStatus !== 'ACTIVE') {
+      return { 
+        success: false, 
+        message: "Akses lembaga '" + (tenantConfig.namaLembaga || inputTenantId) + "' sedang dinonaktifkan (" + tenantStatus + "). Silakan hubungi Administrator Pusat." 
+      };
+    }
+
+    // 3. Buka Spreadsheet fisik database tenant yang sah (Physical Isolation)
+    var ss = null;
+    try {
+      ss = SpreadsheetApp.openById(tenantConfig.spreadsheetId);
+    } catch (eOpen) {
+      return { 
+        success: false, 
+        message: "Gagal mengakses basis data lembaga '" + (tenantConfig.namaLembaga || inputTenantId) + "'. Periksa konfigurasi spreadsheet." 
+      };
+    }
+
     var sheetUsers = ss ? ss.getSheetByName("DB_USERS") : null;
-    
     if (!sheetUsers) {
-      return { success: false, message: "Tab database 'DB_USERS' tidak ditemukan di Spreadsheet." };
+      return { 
+        success: false, 
+        message: "Tab database 'DB_USERS' tidak ditemukan di database lembaga '" + (tenantConfig.namaLembaga || inputTenantId) + "'." 
+      };
     }
 
     var dataUsers = sheetUsers.getDataRange().getValues();
     if (dataUsers.length <= 1) {
-      return { success: false, message: "Sheet DB_USERS masih kosong." };
+      return { 
+        success: false, 
+        message: "Database pengguna lembaga '" + (tenantConfig.namaLembaga || inputTenantId) + "' masih kosong." 
+      };
     }
 
     var headers = dataUsers[0];
@@ -868,11 +937,6 @@ function verifyLogin(email, password) {
     var roleCol = findColIdx(headers, ['ROLE']);
     var paketCol = findColIdx(headers, ['PAKET_PILIHAN', 'PAKET']);
     var statusCol = findColIdx(headers, ['STATUS_AKUN', 'STATUS']);
-    var lembagaIdCol = findColIdx(headers, ['LEMBAGA_ID', 'ID_LEMBAGA']);
-    var namaLembagaCol = findColIdx(headers, ['NAMA_LEMBAGA', 'LEMBAGA']);
-    var subdomainCol = findColIdx(headers, ['SUBDOMAIN_SLUG', 'SUBDOMAIN', 'SUBDOMAIN_SLUGA', 'SLUG']);
-    var alamatCol = findColIdx(headers, ['ALAMAT_PONDOK', 'ALAMAT']);
-    var kotaKabCol = findColIdx(headers, ['KOTA_KABUPATEN', 'KOTA_KAB', 'KOTA', 'KABUPATEN']);
     var lastLoginCol = findColIdx(headers, ['TERAKHIR_LOGIN', 'LAST_LOGIN']);
 
     var targetEmailIdx = emailCol !== -1 ? emailCol : 3;
@@ -885,14 +949,13 @@ function verifyLogin(email, password) {
         .join('');
     } catch(e) {}
 
-    // Cari user di DB_USERS
+    // 4. Cari user HANYA pada DB_USERS milik tenant ini (No Cross-Tenant Fallback)
     for (var i = 1; i < dataUsers.length; i++) {
       var row = dataUsers[i];
       var dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
       
       if (dbEmail === inputEmail) {
         var dbPass = String(row[targetPassIdx] || '').trim();
-        
         var isPassMatch = (dbPass === inputPass) || (inputSha256 && dbPass.toLowerCase() === inputSha256.toLowerCase());
         
         if (!isPassMatch) {
@@ -900,40 +963,35 @@ function verifyLogin(email, password) {
         }
 
         var statusAkun = statusCol !== -1 ? String(row[statusCol] || '').toUpperCase().trim() : 'ACTIVE';
-        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED' || statusAkun === 'DISABLED') {
+        if (statusAkun === 'NONAKTIF' || statusAkun === 'INACTIVE' || statusAkun === 'BLOCKED' || statusAkun === 'DISABLED' || statusAkun === 'SUSPENDED') {
           return { success: false, message: "Akun Anda berstatus nonaktif (" + statusAkun + "). Silakan hubungi Administrator." };
         }
 
         var namaLengkap = namaCol !== -1 ? String(row[namaCol] || '').trim() : 'Pengguna';
         var jabatan = jabatanCol !== -1 ? String(row[jabatanCol] || '').trim() : 'Pengurus';
         var role = roleCol !== -1 ? String(row[roleCol] || '').trim() : 'ADMIN_KESANTRIAN';
-        var lembagaId = lembagaIdCol !== -1 ? String(row[lembagaIdCol] || '').trim() : 'default';
-        var namaLembaga = namaLembagaCol !== -1 ? String(row[namaLembagaCol] || '').trim() : 'Pesantren';
-        var subdomain = subdomainCol !== -1 ? String(row[subdomainCol] || '').trim() : '';
         var userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : ('USR-' + i);
         var noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
-        var paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : '';
-        var alamat = alamatCol !== -1 ? String(row[alamatCol] || '').trim() : '';
-        var kotaKab = kotaKabCol !== -1 ? String(row[kotaKabCol] || '').trim() : '';
+        var paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : (tenantConfig.plan || '');
 
-        // Catat timestamp login terakhir
+        // Catat timestamp login terakhir di spreadsheet tenant
         if (lastLoginCol !== -1) {
           try {
             sheetUsers.getRange(i + 1, lastLoginCol + 1).setValue(new Date());
           } catch(e) {}
         }
 
-        // Penerbitan KHODIM Signed Session Token (24 jam)
+        // 5. Penerbitan KHODIM Signed Session Token dengan tenant_id resmi dari MASTER_TENANTS
         var sessionToken = KhodimSecurity.SessionTokenService.createSessionToken(
           { id: userId, userId: userId, username: dbEmail, role: role },
-          lembagaId,
+          tenantConfig.tenantId,
           24 * 3600
         );
 
         return {
           success: true,
           sessionToken: sessionToken,
-          has_lembaga: Boolean(namaLembaga || lembagaId),
+          has_lembaga: true,
           user_id: userId,
           nama_pengguna: namaLengkap,
           jabatan: jabatan || role,
@@ -942,17 +1000,19 @@ function verifyLogin(email, password) {
           role: role,
           paket_pilihan: paket,
           status_akun: statusAkun,
-          id_lembaga: lembagaId,
-          nama_lembaga: namaLembaga,
-          subdomain: subdomain,
-          alamat_pondok: alamat,
-          kota_kab: kotaKab,
-          message: "Autentikasi berhasil. Selamat datang, " + namaLengkap + "!"
+          id_lembaga: tenantConfig.tenantId,
+          nama_lembaga: tenantConfig.namaLembaga || inputTenantId,
+          subdomain: tenantConfig.domainCustom || '',
+          spreadsheet_id: tenantConfig.spreadsheetId,
+          message: "Autentikasi berhasil. Selamat datang di " + (tenantConfig.namaLembaga || tenantConfig.tenantId) + ", " + namaLengkap + "!"
         };
       }
     }
 
-    return { success: false, message: "Email '" + email + "' tidak terdaftar di tab DB_USERS." };
+    return { 
+      success: false, 
+      message: "Email '" + inputEmail + "' tidak terdaftar di lembaga '" + (tenantConfig.namaLembaga || tenantConfig.tenantId) + "'." 
+    };
 
   } catch (error) {
     return { success: false, message: "Error Server: " + error.toString() };
