@@ -476,3 +476,27 @@ function runKhodimSecurityTestSuite() {
     Logger.log("Total: " + results.totalTests + " | Passed: " + results.passed + " | Failed: " + results.failed);
     return results;
 }
+
+/**
+ * Runner khusus Live End-to-End Audit Login
+ */
+function runRealLiveLoginAuditTest() {
+    Logger.log("=== MEMULAI REAL LIVE LOGIN AUDIT TEST ===");
+    var testTenantId = 'tenant_test_e2e_9973';
+    var testEmail = 'admin.tenant_test_e2e_9973@pesantren.id';
+    var testPass = 'PasswordKuat123!';
+
+    var loginRes = verifyLogin(testTenantId, testEmail, testPass);
+    Logger.log("=== HASIL REAL LIVE LOGIN AUDIT ===");
+    Logger.log("Success: " + loginRes.success);
+    Logger.log("ID Lembaga: " + loginRes.id_lembaga);
+    Logger.log("Nama Lembaga: " + loginRes.nama_lembaga);
+    Logger.log("Spreadsheet ID: " + loginRes.spreadsheet_id);
+    Logger.log("User ID: " + loginRes.user_id);
+    Logger.log("Email: " + loginRes.email);
+    Logger.log("Role: " + loginRes.role);
+    Logger.log("Message: " + loginRes.message);
+
+    return loginRes;
+}
+

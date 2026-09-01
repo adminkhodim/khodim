@@ -884,6 +884,15 @@ function verifyLogin(arg1, arg2, arg3) {
 
     // 1. Resolve Tenant Configuration dari MASTER_TENANTS
     var tenantConfig = KhodimTenant.MasterTenantsConfig.getTenantConfig(inputTenantId);
+
+    // LIVE LOGIN TRACE
+    Logger.log("=== LIVE LOGIN TRACE ===");
+    Logger.log("inputTenantId: " + inputTenantId);
+    Logger.log("resolvedTenantId: " + (tenantConfig ? tenantConfig.tenantId : 'null'));
+    Logger.log("resolvedSpreadsheetId: " + (tenantConfig ? tenantConfig.spreadsheetId : 'null'));
+    Logger.log("resolvedNamaLembaga: " + (tenantConfig ? tenantConfig.namaLembaga : 'null'));
+    Logger.log("lookupEmail: " + inputEmail);
+
     if (!tenantConfig) {
       return { 
         success: false, 
