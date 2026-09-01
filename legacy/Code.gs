@@ -6140,4 +6140,97 @@ function runKhodimTestSuite() {
   return runKhodimSecurityTestSuite();
 }
 
+/**
+ * Real E2E Test Execution Runner: Tenant Provisioning
+ * Menjalankan pembuatan Google Spreadsheet tenant baru secara fisik
+ * menggunakan akun SUPERADMIN yang sah dan memverifikasi isolasi database.
+ */
+function testRealTenantProvisioningE2E() {
+  Logger.log("=== MEMULAI REAL E2E TEST TENANT PROVISIONING ===");
+  
+  var activeSs = SpreadsheetApp.getActiveSpreadsheet();
+  var currentSpreadsheetId = activeSs ? activeSs.getId() : '';
+  Logger.log("Current / Master Spreadsheet ID: " + currentSpreadsheetId);
+
+  // 1. Dapatkan Token SUPERADMIN yang sah
+  var superAdminToken = KhodimSecurity.SessionTokenService.createSessionToken(
+    { id: 'ROOT_SUPERADMIN', username: 'superadmin@khodim.id', role: 'SUPERADMIN' },
+    'default',
+    3600
+  );
+
+  // 2. Data Pendaftaran Tenant Uji Baru
+  var testTenantId = 'tenant_test_e2e_' + Math.floor(1000 + Math.random() * 9000);
+  var regPayload = {
+    tenantId: testTenantId,
+    namaLembaga: 'Pesantren E2E Test Physical DB',
+    adminEmail: 'admin.' + testTenantId + '@pesantren.id',
+    adminName: 'KH. Penguji E2E',
+    adminPassword: 'PasswordKuat123!',
+    plan: 'PRO'
+  };
+
+  Logger.log("Mendaftarkan Tenant Baru: " + testTenantId + " (" + regPayload.namaLembaga + ")");
+
+  // 3. Eksekusi Provisioning via Pipeline Resmi
+  var provisionResult = provisionNewTenant(regPayload, superAdminToken);
+  Logger.log("Hasil Provisioning: " + JSON.stringify(provisionResult));
+
+  if (!provisionResult || !provisionResult.success) {
+    throw new Error("E2E_PROVISION_FAILED: " + (provisionResult ? provisionResult.error : 'Unknown error'));
+  }
+
+  var newSpreadsheetId = provisionResult.spreadsheetId;
+  Logger.log("New Physical Spreadsheet ID: " + newSpreadsheetId);
+
+  // 4. Verifikasi Isolasi Fisik (ID harus berbeda dari Spreadsheet saat ini)
+  var isPhysicallyDifferent = Boolean(newSpreadsheetId && newSpreadsheetId !== currentSpreadsheetId);
+  Logger.log("Is Spreadsheet Physically Distinct? -> " + (isPhysicallyDifferent ? "YES (PASS)" : "NO (FAIL)"));
+
+  // 5. Verifikasi bahwa Spreadsheet baru dapat dibuka dan memiliki struktur sheet minimum
+  var newSpreadsheet = SpreadsheetApp.openById(newSpreadsheetId);
+  var userSheet = newSpreadsheet.getSheetByName('DB_USERS');
+  var santriSheet = newSpreadsheet.getSheetByName('Data_Santri');
+  var auditSheet = newSpreadsheet.getSheetByName('Log_Audit');
+  var tahfidzSheet = newSpreadsheet.getSheetByName('DB_Tahfidz');
+
+  var hasAllSheets = Boolean(userSheet && santriSheet && auditSheet && tahfidzSheet);
+  Logger.log("Initialized Minimum Tables: DB_USERS=" + Boolean(userSheet) + ", Data_Santri=" + Boolean(santriSheet) + ", Log_Audit=" + Boolean(auditSheet) + ", DB_Tahfidz=" + Boolean(tahfidzSheet));
+
+  // 6. Verifikasi Data Admin Awal di DB_USERS Baru
+  var userRows = userSheet.getDataRange().getValues();
+  var adminRow = userRows.length > 1 ? userRows[1] : [];
+  var initialAdmin = {
+    userId: adminRow[0] || '',
+    namaLengkap: adminRow[1] || '',
+    email: adminRow[2] || '',
+    role: adminRow[5] || '',
+    status: adminRow[8] || ''
+  };
+  Logger.log("Initial Tenant Admin: " + JSON.stringify(initialAdmin));
+
+  // 7. Verifikasi Pendaftaran di MASTER_TENANTS
+  var masterConfig = KhodimTenant.MasterTenantsConfig.getTenantConfig(testTenantId);
+  var isMasterRegistered = Boolean(masterConfig && masterConfig.spreadsheetId === newSpreadsheetId);
+  Logger.log("Master Registry Record: " + JSON.stringify(masterConfig));
+
+  var report = {
+    success: true,
+    tenantId: testTenantId,
+    namaLembaga: regPayload.namaLembaga,
+    currentSpreadsheetId: currentSpreadsheetId,
+    newSpreadsheetId: newSpreadsheetId,
+    isPhysicallyDifferent: isPhysicallyDifferent,
+    hasMinimumTables: hasAllSheets,
+    initialAdmin: initialAdmin,
+    masterRegistryValid: isMasterRegistered,
+    status: (isPhysicallyDifferent && hasAllSheets && isMasterRegistered) ? 'PASSED_100%' : 'FAILED'
+  };
+
+  Logger.log("=== LAPORAN E2E PROVISIONING TEST ===");
+  Logger.log(JSON.stringify(report, null, 2));
+
+  return report;
+}
+
 
