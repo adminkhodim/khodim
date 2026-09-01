@@ -302,11 +302,14 @@ var KhodimSecurity = (function () {
                 // Alumni
                 'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
                 // Laporan Kesantrian
-                'getLaporanKesantrianData'
+                'getLaporanKesantrianData',
+                // Tahfidz & Halaqah
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
-                'getSantriList', 'getDataSantri', 'getSantriDetail', 'getTahfidzRecords', 'saveTahfidzRecord',
+                'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getIzinKeluarData'
             ],
             'ADMIN_KEUANGAN': [
@@ -316,13 +319,15 @@ var KhodimSecurity = (function () {
             'PIMPINAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
                 'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
                 'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getKeuanganData', 'getRolesList',
                 'getLaporanKesantrianData', 'getMutasiData', 'getPSBStats', 'getPSBFullData', 'getKamarStats', 'getAlumniData', 'getUUDPesantrenFull'
             ],
             'WALI_SANTRI': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
-                'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData'
+                'getSantriDetail', 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
+                'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData'
             ]
         },
 

@@ -325,6 +325,29 @@ function executeSecurePipeline(action, args, payload, e) {
   // 12. Media / Foto Santri
   } else if (action === 'uploadFotoSantriDirect') {
     return uploadFotoSantriDirect(args && args[0], args && args[1]);
+
+  // =========================================================================
+  // --- AKADEMIK / TAHFIDZ MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  // 13. Tahfidz & Halaqah
+  } else if (action === 'getTahfidzFullData') {
+    return getTahfidzFullData();
+  } else if (action === 'getTahfidzData' || action === 'getTahfidzRecords') {
+    return getTahfidzData();
+  } else if (action === 'getTahfidzFullSettings') {
+    return getTahfidzFullSettings();
+  } else if (action === 'getTahfidzSettings') {
+    return getTahfidzSettings();
+  } else if (action === 'saveTahfidzSettings') {
+    return saveTahfidzSettings(args && args[0]);
+  } else if (action === 'assignSantriToHalaqah') {
+    return assignSantriToHalaqah(args && args[0], args && args[1]);
+  } else if (action === 'setSantriTahfidzTarget') {
+    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2]);
+  } else if (action === 'getSantriTahfidzTargets') {
+    return getSantriTahfidzTargets();
+  } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
+    return addTahfidzRecord(args && args[0]);
   }
 
   // 6. Non-Migrated Actions: Wajib DITOLAK

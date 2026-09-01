@@ -274,8 +274,8 @@ function runKhodimSecurityTestSuite() {
             'tenant_alpha',
             3600
         );
-        var nonPilotPayload = { sessionToken: tokenSuperadmin, action: 'getTahfidzRecords', args: [] };
-        executeSecurePipeline('getTahfidzRecords', [], nonPilotPayload, null);
+        var nonPilotPayload = { sessionToken: tokenSuperadmin, action: 'getUnmigratedSampleAction', args: [] };
+        executeSecurePipeline('getUnmigratedSampleAction', [], nonPilotPayload, null);
         assert("Test 8: Non-Pilot Action Rejection", false, "Harusnya melempar 403 MODULE_NOT_MIGRATED");
     } catch (e8) {
         var isNonPilotBlocked = (e8.message && e8.message.indexOf("MODULE_NOT_MIGRATED") >= 0) || e8.statusCode === 403;
