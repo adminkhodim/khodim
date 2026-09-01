@@ -428,15 +428,9 @@ var KhodimRepository = (function () {
             throw new Error("VALIDATION_ERROR: userId is required.");
         }
 
-        // 1. Jika userId ada, coba update via BaseRepository.update
-        if (userId) {
-            try {
-                return this.update(tenantContext, userId, { 'STATUS': 'NONAKTIF', 'STATUS_AKUN': 'NONAKTIF' });
-            } catch (e) {}
-        }
-
-        // 2. Fallback via Email atau rowIndex langsung pada sheet tenant
         var adapter = this.getAdapter(tenantContext);
+        var self = this;
+
         return KhodimAdapter.ConcurrencyLockService.withLock(function () {
             var sheet = adapter.getSheet('DB_USERS');
             if (!sheet) throw new Error("TABLE_NOT_FOUND: Sheet 'DB_USERS' does not exist.");
@@ -445,26 +439,36 @@ var KhodimRepository = (function () {
 
             var headers = values[0].map(function (h) { return String(h).trim(); });
             var emailColIdx = -1;
-            var statusColIdx = -1;
-            var statusAkunColIdx = -1;
+            var idColIdx = -1;
 
             for (var c = 0; c < headers.length; c++) {
                 var hUp = headers[c].toUpperCase();
                 if (hUp === 'EMAIL') emailColIdx = c;
-                if (hUp === 'STATUS') statusColIdx = c;
-                if (hUp === 'STATUS_AKUN') statusAkunColIdx = c;
+                if (hUp === 'USER_ID' || hUp === 'ID') idColIdx = c;
             }
 
             var targetRow = -1;
-            if (email && emailColIdx >= 0) {
+            // 1. Cari baris berdasarkan userId
+            if (userId && idColIdx >= 0) {
                 for (var r = 1; r < values.length; r++) {
-                    if (String(values[r][emailColIdx]).trim().toLowerCase() === email) {
+                    if (String(values[r][idColIdx] || '').trim().toLowerCase() === userId.toLowerCase()) {
                         targetRow = r + 1;
                         break;
                     }
                 }
             }
 
+            // 2. Cari baris berdasarkan email jika belum ketemu
+            if (targetRow < 0 && email && emailColIdx >= 0) {
+                for (var r2 = 1; r2 < values.length; r2++) {
+                    if (String(values[r2][emailColIdx] || '').trim().toLowerCase() === email) {
+                        targetRow = r2 + 1;
+                        break;
+                    }
+                }
+            }
+
+            // 3. Fallback ke rowIndex jika valid
             if (targetRow < 0 && rowIndex > 1 && rowIndex <= values.length) {
                 targetRow = rowIndex;
             }
@@ -473,15 +477,11 @@ var KhodimRepository = (function () {
                 throw new Error("RECORD_NOT_FOUND: User '" + (userId || email) + "' not found.");
             }
 
-            if (statusColIdx >= 0) {
-                sheet.getRange(targetRow, statusColIdx + 1).setValue('NONAKTIF');
-            }
-            if (statusAkunColIdx >= 0) {
-                sheet.getRange(targetRow, statusAkunColIdx + 1).setValue('NONAKTIF');
-            }
+            // Hapus baris data pengguna secara permanen
+            sheet.deleteRow(targetRow);
 
-            KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'DELETE_DB_USERS', userId || email || String(targetRow), { status: 'NONAKTIF' });
-            return { success: true, message: 'User berhasil dinonaktifkan.' };
+            KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'DELETE_DB_USERS', userId || email || String(targetRow), { deleted: true });
+            return { success: true, message: 'User berhasil dihapus secara permanen.' };
         });
     };
 
