@@ -164,10 +164,171 @@ function executeSecurePipeline(action, args, payload, e) {
       stats: { totalSantri: totalSantriCount, kehadiranSubuh: 0, tagihanLunas: 0, izinPending: 0 },
       approval: null
     };
+
+  // =========================================================================
+  // --- KESANTRIAN MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  // 1. PSB (Penerimaan Santri Baru)
+  } else if (action === 'getPSBFullData') {
+    return getPSBFullData();
+  } else if (action === 'getGelombangData') {
+    return getGelombangData();
+  } else if (action === 'getPendaftarData') {
+    return getPendaftarData();
+  } else if (action === 'getPSBStats') {
+    return getPSBStats();
+  } else if (action === 'savePendaftar') {
+    return savePendaftar(args && args[0]);
+  } else if (action === 'saveGelombang') {
+    return saveGelombang(args && args[0]);
+  } else if (action === 'updateStatusPendaftar') {
+    return updateStatusPendaftar(args && args[0], args && args[1]);
+  } else if (action === 'deletePendaftar') {
+    return deletePendaftar(args && args[0]);
+  } else if (action === 'saveHasilUjianPSB') {
+    return saveHasilUjianPSB(args && args[0]);
+  } else if (action === 'migrateToDataSantri') {
+    return migrateToDataSantri(args && args[0]);
+
+  // 2. Kamar & Asrama
+  } else if (action === 'getKamarStats') {
+    return getKamarStats();
+  } else if (action === 'getDataGedung') {
+    return getDataGedung();
+  } else if (action === 'getDataKamar') {
+    return getDataKamar(args && args[0]);
+  } else if (action === 'getSantriTanpaKamar') {
+    return getSantriTanpaKamar();
+  } else if (action === 'addGedung') {
+    return addGedung(args && args[0]);
+  } else if (action === 'updateGedung') {
+    return updateGedung(args && args[0], args && args[1]);
+  } else if (action === 'deleteGedung') {
+    return deleteGedung(args && args[0]);
+  } else if (action === 'addKamar') {
+    return addKamar(args && args[0]);
+  } else if (action === 'updateKamar') {
+    return updateKamar(args && args[0], args && args[1]);
+  } else if (action === 'deleteKamar') {
+    return deleteKamar(args && args[0]);
+  } else if (action === 'assignSantriToRoom') {
+    return assignSantriToRoom(args && args[0], args && args[1]);
+  } else if (action === 'unassignSantri') {
+    return unassignSantri(args && args[0]);
+
+  // 3. Mutasi & Kenaikan Kelas
+  } else if (action === 'getMutasiData') {
+    return getMutasiData(args && args[0], args && args[1]);
+  } else if (action === 'prosesMutasiIndividual' || action === 'submitMutasiIndividual') {
+    return prosesMutasiIndividual(args && args[0]);
+  } else if (action === 'prosesKenaikanKelasMassal') {
+    return prosesKenaikanKelasMassal(args && args[0], args && args[1]);
+  } else if (action === 'batalkanMutasi') {
+    return batalkanMutasi(args && args[0]);
+
+  // 4. Jadwal Kegiatan
+  } else if (action === 'getJadwalData') {
+    return getJadwalData();
+  } else if (action === 'addJadwal' || action === 'simpanJadwalKegiatan') {
+    return addJadwal(args && args[0]);
+  } else if (action === 'updateJadwal') {
+    return updateJadwal(args && args[0], args && args[1]);
+  } else if (action === 'deleteJadwal' || action === 'hapusJadwalKegiatan') {
+    return deleteJadwal(args && args[0]);
+
+  // 5. Absensi Santri
+  } else if (action === 'getAbsensiData') {
+    return getAbsensiData();
+  } else if (action === 'saveBulkAbsensi') {
+    return saveBulkAbsensi(args && args[0]);
+  } else if (action === 'deleteAbsensi') {
+    return deleteAbsensi(args && args[0]);
+
+  // 6. Kesehatan Santri
+  } else if (action === 'getKesehatanStats') {
+    return getKesehatanStats();
+  } else if (action === 'getKesehatanData') {
+    return getKesehatanData();
+  } else if (action === 'savePemeriksaanKesehatan') {
+    return savePemeriksaanKesehatan(args && args[0]);
+  } else if (action === 'updateTindakanKesehatan') {
+    return updateTindakanKesehatan(args && args[0], args && args[1]);
+  } else if (action === 'deletePemeriksaanKesehatan') {
+    return deletePemeriksaanKesehatan(args && args[0]);
+
+  // 7. Izin Keluar & Perpulangan
+  } else if (action === 'getIzinKeluarStats') {
+    return getIzinKeluarStats();
+  } else if (action === 'getIzinKeluarData' || action === 'getIzinSantriList') {
+    return getIzinKeluarData();
+  } else if (action === 'saveIzinKeluar' || action === 'submitIzinSantri') {
+    return saveIzinKeluar(args && args[0]);
+  } else if (action === 'approveIzinPengurus') {
+    return approveIzinPengurus(args && args[0], args && args[1], args && args[2]);
+  } else if (action === 'approveIzinPengasuh' || action === 'approveIzinSantri') {
+    return approveIzinPengasuh(args && args[0], args && args[1], args && args[2]);
+  } else if (action === 'rejectIzin' || action === 'rejectIzinSantri') {
+    return rejectIzin(args && args[0], args && args[1], args && args[2], args && args[3]);
+  } else if (action === 'checkoutIzin') {
+    return checkoutIzin(args && args[0], args && args[1]);
+  } else if (action === 'checkinIzin') {
+    return checkinIzin(args && args[0], args && args[1]);
+  } else if (action === 'deleteIzinKeluar') {
+    return deleteIzinKeluar(args && args[0]);
+
+  // 8. Pelanggaran & Kedisiplinan
+  } else if (action === 'getPelanggaranStats') {
+    return getPelanggaranStats();
+  } else if (action === 'getPelanggaranData' || action === 'getPelanggaranSantri') {
+    return getPelanggaranData();
+  } else if (action === 'getSantriPoinSummary') {
+    return getSantriPoinSummary(args && args[0]);
+  } else if (action === 'savePelanggaran' || action === 'savePelanggaranSantri') {
+    return savePelanggaran(args && args[0]);
+  } else if (action === 'updateStatusPelanggaran') {
+    return updateStatusPelanggaran(args && args[0], args && args[1], args && args[2]);
+  } else if (action === 'deletePelanggaran') {
+    return deletePelanggaran(args && args[0]);
+
+  // 9. Tata Tertib & UUD
+  } else if (action === 'getUUDPesantrenFull') {
+    return getUUDPesantrenFull();
+  } else if (action === 'getMasterPeraturanData') {
+    return getMasterPeraturanData();
+  } else if (action === 'saveMasterPeraturan') {
+    return saveMasterPeraturan(args && args[0]);
+  } else if (action === 'deleteMasterPeraturan') {
+    return deleteMasterPeraturan(args && args[0]);
+  } else if (action === 'getMasterAbsensiData') {
+    return getMasterAbsensiData();
+  } else if (action === 'saveMasterAbsensi') {
+    return saveMasterAbsensi(args && args[0]);
+  } else if (action === 'deleteMasterAbsensi') {
+    return deleteMasterAbsensi(args && args[0]);
+
+  // 10. Alumni
+  } else if (action === 'getAlumniData') {
+    return getAlumniData(args && args[0], args && args[1]);
+  } else if (action === 'addAlumni' || action === 'simpanAlumni') {
+    return addAlumni(args && args[0]);
+  } else if (action === 'updateAlumni') {
+    return updateAlumni(args && args[0], args && args[1]);
+  } else if (action === 'deleteAlumni') {
+    return deleteAlumni(args && args[0]);
+  } else if (action === 'syncAlumniFromDataSantri') {
+    return syncAlumniFromDataSantri();
+
+  // 11. Laporan Kesantrian
+  } else if (action === 'getLaporanKesantrianData') {
+    return getLaporanKesantrianData(args && args[0], args && args[1]);
+
+  // 12. Media / Foto Santri
+  } else if (action === 'uploadFotoSantriDirect') {
+    return uploadFotoSantriDirect(args && args[0], args && args[1]);
   }
 
-  // 6. Non-Pilot Actions: Wajib DITOLAK pada Fase 2 (Scope: Santri Pilot & Settings)
-  var errNotMigrated = new Error("MODULE_NOT_MIGRATED: Action '" + action + "' is not enabled for multi-tenant execution in Phase 2 (Scope: Santri Pilot & Settings).");
+  // 6. Non-Migrated Actions: Wajib DITOLAK
+  var errNotMigrated = new Error("MODULE_NOT_MIGRATED: Action '" + action + "' is not enabled for execution.");
   errNotMigrated.statusCode = 403;
   throw errNotMigrated;
 }

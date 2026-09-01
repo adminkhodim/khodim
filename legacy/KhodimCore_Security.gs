@@ -275,17 +275,39 @@ var KhodimSecurity = (function () {
             'SUPER_ADMIN': ['*'],
             'ADMIN_KESANTRIAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
+                // Data Santri
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
-                'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail',
+                'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail', 'uploadFotoSantriDirect',
+                // Users & Roles
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
                 'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole',
-                'getAbsensiData', 'saveBulkAbsensi', 'getIzinSantriList', 'approveIzinSantri', 'rejectIzinSantri',
-                'getPelanggaranSantri', 'savePelanggaranSantri', 'getMutasiData', 'submitMutasiIndividual'
+                // PSB
+                'getPSBFullData', 'getGelombangData', 'getPendaftarData', 'getPSBStats', 'savePendaftar', 'saveGelombang', 'updateStatusPendaftar', 'deletePendaftar', 'saveHasilUjianPSB', 'migrateToDataSantri',
+                // Kamar & Asrama
+                'getKamarStats', 'getDataGedung', 'getDataKamar', 'getSantriTanpaKamar', 'addGedung', 'updateGedung', 'deleteGedung', 'addKamar', 'updateKamar', 'deleteKamar', 'assignSantriToRoom', 'unassignSantri',
+                // Mutasi & Kenaikan
+                'getMutasiData', 'prosesMutasiIndividual', 'submitMutasiIndividual', 'prosesKenaikanKelasMassal', 'batalkanMutasi',
+                // Jadwal Kegiatan
+                'getJadwalData', 'addJadwal', 'simpanJadwalKegiatan', 'updateJadwal', 'deleteJadwal', 'hapusJadwalKegiatan',
+                // Absensi
+                'getAbsensiData', 'saveBulkAbsensi', 'deleteAbsensi',
+                // Kesehatan
+                'getKesehatanStats', 'getKesehatanData', 'savePemeriksaanKesehatan', 'updateTindakanKesehatan', 'deletePemeriksaanKesehatan',
+                // Izin Keluar / Perpulangan
+                'getIzinKeluarStats', 'getIzinKeluarData', 'getIzinSantriList', 'saveIzinKeluar', 'submitIzinSantri', 'approveIzinPengurus', 'approveIzinPengasuh', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri', 'checkoutIzin', 'checkinIzin', 'deleteIzinKeluar',
+                // Pelanggaran / Kedisiplinan
+                'getPelanggaranStats', 'getPelanggaranData', 'getPelanggaranSantri', 'getSantriPoinSummary', 'savePelanggaran', 'savePelanggaranSantri', 'updateStatusPelanggaran', 'deletePelanggaran',
+                // UUD & Tata Tertib
+                'getUUDPesantrenFull', 'getMasterPeraturanData', 'saveMasterPeraturan', 'deleteMasterPeraturan', 'getMasterAbsensiData', 'saveMasterAbsensi', 'deleteMasterAbsensi',
+                // Alumni
+                'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
+                // Laporan Kesantrian
+                'getLaporanKesantrianData'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail', 'getTahfidzRecords', 'saveTahfidzRecord',
-                'getAbsensiData', 'saveBulkAbsensi'
+                'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getIzinKeluarData'
             ],
             'ADMIN_KEUANGAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
@@ -294,12 +316,13 @@ var KhodimSecurity = (function () {
             'PIMPINAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
-                'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri', 'rejectIzinSantri',
-                'getPelanggaranSantri', 'getKeuanganData', 'getRolesList'
+                'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
+                'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getKeuanganData', 'getRolesList',
+                'getLaporanKesantrianData', 'getMutasiData', 'getPSBStats', 'getPSBFullData', 'getKamarStats', 'getAlumniData', 'getUUDPesantrenFull'
             ],
             'WALI_SANTRI': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
-                'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri'
+                'getSantriDetail', 'getTahfidzRecords', 'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData'
             ]
         },
 
