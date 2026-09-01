@@ -179,7 +179,8 @@ var KhodimSecurity = (function () {
             }
 
             // Superadmin root bypass or specific system worker
-            if (claimedRole === 'SUPERADMIN' && userId === 'ROOT_SUPERADMIN') {
+            var normClaimedRole = String(claimedRole || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+            if (normClaimedRole === 'SUPERADMIN' && userId === 'ROOT_SUPERADMIN') {
                 return {
                     userId: userId,
                     username: 'Superadmin',
@@ -278,7 +279,7 @@ var KhodimSecurity = (function () {
                 // Data Santri
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
                 'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail', 'uploadFotoSantriDirect',
-                // Users & Roles
+                // Users & Roles (Tenant-Level Only)
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
                 'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole',
                 // PSB

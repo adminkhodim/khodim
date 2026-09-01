@@ -247,7 +247,7 @@ var KhodimAdapter = (function () {
             if (idColIdx < 0 && (idColumnName === 'USER_ID' || idColumnName === 'ID')) {
                 for (var c2 = 0; c2 < headers.length; c2++) {
                     var hName2 = headers[c2].toUpperCase();
-                    if (hName2 === 'USER_ID' || hName2 === 'ID') {
+                    if (hName2 === 'USER_ID' || hName2 === 'ID' || hName2 === 'EMAIL') {
                         idColIdx = c2;
                         break;
                     }
@@ -315,7 +315,7 @@ var KhodimAdapter = (function () {
             if (idColIdx < 0 && (idColumnName === 'USER_ID' || idColumnName === 'ID')) {
                 for (var c2 = 0; c2 < headers.length; c2++) {
                     var hName2 = headers[c2].toUpperCase();
-                    if (hName2 === 'USER_ID' || hName2 === 'ID') {
+                    if (hName2 === 'USER_ID' || hName2 === 'ID' || hName2 === 'EMAIL') {
                         idColIdx = c2;
                         break;
                     }

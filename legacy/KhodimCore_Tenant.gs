@@ -296,16 +296,171 @@ var KhodimTenant = (function () {
     };
 
     /**
-     * Interface/Kontrak Onboarding Tenant untuk Fase 5 (ITenantProvisioner)
+     * Tenant Provisioning Engine (ITenantProvisioner PoC)
+     * Bertanggung jawab untuk:
+     * 1. Validasi data pendaftaran tenant.
+     * 2. Membuat Google Spreadsheet fisik baru yang unik.
+     * 3. Menginisialisasi struktur sheet minimum: DB_USERS, Data_Santri, Log_Audit, DB_Tahfidz.
+     * 4. Mendaftarkan initial Superadmin akun tenant.
+     * 5. Mendaftarkan TENANT_ID & SPREADSHEET_ID unik ke MASTER_TENANTS.
      */
     var ITenantProvisioner = {
         /**
-         * @interface
+         * Melakukan provisioning Google Spreadsheet dan database tenant baru
          * @param {Object} registrationData
-         * @throws {Error}
+         * @returns {Object} Metadata tenant yang berhasil di-provision
          */
         provisionTenant: function (registrationData) {
-            throw new Error("NOT_IMPLEMENTED: Full automated tenant provisioning is scoped for Phase 5.");
+            if (!registrationData || typeof registrationData !== 'object') {
+                throw new Error("PROVISION_ERROR: Registration payload is required.");
+            }
+
+            var rawId = registrationData.tenantId || registrationData.idLembaga || registrationData.subdomain || '';
+            var cleanId = String(rawId).trim().toLowerCase().replace(/[^a-z0-9_\-]/g, '_');
+            
+            if (!cleanId) {
+                cleanId = 'tenant_' + Math.floor(100000 + Math.random() * 900000);
+            }
+
+            var namaLembaga = String(registrationData.namaLembaga || registrationData.nama || ('Pesantren ' + cleanId)).trim();
+            var adminEmail = String(registrationData.adminEmail || registrationData.email || '').trim().toLowerCase();
+            
+            if (!adminEmail) {
+                throw new Error("PROVISION_ERROR: adminEmail is required for tenant administrator.");
+            }
+
+            // 1. Cek apakah tenant ID sudah terdaftar di MASTER_TENANTS
+            var existingConfig = MasterTenantsConfig.getTenantConfig(cleanId);
+            if (existingConfig) {
+                throw new Error("DUPLICATE_TENANT_ERROR: Tenant '" + cleanId + "' is already registered with spreadsheet ID: " + existingConfig.spreadsheetId);
+            }
+
+            // 2. Buat Google Spreadsheet baru secara fisik
+            var ssTitle = "KHODIM_TENANT_" + cleanId.toUpperCase() + "_" + namaLembaga;
+            var newSpreadsheet = SpreadsheetApp.create(ssTitle);
+            if (!newSpreadsheet) {
+                throw new Error("PROVISION_ERROR: Failed to create new Google Spreadsheet.");
+            }
+
+            var newSpreadsheetId = newSpreadsheet.getId();
+
+            try {
+                // 3. Buat Sheet Minimum 1: DB_USERS
+                var userSheet = newSpreadsheet.getSheetByName('DB_USERS') || newSpreadsheet.insertSheet('DB_USERS');
+                var userHeaders = [
+                    'USER_ID', 'NAMA_LENGKAP', 'EMAIL', 'USERNAME', 'PASSWORD', 
+                    'ROLE', 'JABATAN', 'NO_WA', 'STATUS', 'STATUS_AKUN', 
+                    'LEMBAGA_ID', 'NAMA_LEMBAGA', 'TERAKHIR_LOGIN'
+                ];
+                userSheet.getRange(1, 1, 1, userHeaders.length).setValues([userHeaders]);
+                userSheet.getRange(1, 1, 1, userHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+
+                // Generate ID & Hash Password untuk Admin Utama
+                var adminUserId = 'USR-' + Math.floor(100000 + Math.random() * 900000);
+                var rawPass = String(registrationData.adminPassword || registrationData.password || '123456');
+                var passHash = '';
+                try {
+                    passHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, rawPass)
+                        .map(function (b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); })
+                        .join('');
+                } catch (eHash) {
+                    passHash = rawPass;
+                }
+
+                userSheet.appendRow([
+                    adminUserId,
+                    registrationData.adminName || registrationData.namaAdmin || 'Admin ' + namaLembaga,
+                    adminEmail,
+                    registrationData.adminUsername || adminEmail.split('@')[0],
+                    passHash,
+                    'SUPERADMIN',
+                    'Administrator Utama',
+                    registrationData.adminNoWa || registrationData.noWa || '',
+                    'ACTIVE',
+                    'ACTIVE',
+                    cleanId,
+                    namaLembaga,
+                    ''
+                ]);
+
+                // 4. Buat Sheet Minimum 2: Data_Santri
+                var santriSheet = newSpreadsheet.getSheetByName('Data_Santri') || newSpreadsheet.insertSheet('Data_Santri');
+                var santriHeaders = [
+                    'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Tempat Lahir', 'Tanggal Lahir', 
+                    'Kategori', 'Tahun Masuk', 'Asrama/Kamar', 'Tingkatan Al-Qur\'an', 
+                    'Tingkatan Diniyah', 'Tingkatan Formal', 'Jalan RT/RW', 'Desa/Kelurahan', 
+                    'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
+                ];
+                santriSheet.getRange(1, 1, 1, santriHeaders.length).setValues([santriHeaders]);
+                santriSheet.getRange(1, 1, 1, santriHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+
+                // 5. Buat Sheet Minimum 3: Log_Audit
+                var auditSheet = newSpreadsheet.getSheetByName('Log_Audit') || newSpreadsheet.insertSheet('Log_Audit');
+                var auditHeaders = ['LOG_ID', 'TIMESTAMP', 'TENANT_ID', 'USER_ID', 'ACTION', 'TARGET_ID', 'DETAILS_JSON', 'IP_ADDRESS'];
+                auditSheet.getRange(1, 1, 1, auditHeaders.length).setValues([auditHeaders]);
+                auditSheet.getRange(1, 1, 1, auditHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+
+                auditSheet.appendRow([
+                    'LOG-INIT-1',
+                    new Date().toISOString(),
+                    cleanId,
+                    adminUserId,
+                    'PROVISION_TENANT_SUCCESS',
+                    cleanId,
+                    JSON.stringify({ namaLembaga: namaLembaga, spreadsheetId: newSpreadsheetId }),
+                    '127.0.0.1'
+                ]);
+
+                // 6. Buat Sheet Minimum 4: DB_Tahfidz & Target (Modul Akademik)
+                var tahfidzSheet = newSpreadsheet.getSheetByName('DB_Tahfidz') || newSpreadsheet.insertSheet('DB_Tahfidz');
+                var tahfidzHeaders = [
+                    'ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 
+                    'KELAS', 'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 
+                    'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'
+                ];
+                tahfidzSheet.getRange(1, 1, 1, tahfidzHeaders.length).setValues([tahfidzHeaders]);
+                tahfidzSheet.getRange(1, 1, 1, tahfidzHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+
+                // 7. Bersihkan default sheet bawaan ('Sheet1' / 'Sheet 1') jika ada
+                var allSheets = newSpreadsheet.getSheets();
+                for (var s = 0; s < allSheets.length; s++) {
+                    var sName = allSheets[s].getName();
+                    if ((sName === 'Sheet1' || sName === 'Sheet 1') && allSheets.length > 1) {
+                        try {
+                            newSpreadsheet.deleteSheet(allSheets[s]);
+                        } catch (eDel) {}
+                    }
+                }
+
+                // 8. Daftarkan TENANT_ID + SPREADSHEET_ID unik ke MASTER_TENANTS
+                var masterEntry = MasterTenantsConfig.registerOrUpdateTenant({
+                    tenantId: cleanId,
+                    namaLembaga: namaLembaga,
+                    spreadsheetId: newSpreadsheetId,
+                    driveFolderId: registrationData.driveFolderId || '',
+                    domainCustom: registrationData.domainCustom || '',
+                    plan: registrationData.plan || 'PRO',
+                    status: 'ACTIVE',
+                    adminEmail: adminEmail,
+                    createdAt: new Date().toISOString(),
+                    config: registrationData.config || { maxSantri: 500, features: ['all'] }
+                });
+
+                return {
+                    success: true,
+                    tenantId: cleanId,
+                    namaLembaga: namaLembaga,
+                    spreadsheetId: newSpreadsheetId,
+                    adminUserId: adminUserId,
+                    adminEmail: adminEmail,
+                    plan: masterEntry ? masterEntry.plan : 'PRO',
+                    status: 'ACTIVE',
+                    createdAt: new Date().toISOString(),
+                    message: "Provisioning tenant '" + cleanId + "' berhasil dengan Google Spreadsheet baru: " + newSpreadsheetId
+                };
+            } catch (errProv) {
+                throw new Error("PROVISION_TENANT_FAILED: " + errProv.message);
+            }
         }
     };
 

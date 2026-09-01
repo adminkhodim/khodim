@@ -340,6 +340,19 @@ var KhodimRepository = (function () {
         var userId = String(userData.userId || userData.id || '').trim();
         var existingUser = userId ? this.findById(tenantContext, userId) : null;
 
+        // Fallback: Jika tidak ditemukan via userId, cari berdasarkan email
+        if (!existingUser && userData.email) {
+            var cleanTargetEmail = String(userData.email).trim().toLowerCase();
+            var allUsers = this.findAll(tenantContext);
+            for (var u = 0; u < allUsers.length; u++) {
+                if (String(allUsers[u]['EMAIL'] || '').trim().toLowerCase() === cleanTargetEmail) {
+                    existingUser = allUsers[u];
+                    userId = existingUser['USER_ID'] || existingUser['ID'] || cleanTargetEmail;
+                    break;
+                }
+            }
+        }
+
         if (!existingUser && !userData.email) {
             throw new Error("VALIDATION_ERROR: User email is required.");
         }

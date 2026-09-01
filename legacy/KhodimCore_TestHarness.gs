@@ -418,7 +418,61 @@ function runKhodimSecurityTestSuite() {
         assert("Test 14: Settings - Manajemen Role & Permission", false, "Error: " + e14.message);
     }
 
-    Logger.log("=== HASIL TEST HARNESS (v1.3.3) ===");
+    // -------------------------------------------------------------
+    // TEST 15: Platform-Level Tenant Provisioning PoC & RBAC Boundary
+    // -------------------------------------------------------------
+    try {
+        var pocTenantId = 'tenant_poc_' + Math.floor(1000 + Math.random() * 9000);
+        var pocRegData = {
+            tenantId: pocTenantId,
+            namaLembaga: 'Pesantren Uji PoC Otomatis',
+            adminEmail: 'admin.' + pocTenantId + '@pesantren.id',
+            adminName: 'Kiai Administrator PoC',
+            adminPassword: 'PasswordKuat123',
+            plan: 'PRO'
+        };
+
+        // 1. Uji Penolakan: Tenant Admin (ADMIN_KESANTRIAN) DITOLAK membuat tenant baru
+        var isTenantAdminBlocked = false;
+        try {
+            executeSecurePipeline('provisionTenant', [pocRegData], { sessionToken: tokenAlpha }, null);
+        } catch (eBlocked) {
+            isTenantAdminBlocked = (eBlocked.statusCode === 403) || (eBlocked.message && eBlocked.message.indexOf("FORBIDDEN") >= 0);
+        }
+
+        // 2. Setup Platform Superadmin (Mendukung 'SUPERADMIN' dan 'SUPER_ADMIN')
+        var tokenSuperAdmin = KhodimSecurity.SessionTokenService.createSessionToken(
+            { id: 'ROOT_SUPERADMIN', username: 'superadmin@khodim.id', role: 'SUPER_ADMIN' },
+            'default',
+            3600
+        );
+
+        // 3. Eksekusi Provisioning Resmi via Platform Superadmin
+        var provisionRes = executeSecurePipeline('provisionTenant', [pocRegData], { sessionToken: tokenSuperAdmin }, null);
+
+        var isSuccess = provisionRes.success && Boolean(provisionRes.spreadsheetId);
+        var isUniqueSpreadsheet = isSuccess && (provisionRes.spreadsheetId !== realSpreadsheetId);
+        
+        // 4. Verifikasi bahwa spreadsheet baru dapat dibuka dan memiliki struktur tabel minimum
+        var newSs = isSuccess ? SpreadsheetApp.openById(provisionRes.spreadsheetId) : null;
+        var hasUsersSheet = Boolean(newSs && newSs.getSheetByName('DB_USERS'));
+        var hasSantriSheet = Boolean(newSs && newSs.getSheetByName('Data_Santri'));
+        var hasAuditSheet = Boolean(newSs && newSs.getSheetByName('Log_Audit'));
+        
+        // 5. Verifikasi bahwa tenant baru sudah otomatis terdaftar di MASTER_TENANTS
+        var resolvedTenant = KhodimTenant.MasterTenantsConfig.getTenantConfig(pocTenantId);
+        var isRegisteredInMaster = resolvedTenant && resolvedTenant.spreadsheetId === provisionRes.spreadsheetId;
+
+        assert(
+            "Test 15: Tenant Provisioning Security & Physical Creation",
+            isTenantAdminBlocked && isSuccess && isUniqueSpreadsheet && hasUsersSheet && hasSantriSheet && hasAuditSheet && isRegisteredInMaster,
+            "Tenant Admin ditolak 403, Platform SUPER_ADMIN berhasil membuat Spreadsheet fisik baru (" + (provisionRes ? provisionRes.spreadsheetId : '') + "), menginisialisasi DB_USERS/Data_Santri/Log_Audit, dan mendaftarkannya ke MASTER_TENANTS."
+        );
+    } catch (e15) {
+        assert("Test 15: Tenant Provisioning Security & Physical Creation", false, "Error: " + e15.message);
+    }
+
+    Logger.log("=== HASIL TEST HARNESS (v1.3.4) ===");
     Logger.log("Total: " + results.totalTests + " | Passed: " + results.passed + " | Failed: " + results.failed);
     return results;
 }
