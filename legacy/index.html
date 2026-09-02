@@ -406,11 +406,288 @@
                 </button>
             </form>
 
-            <div class="text-center pt-4 border-t border-outline-variant/30">
-                <p class="text-xs text-on-surface-variant font-medium">Belum memiliki lisensi? <a
-                        href="https://script.google.com/macros/s/AKfycbzQvEn94YxckMlHSrJxZU1ZZknRn1GJRpC1Qv94oikA-K0AtZwDJfuvUGW3xgz-HSS8AQ/exec"
-                        target="_blank" class="text-primary font-bold hover:underline">Daftar di Sini</a></p>
+            <div class="text-center pt-4 border-t border-outline-variant/30 flex flex-col gap-1.5 items-center">
+                <p class="text-xs text-on-surface-variant font-medium">Ingin mendaftarkan pesantren baru?</p>
+                <button type="button" onclick="showRegisterView()"
+                    class="text-xs font-bold text-primary hover:text-primary-container hover:underline transition-colors flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">app_registration</span> Daftar Pesantren di Sini
+                </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- REGISTER VIEW (Tahap 1 Registration Frontend)                             -->
+    <!-- ========================================================================= -->
+    <div id="register-view" style="display: none;"
+        class="fixed inset-0 z-[998] bg-surface flex items-center justify-center p-4 overflow-y-auto opacity-0 scale-95 transition-all duration-500">
+        <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[40%] bg-primary/5 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-6 md:p-8 flex flex-col gap-6 relative z-10 my-8">
+
+            <div class="text-center space-y-2">
+                <img src="https://i.ibb.co.com/zh5kHz7q/Logo-Khodim-Edu-5.png" alt="Logo Khodim"
+                    class="h-14 mx-auto object-contain drop-shadow-sm">
+                <div class="pt-1">
+                    <h2 class="font-display text-xl font-bold text-on-surface tracking-tight">Daftar Pesantren</h2>
+                    <p class="text-xs text-on-surface-variant font-medium mt-1">Buat akun pengelola untuk siapkan workspace pesantren Anda</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleRegisterAction(event)" class="space-y-4">
+                <!-- Error Box -->
+                <div id="register-error-box" class="hidden p-3 bg-red-50 border border-red-200 text-error text-xs font-semibold rounded-xl flex items-center gap-2.5 transition-all">
+                    <span class="material-symbols-outlined text-[18px] text-error flex-shrink-0">error</span>
+                    <span id="register-error-text">Terjadi kesalahan pada data pendaftaran.</span>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">person</span> Nama Lengkap <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="register-name" required oninput="hideRegisterError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Contoh: H. Ahmad Dahlan">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">mail</span> Alamat Email <span class="text-error">*</span>
+                    </label>
+                    <input type="email" id="register-email" required oninput="hideRegisterError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="admin@pesantren.id">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">call</span> Nomor WhatsApp <span class="text-error">*</span>
+                    </label>
+                    <input type="tel" id="register-phone" required oninput="hideRegisterError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all font-mono"
+                        placeholder="081234567890">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">lock</span> Kata Sandi <span class="text-error">*</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="register-password" required minlength="6" oninput="hideRegisterError()"
+                            class="w-full pl-4 pr-11 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                            placeholder="Minimal 6 karakter">
+                        <button type="button" onclick="togglePasswordVisibility('register-password', this)"
+                            class="absolute right-2.5 text-on-surface-variant/60 hover:text-primary transition-colors flex items-center justify-center p-1.5 rounded-lg hover:bg-surface-container">
+                            <span class="material-symbols-outlined text-[19px]">visibility_off</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">lock_reset</span> Konfirmasi Kata Sandi <span class="text-error">*</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="register-confirm-password" required minlength="6" oninput="hideRegisterError()"
+                            class="w-full pl-4 pr-11 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                            placeholder="Ulangi kata sandi">
+                        <button type="button" onclick="togglePasswordVisibility('register-confirm-password', this)"
+                            class="absolute right-2.5 text-on-surface-variant/60 hover:text-primary transition-colors flex items-center justify-center p-1.5 rounded-lg hover:bg-surface-container">
+                            <span class="material-symbols-outlined text-[19px]">visibility_off</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-register-submit"
+                    class="w-full mt-3 py-3 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">person_add</span> Buat Akun
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-t border-outline-variant/30">
+                <p class="text-xs text-on-surface-variant font-medium">Sudah memiliki lisensi / akun? <a
+                        href="javascript:void(0)" onclick="showLoginFromRegister(event)"
+                        class="text-primary font-bold hover:underline">Masuk ke Aplikasi</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- ONBOARDING VIEW (Tahap 2 Onboarding Welcome)                             -->
+    <!-- ========================================================================= -->
+    <div id="onboarding-view" style="display: none;"
+        class="fixed inset-0 z-[998] bg-surface flex items-center justify-center p-4 overflow-y-auto opacity-0 scale-95 transition-all duration-500">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+
+        <div class="w-full max-w-lg bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-6 md:p-8 flex flex-col items-center text-center gap-6 relative z-10 my-8">
+
+            <div class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-1 shadow-inner">
+                <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+            </div>
+
+            <div class="space-y-2">
+                <h2 class="font-display text-2xl font-bold text-on-surface tracking-tight">Selamat Datang di KHODIM</h2>
+                <p class="text-sm text-on-surface-variant font-medium leading-relaxed max-w-md mx-auto">
+                    Mari siapkan workspace pesantren Anda. Kami akan memandu Anda untuk mendaftarkan profil institusi secara lengkap.
+                </p>
+            </div>
+
+            <!-- Profile Summary Card -->
+            <div id="onboarding-user-summary" class="w-full bg-surface-container-low p-4 rounded-xl border border-outline-variant/60 text-left flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">badge</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="onboarding-user-name" class="text-sm font-bold text-on-surface truncate">Admin Pesantren</p>
+                    <p id="onboarding-user-email" class="text-xs text-on-surface-variant truncate">admin@pesantren.id</p>
+                </div>
+                <span class="text-[10px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full uppercase tracking-wider">Akun Aktif</span>
+            </div>
+
+            <button type="button" onclick="showCreateInstitutionView()"
+                class="w-full py-3.5 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">rocket_launch</span> Mulai Setup Pesantren
+            </button>
+
+            <button type="button" onclick="logoutApp()" class="text-xs text-on-surface-variant hover:text-error font-medium transition-colors">
+                Batal / Keluar Sesi
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- CREATE INSTITUTION VIEW (Tahap 3 Data Institusi)                         -->
+    <!-- ========================================================================= -->
+    <div id="create-institution-view" style="display: none;"
+        class="fixed inset-0 z-[998] bg-surface flex items-center justify-center p-4 overflow-y-auto opacity-0 scale-95 transition-all duration-500">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-secondary to-tertiary"></div>
+
+        <div class="w-full max-w-2xl bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-6 md:p-8 flex flex-col gap-6 relative z-10 my-8">
+
+            <div id="inst-form-header" class="flex items-start gap-4 border-b border-outline-variant/30 pb-4">
+                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">domain_add</span>
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-bold text-on-surface tracking-tight">Buat Workspace Pesantren</h2>
+                    <p class="text-xs text-on-surface-variant font-medium mt-0.5">Lengkapi identitas resmi lembaga Anda untuk pembuatan workspace pesantren pada sistem KHODIM.</p>
+                </div>
+            </div>
+
+            <!-- Form State -->
+            <form id="inst-form" onsubmit="handleCreateInstitutionAction(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="inst-error-box" class="md:col-span-2 hidden p-3 bg-red-50 border border-red-200 text-error text-xs font-semibold rounded-xl flex items-center gap-2.5 transition-all">
+                    <span class="material-symbols-outlined text-[18px] text-error flex-shrink-0">error</span>
+                    <span id="inst-error-text">Semua field bertanda bintang wajib diisi.</span>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">apartment</span> Nama Pesantren <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="inst-name" required oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Contoh: Pondok Pesantren Al-Fath">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">short_text</span> Nama Singkat / Subdomain <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="inst-short-name" required oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Contoh: alfath">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">phone</span> Nomor Kontak Pesantren <span class="text-error">*</span>
+                    </label>
+                    <input type="tel" id="inst-phone" required oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all font-mono"
+                        placeholder="081234567890">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">location_city</span> Kabupaten / Kota <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="inst-city" required oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Contoh: Kab. Jombang">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">map</span> Provinsi <span class="text-error">*</span>
+                    </label>
+                    <input type="text" id="inst-province" required oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Contoh: Jawa Timur">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">home_pin</span> Alamat Lengkap Pesantren <span class="text-error">*</span>
+                    </label>
+                    <textarea id="inst-address" required rows="2" oninput="hideInstError()"
+                        class="w-full px-4 py-2.5 bg-surface border border-outline-variant/70 rounded-xl text-sm font-semibold text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all"
+                        placeholder="Jl. Pesantren No. 12, Desa/Kel. Tambakberas, Kec. Jombang"></textarea>
+                </div>
+
+                <div class="md:col-span-2 pt-2 flex gap-3">
+                    <button type="button" onclick="showOnboardingView()"
+                        class="px-5 py-3 border border-outline-variant hover:bg-surface-container text-on-surface font-bold text-sm rounded-xl transition-all">
+                        Kembali
+                    </button>
+                    <button type="submit" id="btn-inst-submit"
+                        class="flex-1 py-3 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">add_business</span> Buat Workspace Pesantren
+                    </button>
+                </div>
+            </form>
+
+            <!-- Pending / Success Confirmation State (Hidden initially) -->
+            <div id="inst-pending-state" class="hidden flex-col items-center text-center space-y-5 py-4">
+                <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[40px]" style="font-variation-settings: 'FILL' 1;">task_alt</span>
+                </div>
+                <div class="space-y-2 max-w-md">
+                    <h3 class="font-display text-xl font-bold text-on-surface">Permintaan Pembuatan Workspace Siap Diproses</h3>
+                    <p class="text-xs text-on-surface-variant leading-relaxed">
+                        Data akun dan institusi Anda telah tercatat dengan aman. Tim KHODIM akan segera memverifikasi dan mengonfigurasi workspace database untuk pesantren Anda.
+                    </p>
+                </div>
+
+                <!-- Contract Details Box -->
+                <div class="w-full bg-surface-container-low p-4 rounded-xl border border-outline-variant/60 text-left text-xs space-y-2 font-mono">
+                    <div class="flex justify-between border-b border-outline-variant/30 pb-1.5">
+                        <span class="text-on-surface-variant font-sans font-semibold">Institusi:</span>
+                        <span id="summary-inst-name" class="font-bold text-primary"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-outline-variant/30 pb-1.5">
+                        <span class="text-on-surface-variant font-sans font-semibold">Pengelola:</span>
+                        <span id="summary-acc-name" class="font-bold text-on-surface"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-outline-variant/30 pb-1.5">
+                        <span class="text-on-surface-variant font-sans font-semibold">Email Admin:</span>
+                        <span id="summary-acc-email" class="text-on-surface"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-on-surface-variant font-sans font-semibold">Kota / Provinsi:</span>
+                        <span id="summary-inst-location" class="text-on-surface"></span>
+                    </div>
+                </div>
+
+                <div class="w-full pt-2 flex gap-3">
+                    <button type="button" onclick="logoutApp()"
+                        class="w-full py-3 bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">login</span> Selesai / Kembali ke Layar Utama
+                    </button>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -15471,6 +15748,258 @@
             }
         }
 
+        // =========================================================================
+        // --- REGISTRATION & ONBOARDING FRONTEND FLOW (v1 Baseline)                ---
+        // Data Contract: window.registrationDraftData
+        // =========================================================================
+        window.registrationDraftData = {
+            account: { name: '', email: '', phone: '' },
+            institution: { name: '', shortName: '', city: '', province: '', address: '', phone: '' }
+        };
+
+        function showRegisterView() {
+            hideLoginError();
+            hideRegisterError();
+            const loginView = document.getElementById('login-view');
+            const registerView = document.getElementById('register-view');
+            if (loginView) {
+                loginView.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    loginView.style.display = 'none';
+                    loginView.classList.add('hidden');
+                    if (registerView) {
+                        registerView.style.display = 'flex';
+                        registerView.classList.remove('hidden');
+                        setTimeout(() => {
+                            registerView.classList.remove('opacity-0', 'scale-95');
+                        }, 50);
+                    }
+                }, 300);
+            }
+        }
+
+        function showLoginFromRegister(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            hideRegisterError();
+            const registerView = document.getElementById('register-view');
+            const loginView = document.getElementById('login-view');
+            if (registerView) {
+                registerView.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    registerView.style.display = 'none';
+                    registerView.classList.add('hidden');
+                    if (loginView) {
+                        loginView.style.display = 'flex';
+                        loginView.classList.remove('hidden');
+                        setTimeout(() => {
+                            loginView.classList.remove('opacity-0', 'scale-95');
+                        }, 50);
+                    }
+                }, 300);
+            }
+        }
+
+        function hideRegisterError() {
+            const errBox = document.getElementById('register-error-box');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        function showRegisterError(msg) {
+            const errBox = document.getElementById('register-error-box');
+            const errText = document.getElementById('register-error-text');
+            if (errText) errText.textContent = msg;
+            if (errBox) errBox.classList.remove('hidden');
+        }
+
+        function handleRegisterAction(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            hideRegisterError();
+
+            const name = (document.getElementById('register-name')?.value || '').trim();
+            const email = (document.getElementById('register-email')?.value || '').trim();
+            const phone = (document.getElementById('register-phone')?.value || '').trim();
+            const password = (document.getElementById('register-password')?.value || '').trim();
+            const confirmPassword = (document.getElementById('register-confirm-password')?.value || '').trim();
+
+            if (!name || !email || !phone || !password || !confirmPassword) {
+                showRegisterError('Semua kolom bertanda bintang wajib diisi.');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showRegisterError('Format alamat email tidak valid.');
+                return;
+            }
+
+            if (password.length < 6) {
+                showRegisterError('Kata sandi minimal 6 karakter.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showRegisterError('Konfirmasi kata sandi tidak cocok.');
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btn-register-submit');
+            const origHtml = btnSubmit ? btnSubmit.innerHTML : '';
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Memproses...`;
+            }
+
+            // Save to Data Contract draft state (No plaintext password stored in storage)
+            window.registrationDraftData.account = {
+                name: name,
+                email: email,
+                phone: phone
+            };
+
+            setTimeout(() => {
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = origHtml;
+                }
+                showToast('Akun berhasil didaftarkan!', true);
+                showOnboardingView();
+            }, 400);
+        }
+
+        function showOnboardingView() {
+            const registerView = document.getElementById('register-view');
+            const onboardingView = document.getElementById('onboarding-view');
+            const createInstView = document.getElementById('create-institution-view');
+
+            const accName = window.registrationDraftData.account.name || 'Pengelola Pesantren';
+            const accEmail = window.registrationDraftData.account.email || 'admin@pesantren.id';
+
+            const nameEl = document.getElementById('onboarding-user-name');
+            const emailEl = document.getElementById('onboarding-user-email');
+            if (nameEl) nameEl.textContent = accName;
+            if (emailEl) emailEl.textContent = accEmail;
+
+            [registerView, createInstView].forEach(v => {
+                if (v) { v.style.display = 'none'; v.classList.add('hidden'); }
+            });
+
+            if (onboardingView) {
+                onboardingView.style.display = 'flex';
+                onboardingView.classList.remove('hidden');
+                setTimeout(() => {
+                    onboardingView.classList.remove('opacity-0', 'scale-95');
+                }, 50);
+            }
+        }
+
+        function showCreateInstitutionView() {
+            hideInstError();
+            const onboardingView = document.getElementById('onboarding-view');
+            const createInstView = document.getElementById('create-institution-view');
+
+            if (onboardingView) {
+                onboardingView.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    onboardingView.style.display = 'none';
+                    onboardingView.classList.add('hidden');
+
+                    if (createInstView) {
+                        const form = document.getElementById('inst-form');
+                        const header = document.getElementById('inst-form-header');
+                        const pendingState = document.getElementById('inst-pending-state');
+                        if (form) form.classList.remove('hidden');
+                        if (header) header.classList.remove('hidden');
+                        if (pendingState) pendingState.classList.add('hidden');
+
+                        createInstView.style.display = 'flex';
+                        createInstView.classList.remove('hidden');
+                        setTimeout(() => {
+                            createInstView.classList.remove('opacity-0', 'scale-95');
+                        }, 50);
+                    }
+                }, 300);
+            }
+        }
+
+        function hideInstError() {
+            const errBox = document.getElementById('inst-error-box');
+            if (errBox) errBox.classList.add('hidden');
+        }
+
+        function showInstError(msg) {
+            const errBox = document.getElementById('inst-error-box');
+            const errText = document.getElementById('inst-error-text');
+            if (errText) errText.textContent = msg;
+            if (errBox) errBox.classList.remove('hidden');
+        }
+
+        function handleCreateInstitutionAction(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            hideInstError();
+
+            const instName = (document.getElementById('inst-name')?.value || '').trim();
+            const instShortName = (document.getElementById('inst-short-name')?.value || '').trim();
+            const instPhone = (document.getElementById('inst-phone')?.value || '').trim();
+            const instCity = (document.getElementById('inst-city')?.value || '').trim();
+            const instProvince = (document.getElementById('inst-province')?.value || '').trim();
+            const instAddress = (document.getElementById('inst-address')?.value || '').trim();
+
+            if (!instName || !instShortName || !instPhone || !instCity || !instProvince || !instAddress) {
+                showInstError('Semua kolom bertanda bintang wajib diisi.');
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btn-inst-submit');
+            const origHtml = btnSubmit ? btnSubmit.innerHTML : '';
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Memproses...`;
+            }
+
+            // Populate Canonical Data Contract Object
+            window.registrationDraftData.institution = {
+                name: instName,
+                shortName: instShortName,
+                city: instCity,
+                province: instProvince,
+                address: instAddress,
+                phone: instPhone
+            };
+
+            console.log("[DATA CONTRACT] Registration Payload Prepared:", JSON.stringify(window.registrationDraftData, null, 2));
+
+            setTimeout(() => {
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = origHtml;
+                }
+
+                const form = document.getElementById('inst-form');
+                const header = document.getElementById('inst-form-header');
+                const pendingState = document.getElementById('inst-pending-state');
+
+                if (form) form.classList.add('hidden');
+                if (header) header.classList.add('hidden');
+
+                const sInstName = document.getElementById('summary-inst-name');
+                const sAccName = document.getElementById('summary-acc-name');
+                const sAccEmail = document.getElementById('summary-acc-email');
+                const sInstLoc = document.getElementById('summary-inst-location');
+
+                if (sInstName) sInstName.textContent = instName;
+                if (sAccName) sAccName.textContent = window.registrationDraftData.account.name || '-';
+                if (sAccEmail) sAccEmail.textContent = window.registrationDraftData.account.email || '-';
+                if (sInstLoc) sInstLoc.textContent = `${instCity}, ${instProvince}`;
+
+                if (pendingState) {
+                    pendingState.classList.remove('hidden');
+                    pendingState.classList.add('flex');
+                }
+
+                showToast('Permintaan pembuatan workspace siap diproses!', true);
+            }, 500);
+        }
+
         // --- FUNGSI TAMBAHAN: Setup Action Handler ---
         function handleSetupAction(e) {
             if (e && e.preventDefault) e.preventDefault();
@@ -15489,7 +16018,22 @@
         function logoutApp() {
             clearKhodimSession();
             hideLoginError();
+            hideRegisterError();
+            hideInstError();
+
             const loginView = document.getElementById('login-view');
+            const registerView = document.getElementById('register-view');
+            const onboardingView = document.getElementById('onboarding-view');
+            const createInstView = document.getElementById('create-institution-view');
+            const setupView = document.getElementById('setup-view');
+
+            [registerView, onboardingView, createInstView, setupView].forEach(v => {
+                if (v) {
+                    v.style.display = 'none';
+                    v.classList.add('hidden', 'opacity-0', 'scale-95');
+                }
+            });
+
             const emailInput = document.getElementById('login-email');
             const passwordInput = document.getElementById('login-password');
             if (emailInput) emailInput.value = '';
