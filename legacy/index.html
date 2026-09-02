@@ -13986,10 +13986,14 @@
                 const script = document.createElement('script');
                 let isFinished = false;
 
+                console.log("[LOGIN] JSONP request initializing for action=" + action);
+                console.log("[LOGIN] callback registered=" + callbackName);
+
                 const timer = setTimeout(() => {
                     if (isFinished) return;
                     isFinished = true;
                     cleanup();
+                    console.warn("[LOGIN] JSONP timeout 35s for " + callbackName);
                     if (failureHandler) failureHandler('Koneksi ke Apps Script timeout.');
                 }, 35000);
 
@@ -14003,7 +14007,13 @@
                     if (isFinished) return;
                     isFinished = true;
                     cleanup();
+                    console.log("[LOGIN] callback invoked=" + callbackName);
+                    console.log("[LOGIN] response.success=" + Boolean(data && data.success));
+                    console.log("[LOGIN] result.success=" + Boolean(data && data.result && data.result.success));
+                    console.log("[LOGIN] sessionToken received=" + Boolean(data && ((data.result && data.result.sessionToken) || data.sessionToken)));
+
                     if (data && data.error) {
+                        console.error("[LOGIN] Server error received:", data.error);
                         if (failureHandler) failureHandler(data.error);
                         else console.error("Apps Script Error:", data.error);
                     } else if (data && data.hasOwnProperty('result')) {
@@ -14013,17 +14023,20 @@
                     }
                 };
 
-                script.onerror = function () {
+                script.onerror = function (e) {
                     if (isFinished) return;
                     isFinished = true;
                     cleanup();
-                    if (failureHandler) failureHandler('Gagal memuat respons dari Google Apps Script.');
+                    console.error("[LOGIN] script.onerror fired for " + callbackName, e);
+                    if (failureHandler) failureHandler('Gagal memuat respons dari Google Apps Script (Network/CORS/Redirect Error).');
                 };
 
                 const argsJson = JSON.stringify(args || []);
                 const currentToken = getKhodimSessionToken();
                 const tokenParam = currentToken ? ('&sessionToken=' + encodeURIComponent(currentToken)) : '';
-                script.src = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(action) + '&args=' + encodeURIComponent(argsJson) + tokenParam + '&callback=' + callbackName;
+                const finalUrl = window.APPS_SCRIPT_WEB_APP_URL + '?action=' + encodeURIComponent(action) + '&args=' + encodeURIComponent(argsJson) + tokenParam + '&callback=' + callbackName;
+                console.log("[LOGIN] JSONP request created=" + finalUrl);
+                script.src = finalUrl;
                 document.body.appendChild(script);
             }
 
@@ -15355,6 +15368,10 @@
             const password = (passwordInput ? passwordInput.value : '').trim();
             const remember = rememberInput ? rememberInput.checked : false;
 
+            console.log("[LOGIN] submit");
+            console.log("[LOGIN] tenantId=" + tenantId);
+            console.log("[LOGIN] email=" + email);
+
             if (!tenantId) {
                 showLoginError('Silakan masukkan Kode Pesantren / ID Lembaga.');
                 if (tenantInput) tenantInput.focus();
@@ -15375,6 +15392,7 @@
             }
 
             const onLoginSuccess = function (res) {
+                console.log("[LOGIN] onLoginSuccess invoked. success=" + Boolean(res && res.success));
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = origHtml;
@@ -15384,6 +15402,7 @@
                 if (res && res.success) {
                     const userObj = res.user || res;
                     setKhodimSession(res.sessionToken, userObj, remember);
+                    console.log("[LOGIN] setKhodimSession executed. tokenPresent=" + Boolean(res.sessionToken));
                     const tenantIdToSave = (res.tenant && res.tenant.id) || res.id_lembaga || tenantId;
                     if (tenantIdToSave) {
                         try {
@@ -15403,6 +15422,7 @@
 
                     const userName = userObj.nama_pengguna || userObj.nama_lengkap || userObj.nama || userObj.email || 'Pengguna';
                     showToast('Selamat datang, ' + userName + '!', true);
+                    console.log("[LOGIN] redirect/show-dashboard executed for user=" + userName);
 
                     restoreActiveRoute();
 
