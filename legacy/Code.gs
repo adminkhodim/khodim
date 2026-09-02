@@ -365,38 +365,6 @@ function executeSecurePipeline(action, args, payload, e) {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
     return addTahfidzRecord(args && args[0]);
-
-  // =========================================================================
-  // --- TEMPORARY: Phase 2 Security Test Route ---
-  // SECURITY BOUNDARY:
-  //   - Requires: ROOT_SUPERADMIN userId + 'default' tenantId
-  //   - Strict allowlist: ['sec04', 'sec07', 'sec08']
-  //   - No arbitrary function dispatch, no arbitrary property mutation
-  //   - REMOVE/DISABLE AFTER PHASE 2 SECURITY ACCEPTANCE CLOSURE
-  // =========================================================================
-  } else if (action === '_runSecurityTest') {
-    // Guard 1: Must be platform ROOT_SUPERADMIN (not any tenant-level SUPERADMIN)
-    var secTestNormRole = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
-    var isRootAuthority = (secTestNormRole === 'SUPERADMIN') &&
-                          (tenantContext.tenantId === 'default') &&
-                          (freshUser.userId === 'ROOT_SUPERADMIN');
-    if (!isRootAuthority) {
-      var errSecAuth = new Error("FORBIDDEN: Security test execution requires platform ROOT_SUPERADMIN authority (userId=ROOT_SUPERADMIN, tenantId=default). Current: userId=" + freshUser.userId + ", tenantId=" + tenantContext.tenantId);
-      errSecAuth.statusCode = 403;
-      throw errSecAuth;
-    }
-    // Guard 2: Strict test name allowlist
-    var secTestName = (args && args[0]) ? String(args[0]).toLowerCase().trim() : '';
-    var SEC_TEST_ALLOWLIST = { 'sec04': true, 'sec07': true, 'sec08': true };
-    if (!SEC_TEST_ALLOWLIST[secTestName]) {
-      var errSecName = new Error("FORBIDDEN: Unknown security test '" + secTestName + "'. Allowed: sec04, sec07, sec08.");
-      errSecName.statusCode = 403;
-      throw errSecName;
-    }
-    // Dispatch to strict allowlist functions only
-    if (secTestName === 'sec07') return runSec07FaultInjectionTest();
-    if (secTestName === 'sec08') return runSec08RealRollbackTest();
-    if (secTestName === 'sec04') return runSec04PhysicalTenantBTest();
   }
 
   // 6. Non-Migrated Actions: Wajib DITOLAK
