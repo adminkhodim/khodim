@@ -15382,13 +15382,15 @@
                 }
 
                 if (res && res.success) {
-                    setKhodimSession(res.sessionToken, res.user, remember);
-                    if (res.tenant && res.tenant.id) {
+                    const userObj = res.user || res;
+                    setKhodimSession(res.sessionToken, userObj, remember);
+                    const tenantIdToSave = (res.tenant && res.tenant.id) || res.id_lembaga || tenantId;
+                    if (tenantIdToSave) {
                         try {
-                            localStorage.setItem('khodim_tenant_id', res.tenant.id);
+                            localStorage.setItem('khodim_tenant_id', tenantIdToSave);
                         } catch (err) {}
                     }
-                    applyUserProfile(res.user);
+                    applyUserProfile(userObj);
 
                     const loginView = document.getElementById('login-view');
                     if (loginView) {
@@ -15399,7 +15401,7 @@
                         }, 300);
                     }
 
-                    const userName = (res.user && (res.user.nama || res.user.nama_lengkap || res.user.nama_pengguna)) ? (res.user.nama || res.user.nama_lengkap || res.user.nama_pengguna) : 'Pengguna';
+                    const userName = userObj.nama_pengguna || userObj.nama_lengkap || userObj.nama || userObj.email || 'Pengguna';
                     showToast('Selamat datang, ' + userName + '!', true);
 
                     restoreActiveRoute();
