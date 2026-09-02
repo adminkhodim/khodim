@@ -156,7 +156,7 @@ function executeSecurePipeline(action, args, payload, e) {
     var roleRepoDel = new KhodimRepository.RoleRepository();
     var delRoleId = args && args[0];
     return roleRepoDel.deleteRole(tenantContext, delRoleId);
-  } else if (action === 'provisionTenant' || action === 'onboardTenant') {
+  } else if (action === 'provisionTenant' || action === 'onboardTenant' || action === 'createTenant') {
     var normFreshRole = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
     var isPlatformSuperAdmin = (normFreshRole === 'SUPERADMIN') && (tenantContext.tenantId === 'default' || freshUser.userId === 'ROOT_SUPERADMIN');
     if (!isPlatformSuperAdmin) {
@@ -165,7 +165,7 @@ function executeSecurePipeline(action, args, payload, e) {
       throw errProvRole;
     }
     var regData = (args && args[0]) ? args[0] : {};
-    return KhodimTenant.ITenantProvisioner.provisionTenant(regData);
+    return KhodimTenant.TenantProvisioningService.provisionTenant(regData);
   } else if (action === 'getDashboardData') {
     var totalSantriCount = 0;
     try {

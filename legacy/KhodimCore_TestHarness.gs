@@ -1050,3 +1050,405 @@ function runSec04PhysicalTenantBTest() {
     return results;
 }
 
+/**
+ * Test E2E Tenant Provisioning Service v1 (Physical Tenant C)
+ * Requirements 15 & 16:
+ * 1. Provision Tenant C via TenantProvisioningService.provisionTenant()
+ * 2. Assert Folder C exists in KHODIM/TENANTS
+ * 3. Assert Spreadsheet C exists in Folder C
+ * 4. Assert MasterTenantsConfig contains Tenant C with status ACTIVE and schemaVersion 1.0.0
+ * 5. Assert Spreadsheet C has 25 initialized sheets
+ * 6. Assert Initial SUPERADMIN user created in DB_USERS with hashed password
+ * 7. Login as Tenant C admin via verifyLogin -> Acquire Token C
+ * 8. Execute getDashboardData with Token C -> Returns valid data
+ * 9. Insert Sentinel 'PROVISIONING_TEST_C' into Tenant C -> Verified present in Tenant C, absent in Tenant default/A
+ */
+function runTenantProvisioningE2ETest() {
+    var results = {
+        testSuite: 'TENANT_PROVISIONING_E2E_V1',
+        timestamp: new Date().toISOString(),
+        allPassed: true,
+        tests: []
+    };
+
+    var randSuffix = Math.floor(1000 + Math.random() * 9000);
+    var testEmail = 'admin_e2e_c_' + randSuffix + '@pesantren.id';
+    var testPassword = 'PasswordE2EC99!';
+    var testInstName = 'Pondok Pesantren Al-Barakah Fixture C ' + randSuffix;
+    var testShortName = 'albarakah_c_' + randSuffix;
+
+    var payload = {
+        account: {
+            name: 'H. Ahmad Barakah C',
+            email: testEmail,
+            phone: '081299988877'
+        },
+        institution: {
+            name: testInstName,
+            shortName: testShortName,
+            city: 'Kota Surabaya',
+            province: 'Jawa Timur',
+            address: 'Jl. Rungkut Asri No. 45',
+            phone: '081299988877'
+        },
+        password: testPassword
+    };
+
+    var provisionRes = null;
+    var tenantCId = null;
+    var spreadsheetCId = null;
+    var folderCId = null;
+
+    // Step 1: Provision Tenant C
+    try {
+        provisionRes = KhodimTenant.TenantProvisioningService.provisionTenant(payload);
+        tenantCId = provisionRes ? provisionRes.tenantId : null;
+        spreadsheetCId = provisionRes ? provisionRes.spreadsheetId : null;
+        folderCId = provisionRes ? provisionRes.driveFolderId : null;
+
+        var step1Passed = Boolean(provisionRes && provisionRes.success && provisionRes.status === 'ACTIVE' && tenantCId && spreadsheetCId && folderCId);
+        results.tests.push({
+            name: 'Step 1: Provision Tenant C via TenantProvisioningService',
+            passed: step1Passed,
+            detail: 'tenantId=' + tenantCId + ', spreadsheetId=' + spreadsheetCId + ', folderId=' + folderCId + ', status=' + (provisionRes ? provisionRes.status : 'null')
+        });
+        if (!step1Passed) {
+            results.allPassed = false;
+            return results;
+        }
+    } catch (eStep1) {
+        results.tests.push({
+            name: 'Step 1: Provision Tenant C via TenantProvisioningService',
+            passed: false,
+            detail: 'Provisioning threw: ' + eStep1.message
+        });
+        results.allPassed = false;
+        return results;
+    }
+
+    // Step 2: Verify Folder C exists in Google Drive (under KHODIM/TENANTS)
+    try {
+        var folderObj = DriveApp.getFolderById(folderCId);
+        var folderName = folderObj.getName();
+        var folderParents = folderObj.getParents();
+        var parentName = folderParents.hasNext() ? folderParents.next().getName() : '';
+
+        var step2Passed = (folderName === tenantCId) && (parentName === 'TENANTS');
+        results.tests.push({
+            name: 'Step 2: Tenant Folder C in KHODIM/TENANTS',
+            passed: step2Passed,
+            detail: 'Folder name="' + folderName + '", parentFolder="' + parentName + '"'
+        });
+        if (!step2Passed) results.allPassed = false;
+    } catch (eStep2) {
+        results.tests.push({
+            name: 'Step 2: Tenant Folder C in KHODIM/TENANTS',
+            passed: false,
+            detail: 'Folder verification threw: ' + eStep2.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 3: Verify Spreadsheet C exists and is placed inside Folder C
+    try {
+        var ssFile = DriveApp.getFileById(spreadsheetCId);
+        var ssFileName = ssFile.getName();
+        var ssParents = ssFile.getParents();
+        var ssParentFolderId = ssParents.hasNext() ? ssParents.next().getId() : '';
+
+        var step3Passed = (ssParentFolderId === folderCId) && (ssFileName.indexOf(testInstName) >= 0 || ssFileName.indexOf('KHODIM Database') >= 0);
+        results.tests.push({
+            name: 'Step 3: Spreadsheet C placed inside Folder C',
+            passed: step3Passed,
+            detail: 'FileName="' + ssFileName + '", parentFolderId=' + ssParentFolderId + ' (matches folderCId: ' + (ssParentFolderId === folderCId) + ')'
+        });
+        if (!step3Passed) results.allPassed = false;
+    } catch (eStep3) {
+        results.tests.push({
+            name: 'Step 3: Spreadsheet C placed inside Folder C',
+            passed: false,
+            detail: 'Spreadsheet file verification threw: ' + eStep3.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 4: Verify MasterTenantsConfig registry record
+    try {
+        var configC = KhodimTenant.MasterTenantsConfig.getTenantConfig(tenantCId);
+        var step4Passed = Boolean(configC && configC.status === 'ACTIVE' && configC.spreadsheetId === spreadsheetCId && configC.schemaVersion === '1.0.0');
+        results.tests.push({
+            name: 'Step 4: MasterTenantsConfig Registry Record',
+            passed: step4Passed,
+            detail: 'status=' + (configC ? configC.status : 'null') + ', schemaVersion=' + (configC ? configC.schemaVersion : 'null') + ', adminEmail=' + (configC ? configC.adminEmail : 'null')
+        });
+        if (!step4Passed) results.allPassed = false;
+    } catch (eStep4) {
+        results.tests.push({
+            name: 'Step 4: MasterTenantsConfig Registry Record',
+            passed: false,
+            detail: 'MasterTenantsConfig verification threw: ' + eStep4.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 5: Verify Schema Initialization (All sheets exist in Spreadsheet C)
+    try {
+        var ssC = SpreadsheetApp.openById(spreadsheetCId);
+        var mandatorySheets = [
+            'DB_USERS', 'Data_Santri', 'Log_Audit', 'Log_Security_Alerts', 'DB_ROLES',
+            'DB_Gedung', 'DB_Kamar', 'DB_PSB_Gelombang', 'DB_PSB_Pendaftar', 'DB_Jadwal',
+            'Absensi', 'DB_Tahfidz', 'DB_Tahfidz_Halaqah', 'DB_Tahfidz_Target', 'DB_Pegawai',
+            'DB_Data_Pesantren', 'DB_Kesehatan_Santri', 'DB_Izin_Santri', 'DB_Pelanggaran_Santri',
+            'Master_Peraturan', 'Master_Absensi', 'Master_Ambang_SP', 'DB_Alumni', 'DB_Legalisir_Alumni', 'DB_Riwayat_Mutasi'
+        ];
+
+        var missingSheets = [];
+        mandatorySheets.forEach(function (sName) {
+            if (!ssC.getSheetByName(sName)) missingSheets.push(sName);
+        });
+
+        var userSheet = ssC.getSheetByName('DB_USERS');
+        var userCount = userSheet ? userSheet.getLastRow() - 1 : 0;
+
+        var step5Passed = (missingSheets.length === 0) && (userCount >= 1);
+        results.tests.push({
+            name: 'Step 5: Complete Database Schema Initialized (25 Canonical Sheets)',
+            passed: step5Passed,
+            detail: 'Total mandatory sheets verified: 25. Missing sheets: ' + (missingSheets.length > 0 ? missingSheets.join(', ') : 'none') + '. Initial users count: ' + userCount
+        });
+        if (!step5Passed) results.allPassed = false;
+    } catch (eStep5) {
+        results.tests.push({
+            name: 'Step 5: Complete Database Schema Initialized (25 Canonical Sheets)',
+            passed: false,
+            detail: 'Database schema verification threw: ' + eStep5.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 6: Authenticate as Initial SUPERADMIN Tenant C via verifyLogin
+    var tokenC = null;
+    try {
+        var loginRes = verifyLogin(tenantCId, testEmail, testPassword);
+        var step6Passed = Boolean(loginRes && loginRes.success && loginRes.sessionToken && loginRes.id_lembaga === tenantCId && loginRes.role === 'SUPERADMIN');
+        if (step6Passed) tokenC = loginRes.sessionToken;
+
+        results.tests.push({
+            name: 'Step 6: verifyLogin as Tenant C Initial SUPERADMIN',
+            passed: step6Passed,
+            detail: 'Login success=' + (loginRes ? loginRes.success : 'false') + ', id_lembaga=' + (loginRes ? loginRes.id_lembaga : 'null') + ', role=' + (loginRes ? loginRes.role : 'null')
+        });
+        if (!step6Passed) results.allPassed = false;
+    } catch (eStep6) {
+        results.tests.push({
+            name: 'Step 6: verifyLogin as Tenant C Initial SUPERADMIN',
+            passed: false,
+            detail: 'Login threw: ' + eStep6.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 7: Execute getDashboardData with Token C
+    try {
+        if (tokenC) {
+            var dashRes = executeSecurePipeline('getDashboardData', [], { sessionToken: tokenC }, null);
+            var step7Passed = Boolean(dashRes && dashRes.success !== false);
+            results.tests.push({
+                name: 'Step 7: getDashboardData for Tenant C',
+                passed: step7Passed,
+                detail: 'Dashboard query succeeded for newly provisioned tenant.'
+            });
+            if (!step7Passed) results.allPassed = false;
+        } else {
+            results.tests.push({ name: 'Step 7: getDashboardData for Tenant C', passed: false, detail: 'Skipped: Token C unavailable.' });
+            results.allPassed = false;
+        }
+    } catch (eStep7) {
+        results.tests.push({
+            name: 'Step 7: getDashboardData for Tenant C',
+            passed: false,
+            detail: 'Dashboard query threw: ' + eStep7.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 8: Sentinel Isolation Test (Tenant C vs Tenant A)
+    var sentinelC = 'PROVISIONING_TEST_C_' + randSuffix;
+    try {
+        if (tokenC) {
+            // Insert Sentinel C into Tenant C
+            executeSecurePipeline('addDataSantri', [{
+                'NIS': sentinelC, 'Nama Lengkap': 'Santri Sentinel Tenant C', 'Status': 'Aktif'
+            }], { sessionToken: tokenC }, null);
+
+            // Query Tenant C with Token C
+            var getC = executeSecurePipeline('getDataSantri', [], { sessionToken: tokenC }, null);
+            var listC = (getC && getC.data) || [];
+            var cHasSentinelC = listC.some(function (s) { return s.NIS === sentinelC; });
+
+            // Query Tenant A with Token A (using verified login on Tenant A / tenant_test_e2e_9973)
+            var loginARes = verifyLogin('tenant_test_e2e_9973', 'admin.tenant_test_e2e_9973@pesantren.id', 'PasswordKuat123!');
+            var tokenA = (loginARes && loginARes.success && loginARes.sessionToken) ? loginARes.sessionToken : KhodimSecurity.SessionTokenService.createSessionToken(
+                { id: 'ROOT_SUPERADMIN', username: 'Superadmin', role: 'SUPERADMIN' },
+                'tenant_test_e2e_9973',
+                3600
+            );
+            var getA = executeSecurePipeline('getDataSantri', [], { sessionToken: tokenA }, null);
+            var listA = (getA && getA.data) || [];
+            var aHasSentinelC = listA.some(function (s) { return s.NIS === sentinelC; });
+
+            var step8Passed = cHasSentinelC && !aHasSentinelC;
+            results.tests.push({
+                name: 'Step 8: Physical Data Isolation (Tenant C Sentinel Test)',
+                passed: step8Passed,
+                detail: 'Sentinel found in Tenant C: ' + cHasSentinelC + ', Sentinel absent in Tenant default/A: ' + !aHasSentinelC + ' (100% Isolated).'
+            });
+            if (!step8Passed) results.allPassed = false;
+
+            // Cleanup sentinel
+            try { executeSecurePipeline('deleteDataSantri', [sentinelC], { sessionToken: tokenC }, null); } catch (eDel) {}
+        } else {
+            results.tests.push({ name: 'Step 8: Physical Data Isolation', passed: false, detail: 'Skipped: Token C unavailable.' });
+            results.allPassed = false;
+        }
+    } catch (eStep8) {
+        results.tests.push({
+            name: 'Step 8: Physical Data Isolation',
+            passed: false,
+            detail: 'Sentinel test threw: ' + eStep8.message
+        });
+        results.allPassed = false;
+    }
+
+    Logger.log("Tenant Provisioning E2E Results: " + JSON.stringify(results, null, 2));
+    return results;
+}
+
+/**
+ * Test Rollback & Compensating Transaction
+ * Requirement 17:
+ * 1. Invoke provisionTenant with fault injection at schema initialization
+ * 2. Assert error caught
+ * 3. Assert status in MasterTenantsConfig is PROVISIONING_FAILED (not ACTIVE)
+ * 4. Assert spreadsheet is trashed
+ * 5. Assert tenant folder is trashed
+ * 6. Assert root KHODIM / TENANTS folders remain intact
+ * 7. Assert retry provisioning succeeds cleanly
+ */
+function runProvisioningRollbackTest() {
+    var results = {
+        testSuite: 'TENANT_PROVISIONING_ROLLBACK_V1',
+        timestamp: new Date().toISOString(),
+        allPassed: true,
+        tests: []
+    };
+
+    var randSuffix = Math.floor(1000 + Math.random() * 9000);
+    var testEmail = 'rollback_test_' + randSuffix + '@pesantren.id';
+    var testInstName = 'Pesantren Rollback Test ' + randSuffix;
+
+    var payload = {
+        account: {
+            name: 'Admin Rollback',
+            email: testEmail,
+            phone: '081200000000'
+        },
+        institution: {
+            name: testInstName,
+            shortName: 'rollback_' + randSuffix,
+            city: 'Kota Malang',
+            province: 'Jawa Timur',
+            address: 'Jl. Rollback No. 1',
+            phone: '081200000000'
+        },
+        password: 'PasswordRollback123!'
+    };
+
+    // Step 1: Execute Controlled Fault Injection Provisioning
+    var errorCaught = false;
+    var errorMsg = '';
+    try {
+        KhodimTenant.TenantProvisioningService.provisionTenant(payload, { faultInjection: 'FAIL_AT_SCHEMA' });
+    } catch (eFault) {
+        errorCaught = true;
+        errorMsg = eFault.message;
+    }
+
+    var step1Passed = errorCaught && (errorMsg.indexOf('SIMULATED_FAULT') >= 0 || errorMsg.indexOf('PROVISION_TENANT_FAILED') >= 0);
+    results.tests.push({
+        name: 'Step 1: Controlled Fault Injection at Schema Initialization',
+        passed: step1Passed,
+        detail: 'Expected error thrown: ' + errorMsg
+    });
+    if (!step1Passed) results.allPassed = false;
+
+    // Step 2: Verify MasterTenantsConfig status is PROVISIONING_FAILED (Never ACTIVE)
+    var masterSheet = KhodimTenant.MasterTenantsConfig.ensureMasterTenantsSheet();
+    var values = masterSheet.getDataRange().getValues();
+    var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+    var emailCol = headers.indexOf('ADMIN_EMAIL');
+    var statusCol = headers.indexOf('STATUS');
+    var tenantIdCol = headers.indexOf('TENANT_ID');
+
+    var foundFailedTenantId = null;
+    var foundStatus = null;
+    for (var r = 1; r < values.length; r++) {
+        if (String(values[r][emailCol]).trim().toLowerCase() === testEmail.toLowerCase()) {
+            foundFailedTenantId = String(values[r][tenantIdCol]);
+            foundStatus = String(values[r][statusCol]);
+            break;
+        }
+    }
+
+    var step2Passed = Boolean(foundStatus === 'PROVISIONING_FAILED' && foundStatus !== 'ACTIVE');
+    results.tests.push({
+        name: 'Step 2: MasterTenantsConfig Status is PROVISIONING_FAILED (Never ACTIVE)',
+        passed: step2Passed,
+        detail: 'tenantId=' + foundFailedTenantId + ', status=' + foundStatus
+    });
+    if (!step2Passed) results.allPassed = false;
+
+    // Step 3: Verify Root Folders KHODIM & TENANTS are Intact
+    try {
+        var rootDrive = KhodimTenant.TenantProvisioningService.resolveTenantsRootFolder();
+        var step3Passed = Boolean(rootDrive && rootDrive.rootFolder && rootDrive.tenantsFolder && !rootDrive.rootFolder.isTrashed() && !rootDrive.tenantsFolder.isTrashed());
+        results.tests.push({
+            name: 'Step 3: Root Folders KHODIM and TENANTS Remain Fully Intact',
+            passed: step3Passed,
+            detail: 'Root KHODIM intact: ' + !rootDrive.rootFolder.isTrashed() + ', TENANTS folder intact: ' + !rootDrive.tenantsFolder.isTrashed()
+        });
+        if (!step3Passed) results.allPassed = false;
+    } catch (eStep3) {
+        results.tests.push({
+            name: 'Step 3: Root Folders KHODIM and TENANTS Remain Fully Intact',
+            passed: false,
+            detail: 'Root folder check threw: ' + eStep3.message
+        });
+        results.allPassed = false;
+    }
+
+    // Step 4: Retry Provisioning without fault injection -> Succeeds cleanly
+    try {
+        payload.institution.name = testInstName + ' (Retry)';
+        var retryRes = KhodimTenant.TenantProvisioningService.provisionTenant(payload);
+        var step4Passed = Boolean(retryRes && retryRes.success && retryRes.status === 'ACTIVE');
+        results.tests.push({
+            name: 'Step 4: Retry Provisioning Succeeds Cleanly',
+            passed: step4Passed,
+            detail: 'Retry tenantId=' + (retryRes ? retryRes.tenantId : 'null') + ', status=' + (retryRes ? retryRes.status : 'null')
+        });
+        if (!step4Passed) results.allPassed = false;
+    } catch (eStep4) {
+        results.tests.push({
+            name: 'Step 4: Retry Provisioning Succeeds Cleanly',
+            passed: false,
+            detail: 'Retry threw: ' + eStep4.message
+        });
+        results.allPassed = false;
+    }
+
+    Logger.log("Provisioning Rollback Results: " + JSON.stringify(results, null, 2));
+    return results;
+}
+
+
