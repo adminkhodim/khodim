@@ -77,6 +77,26 @@ var KhodimTenant = (function () {
         /**
          * Memastikan sheet MASTER_TENANTS sudah dibuat dengan header yang benar
          */
+                /**
+         * Format domain custom yang valid (Kebab-case, tanpa underscore, domain .com)
+         */
+        formatTenantDomain: function (tenantId, explicitDomain) {
+            if (explicitDomain && String(explicitDomain).trim()) {
+                var dom = String(explicitDomain).trim().toLowerCase().replace(/_/g, '-');
+                if (dom.endsWith('.khodim.id')) {
+                    dom = dom.replace(/\.khodim\.id$/, '.khodim.com');
+                }
+                return dom;
+            }
+            var cleanId = String(tenantId || '').trim().toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            if (!cleanId || cleanId === 'default') {
+                return 'app.khodim.com';
+            }
+            return cleanId + '.khodim.com';
+        },
+
         ensureMasterTenantsSheet: function () {
             var ss = this.getMasterSpreadsheet();
             if (!ss) return null;
@@ -98,7 +118,7 @@ var KhodimTenant = (function () {
                     'Pondok Pesantren Demo Utama',
                     defaultSpreadsheetId,
                     '',
-                    'app.khodim.id',
+                    'app.khodim.com',
                     'ENTERPRISE',
                     'ACTIVE',
                     'admin@khodim.id',
@@ -160,7 +180,7 @@ var KhodimTenant = (function () {
                         namaLembaga: row[namaCol] || rowTenantId,
                         spreadsheetId: row[ssIdCol] || '',
                         driveFolderId: row[driveCol] || '',
-                        domainCustom: rowDomain || (rowTenantId === 'default' ? 'app.khodim.id' : (rowTenantId + '.khodim.id')),
+                        domainCustom: this.formatTenantDomain(rowTenantId, rowDomain),
                         plan: row[planCol] || 'PRO',
                         status: String(row[statusCol] || 'ACTIVE').toUpperCase(),
                         adminEmail: row[emailCol] || '',
@@ -211,7 +231,7 @@ var KhodimTenant = (function () {
                 }
             }
 
-            var computedDomain = tenantData.domainCustom || (cleanId === 'default' ? 'app.khodim.id' : (cleanId + '.khodim.id'));
+            var computedDomain = this.formatTenantDomain(cleanId, tenantData.domainCustom);
 
             var rowData = [
                 cleanId,
@@ -260,9 +280,9 @@ var KhodimTenant = (function () {
             for (var i = 1; i < values.length; i++) {
                 var tId = String(values[i][tenantIdCol] || '').trim().toLowerCase();
                 var currentDomain = String(values[i][domainCol] || '').trim();
-                if (tId && !currentDomain) {
-                    var defaultDomain = (tId === 'default') ? 'app.khodim.id' : (tId + '.khodim.id');
-                    sheet.getRange(i + 1, domainCol + 1).setValue(defaultDomain);
+                var formattedDomain = this.formatTenantDomain(tId, currentDomain);
+                if (tId && (!currentDomain || currentDomain !== formattedDomain)) {
+                    sheet.getRange(i + 1, domainCol + 1).setValue(formattedDomain);
                     updatedCount++;
                 }
             }
@@ -745,7 +765,7 @@ var KhodimTenant = (function () {
                 }
 
                 // 3. Pre-register di MasterTenantsConfig dengan status PROVISIONING
-                var domainCustom = String(registrationPayload.domainCustom || (generatedTenantId === 'default' ? 'app.khodim.id' : (generatedTenantId + '.khodim.id'))).trim();
+                var domainCustom = MasterTenantsConfig.formatTenantDomain(generatedTenantId, registrationPayload.domainCustom);
                 MasterTenantsConfig.registerOrUpdateTenant({
                     tenantId: generatedTenantId,
                     namaLembaga: namaLembaga,
@@ -910,7 +930,7 @@ var KhodimTenant = (function () {
                     status: 'ACTIVE',
                     tenantId: candidateTenantId,
                     namaLembaga: namaLembaga,
-                    domainCustom: provResult.domainCustom || (candidateTenantId + '.khodim.id'),
+                    domainCustom: provResult.domainCustom || MasterTenantsConfig.formatTenantDomain(candidateTenantId),
                     adminEmail: adminEmail,
                     spreadsheetId: provResult.spreadsheetId,
                     message: "Pendaftaran Pondok Pesantren '" + namaLembaga + "' berhasil! Mode Uji Coba Gratis 14 Hari telah aktif. Anda dapat langsung masuk dengan Kode Pesantren: " + candidateTenantId
@@ -918,7 +938,7 @@ var KhodimTenant = (function () {
             }
 
             // Mode Pending Approval (Fallback)
-            var computedDomain = candidateTenantId + '.khodim.id';
+            var computedDomain = MasterTenantsConfig.formatTenantDomain(candidateTenantId);
             MasterTenantsConfig.registerOrUpdateTenant({
                 tenantId: candidateTenantId,
                 namaLembaga: namaLembaga,
