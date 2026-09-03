@@ -1812,7 +1812,7 @@
                             <div
                                 class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
                                 <button type="button"
-                                    onclick="document.getElementById('tambah-santri-panel').style.display='none'"
+                                    onclick="closeTambahSantri()"
                                     class="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
                                     Batal
                                 </button>
@@ -23782,14 +23782,18 @@
 
         function openModalPSBPendaftar() {
             const form = document.getElementById('form-psb-pendaftar');
-            form.reset();
+            if (form) form.reset();
 
-            document.getElementById('psb-edit-id-registrasi').value = '';
-            document.getElementById('psb-edit-status').value = '';
+            const regEl = document.getElementById('psb-edit-id-registrasi');
+            if (regEl) regEl.value = '';
+            const statusEl = document.getElementById('psb-edit-status');
+            if (statusEl) statusEl.value = '';
 
             // Reset foto preview
-            document.getElementById('psb-hidden-foto-base64').value = '';
-            document.getElementById('psb-hidden-existing-foto').value = '';
+            const hiddenFoto = document.getElementById('psb-hidden-foto-base64');
+            if (hiddenFoto) hiddenFoto.value = '';
+            const existingFoto = document.getElementById('psb-hidden-existing-foto');
+            if (existingFoto) existingFoto.value = '';
             const img = document.getElementById('psb-foto-preview-img');
             const icon = document.getElementById('psb-foto-preview-icon');
             if (img && icon) {
@@ -23804,10 +23808,15 @@
             const labelBtn = document.getElementById('text-btn-submit-psb');
             if (labelBtn) labelBtn.textContent = 'Daftar Santri';
 
+            // Tampilkan modal SECARA INSTAN saat tombol diklik
+            const modal = document.getElementById('modal-psb-pendaftar');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+
             populateGelombangDropdowns();
-            populateReferensiDropdowns(() => {
-                document.getElementById('modal-psb-pendaftar').classList.remove('hidden');
-            });
+            populateReferensiDropdowns();
         }
 
         // ================== SUBMIT HANDLERS ==================
@@ -23958,25 +23967,35 @@
         }
 
         function openTambahSantri() {
-            document.querySelector('#tambah-santri-panel h3').innerHTML = '<span class="material-symbols-outlined text-primary">person_add</span> Tambah Data Santri';
+            const titleEl = document.querySelector('#tambah-santri-panel h3');
+            if (titleEl) {
+                titleEl.innerHTML = '<span class="material-symbols-outlined text-primary">person_add</span> Tambah Data Santri';
+            }
             const form = document.getElementById('form-tambah-santri');
-            form.reset();
-            form.removeAttribute('data-mode');
+            if (form) {
+                form.reset();
+                form.removeAttribute('data-mode');
+            }
             
             const preview = document.getElementById('preview-foto-tambah');
             const placeholder = document.getElementById('placeholder-foto-tambah');
-            if(preview && placeholder) {
+            if (preview && placeholder) {
                 preview.src = '';
                 preview.classList.add('hidden');
                 placeholder.classList.remove('hidden');
-                document.getElementById('hidden-foto-base64').value = '';
+                const hiddenFoto = document.getElementById('hidden-foto-base64');
+                if (hiddenFoto) hiddenFoto.value = '';
             }
             
-            populateAsramaDropdown(() => {
-                populateReferensiDropdowns(() => {
-                    document.getElementById('tambah-santri-panel').classList.remove('hidden');
-                });
-            });
+            // Tampilkan modal SECARA INSTAN saat tombol diklik
+            const panel = document.getElementById('tambah-santri-panel');
+            if (panel) {
+                panel.classList.remove('hidden');
+                panel.style.display = 'flex';
+            }
+            
+            populateAsramaDropdown();
+            populateReferensiDropdowns();
         }
 
         function openEditSantri(nis) {
