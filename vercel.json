@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/:path*",
-      "destination": "/legacy/index.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
