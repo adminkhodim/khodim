@@ -728,11 +728,6 @@ var KhodimTenant = (function () {
                 var driveFile = DriveApp.getFileById(journal.spreadsheetId);
                 driveFile.moveTo(tenantFolder);
 
-                // --- TEST SEAM: Fault Injection Simulation ---
-                if (options && options.faultInjection === 'FAIL_AT_SCHEMA') {
-                    throw new Error("SIMULATED_FAULT: Schema initialization failed for testing rollback.");
-                }
-
                 // 6. Inisialisasi Database Schema & Initial SUPERADMIN
                 var initResult = this.initializeDatabase(newSpreadsheet, generatedTenantId, namaLembaga, {
                     name: adminName,
