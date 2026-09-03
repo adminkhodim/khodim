@@ -16046,6 +16046,7 @@
                         // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
                         restoreActiveRoute();
                         populateReferensiDropdowns();
+                        loadTenantBranding();
 
                         // Muat data dashboard di latar belakang
                         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -16195,6 +16196,7 @@
                     }
                     restoreActiveRoute();
                     populateReferensiDropdowns();
+                    loadTenantBranding();
 
                     if (typeof google !== 'undefined' && google.script && google.script.run) {
                         google.script.run
@@ -24667,6 +24669,23 @@
 
         let globalPengaturan = {};
 
+        function loadTenantBranding() {
+            const onBrandingLoaded = function (res) {
+                if (res && res.success && res.data) {
+                    globalPengaturan = Object.assign({}, globalPengaturan, res.data);
+                    applyGlobalPesantrenBranding(globalPengaturan);
+                }
+            };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onBrandingLoaded)
+                    .withFailureHandler(function(err) { console.warn("Tenant branding load warning:", err); })
+                    .getPengaturan();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getPengaturan', [], onBrandingLoaded, function(err) { console.warn("Tenant branding load warning:", err); });
+            }
+        }
+
         // Menerapkan branding pesantren (Logo & Nama) secara global ke Sidebar, Header, dan Kop
         function applyGlobalPesantrenBranding(data) {
             if (!data || typeof data !== 'object') return;
@@ -24757,8 +24776,9 @@
                     if (res && res.success) {
                         const directUrl = res.url || res.data;
                         globalPengaturan['LOGO_PESANTREN'] = directUrl;
+                        globalPengaturan['LOGO_URL'] = directUrl;
                         applyGlobalPesantrenBranding(globalPengaturan);
-                        showToast(res.message || 'Logo berhasil diunggah ke Google Drive dan disimpan!', true);
+                        showToast(res.message || 'Logo berhasil diunggah ke Google Drive dan disimpan ke tab DB_Data_Pesantren!', true);
                     } else {
                         showToast('Gagal mengunggah logo: ' + ((res && res.message) || 'Unknown error'), false);
                     }
