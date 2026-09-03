@@ -14871,80 +14871,210 @@
             }).join('');
         }
 
-        // Router & Navigation Persistence Helper
+        // =========================================================================
+        // SLUG ROUTER & RELOAD PERSISTENCE ENGINE (HTML5 History API)
+        // =========================================================================
+        function slugify(text) {
+            if (!text) return '';
+            return String(text)
+                .toLowerCase()
+                .replace(/&/g, 'dan')
+                .replace(/['"]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        // Build Bi-directional Route Table
+        const routeTable = {};
+        const reverseRouteTable = {};
+
+        // 1. Public & Auth Views
+        routeTable['/login'] = { type: 'view', viewId: 'login-view', title: 'Masuk - Khodim' };
+        routeTable['/daftar-pesantren-baru'] = { type: 'view', viewId: 'register-view', title: 'Daftar Pesantren Baru - Khodim' };
+        routeTable['/register'] = { type: 'view', viewId: 'register-view', title: 'Daftar Pesantren Baru - Khodim' };
+        routeTable['/onboarding'] = { type: 'view', viewId: 'onboarding-view', title: 'Onboarding - Khodim' };
+        routeTable['/create-institution'] = { type: 'view', viewId: 'create-institution-view', title: 'Buat Workspace - Khodim' };
+        routeTable['/setup-pesantren'] = { type: 'view', viewId: 'setup-view', title: 'Setup Profil - Khodim' };
+        routeTable['/setup'] = { type: 'view', viewId: 'setup-view', title: 'Setup Profil - Khodim' };
+
+        // 2. Main App Modules & Sub-menus
+        menus.forEach(m => {
+            const basePath = '/' + (m.id === 'dashboard' ? 'dashboard' : m.id);
+            routeTable[basePath] = {
+                type: 'menu',
+                menuId: m.id,
+                menuLabel: m.label,
+                sub: null,
+                isReport: false,
+                path: basePath
+            };
+            reverseRouteTable[`${m.id}::null`] = basePath;
+
+            m.sub.forEach(s => {
+                const subLabel = typeof s === 'string' ? s : s.label;
+                const isReport = typeof s === 'object' && !!s.isReport;
+                const subSlug = slugify(subLabel);
+                const subPath = `/${m.id}/${subSlug}`;
+
+                routeTable[subPath] = {
+                    type: 'menu',
+                    menuId: m.id,
+                    menuLabel: m.label,
+                    sub: subLabel,
+                    isReport: isReport,
+                    path: subPath
+                };
+                reverseRouteTable[`${m.id}::${subLabel}`] = subPath;
+            });
+        });
+
+        // Router Navigation & URL Updater
         function updateRoute(menuId, menuLabel, sub = null, isReport = false) {
             try {
-                if (sub) {
-                    const hash = `#menu=${encodeURIComponent(menuId)}&sub=${encodeURIComponent(sub)}${isReport ? '&report=1' : ''}`;
-                    if (window.location.hash !== hash) {
-                        history.replaceState(null, '', hash);
-                    }
-                } else {
-                    const hash = `#menu=${encodeURIComponent(menuId)}`;
-                    if (window.location.hash !== hash) {
-                        history.replaceState(null, '', hash);
+                let targetPath = reverseRouteTable[`${menuId}::${sub}`] || reverseRouteTable[`${menuId}::null`] || ('/' + menuId);
+                
+                if (window.location.pathname !== targetPath) {
+                    try {
+                        history.pushState({ menuId, menuLabel, sub, isReport }, '', targetPath);
+                    } catch (eHistory) {
+                        history.replaceState(null, '', '#' + targetPath);
                     }
                 }
-                sessionStorage.setItem('khodim_active_route', JSON.stringify({ menuId, menuLabel, sub, isReport }));
+                sessionStorage.setItem('khodim_active_route', JSON.stringify({ menuId, menuLabel, sub, isReport, path: targetPath }));
             } catch (e) {
                 console.warn("Router update error:", e);
             }
         }
 
+        // Resolves any URL pathname to Route Object
+        function resolveRoute(pathname) {
+            const cleanPath = (pathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+            if (cleanPath === '/' || cleanPath === '') {
+                return routeTable['/dashboard'] || { type: 'menu', menuId: 'dashboard', menuLabel: 'Dashboard', sub: null, isReport: false, path: '/dashboard' };
+            }
+            if (routeTable[cleanPath]) {
+                return routeTable[cleanPath];
+            }
+            // Fallback: match by first segment
+            const segments = cleanPath.split('/').filter(Boolean);
+            if (segments.length >= 1 && routeTable['/' + segments[0]]) {
+                return routeTable['/' + segments[0]];
+            }
+            return null;
+        }
+
         function restoreActiveRoute() {
             try {
-                let targetMenuId = null;
-                let targetSub = null;
-                let targetIsReport = false;
-
-                // Priority 1: Check window.location.hash
+                const pathname = window.location.pathname;
                 const hash = window.location.hash;
-                if (hash && hash.startsWith('#')) {
-                    const params = new URLSearchParams(hash.slice(1));
-                    targetMenuId = params.get('menu');
-                    targetSub = params.get('sub');
-                    targetIsReport = params.get('report') === '1';
-                }
 
-                // Priority 2: Check sessionStorage fallback
-                if (!targetMenuId) {
-                    const saved = sessionStorage.getItem('khodim_active_route');
-                    if (saved) {
-                        const parsed = JSON.parse(saved);
-                        targetMenuId = parsed.menuId;
-                        targetSub = parsed.sub;
-                        targetIsReport = !!parsed.isReport;
-                    }
-                }
+                // Priority 1: Check clean pathname
+                let route = resolveRoute(pathname);
 
-                if (targetMenuId) {
-                    const m = menus.find(x => x.id === targetMenuId);
-                    if (m) {
-                        if (targetSub) {
-                            const subExists = m.sub.some(s => (typeof s === 'string' ? s : s.label) === targetSub);
-                            if (subExists) {
-                                activeMenu = targetMenuId;
-                                openMenu = targetMenuId;
-                                activeSub = targetSub;
-                                renderNav();
-                                renderContent(targetMenuId, m.label, targetSub, targetIsReport);
-                                return true;
+                // Priority 2: Check URL hash if pathname was root or default
+                if ((!route || route.path === '/dashboard') && hash && hash.length > 1) {
+                    if (hash.startsWith('#/')) {
+                        route = resolveRoute(hash.slice(1));
+                    } else if (hash.startsWith('#menu=')) {
+                        const params = new URLSearchParams(hash.slice(1));
+                        const mId = params.get('menu');
+                        const sLabel = params.get('sub');
+                        const isRep = params.get('report') === '1';
+                        if (mId) {
+                            const foundMenu = menus.find(x => x.id === mId);
+                            if (foundMenu) {
+                                route = {
+                                    type: 'menu',
+                                    menuId: mId,
+                                    menuLabel: foundMenu.label,
+                                    sub: sLabel || null,
+                                    isReport: isRep,
+                                    path: sLabel ? `/${mId}/${slugify(sLabel)}` : `/${mId}`
+                                };
                             }
-                        } else {
-                            activeMenu = targetMenuId;
-                            openMenu = m.sub.length > 0 ? targetMenuId : null;
-                            activeSub = null;
-                            renderNav();
-                            renderContent(targetMenuId, m.label, null, false);
-                            return true;
                         }
                     }
                 }
+
+                // Priority 3: Check sessionStorage fallback
+                if (!route) {
+                    const saved = sessionStorage.getItem('khodim_active_route');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.menuId) {
+                            const foundMenu = menus.find(x => x.id === parsed.menuId);
+                            if (foundMenu) {
+                                route = {
+                                    type: 'menu',
+                                    menuId: parsed.menuId,
+                                    menuLabel: parsed.menuLabel || foundMenu.label,
+                                    sub: parsed.sub || null,
+                                    isReport: !!parsed.isReport,
+                                    path: parsed.path || `/${parsed.menuId}`
+                                };
+                            }
+                        }
+                    }
+                }
+
+                if (route) {
+                    if (route.type === 'view') {
+                        // Handle Public/Auth Views directly
+                        const allPublicViews = ['login-view', 'register-view', 'onboarding-view', 'create-institution-view', 'setup-view'];
+                        allPublicViews.forEach(vId => {
+                            const el = document.getElementById(vId);
+                            if (el) {
+                                if (vId === route.viewId) {
+                                    el.style.display = 'flex';
+                                    el.classList.remove('hidden', 'opacity-0', 'scale-95');
+                                } else {
+                                    el.style.display = 'none';
+                                    el.classList.add('hidden', 'opacity-0', 'scale-95');
+                                }
+                            }
+                        });
+                        return true;
+                    } else if (route.type === 'menu') {
+                        // Check if user is authenticated
+                        const token = getKhodimSessionToken();
+                        const legacySess = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                        if (!token && !legacySess) {
+                            // Save intended destination and show login
+                            sessionStorage.setItem('khodim_redirect_after_login', route.path || window.location.pathname);
+                            try {
+                                if (window.location.pathname === '/' || window.location.pathname === '') {
+                                    history.replaceState(null, '', '/login');
+                                }
+                            } catch (eH) {}
+
+                            const loginView = document.getElementById('login-view');
+                            if (loginView) {
+                                loginView.style.display = 'flex';
+                                loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                            }
+                            return false;
+                        }
+
+                        // Hide login view & all auth modals if open
+                        const loginView = document.getElementById('login-view');
+                        if (loginView) {
+                            loginView.style.display = 'none';
+                            loginView.classList.add('hidden');
+                        }
+
+                        activeMenu = route.menuId;
+                        openMenu = route.sub ? route.menuId : (menus.find(x => x.id === route.menuId)?.sub?.length ? route.menuId : null);
+                        activeSub = route.sub;
+                        renderNav();
+                        renderContent(route.menuId, route.menuLabel, route.sub, route.isReport);
+                        return true;
+                    }
+                }
             } catch (err) {
-                console.warn("Failed to restore route:", err);
+                console.warn("Failed to restore active route:", err);
             }
-            
-            // Fallback default (Dashboard)
+
+            // Fallback default: Dashboard
             activeMenu = 'dashboard';
             openMenu = null;
             activeSub = null;
@@ -14952,6 +15082,10 @@
             renderContent('dashboard', 'Dashboard', null, false);
             return false;
         }
+
+        window.addEventListener('popstate', function () {
+            restoreActiveRoute();
+        });
 
         window.addEventListener('hashchange', function () {
             restoreActiveRoute();
@@ -15944,6 +16078,13 @@
                     showToast('Selamat datang, ' + userName + '!', true);
                     console.log("[LOGIN] redirect/show-dashboard executed for user=" + userName);
 
+                    const targetRedirect = sessionStorage.getItem('khodim_redirect_after_login');
+                    if (targetRedirect && targetRedirect !== '/login' && targetRedirect !== '/daftar-pesantren-baru' && targetRedirect !== '/register') {
+                        sessionStorage.removeItem('khodim_redirect_after_login');
+                        try {
+                            history.replaceState(null, '', targetRedirect);
+                        } catch (eH) {}
+                    }
                     restoreActiveRoute();
 
                     if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -16007,6 +16148,12 @@
         function showRegisterView() {
             hideLoginError();
             hideRegisterError();
+            try {
+                if (window.location.pathname !== '/daftar-pesantren-baru' && window.location.pathname !== '/register') {
+                    history.pushState(null, '', '/daftar-pesantren-baru');
+                }
+            } catch (eH) {}
+
             const loginView = document.getElementById('login-view');
             const registerView = document.getElementById('register-view');
             if (loginView) {
@@ -16028,6 +16175,12 @@
         function showLoginFromRegister(e) {
             if (e && e.preventDefault) e.preventDefault();
             hideRegisterError();
+            try {
+                if (window.location.pathname !== '/login') {
+                    history.pushState(null, '', '/login');
+                }
+            } catch (eH) {}
+
             const registerView = document.getElementById('register-view');
             const loginView = document.getElementById('login-view');
             if (registerView) {
@@ -16194,6 +16347,12 @@
         }
 
         function showOnboardingView() {
+            try {
+                if (window.location.pathname !== '/onboarding') {
+                    history.pushState(null, '', '/onboarding');
+                }
+            } catch (eH) {}
+
             const registerView = document.getElementById('register-view');
             const onboardingView = document.getElementById('onboarding-view');
             const createInstView = document.getElementById('create-institution-view');
@@ -16221,6 +16380,12 @@
 
         function showCreateInstitutionView() {
             hideInstError();
+            try {
+                if (window.location.pathname !== '/create-institution') {
+                    history.pushState(null, '', '/create-institution');
+                }
+            } catch (eH) {}
+
             const onboardingView = document.getElementById('onboarding-view');
             const createInstView = document.getElementById('create-institution-view');
 
@@ -16272,52 +16437,52 @@
             const instAddress = (document.getElementById('inst-address')?.value || '').trim();
 
             if (!instName || !instShortName || !instPhone || !instCity || !instProvince || !instAddress) {
-                showInstError('Semua kolom bertanda bintang wajib diisi.');
+                showInstError('Semua field bertanda bintang wajib diisi.');
                 return;
             }
+
+            // Simpan data institusi ke contract
+            window.registrationDraftData.institution = {
+                name: instName,
+                shortName: instShortName,
+                phone: instPhone,
+                city: instCity,
+                province: instProvince,
+                address: instAddress
+            };
 
             const btnSubmit = document.getElementById('btn-inst-submit');
             const origHtml = btnSubmit ? btnSubmit.innerHTML : '';
             if (btnSubmit) {
                 btnSubmit.disabled = true;
-                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Memproses...`;
+                btnSubmit.innerHTML = `<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div> Memproses...`;
             }
 
-            // Populate Canonical Data Contract Object
-            window.registrationDraftData.institution = {
-                name: instName,
-                shortName: instShortName,
-                city: instCity,
-                province: instProvince,
-                address: instAddress,
-                phone: instPhone
-            };
-
-            console.log("[DATA CONTRACT] Registration Payload Prepared:", JSON.stringify(window.registrationDraftData, null, 2));
-
+            // Simulasi async submission ke backend provisioning
             setTimeout(() => {
                 if (btnSubmit) {
                     btnSubmit.disabled = false;
                     btnSubmit.innerHTML = origHtml;
                 }
 
+                // Update summary confirmation box
+                const sumInst = document.getElementById('summary-inst-name');
+                const sumAcc = document.getElementById('summary-acc-name');
+                const sumEmail = document.getElementById('summary-acc-email');
+                const sumLoc = document.getElementById('summary-inst-location');
+
+                if (sumInst) sumInst.textContent = instName;
+                if (sumAcc) sumAcc.textContent = window.registrationDraftData.account.name;
+                if (sumEmail) sumEmail.textContent = window.registrationDraftData.account.email;
+                if (sumLoc) sumLoc.textContent = `${instCity}, ${instProvince}`;
+
+                // Transisi ke Pending State
                 const form = document.getElementById('inst-form');
                 const header = document.getElementById('inst-form-header');
                 const pendingState = document.getElementById('inst-pending-state');
 
                 if (form) form.classList.add('hidden');
                 if (header) header.classList.add('hidden');
-
-                const sInstName = document.getElementById('summary-inst-name');
-                const sAccName = document.getElementById('summary-acc-name');
-                const sAccEmail = document.getElementById('summary-acc-email');
-                const sInstLoc = document.getElementById('summary-inst-location');
-
-                if (sInstName) sInstName.textContent = instName;
-                if (sAccName) sAccName.textContent = window.registrationDraftData.account.name || '-';
-                if (sAccEmail) sAccEmail.textContent = window.registrationDraftData.account.email || '-';
-                if (sInstLoc) sInstLoc.textContent = `${instCity}, ${instProvince}`;
-
                 if (pendingState) {
                     pendingState.classList.remove('hidden');
                     pendingState.classList.add('flex');
@@ -16348,6 +16513,14 @@
             hideLoginError();
             hideRegisterError();
             hideInstError();
+
+            sessionStorage.removeItem('khodim_active_route');
+            sessionStorage.removeItem('khodim_redirect_after_login');
+            try {
+                if (window.location.pathname !== '/login') {
+                    history.pushState(null, '', '/login');
+                }
+            } catch (eH) {}
 
             const loginView = document.getElementById('login-view');
             const registerView = document.getElementById('register-view');

@@ -30,14 +30,17 @@ function executeSecurePipeline(action, args, payload, e) {
 
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
-    // Dedicated pre-authentication bootstrap path (HANYA otentikasi login / ping)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession') {
+    // Dedicated pre-authentication bootstrap path (HANYA otentikasi login / ping / pendaftaran baru)
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
           args.push(tenantIdParam);
         }
         return verifyLogin.apply(null, args);
+      } else if (action === 'submitTenantRegistration') {
+        var regDataPre = (args && args[0]) ? args[0] : (payload || {});
+        return KhodimTenant.TenantProvisioningService.submitTenantRegistration(regDataPre);
       }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
@@ -76,6 +79,14 @@ function executeSecurePipeline(action, args, payload, e) {
       nama_lembaga: tenantContext.tenantName,
       status: freshUser.status
     };
+  } else if (action === 'renewSession') {
+    return KhodimSecurity.SessionTokenService.renewSessionToken(sessionToken);
+  } else if (action === 'submitTenantRegistration') {
+    var regDataAuth = (args && args[0]) ? args[0] : (payload || {});
+    return KhodimTenant.TenantProvisioningService.submitTenantRegistration(regDataAuth);
+  } else if (action === 'approveTenantRegistration') {
+    var tIdToApprove = (args && args[0]) ? args[0] : '';
+    return KhodimTenant.TenantProvisioningService.approveTenantRegistration(tIdToApprove);
   } else if (action === 'getDataSantri' || action === 'getSantriList') {
     if (isPilotSantriRepoEnabled()) {
       var santriRepo = new KhodimRepository.SantriRepository();
@@ -6303,4 +6314,18 @@ function testRealTenantProvisioningE2E() {
   return report;
 }
 
+function submitTenantRegistration(params) {
+  return KhodimTenant.TenantProvisioningService.submitTenantRegistration(params);
+}
 
+function approveTenantRegistration(tenantId) {
+  return KhodimTenant.TenantProvisioningService.approveTenantRegistration(tenantId);
+}
+
+function renewSession(sessionToken) {
+  return KhodimSecurity.SessionTokenService.renewSessionToken(sessionToken);
+}
+
+function backfillTenantCustomDomains() {
+  return KhodimTenant.MasterTenantsConfig.backfillEmptyTenantCustomDomains();
+}

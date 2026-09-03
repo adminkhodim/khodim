@@ -155,6 +155,28 @@ var KhodimSecurity = (function () {
                 issuedAt: payload.iat,
                 expiresAt: payload.exp
             };
+        },
+
+        /**
+         * Memperbarui token sesi pengguna aktif (Session Auto-Renewal)
+         */
+        renewSessionToken: function (currentToken) {
+            var decoded = SessionTokenService.verifyAndDecodeMAC(currentToken);
+            if (!decoded) {
+                throw new Error("TOKEN_RENEWAL_ERROR: Session token is invalid or expired.");
+            }
+            var freshToken = SessionTokenService.createSessionToken({
+                id: decoded.userId,
+                username: decoded.username,
+                role: decoded.role
+            }, decoded.tenantId);
+
+            return {
+                success: true,
+                sessionToken: freshToken,
+                tenantId: decoded.tenantId,
+                expiresIn: 604800
+            };
         }
     };
 
@@ -275,7 +297,7 @@ var KhodimSecurity = (function () {
             'SUPERADMIN': ['*'],
             'SUPER_ADMIN': ['*'],
             'ADMIN_KESANTRIAN': [
-                'checkUserSession', 'verifyLogin', 'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 // Data Santri
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
                 'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail', 'uploadFotoSantriDirect',
@@ -308,7 +330,7 @@ var KhodimSecurity = (function () {
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord'
             ],
             'USTADZ': [
-                'checkUserSession', 'verifyLogin', 'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getIzinKeluarData'
