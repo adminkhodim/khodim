@@ -14500,13 +14500,14 @@
                 console.log("[LOGIN] JSONP request initializing for action=" + action);
                 console.log("[LOGIN] callback registered=" + callbackName);
 
+                const timeoutMs = (action === 'submitTenantRegistration' || action === 'provisionTenant') ? 90000 : 45000;
                 const timer = setTimeout(() => {
                     if (isFinished) return;
                     isFinished = true;
                     cleanup();
-                    console.warn("[LOGIN] JSONP timeout 35s for " + callbackName);
-                    if (failureHandler) failureHandler('Koneksi ke Apps Script timeout.');
-                }, 35000);
+                    console.warn("[LOGIN] JSONP timeout " + (timeoutMs / 1000) + "s for " + callbackName);
+                    if (failureHandler) failureHandler('Koneksi ke Apps Script timeout. Silakan periksa kembali beberapa saat lagi.');
+                }, timeoutMs);
 
                 function cleanup() {
                     clearTimeout(timer);
@@ -16109,7 +16110,7 @@
             const origHtml = btnSubmit ? btnSubmit.innerHTML : '';
             if (btnSubmit) {
                 btnSubmit.disabled = true;
-                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Mendaftarkan Pesantren...`;
+                btnSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Menyiapkan Basis Data Pesantren...`;
             }
 
             const regPayload = {

@@ -149,8 +149,10 @@ var KhodimTenant = (function () {
             for (var i = 1; i < values.length; i++) {
                 var row = values[i];
                 var rowTenantId = String(row[tenantIdCol] || '').trim().toLowerCase();
+                var normalizedCleanId = cleanId.replace(/^tenant_/, '');
+                var candidateRowId = rowTenantId.replace(/^tenant_/, '');
 
-                if (rowTenantId === cleanId) {
+                if (rowTenantId === cleanId || candidateRowId === normalizedCleanId) {
                     var configObj = {
                         tenantId: rowTenantId,
                         namaLembaga: row[namaCol] || rowTenantId,
@@ -172,6 +174,9 @@ var KhodimTenant = (function () {
                     // Simpan ke Cache selama 1 Jam (3600 detik)
                     try {
                         CacheService.getScriptCache().put('khodim:t:master_registry:' + cleanId, JSON.stringify(configObj), 3600);
+                        if (normalizedCleanId !== cleanId) {
+                            CacheService.getScriptCache().put('khodim:t:master_registry:' + normalizedCleanId, JSON.stringify(configObj), 3600);
+                        }
                     } catch (ePut) {}
 
                     return configObj;
