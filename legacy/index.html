@@ -865,7 +865,7 @@
     </div>
 
     <div id="sidebarOverlay"
-        class="fixed inset-0 bg-black/40 z-40 hidden md:hidden opacity-0 transition-opacity duration-300"
+                        class="fixed inset-0 bg-black/40 z-40 hidden md:hidden opacity-0 transition-opacity duration-300"
         onclick="toggleSidebar()"></div>
 
     <!-- Sidebar -->
@@ -874,14 +874,14 @@
 
         <!-- Logo Area -->
         <div class="h-[72px] px-6 flex items-center border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shadow-inner">
-                    <span class="material-symbols-outlined text-white fill-1 text-[22px]">mosque</span>
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="sidebar-logo-container" class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shadow-inner overflow-hidden shrink-0 border border-white/20 p-1">
+                    <img id="sidebar-logo-img" src="" class="w-full h-full object-contain hidden" alt="Logo Pesantren" />
+                    <span id="sidebar-logo-icon" class="material-symbols-outlined text-white fill-1 text-[22px]">mosque</span>
                 </div>
-                <div class="flex flex-col justify-center">
-                    <h1 class="font-display font-bold text-[19px] tracking-tight leading-none">Khodim<span
-                            class="text-[#85f8c4]">.id</span></h1>
-                    <p class="text-[9px] text-white/70 mt-1 font-bold tracking-widest uppercase">Manajemen Digital</p>
+                <div class="flex flex-col justify-center min-w-0">
+                    <h1 id="sidebar-tenant-name" class="font-display font-bold text-[17px] tracking-tight leading-none truncate text-white">Khodim<span class="text-[#85f8c4]">.id</span></h1>
+                    <p class="text-[9px] text-white/70 mt-1 font-bold tracking-widest uppercase truncate">Manajemen Digital</p>
                 </div>
             </div>
             <button onclick="toggleSidebar()"
@@ -12016,16 +12016,23 @@
                             class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant p-6">
                             <div class="flex flex-col sm:flex-row gap-6">
                                 <div class="shrink-0 flex flex-col items-center gap-3">
-                                    <div
-                                        class="w-32 h-32 rounded-2xl bg-surface-container border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:bg-primary/5 hover:border-primary/50 transition-colors group">
-                                        <span
-                                            class="material-symbols-outlined text-outline-variant text-[32px] group-hover:text-primary transition-colors">cloud_upload</span>
-                                        <span
-                                            class="text-xs font-bold text-outline-variant mt-2 group-hover:text-primary transition-colors">Upload
-                                            Logo</span>
+                                    <div id="box-upload-logo" onclick="document.getElementById('input-upload-logo').click()"
+                                        class="w-32 h-32 rounded-2xl bg-surface-container border-2 border-dashed border-outline-variant flex flex-col items-center justify-center cursor-pointer hover:bg-primary/5 hover:border-primary/50 transition-all group overflow-hidden relative shadow-inner">
+                                        <img id="preview-logo-pesantren" src="" class="w-full h-full object-contain hidden p-2 bg-white" alt="Logo Pesantren" />
+                                        <div id="placeholder-upload-logo" class="flex flex-col items-center justify-center p-3 text-center">
+                                            <span class="material-symbols-outlined text-outline-variant text-[32px] group-hover:text-primary group-hover:scale-110 transition-all">cloud_upload</span>
+                                            <span class="text-xs font-bold text-outline-variant mt-2 group-hover:text-primary transition-colors">Upload Logo</span>
+                                        </div>
+                                        <div id="loading-upload-logo" class="absolute inset-0 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center text-white hidden z-20">
+                                            <span class="material-symbols-outlined text-[28px] animate-spin">sync</span>
+                                            <span class="text-[11px] font-bold mt-1.5">Mengunggah...</span>
+                                        </div>
                                     </div>
-                                    <p class="text-[10px] text-on-surface-variant text-center max-w-[120px]">Format:
-                                        PNG/JPG<br>Rekomendasi 512x512px</p>
+                                    <input type="file" id="input-upload-logo" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" onchange="handleLogoFileSelect(event)" />
+                                    <button type="button" onclick="document.getElementById('input-upload-logo').click()" class="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Ganti Logo
+                                    </button>
+                                    <p class="text-[10px] text-on-surface-variant text-center max-w-[130px]">Format: PNG/JPG<br>Rekomendasi 512x512px</p>
                                 </div>
                                 <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div class="sm:col-span-2"><label
@@ -12133,15 +12140,13 @@
                             <div class="p-6 relative z-10">
                                 <div class="bg-white p-5 rounded-xl shadow-inner text-on-surface">
                                     <div class="border-b-2 border-primary pb-3 flex items-center gap-3">
-                                        <div
-                                            class="w-12 h-12 bg-surface-container rounded flex items-center justify-center shrink-0">
-                                            <span class="material-symbols-outlined text-primary">mosque</span>
+                                        <div class="w-12 h-12 bg-surface-container rounded-lg flex items-center justify-center shrink-0 overflow-hidden border border-outline-variant/40 p-1">
+                                            <img id="preview-kop-logo" src="" class="w-full h-full object-contain hidden" alt="Logo Kop" />
+                                            <span id="preview-kop-icon" class="material-symbols-outlined text-primary text-[24px]">mosque</span>
                                         </div>
-                                        <div class="text-center flex-1">
-                                            <h5 class="font-bold text-sm uppercase leading-tight">Pesantren Modern
-                                                Al-Hikmah</h5>
-                                            <p class="text-[7px] text-on-surface-variant mt-1">Jl. Pendidikan No. 42,
-                                                Jakarta | Telp: 021-123456</p>
+                                        <div class="text-center flex-1 min-w-0">
+                                            <h5 id="preview-kop-nama" class="font-bold text-sm uppercase leading-tight truncate">Pesantren Modern Al-Hikmah</h5>
+                                            <p id="preview-kop-alamat" class="text-[7px] text-on-surface-variant mt-1 line-clamp-2">Jl. Pendidikan No. 42, Jakarta | Telp: 021-123456</p>
                                         </div>
                                     </div>
                                     <div class="mt-4 space-y-2">
@@ -24660,16 +24665,134 @@
 
         let globalPengaturan = {};
 
+        // Menerapkan branding pesantren (Logo & Nama) secara global ke Sidebar, Header, dan Kop
+        function applyGlobalPesantrenBranding(data) {
+            if (!data || typeof data !== 'object') return;
+            const logoUrl = data['LOGO_PESANTREN'] || data['LOGO_URL'] || '';
+            const namaPesantren = data['NAMA_PESANTREN'] || '';
+            const alamat = data['ALAMAT_LENGKAP'] || '';
+            const telp = data['TELEPON'] || '';
+
+            // 1. Sidebar Logo & Brand
+            const sidebarLogoImg = document.getElementById('sidebar-logo-img');
+            const sidebarLogoIcon = document.getElementById('sidebar-logo-icon');
+            const sidebarTenantName = document.getElementById('sidebar-tenant-name');
+
+            if (logoUrl && sidebarLogoImg) {
+                sidebarLogoImg.src = logoUrl;
+                sidebarLogoImg.classList.remove('hidden');
+                if (sidebarLogoIcon) sidebarLogoIcon.classList.add('hidden');
+            } else if (sidebarLogoIcon) {
+                sidebarLogoIcon.classList.remove('hidden');
+                if (sidebarLogoImg) sidebarLogoImg.classList.add('hidden');
+            }
+
+            if (namaPesantren && sidebarTenantName) {
+                sidebarTenantName.innerHTML = escapeHtml(namaPesantren);
+            }
+
+            // 2. Preview Logo di Form Data Pesantren
+            const previewLogo = document.getElementById('preview-logo-pesantren');
+            const placeholderLogo = document.getElementById('placeholder-upload-logo');
+            if (logoUrl && previewLogo) {
+                previewLogo.src = logoUrl;
+                previewLogo.classList.remove('hidden');
+                if (placeholderLogo) placeholderLogo.classList.add('hidden');
+            } else if (placeholderLogo) {
+                placeholderLogo.classList.remove('hidden');
+                if (previewLogo) previewLogo.classList.add('hidden');
+            }
+
+            // 3. Preview Kop Laporan
+            const kopLogo = document.getElementById('preview-kop-logo');
+            const kopIcon = document.getElementById('preview-kop-icon');
+            const kopNama = document.getElementById('preview-kop-nama');
+            const kopAlamat = document.getElementById('preview-kop-alamat');
+
+            if (logoUrl && kopLogo) {
+                kopLogo.src = logoUrl;
+                kopLogo.classList.remove('hidden');
+                if (kopIcon) kopIcon.classList.add('hidden');
+            } else if (kopIcon) {
+                kopIcon.classList.remove('hidden');
+                if (kopLogo) kopLogo.classList.add('hidden');
+            }
+
+            if (namaPesantren && kopNama) kopNama.textContent = namaPesantren;
+            if (alamat && kopAlamat) kopAlamat.textContent = `${alamat} | Telp: ${telp || '-'}`;
+        }
+
+        // Handler Upload Logo Pesantren ke Google Drive
+        function handleLogoFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            // Validasi ukuran (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran file logo terlalu besar. Maksimum 5MB.', false);
+                event.target.value = '';
+                return;
+            }
+
+            const loadingBox = document.getElementById('loading-upload-logo');
+            if (loadingBox) loadingBox.classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const base64Data = e.target.result;
+                
+                // Tampilkan pratinjau lokal instan
+                const previewLogo = document.getElementById('preview-logo-pesantren');
+                const placeholderLogo = document.getElementById('placeholder-upload-logo');
+                if (previewLogo) {
+                    previewLogo.src = base64Data;
+                    previewLogo.classList.remove('hidden');
+                }
+                if (placeholderLogo) placeholderLogo.classList.add('hidden');
+
+                const onUploadSuccess = function (res) {
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    if (res && res.success) {
+                        const directUrl = res.url || res.data;
+                        globalPengaturan['LOGO_PESANTREN'] = directUrl;
+                        applyGlobalPesantrenBranding(globalPengaturan);
+                        showToast(res.message || 'Logo berhasil diunggah ke Google Drive dan disimpan!', true);
+                    } else {
+                        showToast('Gagal mengunggah logo: ' + ((res && res.message) || 'Unknown error'), false);
+                    }
+                };
+
+                const onUploadError = function (err) {
+                    if (loadingBox) loadingBox.classList.add('hidden');
+                    showToast('Gagal mengunggah logo ke server: ' + err, false);
+                };
+
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run
+                        .withSuccessHandler(onUploadSuccess)
+                        .withFailureHandler(onUploadError)
+                        .uploadLogoPesantren(base64Data, file.type, file.name);
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('uploadLogoPesantren', [base64Data, file.type, file.name], onUploadSuccess, onUploadError);
+                } else {
+                    setTimeout(() => {
+                        onUploadSuccess({ success: true, url: base64Data, message: 'Logo berhasil disimpan (mode lokal).' });
+                    }, 800);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
         function loadDataPesantren() {
-            google.script.run.withSuccessHandler(res => {
-                if(res.success && res.data) {
+            const onDataLoaded = function (res) {
+                if (res && res.success && res.data) {
                     globalPengaturan = res.data;
-                    document.getElementById('pengaturan-nama').value = res.data['NAMA_PESANTREN'] || 'Pesantren Modern Al-Hikmah';
-                    document.getElementById('pengaturan-nspi').value = res.data['NO_STATISTIK'] || '121232120005';
-                    document.getElementById('pengaturan-pimpinan').value = res.data['NAMA_PIMPINAN'] || 'K.H. Ahmad Dahlan, Lc';
-                    document.getElementById('pengaturan-alamat').value = res.data['ALAMAT_LENGKAP'] || 'Jl. Pendidikan No. 42, Kel. Sukamaju, Kota Jakarta';
-                    document.getElementById('pengaturan-email').value = res.data['EMAIL_INSTITUSI'] || 'info@alhikmah.sch.id';
-                    document.getElementById('pengaturan-telepon').value = res.data['TELEPON'] || '+62 812-3456-7890';
+                    document.getElementById('pengaturan-nama').value = res.data['NAMA_PESANTREN'] || '';
+                    document.getElementById('pengaturan-nspi').value = res.data['NO_STATISTIK'] || '';
+                    document.getElementById('pengaturan-pimpinan').value = res.data['NAMA_PIMPINAN'] || '';
+                    document.getElementById('pengaturan-alamat').value = res.data['ALAMAT_LENGKAP'] || '';
+                    document.getElementById('pengaturan-email').value = res.data['EMAIL_INSTITUSI'] || '';
+                    document.getElementById('pengaturan-telepon').value = res.data['TELEPON'] || '';
                     
                     ['tags-kategori', 'tags-formal', 'tags-diniyah', 'tags-alquran'].forEach(id => {
                         const c = document.getElementById(id);
@@ -24688,15 +24811,28 @@
                     renderTags(res.data['REF_FORMAL'], 'tags-formal');
                     renderTags(res.data['REF_DINIYAH'], 'tags-diniyah');
                     renderTags(res.data['REF_ALQURAN'], 'tags-alquran');
+
+                    applyGlobalPesantrenBranding(globalPengaturan);
                 }
-            }).getPengaturan();
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onDataLoaded)
+                    .withFailureHandler(err => showToast('Gagal memuat data pesantren: ' + err, false))
+                    .getPengaturan();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getPengaturan', [], onDataLoaded, err => showToast('Gagal memuat data: ' + err, false));
+            }
         }
 
         function saveDataPesantren() {
             const btn = document.getElementById('btn-save-pesantren');
-            const originalHtml = btn.innerHTML;
-            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Menyimpan...';
-            btn.disabled = true;
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Menyimpan...';
+                btn.disabled = true;
+            }
 
             const data = {
                 'NAMA_PESANTREN': document.getElementById('pengaturan-nama').value,
@@ -24708,36 +24844,62 @@
                 'REF_KATEGORI': getTagsValue('tags-kategori'),
                 'REF_FORMAL': getTagsValue('tags-formal'),
                 'REF_DINIYAH': getTagsValue('tags-diniyah'),
-                'REF_ALQURAN': getTagsValue('tags-alquran')
+                'REF_ALQURAN': getTagsValue('tags-alquran'),
+                'LOGO_PESANTREN': globalPengaturan['LOGO_PESANTREN'] || ''
             };
 
-            google.script.run.withSuccessHandler(res => {
-                btn.innerHTML = originalHtml;
-                btn.disabled = false;
-                if(res.success) {
-                    showToast(res.message, true);
-                    globalPengaturan = Object.assign({}, globalPengaturan, data);
-                } else {
-                    showToast('Gagal: ' + res.message, false);
+            const onSaveSuccess = function (res) {
+                if (btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
                 }
-            }).withFailureHandler(err => {
-                btn.innerHTML = originalHtml;
-                btn.disabled = false;
+                if (res && res.success) {
+                    showToast(res.message || 'Pengaturan data pesantren berhasil disimpan.', true);
+                    globalPengaturan = Object.assign({}, globalPengaturan, data);
+                    applyGlobalPesantrenBranding(globalPengaturan);
+                } else {
+                    showToast('Gagal: ' + ((res && res.message) || 'Terjadi kesalahan.'), false);
+                }
+            };
+
+            const onSaveError = function (err) {
+                if (btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
                 showToast('Error: ' + err, false);
-            }).savePengaturan(data);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onSaveSuccess)
+                    .withFailureHandler(onSaveError)
+                    .savePengaturan(data);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('savePengaturan', [data], onSaveSuccess, onSaveError);
+            }
         }
 
         function populateReferensiDropdowns(callback) {
             if(Object.keys(globalPengaturan).length === 0) {
-                google.script.run.withSuccessHandler(res => {
-                    if(res.success && res.data) {
+                const onLoaded = function(res) {
+                    if(res && res.success && res.data) {
                         globalPengaturan = res.data;
                         _fillSelects();
+                        applyGlobalPesantrenBranding(globalPengaturan);
                     }
                     if(callback) callback();
-                }).getPengaturan();
+                };
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.withSuccessHandler(onLoaded).getPengaturan();
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('getPengaturan', [], onLoaded, () => { if(callback) callback(); });
+                } else {
+                    if(callback) callback();
+                }
             } else {
                 _fillSelects();
+                applyGlobalPesantrenBranding(globalPengaturan);
                 if(callback) callback();
             }
 

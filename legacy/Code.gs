@@ -412,6 +412,16 @@ function executeSecurePipeline(action, args, payload, e) {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
     return addTahfidzRecord(args && args[0]);
+
+  // =========================================================================
+  // --- PENGATURAN & DATA PESANTREN MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  } else if (action === 'getPengaturan' || action === 'getDataPesantren') {
+    return getPengaturan();
+  } else if (action === 'savePengaturan' || action === 'saveDataPesantren') {
+    return savePengaturan(args && args[0]);
+  } else if (action === 'uploadLogoPesantren') {
+    return uploadLogoPesantren(args && args[0], args && args[1], args && args[2]);
   }
 
   // 6. Non-Migrated Actions: Wajib DITOLAK
@@ -3965,6 +3975,51 @@ function savePengaturan(dataObj) {
     return { success: true, message: 'Pengaturan berhasil disimpan.' };
   } catch (err) {
     return { success: false, message: err.toString() };
+  }
+}
+
+function uploadLogoPesantren(base64Data, mimeType, fileName) {
+  try {
+    if (!base64Data) {
+      return { success: false, message: 'Data gambar tidak valid atau kosong.' };
+    }
+    
+    var cleanBase64 = base64Data;
+    var detectedMime = mimeType || 'image/png';
+    
+    if (typeof base64Data === 'string' && base64Data.indexOf('data:') === 0 && base64Data.indexOf(';base64,') > -1) {
+      var parts = base64Data.split(';base64,');
+      detectedMime = parts[0].replace('data:', '') || detectedMime;
+      cleanBase64 = parts[1];
+    }
+    
+    var decoded = Utilities.base64Decode(cleanBase64);
+    var targetFileName = fileName || ('logo_pesantren_' + Date.now() + '.png');
+    var blob = Utilities.newBlob(decoded, detectedMime, targetFileName);
+    
+    // Folder Drive untuk Aset Khodim Pesantren
+    var folderName = "KHODIM_PESANTREN_LOGOS";
+    var folders = DriveApp.getFoldersByName(folderName);
+    var targetFolder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+    
+    var file = targetFolder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    var fileId = file.getId();
+    // Direct link CDN Google yang optimal untuk embedding HTML
+    var directUrl = "https://lh3.googleusercontent.com/d/" + fileId;
+    
+    // Simpan link logo ke TAB Sheet DB_Data_Pesantren
+    savePengaturan({ 'LOGO_PESANTREN': directUrl });
+    
+    return {
+      success: true,
+      url: directUrl,
+      fileId: fileId,
+      message: 'Logo Pesantren berhasil diunggah ke Google Drive dan disimpan.'
+    };
+  } catch (err) {
+    return { success: false, message: 'Gagal mengunggah logo: ' + err.toString() };
   }
 }
 

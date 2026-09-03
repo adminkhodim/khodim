@@ -329,6 +329,8 @@ var KhodimSecurity = (function () {
                 'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
                 // Laporan Kesantrian
                 'getLaporanKesantrianData',
+                // Settings & Profil Lembaga
+                'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 // Tahfidz & Halaqah
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord'
             ],
@@ -345,6 +347,7 @@ var KhodimSecurity = (function () {
             'PIMPINAN': [
                 'checkUserSession', 'verifyLogin', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
                 'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
                 'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getKeuanganData', 'getRolesList',
