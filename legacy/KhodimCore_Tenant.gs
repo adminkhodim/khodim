@@ -802,6 +802,118 @@ var KhodimTenant = (function () {
                     try { lock.releaseLock(); } catch (eRel) {}
                 }
             }
+        },
+
+        /**
+         * Submit Pendaftaran Lembaga Baru (Admin-Approved Onboarding Flow)
+         */
+        submitTenantRegistration: function (params) {
+            params = params || {};
+            var namaLembaga = String(params.namaLembaga || params.nama_lembaga || '').trim();
+            var adminEmail = String(params.adminEmail || params.email || '').trim().toLowerCase();
+            var adminName = String(params.adminName || params.nama_pengguna || namaLembaga).trim();
+            var adminPhone = String(params.adminPhone || params.no_wa || '').trim();
+            var password = String(params.password || params.password_admin || '').trim();
+            var city = String(params.city || params.kota || '').trim();
+            var province = String(params.province || params.provinsi || '').trim();
+            var requestedId = String(params.tenantId || params.kode_pesantren || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+
+            if (!namaLembaga) throw new Error("VALIDATION_ERROR: Nama lembaga wajib diisi.");
+            if (!adminEmail || !adminEmail.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                throw new Error("VALIDATION_ERROR: Email admin tidak valid.");
+            }
+            if (!password || password.length < 6) {
+                throw new Error("VALIDATION_ERROR: Kata sandi minimal 6 karakter.");
+            }
+
+            var slug = requestedId || namaLembaga.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+            if (!slug) slug = 'tenant_' + Math.floor(1000 + Math.random() * 9000);
+            var candidateTenantId = slug.startsWith('tenant_') ? slug : ('tenant_' + slug);
+
+            var existing = MasterTenantsConfig.getTenantConfig(candidateTenantId);
+            if (existing && !requestedId) {
+                candidateTenantId = candidateTenantId + '_' + Math.floor(1000 + Math.random() * 9000);
+            } else if (existing && existing.status === 'ACTIVE') {
+                throw new Error("VALIDATION_ERROR: Kode Pesantren '" + candidateTenantId + "' sudah terdaftar. Silakan gunakan kode lain.");
+            }
+
+            // OPSI A: Auto-Activate Trial Mode (Langsung Aktif)
+            var isAutoActivate = params.autoActivate !== false;
+            if (isAutoActivate) {
+                var provResult = this.provisionTenant({
+                    tenantId: candidateTenantId,
+                    namaLembaga: namaLembaga,
+                    adminEmail: adminEmail,
+                    adminName: adminName,
+                    adminPassword: password,
+                    adminPhone: adminPhone,
+                    plan: params.plan || 'TRIAL_14_DAYS',
+                    city: city,
+                    province: province
+                });
+
+                return {
+                    success: true,
+                    status: 'ACTIVE',
+                    tenantId: candidateTenantId,
+                    namaLembaga: namaLembaga,
+                    adminEmail: adminEmail,
+                    spreadsheetId: provResult.spreadsheetId,
+                    message: "Pendaftaran Pondok Pesantren '" + namaLembaga + "' berhasil! Mode Uji Coba Gratis 14 Hari telah aktif. Anda dapat langsung masuk dengan Kode Pesantren: " + candidateTenantId
+                };
+            }
+
+            // Mode Pending Approval (Fallback)
+            MasterTenantsConfig.registerOrUpdateTenant({
+                tenantId: candidateTenantId,
+                namaLembaga: namaLembaga,
+                adminEmail: adminEmail,
+                plan: params.plan || 'PRO',
+                status: 'PENDING_APPROVAL',
+                config: {
+                    adminName: adminName,
+                    adminPhone: adminPhone,
+                    password: password,
+                    city: city,
+                    province: province,
+                    submittedAt: new Date().toISOString()
+                }
+            });
+
+            return {
+                success: true,
+                status: 'PENDING_APPROVAL',
+                tenantId: candidateTenantId,
+                namaLembaga: namaLembaga,
+                message: "Pendaftaran lembaga '" + namaLembaga + "' berhasil dikirim. Admin Platform KHODIM.id akan meninjau dan mengonfirmasi akun Anda."
+            };
+        },
+
+        /**
+         * Approve Pendaftaran Lembaga oleh SUPERADMIN Platform
+         */
+        approveTenantRegistration: function (tenantId) {
+            if (!tenantId) throw new Error("APPROVE_ERROR: tenantId is required.");
+            var cleanId = String(tenantId).trim().toLowerCase();
+            var config = MasterTenantsConfig.getTenantConfig(cleanId);
+            if (!config) throw new Error("APPROVE_ERROR: Data pendaftaran tenant '" + cleanId + "' tidak ditemukan.");
+            if (config.status === 'ACTIVE') {
+                return { success: true, status: 'ACTIVE', message: "Tenant '" + cleanId + "' sudah aktif." };
+            }
+
+            var extra = config.config || {};
+            var provResult = this.provisionTenant({
+                tenantId: cleanId,
+                namaLembaga: config.namaLembaga,
+                adminEmail: config.adminEmail,
+                adminName: extra.adminName || config.namaLembaga,
+                adminPassword: extra.password || 'PasswordKuat123!',
+                city: extra.city || '',
+                province: extra.province || '',
+                plan: config.plan || 'PRO'
+            });
+
+            return provResult;
         }
     };
 
