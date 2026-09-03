@@ -15013,17 +15013,16 @@
             });
         });
 
-        // Router Navigation & URL Updater
+        // Router Navigation & URL Updater (100% 404-Proof Hash-based SPA Router)
         function updateRoute(menuId, menuLabel, sub = null, isReport = false) {
             try {
                 let targetPath = reverseRouteTable[`${menuId}::${sub}`] || reverseRouteTable[`${menuId}::null`] || ('/' + menuId);
+                const hashTarget = '#' + (targetPath.startsWith('/') ? targetPath : '/' + targetPath);
                 
-                if (window.location.pathname !== targetPath) {
-                    try {
-                        history.pushState({ menuId, menuLabel, sub, isReport }, '', targetPath);
-                    } catch (eHistory) {
-                        history.replaceState(null, '', '#' + targetPath);
-                    }
+                try {
+                    history.replaceState({ menuId, menuLabel, sub, isReport }, '', hashTarget);
+                } catch (eHistory) {
+                    window.location.hash = targetPath;
                 }
                 sessionStorage.setItem('khodim_active_route', JSON.stringify({ menuId, menuLabel, sub, isReport, path: targetPath }));
             } catch (e) {
@@ -15031,7 +15030,7 @@
             }
         }
 
-        // Resolves any URL pathname to Route Object
+        // Resolves any URL pathname or hash to Route Object
         function resolveRoute(pathname) {
             const cleanPath = (pathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
             if (cleanPath === '/' || cleanPath === '') {
@@ -15053,32 +15052,20 @@
                 const pathname = window.location.pathname;
                 const hash = window.location.hash;
 
-                // Priority 1: Check clean pathname
-                let route = resolveRoute(pathname);
+                let route = null;
 
-                // Priority 2: Check URL hash if pathname was root or default
-                if ((!route || route.path === '/dashboard') && hash && hash.length > 1) {
+                // Priority 1: Check URL hash (#/kesantrian, #/dashboard, etc.)
+                if (hash && hash.length > 1) {
                     if (hash.startsWith('#/')) {
                         route = resolveRoute(hash.slice(1));
-                    } else if (hash.startsWith('#menu=')) {
-                        const params = new URLSearchParams(hash.slice(1));
-                        const mId = params.get('menu');
-                        const sLabel = params.get('sub');
-                        const isRep = params.get('report') === '1';
-                        if (mId) {
-                            const foundMenu = menus.find(x => x.id === mId);
-                            if (foundMenu) {
-                                route = {
-                                    type: 'menu',
-                                    menuId: mId,
-                                    menuLabel: foundMenu.label,
-                                    sub: sLabel || null,
-                                    isReport: isRep,
-                                    path: sLabel ? `/${mId}/${slugify(sLabel)}` : `/${mId}`
-                                };
-                            }
-                        }
+                    } else if (hash.startsWith('#')) {
+                        route = resolveRoute('/' + hash.slice(1));
                     }
+                }
+
+                // Priority 2: Check clean pathname if no hash
+                if (!route && pathname && pathname !== '/' && pathname !== '') {
+                    route = resolveRoute(pathname);
                 }
 
                 // Priority 3: Check sessionStorage fallback
@@ -16264,9 +16251,7 @@
             hideLoginError();
             hideRegisterError();
             try {
-                if (window.location.pathname !== '/daftar-pesantren-baru' && window.location.pathname !== '/register') {
-                    history.pushState(null, '', '/daftar-pesantren-baru');
-                }
+                history.replaceState(null, '', '#/daftar-pesantren-baru');
             } catch (eH) {}
 
             const loginView = document.getElementById('login-view');
@@ -16291,9 +16276,7 @@
             if (e && e.preventDefault) e.preventDefault();
             hideRegisterError();
             try {
-                if (window.location.pathname !== '/login') {
-                    history.pushState(null, '', '/login');
-                }
+                history.replaceState(null, '', '#/login');
             } catch (eH) {}
 
             const registerView = document.getElementById('register-view');
