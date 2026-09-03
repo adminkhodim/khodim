@@ -24,7 +24,7 @@ function getTenantContextSpreadsheet() {
       console.warn("getTenantContextSpreadsheet failed to open tenant spreadsheet: " + __currentTenantContext.spreadsheetId, e);
     }
   }
-  return getTenantContextSpreadsheet();
+  return SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function isPilotSantriRepoEnabled() {
@@ -3893,11 +3893,28 @@ function importBulkPegawai(pegawaiArray) {
 // ==========================================
 // PENGATURAN (SETTINGS) & REFERENSI
 // ==========================================
+// 9. PENGATURAN & DATA PESANTREN BACKEND
+// ==========================================
+
+function getSheetCaseInsensitive(ss, sheetName) {
+  if (!ss) return null;
+  var direct = ss.getSheetByName(sheetName);
+  if (direct) return direct;
+  var target = String(sheetName || '').trim().toLowerCase();
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].getName().trim().toLowerCase() === target) {
+      return sheets[i];
+    }
+  }
+  return null;
+}
 
 function setupDataPesantrenSheet() {
   try {
     const ss = getTenantContextSpreadsheet();
-    let sheet = ss.getSheetByName('DB_Data_Pesantren');
+    if (!ss) return { success: false, message: 'Spreadsheet tenant tidak ditemukan.' };
+    let sheet = getSheetCaseInsensitive(ss, 'DB_Data_Pesantren');
     
     if (!sheet) {
       sheet = ss.insertSheet('DB_Data_Pesantren');
@@ -3918,7 +3935,8 @@ function setupDataPesantrenSheet() {
 function getPengaturan() {
   try {
     const ss = getTenantContextSpreadsheet();
-    const sheet = ss.getSheetByName('DB_Data_Pesantren');
+    if (!ss) return { success: false, message: 'Spreadsheet tenant tidak ditemukan.' };
+    const sheet = getSheetCaseInsensitive(ss, 'DB_Data_Pesantren');
     
     if (!sheet) {
       return { success: true, data: {} };
@@ -3931,7 +3949,9 @@ function getPengaturan() {
       var key = data[i][0];
       var value = data[i][1];
       if (key) {
-        pengaturan[key.toString().trim()] = value;
+        var cleanKey = key.toString().trim();
+        pengaturan[cleanKey] = value;
+        pengaturan[cleanKey.toUpperCase()] = value;
       }
     }
     
@@ -3944,7 +3964,8 @@ function getPengaturan() {
 function savePengaturan(dataObj) {
   try {
     const ss = getTenantContextSpreadsheet();
-    let sheet = ss.getSheetByName('DB_Data_Pesantren');
+    if (!ss) return { success: false, message: 'Spreadsheet tenant tidak ditemukan.' };
+    let sheet = getSheetCaseInsensitive(ss, 'DB_Data_Pesantren');
     
     if (!sheet) {
       sheet = ss.insertSheet('DB_Data_Pesantren');
@@ -3954,24 +3975,27 @@ function savePengaturan(dataObj) {
     
     const data = sheet.getDataRange().getValues();
     
-    // Convert to map of row indexes
+    // Convert to map of row indexes (case-insensitive & trimmed)
     const keyMap = {};
     for (var i = 1; i < data.length; i++) {
       if (data[i][0]) {
-        keyMap[data[i][0].toString().trim()] = i + 1; // row is 1-indexed
+        keyMap[data[i][0].toString().trim().toUpperCase()] = i + 1; // row is 1-indexed
       }
     }
     
     // Update or Insert
     for (var key in dataObj) {
-      if (keyMap[key]) {
-        sheet.getRange(keyMap[key], 2).setValue(dataObj[key]);
+      if (!dataObj.hasOwnProperty(key)) continue;
+      var normKey = key.toString().trim().toUpperCase();
+      if (keyMap[normKey]) {
+        sheet.getRange(keyMap[normKey], 2).setValue(dataObj[key]);
       } else {
         sheet.appendRow([key, dataObj[key]]);
-        keyMap[key] = sheet.getLastRow();
+        keyMap[normKey] = sheet.getLastRow();
       }
     }
     
+    SpreadsheetApp.flush();
     return { success: true, message: 'Pengaturan berhasil disimpan.' };
   } catch (err) {
     return { success: false, message: err.toString() };
@@ -4010,13 +4034,18 @@ function uploadLogoPesantren(base64Data, mimeType, fileName) {
     var directUrl = "https://lh3.googleusercontent.com/d/" + fileId;
     
     // Simpan link logo ke TAB Sheet DB_Data_Pesantren
-    savePengaturan({ 'LOGO_PESANTREN': directUrl });
+    var saveRes = savePengaturan({
+      'LOGO_PESANTREN': directUrl,
+      'LOGO_URL': directUrl
+    });
     
     return {
       success: true,
       url: directUrl,
+      data: directUrl,
       fileId: fileId,
-      message: 'Logo Pesantren berhasil diunggah ke Google Drive dan disimpan.'
+      saveResult: saveRes,
+      message: 'Logo Pesantren berhasil diunggah ke Google Drive dan disimpan ke tab DB_Data_Pesantren.'
     };
   } catch (err) {
     return { success: false, message: 'Gagal mengunggah logo: ' + err.toString() };

@@ -16045,6 +16045,7 @@
                         startSessionKeepAliveTimer();
                         // Pastikan halaman/sub-menu yang aktif tetap terbuka saat reload
                         restoreActiveRoute();
+                        populateReferensiDropdowns();
 
                         // Muat data dashboard di latar belakang
                         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -16193,6 +16194,7 @@
                         } catch (eH) {}
                     }
                     restoreActiveRoute();
+                    populateReferensiDropdowns();
 
                     if (typeof google !== 'undefined' && google.script && google.script.run) {
                         google.script.run
