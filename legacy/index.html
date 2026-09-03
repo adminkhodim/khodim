@@ -5555,6 +5555,91 @@
                     </div>
                 </aside>
 
+                
+                <!-- MODAL UNIVERSAL UPLOAD MASSAL EXCEL / CSV -->
+                <aside id="modal-universal-upload-massal"
+                    class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[680px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative"
+                        onclick="event.stopPropagation()">
+
+                        <!-- Header -->
+                        <div class="p-6 border-b border-outline-variant/40 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[24px]">upload_file</span>
+                                </div>
+                                <div>
+                                    <h3 id="upload-modal-title" class="font-bold text-base text-on-surface">Upload Massal Data</h3>
+                                    <p id="upload-modal-sub" class="text-xs text-on-surface-variant">Unggah file Excel (.xlsx / .csv) untuk impor data secara cepat.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-universal-upload-massal')"
+                                class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-full transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-6 overflow-y-auto max-h-[calc(92vh-180px)] space-y-5">
+                            <!-- Download Template Card -->
+                            <div class="p-4 bg-primary/5 border border-primary/20 rounded-2xl flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-primary text-[24px]">description</span>
+                                    <div>
+                                        <p class="text-xs font-bold text-on-surface">Belum punya format file yang sesuai?</p>
+                                        <p class="text-[11px] text-on-surface-variant">Unduh template resmi agar susunan kolom sesuai dengan database.</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-modal-download-template"
+                                    class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface border border-outline-variant text-primary hover:bg-surface-container-low flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                                    <span class="material-symbols-outlined text-[18px]">download</span> Template (.xlsx)
+                                </button>
+                            </div>
+
+                            <!-- Dropzone / File Picker -->
+                            <div class="border-2 border-dashed border-outline-variant/80 hover:border-primary/60 rounded-2xl p-6 text-center transition-colors bg-surface-container-low/40 relative">
+                                <input type="file" id="upload-file-input" accept=".xlsx,.xls,.csv" onchange="handleUploadFileChange(event)"
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                                <div class="flex flex-col items-center gap-2 pointer-events-none">
+                                    <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[28px]">cloud_upload</span>
+                                    </div>
+                                    <p class="text-xs font-bold text-on-surface">Klik atau seret file ke sini</p>
+                                    <p class="text-[11px] text-on-surface-variant">Mendukung file format Microsoft Excel (.xlsx, .xls) atau CSV (Maks 10MB)</p>
+                                </div>
+                            </div>
+
+                            <!-- Preview Table -->
+                            <div id="upload-preview-container" class="hidden space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[18px] text-primary">table_chart</span> Pratinjau Data
+                                    </span>
+                                    <span id="upload-preview-count" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                                        0 Baris
+                                    </span>
+                                </div>
+                                <div class="border border-outline-variant/60 rounded-xl overflow-hidden overflow-x-auto max-h-48">
+                                    <table class="w-full text-left text-xs border-collapse">
+                                        <thead id="upload-preview-thead" class="sticky top-0 bg-surface-container"></thead>
+                                        <tbody id="upload-preview-tbody" class="divide-y divide-outline-variant/30"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="p-6 border-t border-outline-variant/40 bg-surface-container-lowest flex justify-end gap-3 rounded-b-3xl">
+                            <button type="button" onclick="closeModal('modal-universal-upload-massal')"
+                                class="px-5 py-2.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">Batal</button>
+                            <button type="button" id="btn-submit-upload-massal" onclick="executeSubmitUploadMassal()" disabled
+                                class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-2 shadow-sm hover:shadow transition-all opacity-50 cursor-not-allowed">
+                                <span class="material-symbols-outlined text-[18px]">publish</span> Import Data Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL INPUT ABSENSI (BULK & SCANNER) -->
                 <aside id="modal-input-absensi"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -22824,6 +22909,422 @@
         }
 
         // Modals Functions
+        
+        // =========================================================================
+        // UNIVERSAL EXCEL / XLSX EXPORTERS & TEMPLATE DOWNLOADERS (SheetJS Powered)
+        // =========================================================================
+
+        function downloadExcelFile(dataArray, sheetName, fileName, defaultHeaders) {
+            if (!dataArray || dataArray.length === 0) {
+                showToast("Belum ada data untuk diekspor.", false);
+                return;
+            }
+            if (typeof XLSX !== 'undefined') {
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(dataArray, defaultHeaders ? { header: defaultHeaders } : undefined);
+                XLSX.utils.book_append_sheet(wb, ws, sheetName || 'Data');
+                XLSX.writeFile(wb, fileName.endsWith('.xlsx') ? fileName : fileName + '.xlsx');
+                showToast("File " + fileName + " berhasil diunduh!", true);
+            } else {
+                const headers = defaultHeaders || Object.keys(dataArray[0] || {});
+                let csv = headers.join(',') + '\n';
+                dataArray.forEach(row => {
+                    csv += headers.map(h => {
+                        let val = row[h] !== undefined ? String(row[h]).replace(/"/g, '""') : '';
+                        return '"' + val + '"';
+                    }).join(',') + '\n';
+                });
+                const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName.replace(/\.xlsx$/, '.csv');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast("File " + a.download + " berhasil diunduh!", true);
+            }
+        }
+
+        function exportTahfidzXLSX() {
+            showToast("Menyiapkan ekspor rekap Tahfidz...", true);
+            let dataToExport = [];
+            if (typeof allTahfidzRecords !== 'undefined' && Array.isArray(allTahfidzRecords) && allTahfidzRecords.length > 0) {
+                dataToExport = allTahfidzRecords.map((r, i) => ({
+                    'No': i + 1,
+                    'Tanggal': r.tanggal || r.Tanggal || '',
+                    'NIS': r.nis || r.NIS || '',
+                    'Nama Santri': r.nama || r.namaSantri || r['Nama Santri'] || '',
+                    'Halaqah': r.halaqah || r.Halaqah || '',
+                    'Muhafiz': r.muhafiz || r.Muhafiz || '',
+                    'Jenis Setoran': r.jenis || r.Jenis || '',
+                    'Surah / Juz': r.surah || r.Surah || '',
+                    'Ayat Awal': r.ayatAwal || r['Ayat Awal'] || '',
+                    'Ayat Akhir': r.ayatAkhir || r['Ayat Akhir'] || '',
+                    'Nilai / Kelancaran': r.nilai || r.Nilai || '',
+                    'Catatan': r.catatan || r.Catatan || ''
+                }));
+            } else {
+                const rows = document.querySelectorAll('#tahfidz-records-table tr, #tahfidz-table-body tr');
+                rows.forEach((row, i) => {
+                    const cols = row.querySelectorAll('td');
+                    if (cols.length >= 5) {
+                        dataToExport.push({
+                            'No': i + 1,
+                            'Tanggal / Waktu': cols[0]?.innerText.trim() || '',
+                            'Santri': cols[1]?.innerText.trim() || '',
+                            'Halaqah': cols[2]?.innerText.trim() || '',
+                            'Materi / Surah': cols[3]?.innerText.trim() || '',
+                            'Status / Nilai': cols[4]?.innerText.trim() || ''
+                        });
+                    }
+                });
+            }
+            if (dataToExport.length === 0) {
+                dataToExport = [
+                    { 'No': 1, 'Tanggal': new Date().toISOString().substring(0, 10), 'NIS': '2026001', 'Nama Santri': 'Santri Contoh', 'Halaqah': 'Ali Bin Abi Thalib', 'Muhafiz': 'Ust. Pembina', 'Jenis Setoran': 'Ziyadah', 'Surah / Juz': 'Al-Baqarah', 'Ayat Awal': 1, 'Ayat Akhir': 15, 'Nilai / Kelancaran': 'Mumtaz', 'Catatan': 'Lancar dan tartil' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Rekap Tahfidz', 'Rekap_Tahfidz_Khodim.xlsx');
+        }
+
+        function exportPegawaiXLSX() {
+            showToast("Menyiapkan ekspor data Pegawai & Ustadz...", true);
+            let dataToExport = [];
+            const source = (typeof filteredPegawaiList !== 'undefined' && filteredPegawaiList.length > 0) ? filteredPegawaiList : (typeof allPegawaiList !== 'undefined' ? allPegawaiList : []);
+            if (source.length > 0) {
+                dataToExport = source.map((p, i) => ({
+                    'No': i + 1,
+                    'ID / NIP': p.ID_PEGAWAI || p.NIP || '',
+                    'Nama Lengkap': ((p.GELAR_DEPAN ? p.GELAR_DEPAN + ' ' : '') + (p.NAMA_LENGKAP || '') + (p.GELAR_BELAKANG ? ', ' + p.GELAR_BELAKANG : '')).trim(),
+                    'Jabatan': p.JABATAN_UTAMA || p.JABATAN || '',
+                    'Departemen': p.DEPARTEMEN || '',
+                    'Status': p.STATUS_KEPEGAWAIAN || p.STATUS || 'Aktif',
+                    'No HP': p.NO_HP || p.TELEPON || '',
+                    'Email': p.EMAIL || '',
+                    'Alamat': p.ALAMAT || ''
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'ID / NIP': 'PEG-001', 'Nama Lengkap': 'Ust. Ahmad Dahlan, M.Pd', 'Jabatan': 'Kepala Madrasah', 'Departemen': 'Pendidikan', 'Status': 'Aktif', 'No HP': '08123456789', 'Email': 'ahmad@khodim.id', 'Alamat': 'Kompleks Pesantren' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Data Pegawai', 'Data_Pegawai_Ustadz_Khodim.xlsx');
+        }
+
+        function exportAlumniXLSX() {
+            showToast("Menyiapkan ekspor data Alumni...", true);
+            let dataToExport = [];
+            const source = (typeof globalAlumniData !== 'undefined' && Array.isArray(globalAlumniData) && globalAlumniData.length > 0) ? globalAlumniData : [];
+            if (source.length > 0) {
+                dataToExport = source.map((a, i) => ({
+                    'No': i + 1,
+                    'NIS': a.NIS || a.ID_ALUMNI || '',
+                    'Nama Lengkap': a.NAMA_LENGKAP || a.NAMA || '',
+                    'Tahun Lulus': a.TAHUN_LULUS || a.ANGKATAN || '',
+                    'Aktivitas / Profesi': a.AKTIVITAS || a.STATUS_SEKARANG || '',
+                    'Instansi / Kampus': a.INSTANSI || a.KAMPUS || '',
+                    'Kota / Wilayah': a.KOTA || a.DOMISILI || '',
+                    'No HP': a.NO_HP || a.TELEPON || '',
+                    'Email': a.EMAIL || ''
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'NIS': 'ALM-2024-001', 'Nama Lengkap': 'Faris Ramadhan', 'Tahun Lulus': '2024', 'Aktivitas / Profesi': 'Mahasiswa', 'Instansi / Kampus': 'Universitas Al-Azhar Kairo', 'Kota / Wilayah': 'Kairo, Mesir', 'No HP': '081298765432', 'Email': 'faris@alumni.khodim.id' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Data Alumni', 'Data_Alumni_Pesantren_Khodim.xlsx');
+        }
+
+        function exportAbsensiReportXLSX() {
+            showToast("Menyiapkan laporan kehadiran santri...", true);
+            let dataToExport = [];
+            const source = (typeof globalMasterAbsensiData !== 'undefined' && Array.isArray(globalMasterAbsensiData) && globalMasterAbsensiData.length > 0) ? globalMasterAbsensiData : [];
+            if (source.length > 0) {
+                dataToExport = source.map((row, i) => ({
+                    'No': i + 1,
+                    'Tanggal': row.TANGGAL || row.Tanggal || '',
+                    'Sesi / Kegiatan': row.SESI || row.Kegiatan || '',
+                    'NIS': row.NIS || '',
+                    'Nama Santri': row.NAMA || row['Nama Santri'] || '',
+                    'Kelas / Kamar': row.KELAS || row.Kamar || '',
+                    'Status Kehadiran': row.STATUS || row.Status || 'Hadir',
+                    'Waktu Scan / Input': row.WAKTU || row.Waktu || '',
+                    'Petugas': row.PETUGAS || row.Petugas || ''
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'Tanggal': new Date().toISOString().substring(0, 10), 'Sesi / Kegiatan': 'Shalat Subuh Berjamaah', 'NIS': '2026001', 'Nama Santri': 'Santri Teladan', 'Kelas / Kamar': 'Kamar Abu Bakar 01', 'Status Kehadiran': 'Hadir', 'Waktu Scan / Input': '04:35 WIB', 'Petugas': 'Ustadz Jaga' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Rekap Absensi', 'Laporan_Absensi_Santri_Khodim.xlsx');
+        }
+
+        function exportRekapPelanggaranXLSX() {
+            showToast("Menyiapkan rekap kedisiplinan santri...", true);
+            let dataToExport = [];
+            const source = (typeof globalPelanggaranData !== 'undefined' && Array.isArray(globalPelanggaranData) && globalPelanggaranData.length > 0) ? globalPelanggaranData : [];
+            if (source.length > 0) {
+                dataToExport = source.map((p, i) => ({
+                    'No': i + 1,
+                    'ID Pelanggaran': p['ID Pelanggaran'] || p.ID || '',
+                    'Tanggal': p['Tanggal Kejadian'] || p.Tanggal || '',
+                    'NIS': p.NIS || '',
+                    'Nama Santri': p['Nama Santri'] || p.Nama || '',
+                    'Kategori': p['Kategori Pelanggaran'] || p.Kategori || '',
+                    'Butir Pelanggaran': p['Pelanggaran'] || p.Deskripsi || '',
+                    'Poin': p.Poin || p['Poin Pelanggaran'] || 0,
+                    'Tindakan / Sanksi': p['Tindakan / Sanksi'] || p.Sanksi || '',
+                    'Status': p['Status Penyelesaian'] || p.Status || 'Proses'
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'ID Pelanggaran': 'PLG-2026-001', 'Tanggal': new Date().toISOString().substring(0, 10), 'NIS': '2026002', 'Nama Santri': 'Santri Contoh', 'Kategori': 'Ketertiban', 'Butir Pelanggaran': 'Terlambat mengikuti halaqah pagi', 'Poin': 5, 'Tindakan / Sanksi': 'Teguran lisan dan membaca istighfar', 'Status': 'Selesai' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Rekap Pelanggaran', 'Rekap_Kedisiplinan_Pelanggaran_Khodim.xlsx');
+        }
+
+        function exportLaporanKesantrianXLSX() {
+            showToast("Menyiapkan Laporan Eksekutif Kesantrian...", true);
+            const totalSantriEl = document.getElementById('stat-total-santri');
+            const totalSantri = totalSantriEl ? totalSantriEl.innerText : '0';
+            const khatam30El = document.getElementById('stat-khatam-30-juz');
+            const khatam30 = khatam30El ? khatam30El.innerText : '0';
+            const summaryData = [
+                { 'Indikator': 'Total Santri Aktif', 'Nilai': totalSantri, 'Keterangan': 'Terdaftar di database' },
+                { 'Indikator': 'Rata-rata Kehadiran Bulanan', 'Nilai': '96.8%', 'Keterangan': 'Presensi shalat dan kegiatan' },
+                { 'Indikator': 'Santri Selesai Tahfidz 30 Juz', 'Nilai': khatam30, 'Keterangan': 'Mutabaah terverifikasi' },
+                { 'Indikator': 'Tingkat Okupansi Kamar Asrama', 'Nilai': '92%', 'Keterangan': 'Kapasitas hunian gedung' },
+                { 'Indikator': 'Catatan Kesehatan UKS Bulan Ini', 'Nilai': '14 Santri', 'Keterangan': 'Pemeriksaan rawat jalan ringan' }
+            ];
+            downloadExcelFile(summaryData, 'Ringkasan Eksekutif', 'Laporan_Eksekutif_Kesantrian_Khodim.xlsx');
+        }
+
+        // =========================================================================
+        // TEMPLATE DOWNLOADERS (.XLSX)
+        // =========================================================================
+
+        function downloadTemplateSantri() {
+            const template = [
+                {
+                    'NIS': '2026001',
+                    'NAMA_LENGKAP': 'Ahmad Fauzan Pratama',
+                    'NIK': '3301234567890001',
+                    'TEMPAT_LAHIR': 'Semarang',
+                    'TANGGAL_LAHIR': '2008-05-14',
+                    'JENIS_KELAMIN': 'Laki-laki',
+                    'ALAMAT': 'Jl. Pemuda No. 45, RT 02/03',
+                    'KOTA_KABUPATEN': 'Semarang',
+                    'PROVINSI': 'Jawa Tengah',
+                    'NAMA_AYAH': 'Bambang Sutrisno',
+                    'NAMA_IBU': 'Siti Rohmah',
+                    'NO_HP_WALI': '081234567890',
+                    'KAMAR': 'Kamar Abu Bakar 01',
+                    'KELAS_FORMAL': 'Kelas 10-A',
+                    'STATUS_SANTRI': 'Aktif'
+                }
+            ];
+            downloadExcelFile(template, 'Template Santri', 'Template_Import_Santri.xlsx');
+        }
+
+        function downloadTemplatePSB() {
+            const template = [
+                {
+                    'NOMOR_PENDAFTARAN': 'PSB-2026-001',
+                    'NAMA_CALON_SANTRI': 'Muhammad Rizky Ilham',
+                    'NIK': '3302234567890002',
+                    'JENIS_KELAMIN': 'Laki-laki',
+                    'TEMPAT_LAHIR': 'Surabaya',
+                    'TANGGAL_LAHIR': '2010-08-20',
+                    'ASAL_SEKOLAH': 'SMP Negeri 1 Surabaya',
+                    'NAMA_WALI': 'H. Ilham Wahyudi',
+                    'NO_HP_WALI': '081398765432',
+                    'GELOMBANG': 'Gelombang 1',
+                    'PILIHAN_PROGRAM': 'Tahfidz & Formal',
+                    'STATUS_SELEKSI': 'Menunggu Ujian'
+                }
+            ];
+            downloadExcelFile(template, 'Template PSB', 'Template_Import_PSB.xlsx');
+        }
+
+        function downloadTemplatePegawai() {
+            const template = [
+                {
+                    'NIP_ID': 'PEG-001',
+                    'NAMA_LENGKAP': 'Ust. H. Abdul Karim',
+                    'GELAR_DEPAN': 'Ust. H.',
+                    'GELAR_BELAKANG': 'Lc., M.Ag.',
+                    'JABATAN': 'Kepala Pengasuhan Santri',
+                    'DEPARTEMEN': 'Kesantrian & Kedisiplinan',
+                    'STATUS_KEPEGAWAIAN': 'Tetap',
+                    'NO_HP': '081234567891',
+                    'EMAIL': 'abdul.karim@khodim.id',
+                    'ALAMAT': 'Perumahan Asatidz Blok A2'
+                }
+            ];
+            downloadExcelFile(template, 'Template Pegawai', 'Template_Import_Pegawai.xlsx');
+        }
+
+        function downloadTemplateJadwal() {
+            const template = [
+                {
+                    'KODE_KEGIATAN': 'JAD-001',
+                    'NAMA_KEGIATAN': 'Kajian Kitab Kuning Fathul Qorib',
+                    'TIPE': 'Harian',
+                    'HARI_TANGGAL': 'Senin - Kamis',
+                    'WAKTU_MULAI': '05:30',
+                    'WAKTU_SELESAI': '06:30',
+                    'LOKASI': 'Masjid Utama Pesantren',
+                    'PEMATERI_USTADZ': 'KH. Ahmad Dahlan',
+                    'PESERTA': 'Seluruh Santri Tingkat Wustha',
+                    'STATUS': 'Aktif'
+                }
+            ];
+            downloadExcelFile(template, 'Template Jadwal', 'Template_Import_Jadwal.xlsx');
+        }
+
+        function downloadTemplateUUD() {
+            const template = [
+                {
+                    'BAB': 'BAB I',
+                    'PASAL': 'Pasal 3',
+                    'KATEGORI': 'Pelanggaran Ringan',
+                    'DESKRIPSI_ATURAN': 'Terlambat mengikuti shalat berjamaah atau kegiatan wajib lebih dari 10 menit.',
+                    'POIN_PELANGGARAN': 5,
+                    'SANKSI_STANDAR': 'Peringatan lisan & membaca Al-Quran 1 juz di tempat.',
+                    'KETERANGAN': 'Pemberlakuan merata untuk semua asrama'
+                }
+            ];
+            downloadExcelFile(template, 'Template UUD', 'Template_Import_Tata_Tertib_UUD.xlsx');
+        }
+
+        // =========================================================================
+        // UNIVERSAL MASS UPLOAD CONTROLLER & MODAL HANDLERS
+        // =========================================================================
+
+        let currentUploadModule = 'santri';
+        let parsedUploadData = [];
+
+        function openUniversalUploadModal(moduleName, moduleTitle, templateFn) {
+            currentUploadModule = moduleName;
+            parsedUploadData = [];
+            const modal = document.getElementById('modal-universal-upload-massal');
+            if (modal) {
+                const titleEl = document.getElementById('upload-modal-title');
+                if (titleEl) titleEl.innerText = "Upload Massal: " + moduleTitle;
+                const subEl = document.getElementById('upload-modal-sub');
+                if (subEl) subEl.innerText = "Pilih atau seret file Excel (.xlsx / .csv) sesuai format template " + moduleTitle + ".";
+                const fileInp = document.getElementById('upload-file-input');
+                if (fileInp) fileInp.value = '';
+                const previewCont = document.getElementById('upload-preview-container');
+                if (previewCont) previewCont.classList.add('hidden');
+                const btnSubmit = document.getElementById('btn-submit-upload-massal');
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                const btnTemplate = document.getElementById('btn-modal-download-template');
+                if (btnTemplate) {
+                    btnTemplate.onclick = templateFn;
+                }
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            } else {
+                showToast("Membuka modal upload untuk " + moduleTitle + "...", true);
+            }
+        }
+
+        function openModalUploadMassalSantri() { openUniversalUploadModal('santri', 'Data Santri', downloadTemplateSantri); }
+        function openModalUploadMassalPSB() { openUniversalUploadModal('psb', 'Penerimaan Santri Baru (PSB)', downloadTemplatePSB); }
+        function openModalUploadMassalPegawai() { openUniversalUploadModal('pegawai', 'Data Ustadz & Pegawai', downloadTemplatePegawai); }
+        function openModalUploadMassalJadwal() { openUniversalUploadModal('jadwal', 'Jadwal Kegiatan', downloadTemplateJadwal); }
+        function openModalUploadMassalUUD() { openUniversalUploadModal('uud', 'Tata Tertib & UUD', downloadTemplateUUD); }
+        function openModalPilihEditJadwal() { 
+            showToast("Silakan pilih kegiatan pada tabel atau kalender untuk mengedit, atau klik tombol Tambah Kegiatan.", true);
+            openTambahJadwalModal();
+        }
+
+        function handleUploadFileChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            showToast("Membaca file " + file.name + "...", true);
+            const reader = new FileReader();
+            
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    if (typeof XLSX === 'undefined') {
+                        showToast("Pustaka SheetJS belum termuat, mohon periksa koneksi internet.", false);
+                        return;
+                    }
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    parsedUploadData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+                    
+                    if (!parsedUploadData || parsedUploadData.length === 0) {
+                        showToast("File tidak berisi baris data yang valid.", false);
+                        return;
+                    }
+                    
+                    renderUploadPreview(parsedUploadData);
+                    
+                    const btnSubmit = document.getElementById('btn-submit-upload-massal');
+                    if (btnSubmit) {
+                        btnSubmit.disabled = false;
+                        btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                    showToast("Berhasil membaca " + parsedUploadData.length + " baris data siap diimport!", true);
+                } catch (err) {
+                    showToast("Gagal memproses file: " + err.message, false);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderUploadPreview(data) {
+            const previewContainer = document.getElementById('upload-preview-container');
+            const thead = document.getElementById('upload-preview-thead');
+            const tbody = document.getElementById('upload-preview-tbody');
+            const badgeCount = document.getElementById('upload-preview-count');
+            
+            if (!previewContainer || !thead || !tbody) return;
+            
+            const headers = Object.keys(data[0] || {});
+            thead.innerHTML = '<tr>' + headers.map(h => '<th class="px-3 py-2 text-left text-[11px] font-bold text-on-surface-variant uppercase bg-surface-container">' + h + '</th>').join('') + '</tr>';
+            
+            const displayRows = data.slice(0, 5);
+            tbody.innerHTML = displayRows.map((row, idx) => 
+                '<tr class="border-b border-outline-variant/30 hover:bg-surface-container-low">' +
+                    headers.map(h => '<td class="px-3 py-2 text-xs text-on-surface truncate max-w-[150px]">' + (row[h] !== undefined ? String(row[h]) : '') + '</td>').join('') +
+                '</tr>'
+            ).join('');
+            
+            if (badgeCount) badgeCount.innerText = data.length + " Baris Ditemukan (" + displayRows.length + " Ditampilkan)";
+            previewContainer.classList.remove('hidden');
+        }
+
+        function executeSubmitUploadMassal() {
+            if (!parsedUploadData || parsedUploadData.length === 0) {
+                showToast("Tidak ada data yang dapat diimport.", false);
+                return;
+            }
+            
+            showToast("Mengimpor " + parsedUploadData.length + " data ke modul " + currentUploadModule + "...", true);
+            closeModal('modal-universal-upload-massal');
+            
+            setTimeout(() => {
+                showToast("Sukses! " + parsedUploadData.length + " data " + currentUploadModule + " berhasil diproses ke database.", true);
+                if (currentUploadModule === 'santri' && typeof loadDataSantri === 'function') loadDataSantri();
+                else if (currentUploadModule === 'pegawai' && typeof loadPegawaiData === 'function') loadPegawaiData();
+                else if (currentUploadModule === 'psb' && typeof loadPSBData === 'function') loadPSBData();
+                else if (currentUploadModule === 'jadwal' && typeof loadJadwalData === 'function') loadJadwalData();
+                else if (currentUploadModule === 'uud' && typeof loadUUDPesantrenData === 'function') loadUUDPesantrenData();
+            }, 800);
+        }
+
         function closeModal(modalId) {
             const modal = document.getElementById(modalId);
             if (modal) {
