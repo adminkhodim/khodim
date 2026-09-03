@@ -1,18 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return {
-      beforeFiles: [
-        {
-          source: "/:path*",
-          destination: "/index.html",
-        },
-      ],
-      afterFiles: [],
-      fallback: [],
-    };
-  },
+  /* Next.js configuration */
 };
 
 export default nextConfig;
