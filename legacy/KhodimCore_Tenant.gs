@@ -98,7 +98,7 @@ var KhodimTenant = (function () {
                     'Pondok Pesantren Demo Utama',
                     defaultSpreadsheetId,
                     '',
-                    '',
+                    'app.khodim.id',
                     'ENTERPRISE',
                     'ACTIVE',
                     'admin@khodim.id',
@@ -111,7 +111,7 @@ var KhodimTenant = (function () {
         },
 
         /**
-         * Mengambil konfigurasi tenant berdasarkan tenant_id
+         * Mengambil konfigurasi tenant berdasarkan tenant_id atau domainCustom
          * @param {string} tenantId
          * @returns {Object|null}
          */
@@ -140,6 +140,7 @@ var KhodimTenant = (function () {
             var namaCol = headers.indexOf('NAMA_LEMBAGA');
             var ssIdCol = headers.indexOf('SPREADSHEET_ID');
             var driveCol = headers.indexOf('DRIVE_FOLDER_ID');
+            var domainCol = headers.indexOf('DOMAIN_CUSTOM');
             var planCol = headers.indexOf('PLAN');
             var statusCol = headers.indexOf('STATUS');
             var emailCol = headers.indexOf('ADMIN_EMAIL');
@@ -149,15 +150,17 @@ var KhodimTenant = (function () {
             for (var i = 1; i < values.length; i++) {
                 var row = values[i];
                 var rowTenantId = String(row[tenantIdCol] || '').trim().toLowerCase();
+                var rowDomain = String((domainCol >= 0 ? row[domainCol] : '') || '').trim().toLowerCase();
                 var normalizedCleanId = cleanId.replace(/^tenant_/, '');
                 var candidateRowId = rowTenantId.replace(/^tenant_/, '');
 
-                if (rowTenantId === cleanId || candidateRowId === normalizedCleanId) {
+                if (rowTenantId === cleanId || candidateRowId === normalizedCleanId || (rowDomain && (rowDomain === cleanId || rowDomain.split('.')[0] === cleanId))) {
                     var configObj = {
                         tenantId: rowTenantId,
                         namaLembaga: row[namaCol] || rowTenantId,
                         spreadsheetId: row[ssIdCol] || '',
                         driveFolderId: row[driveCol] || '',
+                        domainCustom: rowDomain || (rowTenantId === 'default' ? 'app.khodim.id' : (rowTenantId + '.khodim.id')),
                         plan: row[planCol] || 'PRO',
                         status: String(row[statusCol] || 'ACTIVE').toUpperCase(),
                         adminEmail: row[emailCol] || '',
@@ -208,12 +211,14 @@ var KhodimTenant = (function () {
                 }
             }
 
+            var computedDomain = tenantData.domainCustom || (cleanId === 'default' ? 'app.khodim.id' : (cleanId + '.khodim.id'));
+
             var rowData = [
                 cleanId,
                 tenantData.namaLembaga || cleanId,
                 tenantData.spreadsheetId || '',
                 tenantData.driveFolderId || '',
-                tenantData.domainCustom || '',
+                computedDomain,
                 tenantData.plan || 'PRO',
                 String(tenantData.status || 'ACTIVE').toUpperCase(),
                 tenantData.adminEmail || '',
@@ -234,6 +239,35 @@ var KhodimTenant = (function () {
             } catch (eRem) {}
 
             return this.getTenantConfig(cleanId);
+        },
+
+        /**
+         * Backfill Kolom DOMAIN_CUSTOM yang Kosong untuk Baris Tenant yang Sudah Ada
+         */
+        backfillEmptyTenantCustomDomains: function () {
+            var sheet = this.ensureMasterTenantsSheet();
+            if (!sheet) return { success: false, updated: 0 };
+
+            var values = sheet.getDataRange().getValues();
+            if (values.length <= 1) return { success: true, updated: 0 };
+
+            var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+            var tenantIdCol = headers.indexOf('TENANT_ID');
+            var domainCol = headers.indexOf('DOMAIN_CUSTOM');
+            if (domainCol < 0 || tenantIdCol < 0) return { success: false, message: "Headers not found" };
+
+            var updatedCount = 0;
+            for (var i = 1; i < values.length; i++) {
+                var tId = String(values[i][tenantIdCol] || '').trim().toLowerCase();
+                var currentDomain = String(values[i][domainCol] || '').trim();
+                if (tId && !currentDomain) {
+                    var defaultDomain = (tId === 'default') ? 'app.khodim.id' : (tId + '.khodim.id');
+                    sheet.getRange(i + 1, domainCol + 1).setValue(defaultDomain);
+                    updatedCount++;
+                }
+            }
+
+            return { success: true, updated: updatedCount };
         },
 
         /**
@@ -711,11 +745,13 @@ var KhodimTenant = (function () {
                 }
 
                 // 3. Pre-register di MasterTenantsConfig dengan status PROVISIONING
+                var domainCustom = String(registrationPayload.domainCustom || (generatedTenantId === 'default' ? 'app.khodim.id' : (generatedTenantId + '.khodim.id'))).trim();
                 MasterTenantsConfig.registerOrUpdateTenant({
                     tenantId: generatedTenantId,
                     namaLembaga: namaLembaga,
                     spreadsheetId: '',
                     driveFolderId: '',
+                    domainCustom: domainCustom,
                     plan: registrationPayload.plan || 'PRO',
                     status: 'PROVISIONING',
                     adminEmail: adminEmail,
@@ -759,6 +795,7 @@ var KhodimTenant = (function () {
                     namaLembaga: namaLembaga,
                     spreadsheetId: journal.spreadsheetId,
                     driveFolderId: journal.tenantFolderId,
+                    domainCustom: domainCustom,
                     plan: registrationPayload.plan || 'PRO',
                     status: 'ACTIVE',
                     adminEmail: adminEmail,
@@ -780,6 +817,7 @@ var KhodimTenant = (function () {
                     namaLembaga: namaLembaga,
                     spreadsheetId: journal.spreadsheetId,
                     driveFolderId: journal.tenantFolderId,
+                    domainCustom: domainCustom,
                     adminEmail: adminEmail,
                     adminUserId: initResult.adminUserId,
                     schemaVersion: this.SCHEMA_VERSION,
@@ -872,6 +910,7 @@ var KhodimTenant = (function () {
                     status: 'ACTIVE',
                     tenantId: candidateTenantId,
                     namaLembaga: namaLembaga,
+                    domainCustom: provResult.domainCustom || (candidateTenantId + '.khodim.id'),
                     adminEmail: adminEmail,
                     spreadsheetId: provResult.spreadsheetId,
                     message: "Pendaftaran Pondok Pesantren '" + namaLembaga + "' berhasil! Mode Uji Coba Gratis 14 Hari telah aktif. Anda dapat langsung masuk dengan Kode Pesantren: " + candidateTenantId
@@ -879,9 +918,11 @@ var KhodimTenant = (function () {
             }
 
             // Mode Pending Approval (Fallback)
+            var computedDomain = candidateTenantId + '.khodim.id';
             MasterTenantsConfig.registerOrUpdateTenant({
                 tenantId: candidateTenantId,
                 namaLembaga: namaLembaga,
+                domainCustom: computedDomain,
                 adminEmail: adminEmail,
                 plan: params.plan || 'PRO',
                 status: 'PENDING_APPROVAL',
