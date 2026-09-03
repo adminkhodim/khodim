@@ -18594,6 +18594,10 @@
                 data = response.data;
             } else if (response.data && Array.isArray(response.data)) {
                 data = response.data;
+            } else if (response.result && Array.isArray(response.result.data)) {
+                data = response.result.data;
+            } else if (response.result && Array.isArray(response.result)) {
+                data = response.result;
             } else {
                 if (tbody && (!globalDataSantri || globalDataSantri.length === 0)) {
                     tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tampilan data belum tersedia (${response.message || 'Periksa koneksi'})</td></tr>`;
