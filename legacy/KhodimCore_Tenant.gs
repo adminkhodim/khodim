@@ -400,29 +400,41 @@ var KhodimTenant = (function () {
         },
 
         /**
-         * Generator ID Tenant Server-Side
-         * @param {Object} payload
+         * Generate Server-Side Tenant ID Unik
+         * Memprioritaskan explicit tenantId (1:1 sesuai form pendaftaran), atau menghasilkan clean slug.
+         * @param {Object} payload Payload data pendaftaran
          * @returns {string} tenantId unik
          */
         generateTenantId: function (payload) {
+            payload = payload || {};
+            var explicitId = payload.tenantId || (payload.institution && payload.institution.tenantId) || '';
+            if (explicitId) {
+                var cleanExplicitId = String(explicitId).toLowerCase().trim().replace(/[^a-z0-9_]/g, '').replace(/_+/g, '_');
+                if (cleanExplicitId.startsWith('_')) cleanExplicitId = cleanExplicitId.substring(1);
+                if (cleanExplicitId.endsWith('_')) cleanExplicitId = cleanExplicitId.substring(0, cleanExplicitId.length - 1);
+                if (cleanExplicitId) {
+                    return cleanExplicitId;
+                }
+            }
+
             var baseSlug = '';
             if (payload.institution && (payload.institution.shortName || payload.institution.name)) {
                 baseSlug = String(payload.institution.shortName || payload.institution.name);
-            } else if (payload.namaLembaga || payload.subdomain || payload.tenantId) {
-                baseSlug = String(payload.namaLembaga || payload.subdomain || payload.tenantId);
+            } else if (payload.namaLembaga || payload.subdomain) {
+                baseSlug = String(payload.namaLembaga || payload.subdomain);
             }
 
-            baseSlug = baseSlug.toLowerCase().trim().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').substring(0, 20);
+            baseSlug = baseSlug.toLowerCase().trim().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').substring(0, 30);
             if (baseSlug.startsWith('_')) baseSlug = baseSlug.substring(1);
             if (baseSlug.endsWith('_')) baseSlug = baseSlug.substring(0, baseSlug.length - 1);
+            if (!baseSlug) baseSlug = 'pesantren_' + Math.floor(1000 + Math.random() * 9000);
 
-            var randomSuffix = Math.floor(1000 + Math.random() * 9000);
-            var candidateId = baseSlug ? ('tenant_' + baseSlug + '_' + randomSuffix) : ('tenant_' + Math.floor(100000 + Math.random() * 900000));
+            var candidateId = baseSlug;
 
-            // Pastikan belum ada di registry
+            // Jika baseSlug sudah ada di registry dan tidak ada explicitId, baru tambahkan suffix angka
             var existing = MasterTenantsConfig.getTenantConfig(candidateId);
             while (existing) {
-                candidateId = 'tenant_' + (baseSlug ? baseSlug + '_' : '') + Math.floor(100000 + Math.random() * 900000);
+                candidateId = baseSlug + '_' + Math.floor(1000 + Math.random() * 9000);
                 existing = MasterTenantsConfig.getTenantConfig(candidateId);
             }
 
@@ -832,13 +844,11 @@ var KhodimTenant = (function () {
             }
 
             var slug = requestedId || namaLembaga.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-            if (!slug) slug = 'tenant_' + Math.floor(1000 + Math.random() * 9000);
-            var candidateTenantId = slug.startsWith('tenant_') ? slug : ('tenant_' + slug);
+            if (!slug) slug = 'pesantren_' + Math.floor(1000 + Math.random() * 9000);
+            var candidateTenantId = slug;
 
             var existing = MasterTenantsConfig.getTenantConfig(candidateTenantId);
-            if (existing && !requestedId) {
-                candidateTenantId = candidateTenantId + '_' + Math.floor(1000 + Math.random() * 9000);
-            } else if (existing && existing.status === 'ACTIVE') {
+            if (existing && existing.status === 'ACTIVE') {
                 throw new Error("VALIDATION_ERROR: Kode Pesantren '" + candidateTenantId + "' sudah terdaftar. Silakan gunakan kode lain.");
             }
 
