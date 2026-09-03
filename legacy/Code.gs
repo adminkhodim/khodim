@@ -10,6 +10,23 @@
  * - 'true' / default: Pilot SantriRepository aktif.
  * - Jika ScriptProperties error/tidak dapat dibaca: throw error agar tidak silent failure.
  */
+/**
+ * Global Pipeline Context untuk Multi-Tenant Spreadsheet Resolver.
+ * Menyimpan context tenant yang sedang aktif dalam eksekusi request saat ini.
+ */
+var __currentTenantContext = null;
+
+function getTenantContextSpreadsheet() {
+  if (__currentTenantContext && __currentTenantContext.spreadsheetId) {
+    try {
+      return SpreadsheetApp.openById(__currentTenantContext.spreadsheetId);
+    } catch (e) {
+      console.warn("getTenantContextSpreadsheet failed to open tenant spreadsheet: " + __currentTenantContext.spreadsheetId, e);
+    }
+  }
+  return getTenantContextSpreadsheet();
+}
+
 function isPilotSantriRepoEnabled() {
   var props = PropertiesService.getScriptProperties();
   if (!props) {
@@ -54,6 +71,7 @@ function executeSecurePipeline(action, args, payload, e) {
 
   // 2. Stage 1, 2, 3: Auth & MAC Guard, Tenant Resolver, Immutable TenantContext
   var tenantContext = KhodimTenant.TenantResolver.resolve(payload, e);
+  __currentTenantContext = tenantContext;
 
   // 3. Stage 4: AuthFreshnessGuard (Read-only authorization lookup ke DB_USERS)
   var freshUser = KhodimSecurity.AuthFreshnessGuard.verifyUserFreshness(tenantContext, tenantContext.userId, tenantContext.role);
@@ -602,7 +620,7 @@ function include(filename) {
 // Fungsi ini akan dipanggil oleh Frontend (Index.html)
 function getDashboardData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // CONTOH BACA DARI SPREADSHEET:
     // Pastikan Anda memiliki sheet bernama "Data_Dashboard"
@@ -661,7 +679,7 @@ function getDashboardData() {
 // 4. Fungsi untuk menangani aksi dari frontend (misal: Setujui/Tolak Izin)
 function handleApprovalAction(id, isApproved) {
   // Tambahkan logika untuk update status di Google Spreadsheet di sini
-  // const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Data_Izin");
+  // const sheet = getTenantContextSpreadsheet().getSheetByName("Data_Izin");
   // ... update cell status menjadi "Disetujui" atau "Ditolak"
   
   if (isApproved) {
@@ -677,7 +695,7 @@ function handleApprovalAction(id, isApproved) {
  */
 function saveTenantSetup(setupData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheetUsers = ss.getSheetByName("DB_USERS");
     
     if (!sheetUsers) {
@@ -779,7 +797,7 @@ function checkUserSession(tokenOrEmail) {
     }
 
     // 2. Lookup DB_USERS jika input adalah email
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getTenantContextSpreadsheet();
     var sheetUsers = ss ? ss.getSheetByName("DB_USERS") : null;
     if (!sheetUsers) {
       return { is_logged_in: false, message: "Tab DB_USERS tidak ditemukan." };
@@ -1074,7 +1092,7 @@ function deleteUser(userId, sessionToken) {
  */
 function setupDataSantriSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('Data_Santri');
     
     // Jika tab sheet belum ada, buat sheet baru bernama "Data_Santri"
@@ -1117,7 +1135,7 @@ function setupDataSantriSheet() {
  */
 function getDataSantri() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('Data_Santri');
     
     if (!sheet) {
@@ -1190,7 +1208,7 @@ function uploadFotoToDriveInternal(nis, base64Data) {
 
 function addDataSantri(santriData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('Data_Santri');
     
     if (!sheet) {
@@ -1232,7 +1250,7 @@ function addDataSantri(santriData) {
 
 function updateDataSantri(santriData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('Data_Santri');
     
     if (!sheet) {
@@ -1344,7 +1362,7 @@ function uploadFotoSantriDirect(nis, base64Data) {
     const fotoUrl = uploadRes.url;
     
     // Update Kolom D (Foto Profil) di Data_Santri
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('Data_Santri');
     if (sheet) {
       const data = sheet.getDataRange().getValues();
@@ -1424,7 +1442,7 @@ function finalizeFotoUpload(nis) {
     var fotoUrl = uploadRes.url;
     
     // Update kolom Foto Profil di Data_Santri
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('Data_Santri');
     
     if (sheet) {
@@ -1458,7 +1476,7 @@ function finalizeFotoUpload(nis) {
  */
 function setupKamarAsramaSheets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // --- Tab DB_Gedung ---
     let sheetGedung = ss.getSheetByName('DB_Gedung');
@@ -1495,7 +1513,7 @@ function setupKamarAsramaSheets() {
  */
 function getDataGedung() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Gedung');
     if (!sheet) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
     
@@ -1523,7 +1541,7 @@ function getDataGedung() {
  */
 function addGedung(gedungData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Gedung');
     if (!sheet) {
       // Auto-setup jika belum ada
@@ -1557,7 +1575,7 @@ function addGedung(gedungData) {
  */
 function getDataKamar(idGedung) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Kamar');
     if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
     
@@ -1668,7 +1686,7 @@ function getDataKamar(idGedung) {
  */
 function addKamar(kamarData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Kamar');
     if (!sheet) {
       setupKamarAsramaSheets();
@@ -1700,7 +1718,7 @@ function addKamar(kamarData) {
  */
 function updateKamar(idKamar, kamarData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Kamar');
     if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
     
@@ -1732,7 +1750,7 @@ function updateKamar(idKamar, kamarData) {
  */
 function deleteKamar(idKamar) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Kamar');
     if (!sheet) return { success: false, message: 'Tab DB_Kamar tidak ditemukan.' };
     
@@ -1773,7 +1791,7 @@ function deleteKamar(idKamar) {
  */
 function assignSantriToRoom(idKamar, nisArray) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const santriSheet = ss.getSheetByName('Data_Santri');
     if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     
@@ -1835,7 +1853,7 @@ function assignSantriToRoom(idKamar, nisArray) {
  */
 function unassignSantri(nis) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('Data_Santri');
     if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     
@@ -1861,7 +1879,7 @@ function unassignSantri(nis) {
  */
 function getKamarStats() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // Data Kamar
     var kamarSheet = ss.getSheetByName('DB_Kamar');
@@ -1923,7 +1941,7 @@ function getKamarStats() {
  */
 function getSantriTanpaKamar() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('Data_Santri');
     if (!sheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     
@@ -1960,7 +1978,7 @@ function getSantriTanpaKamar() {
  */
 function updateGedung(idGedung, gedungData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Gedung');
     if (!sheet) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
     
@@ -1986,7 +2004,7 @@ function updateGedung(idGedung, gedungData) {
  */
 function deleteGedung(idGedung) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheetGedung = ss.getSheetByName('DB_Gedung');
     if (!sheetGedung) return { success: false, message: 'Tab DB_Gedung tidak ditemukan.' };
     
@@ -2036,7 +2054,7 @@ function deleteGedung(idGedung) {
 
 function setupPSBSheets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     let sheetGelombang = ss.getSheetByName('DB_PSB_Gelombang');
     if (!sheetGelombang) {
@@ -2068,7 +2086,7 @@ function setupPSBSheets() {
 
 function getKategoriSantri() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('Data_Santri');
     if (!sheet) return { success: true, data: [] };
     const data = sheet.getDataRange().getValues();
@@ -2084,7 +2102,7 @@ function getKategoriSantri() {
 
 function getPSBStats() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     
     const sheetG = ss.getSheetByName('DB_PSB_Gelombang');
@@ -2148,7 +2166,7 @@ function getPSBFullData() {
 
 function getGelombangData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Gelombang');
     const data = sheet.getDataRange().getValues();
@@ -2170,7 +2188,7 @@ function getGelombangData() {
 
 function saveGelombang(data) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Gelombang');
     
@@ -2203,7 +2221,7 @@ function saveGelombang(data) {
 
 function getPendaftarData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     const data = sheet.getDataRange().getValues();
@@ -2231,7 +2249,7 @@ function getPendaftarData() {
 
 function savePendaftar(data) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     
@@ -2346,7 +2364,7 @@ function savePendaftar(data) {
 
 function deletePendaftar(idRegistrasi) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     const data = sheet.getDataRange().getValues();
@@ -2364,7 +2382,7 @@ function deletePendaftar(idRegistrasi) {
 
 function updateStatusPendaftar(idRegistrasi, status) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     const data = sheet.getDataRange().getValues();
     for (let i = 1; i < data.length; i++) {
@@ -2381,7 +2399,7 @@ function updateStatusPendaftar(idRegistrasi, status) {
 
 function saveHasilUjianPSB(data) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupPSBSheets();
     const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
     const sheetData = sheet.getDataRange().getValues();
@@ -2419,7 +2437,7 @@ function saveHasilUjianPSB(data) {
 
 function migrateToDataSantri(idRegistrasi) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheetPSB = ss.getSheetByName('DB_PSB_Pendaftar');
     const sheetSantri = ss.getSheetByName('Data_Santri');
     
@@ -2474,7 +2492,7 @@ function migrateToDataSantri(idRegistrasi) {
  */
 function setupJadwalSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Jadwal');
     if (!sheet) {
       sheet = ss.insertSheet('DB_Jadwal');
@@ -2511,7 +2529,7 @@ function setupJadwalSheet() {
  */
 function getJadwalData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Jadwal');
     if (!sheet) {
       setupJadwalSheet();
@@ -2550,7 +2568,7 @@ function getJadwalData() {
  */
 function addJadwal(eventData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Jadwal');
     if (!sheet) {
       setupJadwalSheet();
@@ -2586,7 +2604,7 @@ function addJadwal(eventData) {
  */
 function updateJadwal(id, eventData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Jadwal');
     if (!sheet) return { success: false, message: 'Tab DB_Jadwal tidak ditemukan.' };
     
@@ -2621,7 +2639,7 @@ function updateJadwal(id, eventData) {
  */
 function deleteJadwal(id) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Jadwal');
     if (!sheet) return { success: false, message: 'Tab DB_Jadwal tidak ditemukan.' };
     
@@ -2702,7 +2720,7 @@ function ensureAbsensiSheetStructure(sheet) {
 
 function setupAbsensiSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('Absensi');
     if (!sheet) {
       sheet = ss.insertSheet('Absensi');
@@ -2726,7 +2744,7 @@ function setupAbsensiSheet() {
  */
 function getAbsensiData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('Absensi');
     if (!sheet) {
       setupAbsensiSheet();
@@ -2791,7 +2809,7 @@ function getAbsensiData() {
  */
 function saveBulkAbsensi(absensiRecords) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('Absensi');
     if (!sheet) {
       setupAbsensiSheet();
@@ -2907,7 +2925,7 @@ function saveBulkAbsensi(absensiRecords) {
  */
 function deleteAbsensi(id) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('Absensi');
     if (!sheet) return { success: false, message: 'Tab Absensi tidak ditemukan.' };
     
@@ -2934,7 +2952,7 @@ function deleteAbsensi(id) {
  */
 function setupTahfidzSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz');
     if (!sheet) {
       sheet = ss.insertSheet('DB_Tahfidz');
@@ -2973,7 +2991,7 @@ function setupTahfidzSheet() {
  */
 function getTahfidzData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Tahfidz');
     if (!sheet) {
       setupTahfidzSheet();
@@ -3008,7 +3026,7 @@ function getTahfidzData() {
  */
 function setupTahfidzSettingsSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // 1. Sheet Halaqah Terstruktur (Kategori & Muhafiz)
     let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
@@ -3046,7 +3064,7 @@ function setupTahfidzSettingsSheet() {
  */
 function getTahfidzFullSettings() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
@@ -3140,7 +3158,7 @@ function getTahfidzSettings() {
  */
 function saveTahfidzSettings(settingsData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
@@ -3184,7 +3202,7 @@ function saveTahfidzSettings(settingsData) {
  */
 function assignSantriToHalaqah(idHalaqah, nisList) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
@@ -3216,7 +3234,7 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
  */
 function setSantriTahfidzTarget(nis, targetText, deadline) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
     if (!sheet) {
       setupTahfidzSettingsSheet();
@@ -3250,7 +3268,7 @@ function setSantriTahfidzTarget(nis, targetText, deadline) {
  */
 function getSantriTahfidzTargets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
     if (!sheet) return { success: true, data: {} };
     
@@ -3317,7 +3335,7 @@ function getTahfidzFullData() {
  */
 function addTahfidzRecord(record) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Tahfidz');
     if (!sheet) {
       setupTahfidzSheet();
@@ -3380,7 +3398,7 @@ function addTahfidzRecord(record) {
  */
 function setupPegawaiSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) {
       sheet = ss.insertSheet('DB_Pegawai');
@@ -3423,7 +3441,7 @@ function setupPegawaiSheet() {
  */
 function getPegawaiData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) {
       setupPegawaiSheet();
@@ -3545,7 +3563,7 @@ function getPegawaiFullData() {
  */
 function addPegawai(pegawai) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) {
       setupPegawaiSheet();
@@ -3607,7 +3625,7 @@ function addPegawai(pegawai) {
  */
 function updatePegawai(pegawai) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) return { success: false, message: 'Sheet DB_Pegawai tidak ditemukan.' };
     
@@ -3658,7 +3676,7 @@ function updatePegawai(pegawai) {
  */
 function deletePegawai(idPegawai) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) return { success: false, message: 'Sheet DB_Pegawai tidak ditemukan.' };
     
@@ -3687,7 +3705,7 @@ function deletePegawai(idPegawai) {
 
 function setupDataPesantrenSheet() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Data_Pesantren');
     
     if (!sheet) {
@@ -3708,7 +3726,7 @@ function setupDataPesantrenSheet() {
 
 function getPengaturan() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Data_Pesantren');
     
     if (!sheet) {
@@ -3734,7 +3752,7 @@ function getPengaturan() {
 
 function savePengaturan(dataObj) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Data_Pesantren');
     
     if (!sheet) {
@@ -3775,7 +3793,7 @@ function savePengaturan(dataObj) {
 
 function setupKesehatanSheets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     if (!sheet) {
       sheet = ss.insertSheet('DB_Kesehatan_Santri');
@@ -3795,7 +3813,7 @@ function setupKesehatanSheets() {
 
 function getKesehatanData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupKesehatanSheets();
     const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     if (!sheet) return { success: true, data: [] };
@@ -3834,7 +3852,7 @@ function getKesehatanData() {
 
 function getKesehatanStats() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupKesehatanSheets();
     const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     
@@ -3893,7 +3911,7 @@ function getKesehatanStats() {
 
 function savePemeriksaanKesehatan(data) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupKesehatanSheets();
     const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     
@@ -3966,7 +3984,7 @@ function savePemeriksaanKesehatan(data) {
 
 function updateTindakanKesehatan(idPeriksa, tindakan) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupKesehatanSheets();
     const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     const data = sheet.getDataRange().getValues();
@@ -3993,7 +4011,7 @@ function updateTindakanKesehatan(idPeriksa, tindakan) {
 
 function deletePemeriksaanKesehatan(idPeriksa) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Kesehatan_Santri');
     if (!sheet) return { success: false, message: 'Sheet tidak ditemukan.' };
     
@@ -4015,7 +4033,7 @@ function deletePemeriksaanKesehatan(idPeriksa) {
 // =====================================================================
 
 function setupIzinKeluarSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getTenantContextSpreadsheet();
   let sheet = ss.getSheetByName('DB_Izin_Santri');
   
   if (!sheet) {
@@ -4067,7 +4085,7 @@ function setupIzinKeluarSheets() {
 
 function getIzinKeluarData() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4108,7 +4126,7 @@ function getIzinKeluarData() {
 
 function getIzinKeluarStats() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4148,7 +4166,7 @@ function getIzinKeluarStats() {
 
 function saveIzinKeluar(formData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4217,7 +4235,7 @@ function saveIzinKeluar(formData) {
 
 function approveIzinPengurus(idIzin, namaPengurus, catatan) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4241,7 +4259,7 @@ function approveIzinPengurus(idIzin, namaPengurus, catatan) {
 
 function approveIzinPengasuh(idIzin, namaPengasuh, catatan) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4265,7 +4283,7 @@ function approveIzinPengasuh(idIzin, namaPengasuh, catatan) {
 
 function rejectIzin(idIzin, level, namaPenolak, alasanTolak) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4294,7 +4312,7 @@ function rejectIzin(idIzin, level, namaPenolak, alasanTolak) {
 
 function checkoutIzin(idIzin, waktuCheckout) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4316,7 +4334,7 @@ function checkoutIzin(idIzin, waktuCheckout) {
 
 function checkinIzin(idIzin, waktuCheckin) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     setupIzinKeluarSheets();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     const data = sheet.getDataRange().getValues();
@@ -4355,7 +4373,7 @@ function checkinIzin(idIzin, waktuCheckin) {
 
 function deleteIzinKeluar(idIzin) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Izin_Santri');
     if (!sheet) return { success: false, message: 'Sheet tidak ditemukan.' };
     
@@ -4377,7 +4395,7 @@ function deleteIzinKeluar(idIzin) {
 // =============================================================================
 
 function setupPelanggaranSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getTenantContextSpreadsheet();
   let sheet = ss.getSheetByName('DB_Pelanggaran_Santri');
   if (!sheet) {
     sheet = ss.insertSheet('DB_Pelanggaran_Santri');
@@ -4648,7 +4666,7 @@ function deletePelanggaran(idPelanggaran) {
 // HELPER: GET SPREADSHEET INSTANCE (BOUND / STANDALONE)
 // =====================================================================
 function getSpreadsheet() {
-  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  let ss = getTenantContextSpreadsheet();
   if (!ss) {
     // ID Spreadsheet Master Pesantren (Link Sheet UUD Pesantren)
     const SPREADSHEET_ID = '1AzByTB1KtndQ-mRddruA0J70heL3pnN2xLja_NgVIdM';
@@ -4999,7 +5017,7 @@ function getUUDPesantrenFull() {
  */
 function setupAlumniSheets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // 1. Tab DB_Alumni
     let sheetAlumni = ss.getSheetByName('DB_Alumni');
@@ -5043,7 +5061,7 @@ function setupAlumniSheets() {
  */
 function getAlumniData(filterAngkatan, filterStatus) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheetAlumni = ss.getSheetByName('DB_Alumni');
     if (!sheetAlumni) {
       setupAlumniSheets();
@@ -5162,7 +5180,7 @@ function getAlumniData(filterAngkatan, filterStatus) {
  */
 function addAlumni(alumniData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Alumni');
     if (!sheet) {
       setupAlumniSheets();
@@ -5200,7 +5218,7 @@ function addAlumni(alumniData) {
  */
 function updateAlumni(idAlumni, alumniData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Alumni');
     if (!sheet) return { success: false, message: 'Tab DB_Alumni tidak ditemukan.' };
 
@@ -5238,7 +5256,7 @@ function updateAlumni(idAlumni, alumniData) {
  */
 function deleteAlumni(idAlumni) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Alumni');
     if (!sheet) return { success: false, message: 'Tab DB_Alumni tidak ditemukan.' };
 
@@ -5262,7 +5280,7 @@ function deleteAlumni(idAlumni) {
  */
 function syncAlumniFromDataSantri() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const santriSheet = ss.getSheetByName('Data_Santri');
     if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
 
@@ -5348,7 +5366,7 @@ function syncAlumniFromDataSantri() {
  */
 function getLegalisirData(statusFilter) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Legalisir_Alumni');
     if (!sheet) {
       setupAlumniSheets();
@@ -5389,7 +5407,7 @@ function getLegalisirData(statusFilter) {
  */
 function submitPermintaanLegalisir(legData) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Legalisir_Alumni');
     if (!sheet) {
       setupAlumniSheets();
@@ -5426,7 +5444,7 @@ function submitPermintaanLegalisir(legData) {
  */
 function updateStatusLegalisir(idLegalisir, newStatus, catatan) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const sheet = ss.getSheetByName('DB_Legalisir_Alumni');
     if (!sheet) return { success: false, message: 'Tab DB_Legalisir_Alumni tidak ditemukan.' };
 
@@ -5459,7 +5477,7 @@ function updateStatusLegalisir(idLegalisir, newStatus, catatan) {
  */
 function setupMutasiSheets() {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let sheetMutasi = ss.getSheetByName('DB_Riwayat_Mutasi');
     if (!sheetMutasi) {
       sheetMutasi = ss.insertSheet('DB_Riwayat_Mutasi');
@@ -5485,7 +5503,7 @@ function setupMutasiSheets() {
  */
 function getMutasiData(filterKategori, filterTahun) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     let santriSheet = ss.getSheetByName('Data_Santri');
     if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
 
@@ -5643,7 +5661,7 @@ function getMutasiData(filterKategori, filterTahun) {
  */
 function prosesMutasiIndividual(payload) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const santriSheet = ss.getSheetByName('Data_Santri');
     if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
 
@@ -5757,7 +5775,7 @@ function prosesMutasiIndividual(payload) {
  */
 function prosesKenaikanKelasMassal(payload) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const santriSheet = ss.getSheetByName('Data_Santri');
     if (!santriSheet) return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
 
@@ -5838,7 +5856,7 @@ function prosesKenaikanKelasMassal(payload) {
  */
 function batalkanMutasi(idMutasi) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     const santriSheet = ss.getSheetByName('Data_Santri');
     const mutasiSheet = ss.getSheetByName('DB_Riwayat_Mutasi');
     if (!santriSheet || !mutasiSheet) return { success: false, message: 'Sheet tidak ditemukan.' };
@@ -5906,7 +5924,7 @@ function batalkanMutasi(idMutasi) {
  */
 function getLaporanKesantrianData(filterPeriode, filterTahun) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getTenantContextSpreadsheet();
     
     // 1. Data Induk Santri
     let totalSantri = 0, santriPutra = 0, santriPutri = 0;
@@ -6127,7 +6145,7 @@ function getLaporanKesantrianData(filterPeriode, filterTahun) {
  */
 function initMasterTenantsDatabase() {
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getTenantContextSpreadsheet();
     if (!ss) {
       Logger.log("Error: Spreadsheet aktif tidak ditemukan.");
       return;
@@ -6229,7 +6247,7 @@ function runKhodimTestSuite() {
 function testRealTenantProvisioningE2E() {
   Logger.log("=== MEMULAI REAL E2E TEST TENANT PROVISIONING ===");
   
-  var activeSs = SpreadsheetApp.getActiveSpreadsheet();
+  var activeSs = getTenantContextSpreadsheet();
   var currentSpreadsheetId = activeSs ? activeSs.getId() : '';
   Logger.log("Current / Master Spreadsheet ID: " + currentSpreadsheetId);
 
