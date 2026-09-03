@@ -14220,6 +14220,19 @@
             return sessionStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_token') || '';
         }
 
+        function getAuthenticatedTenantId() {
+            try {
+                const sessionStr = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                if (sessionStr) {
+                    const parsed = JSON.parse(sessionStr);
+                    if (parsed) {
+                        return (parsed.tenant && parsed.tenant.id) || parsed.id_lembaga || parsed.tenant_id || parsed.tenantId || '';
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+
         function setKhodimSession(token, userObj, remember) {
             if (token) {
                 sessionStorage.setItem('khodim_edu_token', token);
@@ -14239,6 +14252,100 @@
             localStorage.removeItem('khodim_edu_token');
             sessionStorage.removeItem('khodim_edu_session');
             localStorage.removeItem('khodim_edu_session');
+        }
+
+        /**
+         * Centralized Client State Reset (Cross-Tenant Isolation)
+         * Membersihkan seluruh in-memory state, storage cache, DOM table/cards, dan routing
+         * untuk mencegah data leakage antar tenant.
+         */
+        function resetClientAppState() {
+            // 1. Reset In-Memory Data Stores
+            if (typeof globalDataSantri !== 'undefined') globalDataSantri = [];
+            if (typeof globalAbsensi !== 'undefined') globalAbsensi = [];
+            if (typeof globalMasterAbsensiData !== 'undefined') globalMasterAbsensiData = [];
+            if (typeof globalJadwal !== 'undefined') globalJadwal = [];
+            if (typeof allTahfidzRecords !== 'undefined') allTahfidzRecords = [];
+            if (typeof allTahfidzSantriList !== 'undefined') allTahfidzSantriList = [];
+            if (typeof allPegawaiList !== 'undefined') allPegawaiList = [];
+            if (typeof globalGedung !== 'undefined') globalGedung = [];
+            if (typeof globalKamar !== 'undefined') globalKamar = [];
+            if (typeof globalSantriTanpaKamar !== 'undefined') globalSantriTanpaKamar = [];
+            if (typeof globalPSBGelombang !== 'undefined') globalPSBGelombang = [];
+            if (typeof globalPSBPendaftar !== 'undefined') globalPSBPendaftar = [];
+            if (typeof cachedKamarDropdownList !== 'undefined') cachedKamarDropdownList = null;
+            if (typeof globalPengaturan !== 'undefined') globalPengaturan = {};
+            if (typeof globalKesehatanData !== 'undefined') globalKesehatanData = [];
+            if (typeof globalIzinData !== 'undefined') globalIzinData = [];
+            if (typeof globalPelanggaranData !== 'undefined') globalPelanggaranData = [];
+            if (typeof globalMasterPeraturanData !== 'undefined') globalMasterPeraturanData = [];
+            if (typeof globalMasterAmbangSPData !== 'undefined') globalMasterAmbangSPData = [];
+            if (typeof globalAlumniData !== 'undefined') globalAlumniData = [];
+            if (typeof globalFilteredAlumni !== 'undefined') globalFilteredAlumni = [];
+            if (typeof globalAlumniStats !== 'undefined') globalAlumniStats = {};
+            if (typeof globalLegalisirList !== 'undefined') globalLegalisirList = [];
+            if (typeof globalMutasiSantriList !== 'undefined') globalMutasiSantriList = [];
+            if (typeof globalFilteredMutasiSantri !== 'undefined') globalFilteredMutasiSantri = [];
+            if (typeof globalRiwayatMutasiList !== 'undefined') globalRiwayatMutasiList = [];
+            if (typeof globalMutasiStats !== 'undefined') globalMutasiStats = {};
+            if (typeof globalMasterMutasiOpsi !== 'undefined') globalMasterMutasiOpsi = { kamar: [], quran: [], diniyah: [], formal: [] };
+            if (typeof globalLaporanKesantrian !== 'undefined') globalLaporanKesantrian = null;
+
+            // 2. Bersihkan Tenant-Specific & Unscoped Cache di Storage
+            try {
+                // Hapus legacy unscoped key
+                localStorage.removeItem('khodim_cache_data_santri');
+                
+                // Scan dan hapus seluruh key cache khodim_cache_* dari localStorage
+                const keysToRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.indexOf('khodim_cache_') === 0) {
+                        keysToRemove.push(key);
+                    }
+                }
+                keysToRemove.forEach(k => localStorage.removeItem(k));
+                
+                // Hapus active route dari sessionStorage agar tidak mengunci sub-page tenant sebelumnya
+                sessionStorage.removeItem('khodim_active_route');
+            } catch (e) {
+                console.warn("Storage cleanup warning:", e);
+            }
+
+            // 3. Reset DOM State (Tables, Metric Cards, Headers)
+            try {
+                const santriTbody = document.getElementById('data-santri-tbody');
+                if (santriTbody) {
+                    santriTbody.innerHTML = `
+                        <tr>
+                            <td colspan="22" class="py-10 text-center text-on-surface-variant">
+                                <div class="flex flex-col items-center justify-center gap-3">
+                                    <span class="material-symbols-outlined text-[32px] text-outline">inbox</span>
+                                    <p class="font-medium text-sm">Belum ada data dimuat.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                // Reset Metric KPI Cards
+                const kpiTotalSantri = document.getElementById('kpi-total-santri');
+                if (kpiTotalSantri) kpiTotalSantri.innerText = '0';
+                const kpiSantriPutra = document.getElementById('kpi-santri-putra');
+                if (kpiSantriPutra) kpiSantriPutra.innerText = '0';
+                const kpiSantriPutri = document.getElementById('kpi-santri-putri');
+                if (kpiSantriPutri) kpiSantriPutri.innerText = '0';
+
+                // Reset Profil & Brand Headers
+                const nameEl = document.getElementById('header-user-name');
+                if (nameEl) nameEl.innerText = 'Pengguna';
+                const roleEl = document.getElementById('header-user-role');
+                if (roleEl) roleEl.innerText = 'Pengurus';
+                const brandTitle = document.querySelector('#sidebar h1, .brand-title');
+                if (brandTitle) brandTitle.innerText = 'Khodim.id';
+            } catch (e) {
+                console.warn("DOM reset warning:", e);
+            }
         }
 
         function showLoginError(msg) {
@@ -15580,6 +15687,7 @@
                     } else {
                         // Sesi tidak valid, bersihkan dan tampilkan login
                         clearKhodimSession();
+                        resetClientAppState();
                         if (loginView) {
                             loginView.style.display = 'flex';
                             loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
@@ -15592,6 +15700,7 @@
                 const onSessionError = function (err) {
                     console.warn("Session check fallback:", err);
                     clearKhodimSession();
+                    resetClientAppState();
                     if (loginView) {
                         loginView.style.display = 'flex';
                         loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
@@ -15608,7 +15717,8 @@
                     callAppsScriptJSONP('checkUserSession', [sessionIdentifier], onSessionSuccess, onSessionError);
                 }
             } else {
-                // Belum login, tampilkan layar login
+                // Belum login, pastikan client state bersih
+                resetClientAppState();
                 if (loginView) {
                     loginView.style.display = 'flex';
                     loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
@@ -15634,6 +15744,9 @@
         function handleLoginAction(e) {
             if (e && e.preventDefault) e.preventDefault();
             hideLoginError();
+
+            // Isolasi Sesi & State: Bersihkan seluruh state tenant sebelumnya sebelum login baru dikirim
+            resetClientAppState();
 
             const tenantInput = document.getElementById('login-tenant');
             const emailInput = document.getElementById('login-email');
@@ -15712,6 +15825,8 @@
                         callAppsScriptJSONP('getDashboardData', [], populateDashboard, err => console.warn("Dashboard fetch warning:", err));
                     }
                 } else {
+                    resetClientAppState();
+                    clearKhodimSession();
                     const errMsg = (res && res.message) ? res.message : 'Kode pesantren, email, atau kata sandi tidak valid.';
                     showLoginError(errMsg);
                     showToast(errMsg, false);
@@ -15724,6 +15839,8 @@
                     submitBtn.innerHTML = origHtml;
                     submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
                 }
+                resetClientAppState();
+                clearKhodimSession();
                 const errMsg = typeof err === 'string' ? err : 'Gagal menghubungi server Apps Script. Periksa koneksi internet Anda.';
                 showLoginError(errMsg);
                 showToast(errMsg, false);
@@ -16016,6 +16133,7 @@
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
+            resetClientAppState();
             clearKhodimSession();
             hideLoginError();
             hideRegisterError();
@@ -18396,16 +18514,17 @@
         function loadDataSantri(forceRefresh = false) {
             const tbody = document.getElementById('data-santri-tbody');
             let hasRenderedFromCache = false;
+            const activeTenantId = getAuthenticatedTenantId();
 
-            // 1. Cek in-memory cache
-            if (!forceRefresh && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+            // 1. Cek in-memory cache (Hanya jika tenantId valid dan data santri sudah ada)
+            if (!forceRefresh && activeTenantId && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
                 populateSubFilter();
                 applySantriFilter();
                 hasRenderedFromCache = true;
-            } else if (!forceRefresh) {
-                // 2. Cek localStorage cache (0ms instant render)
+            } else if (!forceRefresh && activeTenantId) {
+                // 2. Cek tenant-scoped localStorage cache (0ms instant render)
                 try {
-                    const cachedStr = localStorage.getItem('khodim_cache_data_santri');
+                    const cachedStr = localStorage.getItem('khodim_cache_data_santri_' + activeTenantId);
                     if (cachedStr) {
                         const parsed = JSON.parse(cachedStr);
                         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -18420,7 +18539,7 @@
                 }
             }
 
-            // 3. Jika belum ada cache (kunjungan perdana), tampilkan pesan loading bersih tanpa teks spreadsheet
+            // 3. Jika belum ada cache (kunjungan perdana / pergantian tenant), tampilkan loading state bersih
             if (!hasRenderedFromCache && tbody) {
                 tbody.innerHTML = `
                     <tr>
@@ -18434,7 +18553,7 @@
                 `;
             }
 
-            // 4. Background revalidation / Fetch
+            // 4. Server-Authoritative Revalidation / Fetch
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run
                     .withSuccessHandler(function (res) {
@@ -18447,8 +18566,17 @@
                         }
                     })
                     .getDataSantri();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getDataSantri', [], function (res) {
+                    renderDataSantri(res);
+                }, function (err) {
+                    console.warn("Gagal mengambil data santri via JSONP:", err);
+                    if (!hasRenderedFromCache && tbody) {
+                        tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
+                    }
+                });
             } else {
-                console.warn("Koneksi google.script.run tidak tersedia.");
+                console.warn("Koneksi backend tidak tersedia.");
                 if (!hasRenderedFromCache && tbody) {
                     tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Layanan backend tidak terhubung.</td></tr>`;
                 }
@@ -18475,10 +18603,11 @@
 
             globalDataSantri = data;
 
-            // Simpan cache ke localStorage untuk loading instan berikutnya
+            // Simpan cache ke tenant-scoped localStorage untuk loading instan tenant aktif
+            const activeTenantId = getAuthenticatedTenantId();
             try {
-                if (data.length > 0) {
-                    localStorage.setItem('khodim_cache_data_santri', JSON.stringify(data));
+                if (activeTenantId && data.length > 0) {
+                    localStorage.setItem('khodim_cache_data_santri_' + activeTenantId, JSON.stringify(data));
                 }
             } catch (e) {
                 console.warn("Penyimpanan cache data santri penuh:", e);
