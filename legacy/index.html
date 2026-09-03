@@ -19109,7 +19109,11 @@
 
             const btnEdit = document.getElementById('btn-edit-profil');
             if (btnEdit) btnEdit.onclick = () => openEditSantri(nis);
-            document.getElementById('santri-detail-panel').classList.remove('hidden');
+            const detailPanelEl = document.getElementById('santri-detail-panel');
+            if (detailPanelEl) {
+                detailPanelEl.classList.remove('hidden');
+                detailPanelEl.style.display = 'flex';
+            }
         }
 
         function syncDetailSantriStats(nis, namaSantri) {
@@ -22466,7 +22470,7 @@
 
                 if (response && response.success) {
                     showToast(response.message || 'Data santri berhasil disimpan.', true);
-                    document.getElementById('tambah-santri-panel').classList.add('hidden');
+                    closeTambahSantri();
                     
                     if (response.fotoUrl) {
                         santriData['Foto Profil'] = response.fotoUrl;
@@ -22794,6 +22798,7 @@
             const modal = document.getElementById(modalId);
             if (modal) {
                 modal.classList.add('hidden');
+                modal.style.display = 'none';
             }
         }
 
@@ -24117,14 +24122,26 @@
                         placeholder.classList.remove('hidden');
                     }
                     
-                    document.getElementById('santri-detail-panel').classList.add('hidden');
-                    document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                    const detailPanel = document.getElementById('santri-detail-panel');
+                    if (detailPanel) {
+                        detailPanel.classList.add('hidden');
+                        detailPanel.style.display = 'none';
+                    }
+                    const tambahPanel = document.getElementById('tambah-santri-panel');
+                    if (tambahPanel) {
+                        tambahPanel.classList.remove('hidden');
+                        tambahPanel.style.display = 'flex';
+                    }
                 });
             });
         }
         
         function closeTambahSantri() {
-            document.getElementById('tambah-santri-panel').classList.add('hidden');
+            const panel = document.getElementById('tambah-santri-panel');
+            if (panel) {
+                panel.classList.add('hidden');
+                panel.style.display = 'none';
+            }
         }
 
         let globalPengaturan = {};
