@@ -235,6 +235,8 @@ function executeSecurePipeline(action, args, payload, e) {
     return saveHasilUjianPSB(args && args[0]);
   } else if (action === 'migrateToDataSantri') {
     return migrateToDataSantri(args && args[0]);
+  } else if (action === 'importPSBBulk') {
+    return importBulkPSB(args && args[0]);
 
   // 2. Kamar & Asrama
   } else if (action === 'getKamarStats') {
@@ -281,6 +283,8 @@ function executeSecurePipeline(action, args, payload, e) {
     return updateJadwal(args && args[0], args && args[1]);
   } else if (action === 'deleteJadwal' || action === 'hapusJadwalKegiatan') {
     return deleteJadwal(args && args[0]);
+  } else if (action === 'importJadwalBulk') {
+    return importBulkJadwal(args && args[0]);
 
   // 5. Absensi Santri
   } else if (action === 'getAbsensiData') {
@@ -351,8 +355,22 @@ function executeSecurePipeline(action, args, payload, e) {
     return saveMasterAbsensi(args && args[0]);
   } else if (action === 'deleteMasterAbsensi') {
     return deleteMasterAbsensi(args && args[0]);
+  } else if (action === 'importUUDBulk') {
+    return importBulkUUD(args && args[0]);
 
-  // 10. Alumni
+  // 10. Kepegawaian (Data Ustadz & Pegawai)
+  } else if (action === 'getPegawaiData' || action === 'getPegawaiFullData') {
+    return getPegawaiFullData();
+  } else if (action === 'savePegawai' || action === 'addPegawai') {
+    return addPegawai(args && args[0]);
+  } else if (action === 'updatePegawai') {
+    return updatePegawai(args && args[0]);
+  } else if (action === 'deletePegawai') {
+    return deletePegawai(args && args[0]);
+  } else if (action === 'importPegawaiBulk') {
+    return importBulkPegawai(args && args[0]);
+
+  // 11. Alumni
   } else if (action === 'getAlumniData') {
     return getAlumniData(args && args[0], args && args[1]);
   } else if (action === 'addAlumni' || action === 'simpanAlumni') {
@@ -364,11 +382,11 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'syncAlumniFromDataSantri') {
     return syncAlumniFromDataSantri();
 
-  // 11. Laporan Kesantrian
+  // 12. Laporan Kesantrian
   } else if (action === 'getLaporanKesantrianData') {
     return getLaporanKesantrianData(args && args[0], args && args[1]);
 
-  // 12. Media / Foto Santri
+  // 13. Media / Foto Santri
   } else if (action === 'uploadFotoSantriDirect') {
     return uploadFotoSantriDirect(args && args[0], args && args[1]);
 
@@ -2482,6 +2500,69 @@ function migrateToDataSantri(idRegistrasi) {
 }
 
 /**
+ * Batch import calon santri pendaftar PSB
+ */
+function importBulkPSB(pendaftarArray) {
+  try {
+    if (!pendaftarArray || !Array.isArray(pendaftarArray) || pendaftarArray.length === 0) {
+      return { success: false, message: 'Data import calon santri kosong.' };
+    }
+    setupPSBSheets();
+    const ss = getTenantContextSpreadsheet();
+    const sheet = ss.getSheetByName('DB_PSB_Pendaftar');
+    if (!sheet) return { success: false, message: 'Tab DB_PSB_Pendaftar tidak ditemukan.' };
+
+    const lastRow = sheet.getLastRow();
+    const year = new Date().getFullYear();
+    const rowsToAdd = [];
+
+    pendaftarArray.forEach((p, idx) => {
+      const regId = p.idRegistrasi || p['ID Registrasi'] || ('PSB-' + year + '-' + String(lastRow + idx).padStart(4, '0'));
+      const tglDaftar = p.tanggalDaftar || p['Tanggal Daftar'] || new Date().toISOString().split('T')[0];
+      const gelombang = p.gelombang || p['Gelombang'] || 'Gelombang 1';
+      const nama = p.namaLengkap || p['Nama Lengkap'] || p.nama || '';
+      if (!nama) return;
+
+      const jk = p.jenisKelamin || p['Jenis(L/P)'] || p.jk || 'L';
+      const foto = p.fotoProfil || p['Foto Profil'] || '';
+      const kategori = p.kategori || p['Kategori'] || 'Santri Baru';
+      const asramaKamar = p.asramaKamar || p['Asrama/Kamar'] || '';
+      const quran = p.tingkatQuran || p["Tingkatan Al-Qur'an"] || '';
+      const diniyah = p.tingkatDiniyah || p['Tingkatan Diniyah'] || '';
+      const formal = p.tingkatFormal || p['Tingkatan Formal'] || '';
+      const thnMasuk = p.tahunMasuk || p['Tahun Masuk'] || String(year);
+      const tempatLahir = p.tempatLahir || p['Tempat Lahir'] || '';
+      const tglLahir = p.tanggalLahir || p['Tanggal Lahir'] || '';
+      const jalan = p.jalan || p['Jalan RT/RW'] || '';
+      const desa = p.desa || p['Desa/Kelurahan'] || '';
+      const kec = p.kecamatan || p['Kecamatan'] || '';
+      const kab = p.kabupaten || p['Kab/Kota'] || '';
+      const prov = p.provinsi || p['Provinsi'] || '';
+      const wali = p.namaWali || p['Nama Wali'] || '';
+      const waWali = p.nomorWaWali || p['Nomor WA Wali'] || '';
+      const asalSekolah = p.asalSekolah || p['Asal Sekolah'] || '';
+      const asalPesantren = p.asalPesantren || p['Asal Pesantren'] || '';
+      const status = p.statusSeleksi || p['Status Seleksi'] || 'Menunggu Seleksi';
+
+      rowsToAdd.push([
+        regId, tglDaftar, gelombang, nama, jk, foto,
+        kategori, asramaKamar, quran, diniyah, formal,
+        thnMasuk, tempatLahir, tglLahir, jalan, desa, kec,
+        kab, prov, wali, waWali, asalSekolah, asalPesantren, status
+      ]);
+    });
+
+    if (rowsToAdd.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, rowsToAdd[0].length).setValues(rowsToAdd);
+    }
+
+    return { success: true, totalInserted: rowsToAdd.length, message: 'Berhasil mengimpor ' + rowsToAdd.length + ' calon santri pendaftar.' };
+  } catch (err) {
+    return { success: false, message: 'Gagal import massal PSB: ' + err.toString() };
+  }
+}
+
+/**
  * ==========================================
  * FITUR JADWAL KEGIATAN BACKEND SYSTEM
  * ==========================================
@@ -2658,6 +2739,52 @@ function deleteJadwal(id) {
     return { success: true, message: 'Jadwal berhasil dihapus.' };
   } catch (error) {
     return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Batch import jadwal kegiatan santri
+ */
+function importBulkJadwal(jadwalArray) {
+  try {
+    if (!jadwalArray || !Array.isArray(jadwalArray) || jadwalArray.length === 0) {
+      return { success: false, message: 'Data import jadwal kosong.' };
+    }
+    setupJadwalSheet();
+    const ss = getTenantContextSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Jadwal');
+    if (!sheet) return { success: false, message: 'Tab DB_Jadwal tidak ditemukan.' };
+
+    const lastRow = sheet.getLastRow();
+    const rowsToAdd = [];
+
+    jadwalArray.forEach((j, idx) => {
+      const nama = j.namaKegiatan || j['Nama Kegiatan'] || j['NAMA_KEGIATAN'] || j.nama || '';
+      if (!nama) return;
+
+      const idJadwal = j.idJadwal || j['ID_JADWAL'] || ('JDW-' + String(lastRow + idx).padStart(4, '0'));
+      const tipe = j.tipe || j['TIPE'] || j['Tipe'] || 'Rutin';
+      const kategori = j.kategori || j['KATEGORI'] || j['Kategori'] || 'Keagamaan';
+      const hari = j.hari || j['HARI'] || j['Hari'] || '';
+      const tanggal = j.tanggal || j['TANGGAL'] || j['Tanggal'] || '';
+      const mulai = j.waktuMulai || j['WAKTU_MULAI'] || j['Waktu Mulai'] || '05:00';
+      const selesai = j.waktuSelesai || j['WAKTU_SELESAI'] || j['Waktu Selesai'] || '06:00';
+      const lokasi = j.lokasi || j['LOKASI'] || j['Lokasi'] || 'Masjid';
+      const pj = j.pj || j['PJ'] || j['Penanggung Jawab'] || '';
+      const deskripsi = j.deskripsi || j['DESKRIPSI'] || j['Deskripsi'] || '';
+
+      rowsToAdd.push([
+        idJadwal, tipe, nama, kategori, hari, tanggal, mulai, selesai, lokasi, pj, deskripsi
+      ]);
+    });
+
+    if (rowsToAdd.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, rowsToAdd[0].length).setValues(rowsToAdd);
+    }
+
+    return { success: true, totalInserted: rowsToAdd.length, message: 'Berhasil mengimpor ' + rowsToAdd.length + ' jadwal kegiatan.' };
+  } catch (err) {
+    return { success: false, message: 'Gagal import massal Jadwal: ' + err.toString() };
   }
 }
 
@@ -3696,6 +3823,60 @@ function deletePegawai(idPegawai) {
     return { success: true, message: 'Data pegawai berhasil dihapus.' };
   } catch (error) {
     return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Batch import data pegawai / ustadz
+ */
+function importBulkPegawai(pegawaiArray) {
+  try {
+    if (!pegawaiArray || !Array.isArray(pegawaiArray) || pegawaiArray.length === 0) {
+      return { success: false, message: 'Data import pegawai kosong.' };
+    }
+    setupPegawaiSheet();
+    const ss = getTenantContextSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Pegawai');
+    if (!sheet) return { success: false, message: 'Tab DB_Pegawai tidak ditemukan.' };
+
+    const lastRow = sheet.getLastRow();
+    const rowsToAdd = [];
+
+    pegawaiArray.forEach((p, idx) => {
+      const nama = p.namaLengkap || p['NAMA_LENGKAP'] || p['Nama Lengkap'] || p.nama || '';
+      if (!nama) return;
+
+      const idPgw = p.idPegawai || p['ID_PEGAWAI'] || ('PGW-' + String(lastRow + idx).padStart(3, '0'));
+      const nip = p.nip || p['NIP'] || '';
+      const gelarDepan = p.gelarDepan || p['GELAR_DEPAN'] || p['Gelar Depan'] || '';
+      const gelarBelakang = p.gelarBelakang || p['GELAR_BELAKANG'] || p['Gelar Belakang'] || '';
+      const jk = p.jenisKelamin || p['JENIS_KELAMIN'] || p['Jenis Kelamin'] || 'Laki-laki';
+      const statusPgw = p.statusKepegawaian || p['STATUS_KEPEGAWAIAN'] || p['Status Kepegawaian'] || 'Pegawai Tetap';
+      const jabatan = p.jabatan || p['JABATAN'] || p['Jabatan'] || 'Guru Pengajar';
+      const unit = p.unitKerja || p['UNIT_KERJA'] || p['Unit Kerja'] || 'Madrasah';
+      const pddk = p.pendidikanTerakhir || p['PENDIDIKAN_TERAKHIR'] || p['Pendidikan Terakhir'] || 'S1';
+      const noHp = p.noHp || p.noHpWa || p['NO_HP_WA'] || p['No HP/WA'] || '';
+      const email = p.email || p['EMAIL'] || p['Email'] || '';
+      const statusAktif = p.statusAktif || p['STATUS_AKTIF'] || p['Status Aktif'] || 'Aktif';
+      const tglMasuk = p.tanggalMasuk || p['TANGGAL_MASUK'] || p['Tanggal Masuk'] || new Date().toISOString().split('T')[0];
+      const gaji = p.gajiPokok || p.estimasiGaji || p['ESTIMASI_GAJI'] || p['Gaji Pokok'] || 0;
+      const presensi = p.kehadiranPct || p['KEHADIRAN_PCT'] || 100;
+      const alamat = p.alamat || p['ALAMAT'] || p['Alamat'] || '';
+      const catatan = p.catatan || p['CATATAN'] || p['Catatan'] || '';
+
+      rowsToAdd.push([
+        idPgw, nip, nama, gelarDepan, gelarBelakang, jk, statusPgw, jabatan, unit, pddk,
+        noHp, email, statusAktif, tglMasuk, Number(gaji) || 0, Number(presensi) || 100, alamat, catatan
+      ]);
+    });
+
+    if (rowsToAdd.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAdd.length, rowsToAdd[0].length).setValues(rowsToAdd);
+    }
+
+    return { success: true, totalInserted: rowsToAdd.length, message: 'Berhasil mengimpor ' + rowsToAdd.length + ' data pegawai/ustadz.' };
+  } catch (err) {
+    return { success: false, message: 'Gagal import massal Pegawai: ' + err.toString() };
   }
 }
 
@@ -4846,6 +5027,44 @@ function deleteMasterPeraturan(kodePasal) {
     return { success: false, message: 'Pasal tidak ditemukan.' };
   } catch (error) {
     return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Batch import tata tertib & aturan pesantren
+ */
+function importBulkUUD(uudArray) {
+  try {
+    if (!uudArray || !Array.isArray(uudArray) || uudArray.length === 0) {
+      return { success: false, message: 'Data import aturan UUD kosong.' };
+    }
+    const { sheetPeraturan } = setupUUDMasterSheets();
+    if (!sheetPeraturan) return { success: false, message: 'Tab DB_UUD_Peraturan tidak ditemukan.' };
+
+    const lastRow = sheetPeraturan.getLastRow();
+    const rowsToAdd = [];
+
+    uudArray.forEach((u, idx) => {
+      const nama = u.namaPeraturan || u['Nama Pelanggaran / Aturan'] || u['NAMA_PERATURAN'] || u.nama || '';
+      if (!nama) return;
+
+      const kode = u.kodePasal || u['Kode Pasal'] || u['KODE_PASAL'] || ('PASAL-' + String(lastRow + idx).padStart(2, '0'));
+      const kategori = u.kategori || u['Kategori'] || u['KATEGORI'] || 'Ringan';
+      const poin = Number(u.poin || u['Poin'] || u['POIN']) || 5;
+      const sanksi = u.sanksi || u['Sanksi / Ta\'zir Standar'] || u['SANKSI'] || 'Teguran lisan';
+      const pembina = u.pembina || u['Tingkat Pembina'] || u['PEMBINA'] || 'Wali Kelas';
+      const status = u.status || u['Status Aktif'] || u['STATUS'] || 'Aktif';
+
+      rowsToAdd.push([kode, kategori, nama, poin, sanksi, pembina, status]);
+    });
+
+    if (rowsToAdd.length > 0) {
+      sheetPeraturan.getRange(sheetPeraturan.getLastRow() + 1, 1, rowsToAdd.length, rowsToAdd[0].length).setValues(rowsToAdd);
+    }
+
+    return { success: true, totalInserted: rowsToAdd.length, message: 'Berhasil mengimpor ' + rowsToAdd.length + ' aturan tata tertib.' };
+  } catch (err) {
+    return { success: false, message: 'Gagal import massal UUD: ' + err.toString() };
   }
 }
 

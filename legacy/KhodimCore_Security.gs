@@ -296,6 +296,7 @@ var KhodimSecurity = (function () {
         rolePermissions: {
             'SUPERADMIN': ['*'],
             'SUPER_ADMIN': ['*'],
+            'ADMIN_PESANTREN': ['*'],
             'ADMIN_KESANTRIAN': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 // Data Santri
@@ -305,13 +306,13 @@ var KhodimSecurity = (function () {
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
                 'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole',
                 // PSB
-                'getPSBFullData', 'getGelombangData', 'getPendaftarData', 'getPSBStats', 'savePendaftar', 'saveGelombang', 'updateStatusPendaftar', 'deletePendaftar', 'saveHasilUjianPSB', 'migrateToDataSantri',
+                'getPSBFullData', 'getGelombangData', 'getPendaftarData', 'getPSBStats', 'savePendaftar', 'saveGelombang', 'updateStatusPendaftar', 'deletePendaftar', 'saveHasilUjianPSB', 'migrateToDataSantri', 'importPSBBulk',
                 // Kamar & Asrama
                 'getKamarStats', 'getDataGedung', 'getDataKamar', 'getSantriTanpaKamar', 'addGedung', 'updateGedung', 'deleteGedung', 'addKamar', 'updateKamar', 'deleteKamar', 'assignSantriToRoom', 'unassignSantri',
                 // Mutasi & Kenaikan
                 'getMutasiData', 'prosesMutasiIndividual', 'submitMutasiIndividual', 'prosesKenaikanKelasMassal', 'batalkanMutasi',
                 // Jadwal Kegiatan
-                'getJadwalData', 'addJadwal', 'simpanJadwalKegiatan', 'updateJadwal', 'deleteJadwal', 'hapusJadwalKegiatan',
+                'getJadwalData', 'addJadwal', 'simpanJadwalKegiatan', 'updateJadwal', 'deleteJadwal', 'hapusJadwalKegiatan', 'importJadwalBulk',
                 // Absensi
                 'getAbsensiData', 'saveBulkAbsensi', 'deleteAbsensi',
                 // Kesehatan
@@ -321,7 +322,9 @@ var KhodimSecurity = (function () {
                 // Pelanggaran / Kedisiplinan
                 'getPelanggaranStats', 'getPelanggaranData', 'getPelanggaranSantri', 'getSantriPoinSummary', 'savePelanggaran', 'savePelanggaranSantri', 'updateStatusPelanggaran', 'deletePelanggaran',
                 // UUD & Tata Tertib
-                'getUUDPesantrenFull', 'getMasterPeraturanData', 'saveMasterPeraturan', 'deleteMasterPeraturan', 'getMasterAbsensiData', 'saveMasterAbsensi', 'deleteMasterAbsensi',
+                'getUUDPesantrenFull', 'getMasterPeraturanData', 'saveMasterPeraturan', 'deleteMasterPeraturan', 'getMasterAbsensiData', 'saveMasterAbsensi', 'deleteMasterAbsensi', 'importUUDBulk',
+                // Kepegawaian
+                'getPegawaiData', 'savePegawai', 'deletePegawai', 'importPegawaiBulk',
                 // Alumni
                 'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
                 // Laporan Kesantrian

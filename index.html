@@ -2506,9 +2506,9 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button onclick="exportLaporanKesantrianCSV()"
+                            <button onclick="exportLaporanKesantrianXLSX()"
                                 class="px-4 py-2 bg-surface hover:bg-surface-container text-on-surface border border-outline-variant rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
-                                <span class="material-symbols-outlined text-[18px]">download</span> Ekspor CSV
+                                <span class="material-symbols-outlined text-[18px]">download</span> Expor Data
                             </button>
                             <button onclick="printLaporanKesantrian()"
                                 class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95">
@@ -7374,7 +7374,7 @@
                                             class="px-4 py-2 bg-primary hover:bg-primary-container text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
                                             <span class="material-symbols-outlined text-[18px]">person_add</span> Tambah Pegawai
                                         </button>
-                                        <button onclick="exportPegawaiCSV()" title="Ekspor CSV"
+                                        <button onclick="exportPegawaiXLSX()" title="Ekspor Data (.xlsx)"
                                             class="p-2 border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-colors">
                                             <span class="material-symbols-outlined text-[18px]">download</span>
                                         </button>
@@ -8524,10 +8524,10 @@
                                 </button>
 
                                 <!-- Export & Print Actions -->
-                                <button onclick="exportTahfidzCSV()" title="Ekspor Data Rekap CSV"
+                                <button onclick="exportTahfidzXLSX()" title="Ekspor Data Rekap (.xlsx)"
                                     class="p-2 border border-outline-variant/60 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors flex items-center gap-1.5 text-xs font-semibold">
                                     <span class="material-symbols-outlined text-[18px]">download</span>
-                                    <span class="hidden sm:inline">CSV</span>
+                                    <span class="hidden sm:inline">Expor Data</span>
                                 </button>
                                 <button onclick="printRekapTahfidz()" title="Cetak Rekap Tahfidz"
                                     class="p-2 border border-outline-variant/60 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors flex items-center gap-1.5 text-xs font-semibold">
@@ -15239,10 +15239,13 @@
                 subtitle.innerHTML = 'Kelola data seluruh santri aktif, perizinan, dan riwayat akademik.';
                 dataSantriContent.style.display = 'flex'; // Gunakan flex untuk layout master-detail
 
-                // Tambahkan tombol Aksi "Download Template" dan "Tambah Santri"
+                // Tambahkan tombol Aksi "Download Template", "Upload Massal", dan "Tambah Santri"
                 pageActions.innerHTML = `
                     <button onclick="downloadTemplateSantri()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">download</span> Download Template
+                    </button>
+                    <button onclick="openModalUploadMassalSantri()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">upload_file</span> Upload Massal
                     </button>
                     <button onclick="openTambahSantri()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Santri
@@ -15260,6 +15263,12 @@
                 penerimaanSantriContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
+                    <button onclick="downloadTemplatePSB()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">download</span> Download Template
+                    </button>
+                    <button onclick="openModalUploadMassalPSB()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">upload_file</span> Upload Massal
+                    </button>
                     <button onclick="openModalPSBPendaftar()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">person_add</span> Tambah Pendaftar
                     </button>
@@ -15305,16 +15314,25 @@
 
                 jadwalKegiatanContent.style.display = 'flex';
 
-                // Tampilkan Tabs di area Action (Pojok Kanan Atas)
+                // Tampilkan Tabs & Action Buttons (Download Template, Upload Massal, Edit, Tambah)
                 pageActions.innerHTML = `
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3 flex-wrap">
                         <div class="flex p-1 bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm overflow-x-auto no-scrollbar">
                             <button onclick="switchTab('harian')" id="tab-harian" class="tab-btn px-4 py-2 text-sm font-bold text-primary bg-primary/10 shadow-sm rounded-md transition-all whitespace-nowrap">Harian</button>
                             <button onclick="switchTab('mingguan')" id="tab-mingguan" class="tab-btn px-4 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all rounded-md whitespace-nowrap">Mingguan</button>
                             <button onclick="switchTab('bulanan')" id="tab-bulanan" class="tab-btn px-4 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all rounded-md whitespace-nowrap">Bulanan</button>
                             <button onclick="switchTab('tahunan')" id="tab-tahunan" class="tab-btn px-4 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all rounded-md whitespace-nowrap">Tahunan</button>
                         </div>
-                        <button onclick="openTambahJadwalModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 hidden md:flex shrink-0">
+                        <button onclick="downloadTemplateJadwal()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">download</span> Download Template
+                        </button>
+                        <button onclick="openModalUploadMassalJadwal()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">upload_file</span> Upload Massal
+                        </button>
+                        <button onclick="openModalPilihEditJadwal()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">edit</span> Edit
+                        </button>
+                        <button onclick="openTambahJadwalModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 hidden md:flex shrink-0">
                             <span class="material-symbols-outlined text-[18px]">add</span> Tambah
                         </button>
                     </div>
@@ -15330,7 +15348,7 @@
                 absensiSantriContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="exportAbsensiReport()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportAbsensiReportXLSX()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">download</span> Export Report
                     </button>
                     <button onclick="openInputAbsensiModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
@@ -15372,7 +15390,7 @@
                 pelanggaranContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="exportRekapPelanggaran()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportRekapPelanggaranXLSX()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">download</span> <span class="hidden sm:inline">Export Rekap Kedisiplinan</span>
                     </button>
                     <button onclick="openModalCatatPelanggaran()" class="bg-error hover:bg-error/90 text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
@@ -15388,11 +15406,17 @@
                 if (uudPesantrenContent) uudPesantrenContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="printBukuSakuUUD()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="downloadTemplateUUD()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Download Template
+                    </button>
+                    <button onclick="openModalUploadMassalUUD()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">upload_file</span> Upload Massal
+                    </button>
+                    <button onclick="printBukuSakuUUD()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">menu_book</span> <span class="hidden sm:inline">Cetak Buku Saku UUD</span>
                     </button>
-                    <button onclick="openModalTambahPeraturan()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">add</span> Tambah Aturan / Pasal
+                    <button onclick="openModalTambahPeraturan()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">add</span> Tambah Aturan / Pasal
                     </button>
                 `;
 
@@ -15404,7 +15428,7 @@
                 dataAlumniContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="exportAlumniCSV()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportAlumniXLSX()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">download</span> Export Data
                     </button>
                     <button onclick="syncAlumniSantri()" class="bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant/60 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0" title="Tarik santri berstatus Lulus/Alumni dari database santri">
@@ -15431,8 +15455,14 @@
                 dataPegawaiContent.style.display = 'flex';
 
                 pageActions.innerHTML = `
-                    <button onclick="exportPegawaiCSV()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">download</span> Export CSV
+                    <button onclick="exportPegawaiXLSX()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Expor Data
+                    </button>
+                    <button onclick="downloadTemplatePegawai()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Download Template
+                    </button>
+                    <button onclick="openModalUploadMassalPegawai()" class="bg-surface hover:bg-surface-container-low text-primary border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">upload_file</span> Upload Massal
                     </button>
                     <button onclick="printRekapPegawai()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">print</span> Cetak Rekap
@@ -15485,8 +15515,8 @@
                 subtitle.innerHTML = "Pencatatan mutaba'ah ziyadah, muraja'ah, dan pemantauan hafalan Al-Qur'an 30 Juz.";
                 tahfidzContent.style.display = 'flex';
                 pageActions.innerHTML = `
-                    <button onclick="exportTahfidzCSV()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">download</span> Export CSV
+                    <button onclick="exportTahfidzXLSX()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Expor Data
                     </button>
                     <button onclick="printRekapTahfidz()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">print</span> Cetak Rekap
@@ -19109,7 +19139,11 @@
 
             const btnEdit = document.getElementById('btn-edit-profil');
             if (btnEdit) btnEdit.onclick = () => openEditSantri(nis);
-            document.getElementById('santri-detail-panel').classList.remove('hidden');
+            const detailPanelEl = document.getElementById('santri-detail-panel');
+            if (detailPanelEl) {
+                detailPanelEl.classList.remove('hidden');
+                detailPanelEl.style.display = 'flex';
+            }
         }
 
         function syncDetailSantriStats(nis, namaSantri) {
@@ -22466,7 +22500,7 @@
 
                 if (response && response.success) {
                     showToast(response.message || 'Data santri berhasil disimpan.', true);
-                    document.getElementById('tambah-santri-panel').classList.add('hidden');
+                    closeTambahSantri();
                     
                     if (response.fotoUrl) {
                         santriData['Foto Profil'] = response.fotoUrl;
@@ -22794,6 +22828,7 @@
             const modal = document.getElementById(modalId);
             if (modal) {
                 modal.classList.add('hidden');
+                modal.style.display = 'none';
             }
         }
 
@@ -24117,14 +24152,26 @@
                         placeholder.classList.remove('hidden');
                     }
                     
-                    document.getElementById('santri-detail-panel').classList.add('hidden');
-                    document.getElementById('tambah-santri-panel').classList.remove('hidden');
+                    const detailPanel = document.getElementById('santri-detail-panel');
+                    if (detailPanel) {
+                        detailPanel.classList.add('hidden');
+                        detailPanel.style.display = 'none';
+                    }
+                    const tambahPanel = document.getElementById('tambah-santri-panel');
+                    if (tambahPanel) {
+                        tambahPanel.classList.remove('hidden');
+                        tambahPanel.style.display = 'flex';
+                    }
                 });
             });
         }
         
         function closeTambahSantri() {
-            document.getElementById('tambah-santri-panel').classList.add('hidden');
+            const panel = document.getElementById('tambah-santri-panel');
+            if (panel) {
+                panel.classList.add('hidden');
+                panel.style.display = 'none';
+            }
         }
 
         let globalPengaturan = {};

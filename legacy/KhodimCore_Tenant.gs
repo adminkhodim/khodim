@@ -75,9 +75,6 @@ var KhodimTenant = (function () {
         },
 
         /**
-         * Memastikan sheet MASTER_TENANTS sudah dibuat dengan header yang benar
-         */
-                /**
          * Format domain custom yang valid (Kebab-case, tanpa underscore, domain .com)
          */
         formatTenantDomain: function (tenantId, explicitDomain) {
