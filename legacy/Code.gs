@@ -47,8 +47,8 @@ function executeSecurePipeline(action, args, payload, e) {
 
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
-    // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair / demo setup)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'setupDedicatedDemoDatabase') {
+    // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair / demo setup / master setup)
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'setupDedicatedDemoDatabase' || action === 'setupMasterTenantDatabase') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
@@ -65,6 +65,8 @@ function executeSecurePipeline(action, args, payload, e) {
         return fixMasterTenantsSheetLayout();
       } else if (action === 'setupDedicatedDemoDatabase') {
         return setupDedicatedDemoDatabase();
+      } else if (action === 'setupMasterTenantDatabase') {
+        return setupMasterTenantDatabase();
       }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
@@ -6995,5 +6997,16 @@ function setupDedicatedDemoDatabase() {
   }
   throw new Error("KhodimTenant.setupDedicatedDemoDatabase is not available.");
 }
+
+/**
+ * Wrapper GAS Top-Level untuk menyiapkan Master Tenant Database (Super Admin Platform)
+ */
+function setupMasterTenantDatabase() {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.setupMasterTenantDatabase === 'function') {
+    return KhodimTenant.setupMasterTenantDatabase();
+  }
+  throw new Error("KhodimTenant.setupMasterTenantDatabase is not available.");
+}
+
 
 

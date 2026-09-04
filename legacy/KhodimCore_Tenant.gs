@@ -1051,7 +1051,12 @@ var KhodimTenant = (function () {
         /**
          * Setup & Seed Dedicated Demo Database Spreadsheet
          */
-        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase
+        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
+
+        /**
+         * Setup & Provision Super Admin Master Tenant Database
+         */
+        setupMasterTenantDatabase: setupMasterTenantDatabase
     };
 
     return {
@@ -1060,7 +1065,8 @@ var KhodimTenant = (function () {
         TenantResolver: TenantResolver,
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
-        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase
+        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
+        setupMasterTenantDatabase: setupMasterTenantDatabase
     };
 })();
 
@@ -1482,3 +1488,221 @@ function setupDedicatedDemoDatabase() {
         return { success: false, message: error.toString() };
     }
 }
+
+/**
+ * ============================================================================
+ * KHODIM.COM - SUPER ADMIN MASTER TENANT DATABASE PROVISIONER & SEEDER
+ * ============================================================================
+ * Menyiapkan Spreadsheet khusus Super Admin KHODIM MASTER TENANT (Control Plane)
+ * dengan 7 tabel utama: MASTER_TENANTS, MASTER_USERS, MASTER_PLANS,
+ * MASTER_SUBSCRIPTIONS, MASTER_AUDIT_LOGS, MASTER_SECURITY_ALERTS, MASTER_SYSTEM_CONFIG.
+ */
+function setupMasterTenantDatabase() {
+    try {
+        Logger.log("=== MEMULAI PENYIAPAN MASTER TENANT DATABASE (SUPER ADMIN CONTROL PLANE) ===");
+
+        // 1. Dapatkan / Buat Folder Root Khodim Master di Google Drive
+        var rootDrive = KhodimTenant.TenantProvisioningService.resolveTenantsRootFolder();
+        var folderName = 'KHODIM_MASTER_CONTROL_PLANE';
+        var folders = rootDrive.rootFolder.getFoldersByName(folderName);
+        var masterFolder = folders.hasNext() ? folders.next() : rootDrive.rootFolder.createFolder(folderName);
+        var masterFolderId = masterFolder.getId();
+
+        // 2. Buat Google Spreadsheet Master Baru
+        var ssTitle = "KHODIM Master Registry & Super Admin Control Plane";
+        var newMasterSs = SpreadsheetApp.create(ssTitle);
+        var newMasterSsId = newMasterSs.getId();
+
+        // Pindahkan file ke folder master
+        var driveFile = DriveApp.getFileById(newMasterSsId);
+        driveFile.moveTo(masterFolder);
+
+        var headerStyle = function (sheet, headers) {
+            sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+            sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#005137').setFontColor('#ffffff');
+            sheet.setFrozenRows(1);
+        };
+
+        var hashPass = function (raw) {
+            try {
+                return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(raw))
+                    .map(function (b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); })
+                    .join('');
+            } catch (e) {
+                return String(raw);
+            }
+        };
+
+        // -------------------------------------------------------------
+        // 1. MASTER_TENANTS (11 Kolom Standar Kanonikal)
+        // -------------------------------------------------------------
+        var tenantsSheet = newMasterSs.getSheetByName('MASTER_TENANTS') || newMasterSs.insertSheet('MASTER_TENANTS');
+        var tenantHeaders = [
+            'TENANT_ID', 'NAMA_LEMBAGA', 'SPREADSHEET_ID', 'DRIVE_FOLDER_ID',
+            'DOMAIN_CUSTOM', 'PLAN', 'STATUS', 'ADMIN_EMAIL',
+            'SCHEMA_VERSION', 'CREATED_AT', 'CONFIG_JSON'
+        ];
+        headerStyle(tenantsSheet, tenantHeaders);
+
+        var defaultSpreadsheetId = SpreadsheetApp.getActiveSpreadsheet() ? SpreadsheetApp.getActiveSpreadsheet().getId() : newMasterSsId;
+        var initialTenants = [
+            ['default', 'Pondok Pesantren Demo Utama', defaultSpreadsheetId, '', 'app.khodim.com', 'ENTERPRISE', 'ACTIVE', 'admin@khodim.id', '1.3.0', new Date().toISOString(), JSON.stringify({ maxSantri: 1000, features: ['all'] })],
+            ['asnawiyyah', 'Pondok Pesantren As-Sanawiyyah', '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE', '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', 'asnawiyyah.khodim.com', 'ENTERPRISE', 'ACTIVE', 'asnawiyyah@pesantren.id', '1.3.0', '2026-08-01T00:00:00.000Z', JSON.stringify({ maxSantri: 2000, features: ['all'] })],
+            ['demo', 'Pondok Pesantren Khodim Demo', '', '', 'demo.khodim.com', 'ENTERPRISE', 'ACTIVE', 'demo@khodim.com', '1.3.0', new Date().toISOString(), JSON.stringify({ isDemoAccount: true, maxSantri: 500 })]
+        ];
+        tenantsSheet.getRange(2, 1, initialTenants.length, tenantHeaders.length).setValues(initialTenants);
+
+        // -------------------------------------------------------------
+        // 2. MASTER_USERS (Super Admin & Platform Staff)
+        // -------------------------------------------------------------
+        var usersSheet = newMasterSs.getSheetByName('MASTER_USERS') || newMasterSs.insertSheet('MASTER_USERS');
+        var userHeaders = [
+            'USER_ID', 'NAMA_LENGKAP', 'EMAIL', 'USERNAME', 'PASSWORD',
+            'ROLE', 'JABATAN', 'NO_WA', 'STATUS', 'TERAKHIR_LOGIN'
+        ];
+        headerStyle(usersSheet, userHeaders);
+
+        var masterUsers = [
+            ['ROOT-001', 'Chief Executive & Platform Super Admin', 'superadmin@khodim.com', 'superadmin', hashPass('khodim.superadmin.2026!'), 'PLATFORM_SUPERADMIN', 'Root Super Administrator', '081122334455', 'ACTIVE', new Date().toISOString()],
+            ['ROOT-002', 'Head of Technical Architecture', 'tech@khodim.com', 'admin_khodim', hashPass('superadmin123'), 'PLATFORM_SUPERADMIN', 'System Architect & SecOps', '081122334456', 'ACTIVE', ''],
+            ['ROOT-003', 'Customer Success & Support Lead', 'support@khodim.com', 'support_khodim', hashPass('support123'), 'SUPPORT_ADMIN', 'Pesantren Onboarding Specialist', '081122334457', 'ACTIVE', '']
+        ];
+        usersSheet.getRange(2, 1, masterUsers.length, userHeaders.length).setValues(masterUsers);
+
+        // -------------------------------------------------------------
+        // 3. MASTER_PLANS (Katalog Paket SaaS Pesantren)
+        // -------------------------------------------------------------
+        var plansSheet = newMasterSs.getSheetByName('MASTER_PLANS') || newMasterSs.insertSheet('MASTER_PLANS');
+        var planHeaders = [
+            'PLAN_ID', 'PLAN_NAME', 'MAX_SANTRI', 'MAX_USTADZ', 'STORAGE_LIMIT_GB',
+            'PRICE_PER_MONTH', 'FEATURES_JSON', 'STATUS'
+        ];
+        headerStyle(plansSheet, planHeaders);
+
+        var masterPlans = [
+            ['FREE_TRIAL', 'Free Starter Trial (14 Hari)', 50, 10, 2, 0, JSON.stringify(['kesantrian', 'tahfidz_basic', 'presensi']), 'ACTIVE'],
+            ['STARTER', 'Paket Starter Pesantren', 150, 25, 10, 150000, JSON.stringify(['kesantrian', 'tahfidz_full', 'presensi', 'kepegawaian']), 'ACTIVE'],
+            ['PRO', 'Paket Pro Unggulan', 500, 75, 50, 350000, JSON.stringify(['kesantrian', 'tahfidz_full', 'presensi', 'kepegawaian', 'keuangan', 'psb_online', 'mutabaah_cetak']), 'ACTIVE'],
+            ['ENTERPRISE', 'Paket Enterprise Mandiri', 5000, 500, 500, 1000000, JSON.stringify(['all_features', 'custom_subdomain', 'sla_priority', 'dedicated_storage', 'multi_campus']), 'ACTIVE']
+        ];
+        plansSheet.getRange(2, 1, masterPlans.length, planHeaders.length).setValues(masterPlans);
+
+        // -------------------------------------------------------------
+        // 4. MASTER_SUBSCRIPTIONS (Billing & Langganan Tenant)
+        // -------------------------------------------------------------
+        var subsSheet = newMasterSs.getSheetByName('MASTER_SUBSCRIPTIONS') || newMasterSs.insertSheet('MASTER_SUBSCRIPTIONS');
+        var subHeaders = [
+            'SUB_ID', 'TENANT_ID', 'PLAN_ID', 'TANGGAL_MULAI', 'TANGGAL_BERAKHIR',
+            'STATUS_PEMBAYARAN', 'METODE_PEMBAYARAN', 'NOMINAL', 'INVOICE_URL'
+        ];
+        headerStyle(subsSheet, subHeaders);
+
+        var masterSubs = [
+            ['SUB-2026-001', 'asnawiyyah', 'ENTERPRISE', '2026-01-01', '2027-01-01', 'PAID', 'Transfer Bank Syariah Mandiri', 12000000, 'INV-2026-001.pdf'],
+            ['SUB-2026-002', 'default', 'ENTERPRISE', '2026-01-01', '2030-01-01', 'PAID', 'Sponsorship KHODIM Foundation', 0, 'INV-PLATFORM-001.pdf'],
+            ['SUB-2026-003', 'demo', 'ENTERPRISE', '2026-01-01', '2030-01-01', 'FREE_TRIAL', 'Internal Demo License', 0, 'INV-DEMO-001.pdf']
+        ];
+        subsSheet.getRange(2, 1, masterSubs.length, subHeaders.length).setValues(masterSubs);
+
+        // -------------------------------------------------------------
+        // 5. MASTER_AUDIT_LOGS (Log Aktivitas Global Platform)
+        // -------------------------------------------------------------
+        var auditSheet = newMasterSs.getSheetByName('MASTER_AUDIT_LOGS') || newMasterSs.insertSheet('MASTER_AUDIT_LOGS');
+        var auditHeaders = [
+            'LOG_ID', 'TIMESTAMP', 'TENANT_ID', 'USER_ID', 'ACTION', 'TARGET_ID', 'DETAILS_JSON', 'IP_ADDRESS'
+        ];
+        headerStyle(auditSheet, auditHeaders);
+
+        auditSheet.appendRow([
+            'LOG-MASTER-INIT',
+            new Date().toISOString(),
+            'platform_master',
+            'ROOT-001',
+            'INITIALIZE_MASTER_CONTROL_PLANE',
+            newMasterSsId,
+            JSON.stringify({ status: 'SUCCESS', version: '1.3.0', totalTenants: 3 }),
+            '127.0.0.1'
+        ]);
+
+        // -------------------------------------------------------------
+        // 6. MASTER_SECURITY_ALERTS (Monitoring Keamanan Global)
+        // -------------------------------------------------------------
+        var secSheet = newMasterSs.getSheetByName('MASTER_SECURITY_ALERTS') || newMasterSs.insertSheet('MASTER_SECURITY_ALERTS');
+        var secHeaders = [
+            'ALERT_ID', 'TIMESTAMP', 'TENANT_ID', 'USER_ID', 'SEVERITY', 'EVENT_TYPE', 'DETAILS_JSON', 'STATUS'
+        ];
+        headerStyle(secSheet, secHeaders);
+
+        secSheet.appendRow([
+            'SEC-INIT-001',
+            new Date().toISOString(),
+            'platform_master',
+            'SYSTEM',
+            'INFO',
+            'SYSTEM_STARTUP',
+            JSON.stringify({ message: 'Master Security Guard is active & fail-closed.' }),
+            'RESOLVED'
+        ]);
+
+        // -------------------------------------------------------------
+        // 7. MASTER_SYSTEM_CONFIG (Key-Value Konfigurasi Global)
+        // -------------------------------------------------------------
+        var configSheet = newMasterSs.getSheetByName('MASTER_SYSTEM_CONFIG') || newMasterSs.insertSheet('MASTER_SYSTEM_CONFIG');
+        headerStyle(configSheet, ['KUNCI_KONFIGURASI', 'NILAI_KONFIGURASI', 'DESKRIPSI']);
+        
+        var masterConfigs = [
+            ['APP_NAME', 'KHODIM.COM - Sistem Manajemen Pesantren Terpadu', 'Nama platform resmi'],
+            ['APP_VERSION', '1.3.0', 'Versi kernel Multi-Tenant SaaS'],
+            ['MAINTENANCE_MODE', 'FALSE', 'Flag status pemeliharaan sistem global'],
+            ['DEFAULT_PLAN_NEW_TENANT', 'PRO', 'Paket default saat pesantren mendaftar mandiri'],
+            ['DEFAULT_STORAGE_LIMIT_GB', '15', 'Kapasitas awal Google Drive per tenant'],
+            ['SUPPORT_HOTLINE_WA', '6281122334455', 'Nomor resmi Customer Support KHODIM.COM'],
+            ['FIREBASE_PROJECT_ID', 'khodim-id-db', 'Project ID Firestore Multi-Tenant Database'],
+            ['PLATFORM_DOMAIN', 'khodim.com', 'Domain utama platform']
+        ];
+        configSheet.getRange(2, 1, masterConfigs.length, 3).setValues(masterConfigs);
+
+        // Hapus default 'Sheet1' jika ada
+        var allSheets = newMasterSs.getSheets();
+        for (var s = 0; s < allSheets.length; s++) {
+            var sName = allSheets[s].getName();
+            if ((sName === 'Sheet1' || sName === 'Sheet 1') && allSheets.length > 1) {
+                try {
+                    newMasterSs.deleteSheet(allSheets[s]);
+                } catch (eDel) {}
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 8. Daftarkan Master Spreadsheet ID ke ScriptProperties
+        // -------------------------------------------------------------
+        var props = PropertiesService.getScriptProperties();
+        if (props) {
+            props.setProperty('MASTER_REGISTRY_SPREADSHEET_ID', newMasterSsId);
+        }
+
+        var result = {
+            success: true,
+            message: "Database Khusus Super Admin KHODIM MASTER TENANT berhasil disiapkan dan didaftarkan sebagai Master Registry!",
+            spreadsheetId: newMasterSsId,
+            spreadsheetUrl: newMasterSs.getUrl(),
+            driveFolderId: masterFolderId,
+            totalTables: newMasterSs.getSheets().length,
+            registeredProperties: 'MASTER_REGISTRY_SPREADSHEET_ID = ' + newMasterSsId,
+            superAdminCredentials: {
+                role: 'PLATFORM_SUPERADMIN',
+                username: 'superadmin',
+                email: 'superadmin@khodim.com',
+                password: 'khodim.superadmin.2026!'
+            }
+        };
+
+        Logger.log("=== SETUP MASTER TENANT DATABASE SUKSES ===");
+        Logger.log(JSON.stringify(result, null, 2));
+        return result;
+    } catch (error) {
+        Logger.log("[ERROR setupMasterTenantDatabase]: " + error.toString());
+        return { success: false, message: error.toString() };
+    }
+}
+
