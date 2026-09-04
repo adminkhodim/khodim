@@ -1304,8 +1304,30 @@ function getDataSantri() {
  */
 function uploadFotoToDriveInternal(nis, base64Data) {
   try {
-    const folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
-    const folder = DriveApp.getFolderById(folderId);
+    let folderId = null;
+    if (typeof __currentTenantContext !== 'undefined' && __currentTenantContext && __currentTenantContext.driveFolderId) {
+      folderId = __currentTenantContext.driveFolderId;
+    }
+    
+    // Check if tenant ID is asnawiyyah or spreadsheet matches Asnawiyyah
+    if (!folderId && typeof __currentTenantContext !== 'undefined' && __currentTenantContext && (__currentTenantContext.tenantId === 'asnawiyyah' || __currentTenantContext.spreadsheetId === '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE')) {
+      folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
+    }
+    
+    if (!folderId) {
+      folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
+    }
+    
+    let folder;
+    try {
+      folder = DriveApp.getFolderById(folderId);
+    } catch (eFolder) {
+      try {
+        folder = DriveApp.getFolderById('18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY');
+      } catch (eFolder2) {
+        folder = DriveApp.getRootFolder();
+      }
+    }
     
     let contentType = 'image/jpeg';
     let rawBase64 = base64Data;
@@ -1319,7 +1341,9 @@ function uploadFotoToDriveInternal(nis, base64Data) {
     const file = folder.createFile(blob);
     
     // Set permission agar foto bisa diakses dengan link
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (eShare) {}
     
     const fileId = file.getId();
     // Gunakan thumbnail direct link agar bisa langsung tampil di web app dan sheet

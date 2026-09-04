@@ -175,8 +175,8 @@ var KhodimTenant = (function () {
                     var configObj = {
                         tenantId: rowTenantId,
                         namaLembaga: row[namaCol] || rowTenantId,
-                        spreadsheetId: row[ssIdCol] || '',
-                        driveFolderId: row[driveCol] || '',
+                        spreadsheetId: (row[ssIdCol] || (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE' : '')),
+                        driveFolderId: (row[driveCol] || (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY' : '')),
                         domainCustom: this.formatTenantDomain(rowTenantId, rowDomain),
                         plan: row[planCol] || 'PRO',
                         status: String(row[statusCol] || 'ACTIVE').toUpperCase(),
