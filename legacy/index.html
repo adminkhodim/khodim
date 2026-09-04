@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Khodim - Dashboard Manajemen</title>
+    <title>KHODIM.COM - Sistem Manajemen Pesantren</title>
 
     <!-- Fonts -->
     <link
@@ -14537,7 +14537,7 @@
                 const roleEl = document.getElementById('header-user-role');
                 if (roleEl) roleEl.innerText = 'Pengurus';
                 const brandTitle = document.querySelector('#sidebar h1, .brand-title');
-                if (brandTitle) brandTitle.innerText = 'Khodim.id';
+                if (brandTitle) brandTitle.innerText = 'Khodim.com';
             } catch (e) {
                 console.warn("DOM reset warning:", e);
             }
@@ -21358,7 +21358,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">KARTU MUTABA'AH TAHFIDZ AL-QUR'AN</h1>
-                        <p class="subtitle">Sistem Informasi Pesantren Terpadu - KHODIM.id</p>
+                        <p class="subtitle">Sistem Informasi Pesantren Terpadu - KHODIM.COM</p>
                     </div>
 
                     <table class="santri-info">
@@ -21469,7 +21469,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">REKAPITULASI CAPAIAN TAHFIDZ AL-QUR'AN</h1>
-                        <p>Pesantren Terpadu KHODIM.id &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+                        <p>Pesantren Terpadu KHODIM.COM &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
                     </div>
                     <table>
                         <thead>
@@ -22461,7 +22461,7 @@
                     <div class="header">
                         ${p.FOTO ? `<div class="photo-frame"><img src="${p.FOTO}" alt="${displayedName}"></div>` : ''}
                         <h1 class="title">LEMBAR BIODATA RESMI TENAGA PENDIDIK & KEPENDIDIKAN</h1>
-                        <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.id</p>
+                        <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.COM</p>
                     </div>
 
                     <table class="bio">
@@ -22585,7 +22585,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">REKAPITULASI DATA TENAGA PENDIDIK & KEPENDIDIKAN</h1>
-                        <p>Pesantren Terpadu KHODIM.id &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+                        <p>Pesantren Terpadu KHODIM.COM &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
                     </div>
                     <table>
                         <thead>
@@ -26765,7 +26765,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.id</p>
+                        <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT JALAN & IZIN KELUAR SANTRI</div>
                     <table class="table-info">
@@ -27643,7 +27643,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.id</p>
+                        <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT PERINGATAN KEDISIPLINAN SANTRI (${spLevel.label})</div>
                     <table class="table-info">
@@ -28514,7 +28514,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.id Master UUD</p>
+                        <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.com Master UUD</p>
                         <h3 style="margin: 10px 0 0; font-size: 14px; text-decoration: underline;">BUKU SAKU TATA TERTIB, KEDISIPLINAN & ABSENSI SANTRI</h3>
                     </div>
 
@@ -30619,7 +30619,7 @@
             const r = globalLaporanKesantrian.ringkasan;
             const periode = document.getElementById('lap-kes-filter-periode')?.value || 'Semester Ganjil 2026/2027';
 
-            let csvContent = 'LAPORAN REKAPITULASI KESANTRIAN KHODIM.ID\n';
+            let csvContent = 'LAPORAN REKAPITULASI KESANTRIAN KHODIM.COM\n';
             csvContent += `Periode,${periode}\n`;
             csvContent += `Tanggal Cetak,${new Date().toLocaleDateString('id-ID')}\n\n`;
 
