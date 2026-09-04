@@ -422,7 +422,14 @@ function executeSecurePipeline(action, args, payload, e) {
     return savePengaturan(args && args[0]);
   } else if (action === 'uploadLogoPesantren') {
     return uploadLogoPesantren(args && args[0], args && args[1], args && args[2]);
+
+  // =========================================================================
+  // --- DATABASE & HYBRID MIGRATION ACTIONS ROUTING ---
+  // =========================================================================
+  } else if (action === 'exportSpreadsheetDataForMigration') {
+    return exportSpreadsheetDataForMigration(args && args[0]);
   }
+
 
   // 6. Non-Migrated Actions: Wajib DITOLAK
   var errNotMigrated = new Error("MODULE_NOT_MIGRATED: Action '" + action + "' is not enabled for execution.");
