@@ -204,6 +204,16 @@ function executeSecurePipeline(action, args, payload, e) {
     }
     var regData = (args && args[0]) ? args[0] : {};
     return KhodimTenant.TenantProvisioningService.provisionTenant(regData);
+  } else if (action === 'getMasterControlPlaneData') {
+    return KhodimTenant.getMasterControlPlaneData();
+  } else if (action === 'setTenantStatus') {
+    return KhodimTenant.setTenantStatus(args && args[0], args && args[1]);
+  } else if (action === 'setTenantPlan') {
+    return KhodimTenant.setTenantPlan(args && args[0], args && args[1]);
+  } else if (action === 'generateImpersonationToken') {
+    return KhodimTenant.generateImpersonationToken(args && args[0]);
+  } else if (action === 'approveTenantRegistration') {
+    return KhodimTenant.TenantProvisioningService.approveTenantRegistration(args && args[0]);
   } else if (action === 'getDashboardData') {
     var totalSantriCount = 0;
     try {
@@ -7007,6 +7017,35 @@ function setupMasterTenantDatabase() {
   }
   throw new Error("KhodimTenant.setupMasterTenantDatabase is not available.");
 }
+
+function getMasterControlPlaneData() {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.getMasterControlPlaneData === 'function') {
+    return KhodimTenant.getMasterControlPlaneData();
+  }
+  throw new Error("KhodimTenant.getMasterControlPlaneData is not available.");
+}
+
+function setTenantStatus(tenantId, newStatus) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.setTenantStatus === 'function') {
+    return KhodimTenant.setTenantStatus(tenantId, newStatus);
+  }
+  throw new Error("KhodimTenant.setTenantStatus is not available.");
+}
+
+function setTenantPlan(tenantId, newPlan) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.setTenantPlan === 'function') {
+    return KhodimTenant.setTenantPlan(tenantId, newPlan);
+  }
+  throw new Error("KhodimTenant.setTenantPlan is not available.");
+}
+
+function generateImpersonationToken(targetTenantId) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.generateImpersonationToken === 'function') {
+    return KhodimTenant.generateImpersonationToken(targetTenantId);
+  }
+  throw new Error("KhodimTenant.generateImpersonationToken is not available.");
+}
+
 
 
 

@@ -1056,7 +1056,15 @@ var KhodimTenant = (function () {
         /**
          * Setup & Provision Super Admin Master Tenant Database
          */
-        setupMasterTenantDatabase: setupMasterTenantDatabase
+        setupMasterTenantDatabase: setupMasterTenantDatabase,
+
+        /**
+         * KHODIM HQ Control Plane APIs
+         */
+        getMasterControlPlaneData: getMasterControlPlaneData,
+        setTenantStatus: setTenantStatus,
+        setTenantPlan: setTenantPlan,
+        generateImpersonationToken: generateImpersonationToken
     };
 
     return {
@@ -1066,7 +1074,11 @@ var KhodimTenant = (function () {
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
-        setupMasterTenantDatabase: setupMasterTenantDatabase
+        setupMasterTenantDatabase: setupMasterTenantDatabase,
+        getMasterControlPlaneData: getMasterControlPlaneData,
+        setTenantStatus: setTenantStatus,
+        setTenantPlan: setTenantPlan,
+        generateImpersonationToken: generateImpersonationToken
     };
 })();
 
@@ -1700,4 +1712,300 @@ function setupMasterTenantDatabase() {
         return { success: false, message: error.toString() };
     }
 }
+
+/**
+ * ============================================================================
+ * KHODIM HQ — MULTI-TENANT CONTROL PLANE API HANDLERS
+ * ============================================================================
+ */
+
+function getMasterControlPlaneData() {
+    try {
+        var masterSs = KhodimTenant.MasterTenantsConfig.getMasterSpreadsheet();
+        if (!masterSs) throw new Error("Master Spreadsheet is unavailable.");
+
+        // 1. Ambil Data MASTER_TENANTS
+        var tenantSheet = masterSs.getSheetByName('MASTER_TENANTS');
+        var tenants = [];
+        if (tenantSheet) {
+            var tValues = tenantSheet.getDataRange().getValues();
+            if (tValues.length > 1) {
+                var headers = tValues[0].map(function(h) { return String(h).trim().toUpperCase(); });
+                var idCol = headers.indexOf('TENANT_ID');
+                var nameCol = headers.indexOf('NAMA_LEMBAGA');
+                var ssCol = headers.indexOf('SPREADSHEET_ID');
+                var driveCol = headers.indexOf('DRIVE_FOLDER_ID');
+                var domainCol = headers.indexOf('DOMAIN_CUSTOM');
+                var planCol = headers.indexOf('PLAN');
+                var statusCol = headers.indexOf('STATUS');
+                var emailCol = headers.indexOf('ADMIN_EMAIL');
+                var dateCol = headers.indexOf('CREATED_AT');
+                var cfgCol = headers.indexOf('CONFIG_JSON');
+
+                for (var r = 1; r < tValues.length; r++) {
+                    var row = tValues[r];
+                    var tId = String(row[idCol] || '').trim();
+                    if (!tId) continue;
+                    var cfg = {};
+                    if (cfgCol >= 0 && row[cfgCol]) {
+                        try { cfg = JSON.parse(row[cfgCol]); } catch(e) {}
+                    }
+                    tenants.push({
+                        tenantId: tId,
+                        namaLembaga: row[nameCol] || tId,
+                        spreadsheetId: row[ssCol] || '',
+                        driveFolderId: row[driveCol] || '',
+                        domainCustom: row[domainCol] || (tId + '.khodim.com'),
+                        plan: row[planCol] || 'PRO',
+                        status: String(row[statusCol] || 'ACTIVE').toUpperCase(),
+                        adminEmail: row[emailCol] || '',
+                        createdAt: row[dateCol] || '',
+                        config: cfg
+                    });
+                }
+            }
+        }
+
+        // 2. Ambil Data MASTER_PLANS
+        var planSheet = masterSs.getSheetByName('MASTER_PLANS');
+        var plans = [];
+        if (planSheet) {
+            var pValues = planSheet.getDataRange().getValues();
+            if (pValues.length > 1) {
+                for (var p = 1; p < pValues.length; p++) {
+                    var pRow = pValues[p];
+                    if (!pRow[0]) continue;
+                    plans.push({
+                        planId: pRow[0],
+                        name: pRow[1],
+                        maxSantri: pRow[2] || 0,
+                        maxUstadz: pRow[3] || 0,
+                        storageLimitGb: pRow[4] || 0,
+                        price: pRow[5] || 0,
+                        features: pRow[6] ? (function(){ try { return JSON.parse(pRow[6]); } catch(e){ return []; }})() : [],
+                        status: pRow[7] || 'ACTIVE'
+                    });
+                }
+            }
+        }
+
+        // 3. Ambil Data MASTER_SUBSCRIPTIONS
+        var subSheet = masterSs.getSheetByName('MASTER_SUBSCRIPTIONS');
+        var subscriptions = [];
+        var totalMrr = 0;
+        if (subSheet) {
+            var sValues = subSheet.getDataRange().getValues();
+            if (sValues.length > 1) {
+                for (var s = 1; s < sValues.length; s++) {
+                    var sRow = sValues[s];
+                    if (!sRow[0]) continue;
+                    var nominal = parseFloat(sRow[7]) || 0;
+                    if (sRow[5] === 'PAID') {
+                        totalMrr += Math.round(nominal / 12);
+                    }
+                    subscriptions.push({
+                        subId: sRow[0],
+                        tenantId: sRow[1],
+                        planId: sRow[2],
+                        startDate: sRow[3],
+                        endDate: sRow[4],
+                        status: sRow[5],
+                        paymentMethod: sRow[6],
+                        amount: nominal,
+                        invoiceUrl: sRow[8]
+                    });
+                }
+            }
+        }
+
+        // 4. Ambil Data MASTER_AUDIT_LOGS
+        var auditSheet = masterSs.getSheetByName('MASTER_AUDIT_LOGS');
+        var auditLogs = [];
+        if (auditSheet) {
+            var aValues = auditSheet.getDataRange().getValues();
+            if (aValues.length > 1) {
+                var startA = Math.max(1, aValues.length - 20);
+                for (var a = aValues.length - 1; a >= startA; a--) {
+                    var aRow = aValues[a];
+                    if (!aRow[0]) continue;
+                    auditLogs.push({
+                        logId: aRow[0],
+                        timestamp: aRow[1],
+                        tenantId: aRow[2],
+                        userId: aRow[3],
+                        action: aRow[4],
+                        targetId: aRow[5],
+                        details: aRow[6],
+                        ipAddress: aRow[7]
+                    });
+                }
+            }
+        }
+
+        // 5. Ambil Data MASTER_SECURITY_ALERTS
+        var secSheet = masterSs.getSheetByName('MASTER_SECURITY_ALERTS');
+        var securityAlerts = [];
+        if (secSheet) {
+            var secValues = secSheet.getDataRange().getValues();
+            if (secValues.length > 1) {
+                var startSec = Math.max(1, secValues.length - 15);
+                for (var sc = secValues.length - 1; sc >= startSec; sc--) {
+                    var scRow = secValues[sc];
+                    if (!scRow[0]) continue;
+                    securityAlerts.push({
+                        alertId: scRow[0],
+                        timestamp: scRow[1],
+                        tenantId: scRow[2],
+                        userId: scRow[3],
+                        severity: scRow[4],
+                        eventType: scRow[5],
+                        details: scRow[6],
+                        status: scRow[7]
+                    });
+                }
+            }
+        }
+
+        // 6. Hitung Fleet Metrics Ringkasan
+        var activeCount = 0;
+        var pendingCount = 0;
+        var suspendedCount = 0;
+        var totalSantriEst = 0;
+
+        tenants.forEach(function(t) {
+            if (t.status === 'ACTIVE') activeCount++;
+            else if (t.status === 'PENDING_APPROVAL' || t.status === 'PROVISIONING') pendingCount++;
+            else if (t.status === 'SUSPENDED') suspendedCount++;
+
+            var santriMax = (t.config && t.config.maxSantri) ? parseInt(t.config.maxSantri) : (t.plan === 'ENTERPRISE' ? 1000 : (t.plan === 'PRO' ? 350 : 100));
+            totalSantriEst += santriMax;
+        });
+
+        var metrics = {
+            totalTenants: tenants.length,
+            activeTenants: activeCount,
+            pendingApprovals: pendingCount,
+            suspendedTenants: suspendedCount,
+            estimatedTotalSantri: totalSantriEst,
+            totalMrr: totalMrr,
+            masterSpreadsheetId: masterSs.getId(),
+            masterSpreadsheetUrl: masterSs.getUrl()
+        };
+
+        return {
+            success: true,
+            metrics: metrics,
+            tenants: tenants,
+            plans: plans,
+            subscriptions: subscriptions,
+            auditLogs: auditLogs,
+            securityAlerts: securityAlerts,
+            timestamp: new Date().toISOString()
+        };
+    } catch (err) {
+        Logger.log("[ERROR getMasterControlPlaneData]: " + err.toString());
+        return { success: false, message: err.toString() };
+    }
+}
+
+function setTenantStatus(tenantId, newStatus) {
+    try {
+        if (!tenantId || !newStatus) throw new Error("tenantId and newStatus are required.");
+        var cleanId = String(tenantId).trim().toLowerCase();
+        var cleanStatus = String(newStatus).trim().toUpperCase();
+
+        var masterSs = KhodimTenant.MasterTenantsConfig.getMasterSpreadsheet();
+        var sheet = masterSs.getSheetByName('MASTER_TENANTS');
+        if (!sheet) throw new Error("Sheet MASTER_TENANTS not found.");
+
+        var values = sheet.getDataRange().getValues();
+        var headers = values[0].map(function(h) { return String(h).trim().toUpperCase(); });
+        var idCol = headers.indexOf('TENANT_ID');
+        var statusCol = headers.indexOf('STATUS');
+
+        var foundRow = -1;
+        for (var r = 1; r < values.length; r++) {
+            if (String(values[r][idCol] || '').trim().toLowerCase() === cleanId) {
+                foundRow = r + 1;
+                break;
+            }
+        }
+
+        if (foundRow === -1) throw new Error("Tenant '" + cleanId + "' not found in MASTER_TENANTS.");
+
+        sheet.getRange(foundRow, statusCol + 1).setValue(cleanStatus);
+
+        try {
+            CacheService.getScriptCache().remove('khodim:t:master_registry:' + cleanId);
+        } catch(e) {}
+
+        return { success: true, message: "Status tenant '" + cleanId + "' berhasil diubah menjadi " + cleanStatus + "." };
+    } catch(err) {
+        return { success: false, message: err.toString() };
+    }
+}
+
+function setTenantPlan(tenantId, newPlan) {
+    try {
+        if (!tenantId || !newPlan) throw new Error("tenantId and newPlan are required.");
+        var cleanId = String(tenantId).trim().toLowerCase();
+        var cleanPlan = String(newPlan).trim().toUpperCase();
+
+        var masterSs = KhodimTenant.MasterTenantsConfig.getMasterSpreadsheet();
+        var sheet = masterSs.getSheetByName('MASTER_TENANTS');
+        if (!sheet) throw new Error("Sheet MASTER_TENANTS not found.");
+
+        var values = sheet.getDataRange().getValues();
+        var headers = values[0].map(function(h) { return String(h).trim().toUpperCase(); });
+        var idCol = headers.indexOf('TENANT_ID');
+        var planCol = headers.indexOf('PLAN');
+
+        var foundRow = -1;
+        for (var r = 1; r < values.length; r++) {
+            if (String(values[r][idCol] || '').trim().toLowerCase() === cleanId) {
+                foundRow = r + 1;
+                break;
+            }
+        }
+
+        if (foundRow === -1) throw new Error("Tenant '" + cleanId + "' not found.");
+
+        sheet.getRange(foundRow, planCol + 1).setValue(cleanPlan);
+        try {
+            CacheService.getScriptCache().remove('khodim:t:master_registry:' + cleanId);
+        } catch(e) {}
+
+        return { success: true, message: "Paket tenant '" + cleanId + "' berhasil diubah menjadi " + cleanPlan + "." };
+    } catch(err) {
+        return { success: false, message: err.toString() };
+    }
+}
+
+function generateImpersonationToken(targetTenantId) {
+    try {
+        if (!targetTenantId) throw new Error("targetTenantId is required.");
+        var cleanTarget = String(targetTenantId).trim().toLowerCase();
+        var tenantCfg = KhodimTenant.MasterTenantsConfig.getTenantConfig(cleanTarget);
+        if (!tenantCfg) throw new Error("Tenant '" + cleanTarget + "' tidak terdaftar.");
+
+        var token = KhodimSecurity.SessionTokenService.createSessionToken({
+            id: 'USR-HQ-IMPERSONATE',
+            username: 'superadmin_impersonate',
+            role: 'SUPERADMIN',
+            isImpersonated: true
+        }, cleanTarget, 7200);
+
+        return {
+            success: true,
+            impersonationToken: token,
+            targetTenantId: cleanTarget,
+            targetNamaLembaga: tenantCfg.namaLembaga,
+            spreadsheetId: tenantCfg.spreadsheetId,
+            message: "Berhasil membuat sesi impersonasi untuk " + tenantCfg.namaLembaga
+        };
+    } catch(err) {
+        return { success: false, message: err.toString() };
+    }
+}
+
 
