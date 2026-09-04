@@ -21671,6 +21671,79 @@
         }
 
         // ================= TARGET CAPAIAN SANTRI =================
+        const TAHFIDZ_TARGET_PRESETS = {
+            'HALAMAN': [
+                '1 Halaman / Setor',
+                '2 Halaman / Setor',
+                '1/2 Halaman / Setor',
+                '1 Lembar (2 Hlm) / Hari',
+                '2 Lembar / Hari'
+            ],
+            'MINGGUAN': [
+                '1/2 Juz / Pekan',
+                '1 Juz / Pekan',
+                '2 Juz / Pekan',
+                '5 Halaman / Pekan',
+                '10 Halaman / Pekan'
+            ],
+            'BULANAN': [
+                '1 Juz / Bulan',
+                '2 Juz / Bulan',
+                '3 Juz / Bulan',
+                '5 Juz / Semester',
+                'Khatam 30 Juz Tahun Ini'
+            ]
+        };
+
+        function selectTargetTypeMode(mode, currentVal) {
+            const validMode = (mode || 'HALAMAN').toUpperCase();
+            const targetTypeInput = document.getElementById('tahfidz-target-type');
+            if (targetTypeInput) targetTypeInput.value = validMode;
+
+            // Update button styles
+            const modes = ['HALAMAN', 'MINGGUAN', 'BULANAN'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`target-mode-btn-${m.toLowerCase()}`);
+                if (btn) {
+                    if (m === validMode) {
+                        btn.className = 'p-2.5 rounded-xl border-2 border-primary bg-primary/10 text-primary font-bold text-xs flex flex-col items-center gap-1 transition-all shadow-xs';
+                    } else {
+                        btn.className = 'p-2.5 rounded-xl border border-outline-variant/60 text-on-surface-variant font-semibold text-xs flex flex-col items-center gap-1 hover:border-primary/50 hover:bg-surface-container-low transition-all bg-transparent';
+                    }
+                }
+            });
+
+            // Update input placeholder
+            const textInput = document.getElementById('tahfidz-target-input-text');
+            if (textInput) {
+                if (validMode === 'MINGGUAN') {
+                    textInput.placeholder = 'Misal: 1 Juz / Pekan atau 5 Halaman / Pekan...';
+                } else if (validMode === 'BULANAN') {
+                    textInput.placeholder = 'Misal: 1 Juz / Bulan atau 5 Juz / Semester...';
+                } else {
+                    textInput.placeholder = 'Misal: 1 Halaman / Setor atau 1 Lembar / Hari...';
+                }
+                if (currentVal !== undefined && currentVal !== null) {
+                    textInput.value = currentVal;
+                }
+            }
+
+            // Render Presets
+            const container = document.getElementById('tahfidz-target-presets-container');
+            if (container) {
+                container.innerHTML = '';
+                const presets = TAHFIDZ_TARGET_PRESETS[validMode] || TAHFIDZ_TARGET_PRESETS['HALAMAN'];
+                presets.forEach(p => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.onclick = function() { setTargetPreset(p); };
+                    chip.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-container-low hover:bg-primary/10 hover:text-primary hover:border-primary/40 border border-outline-variant/50 text-on-surface transition-all active:scale-95 flex items-center gap-1';
+                    chip.innerHTML = `<span class="material-symbols-outlined text-[14px] text-primary">add_circle</span> ${p}`;
+                    container.appendChild(chip);
+                });
+            }
+        }
+
         function openEditTargetModal(nis) {
             const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
             if (!santri) return;
@@ -21681,8 +21754,17 @@
             const subText = document.getElementById('tahfidz-target-santri-sub');
             if (subText) subText.textContent = `${santri.nama} • NIS: ${santri.nis}`;
 
-            const textInput = document.getElementById('tahfidz-target-input-text');
-            if (textInput) textInput.value = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
+            const rawTarget = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
+            const targetText = typeof rawTarget === 'object' ? (rawTarget.targetText || '1 Halaman / Setor') : rawTarget;
+            let detectedMode = typeof rawTarget === 'object' && rawTarget.targetType ? rawTarget.targetType : 'HALAMAN';
+            
+            if (!rawTarget.targetType) {
+                const low = targetText.toLowerCase();
+                if (low.includes('pekan') || low.includes('minggu')) detectedMode = 'MINGGUAN';
+                else if (low.includes('bulan') || low.includes('semester') || low.includes('tahun')) detectedMode = 'BULANAN';
+            }
+
+            selectTargetTypeMode(detectedMode, targetText);
 
             document.getElementById('tahfidz-target-modal').classList.remove('hidden');
         }
@@ -21695,7 +21777,10 @@
 
         function setTargetPreset(val) {
             const textInput = document.getElementById('tahfidz-target-input-text');
-            if (textInput) textInput.value = val;
+            if (textInput) {
+                textInput.value = val;
+                textInput.focus();
+            }
         }
 
         function saveSantriTarget(event) {
@@ -21703,6 +21788,7 @@
             const form = event.target;
             const nis = form.nis.value;
             const targetText = form.targetText.value.trim();
+            const targetType = form.targetType ? form.targetType.value : 'HALAMAN';
 
             if (!targetText) {
                 showToast("Target capaian tidak boleh kosong", true);
@@ -21721,11 +21807,14 @@
                     btn.innerHTML = orig;
                     btn.disabled = false;
                 }
-                tahfidzSantriTargets[nis] = targetText;
+                tahfidzSantriTargets[nis] = { targetText: targetText, targetType: targetType };
                 
                 // Update local state
                 const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
-                if (santri) santri.targetCapaian = targetText;
+                if (santri) {
+                    santri.targetCapaian = targetText;
+                    santri.targetType = targetType;
+                }
 
                 const modalTarget = document.getElementById('tahfidz-modal-target');
                 if (modalTarget && currentActiveTahfidzNis === nis) {
@@ -21746,7 +21835,7 @@
                         btn.disabled = false;
                     }
                     showToast("Gagal menyimpan target: " + err, true);
-                }).setSantriTahfidzTarget(nis, targetText, '');
+                }).setSantriTahfidzTarget(nis, targetText, targetType);
             } else {
                 setTimeout(handleTargetSaved, 300);
             }
