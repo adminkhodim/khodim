@@ -1124,6 +1124,72 @@ function deleteUser(userId, sessionToken) {
 }
 
 /**
+ * Helper untuk memastikan 20 Header Standar Data_Santri terpasang dengan benar di baris 1
+ * dan otomatis menyelaraskan struktur kolom jika terdeteksi template lama (Kolom D belum Foto Profil).
+ */
+function ensureSantriHeaders_(sheet) {
+  const standardHeaders = [
+    'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
+    'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
+    'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
+  ];
+  if (!sheet) return standardHeaders;
+
+  const lastCol = sheet.getLastColumn();
+  const currentHeaders = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+
+  // Jika kolom D bukan 'Foto Profil' atau urutan belum selaras
+  if (currentHeaders.length < standardHeaders.length || currentHeaders[3] !== 'Foto Profil' || currentHeaders[4] !== 'Kategori') {
+    const lastRow = sheet.getLastRow();
+    // Jika sheet memiliki data baris dan terdeteksi template lama ('Tempat Lahir' di col D)
+    if (lastRow > 1 && currentHeaders[3] === 'Tempat Lahir') {
+      const allData = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+      const remappedRows = [standardHeaders];
+      
+      for (let r = 1; r < allData.length; r++) {
+        const oldRow = allData[r];
+        // Old layout: [NIS(0), Nama(1), Jenis(2), TempatLahir(3), TanggalLahir(4), Kategori(5), TahunMasuk(6), Asrama(7), TQ(8), TD(9), TF(10), Jalan(11), Desa(12), Kec(13), Kab(14), Prov(15), Wali(16), WA(17), Status(18)]
+        const newRow = [
+          oldRow[0] || '', // NIS
+          oldRow[1] || '', // Nama Lengkap
+          oldRow[2] || '', // Jenis(L/P)
+          '',              // Foto Profil (D)
+          oldRow[5] || '', // Kategori
+          oldRow[7] || '', // Asrama/Kamar
+          oldRow[8] || '', // Tingkatan Al-Qur'an
+          oldRow[9] || '', // Tingkatan Diniyah
+          oldRow[10] || '', // Tingkatan Formal
+          oldRow[6] || '', // Tahun Masuk
+          oldRow[3] || '', // Tempat Lahir
+          oldRow[4] || '', // Tanggal Lahir
+          oldRow[11] || '', // Jalan RT/RW
+          oldRow[12] || '', // Desa/Kelurahan
+          oldRow[13] || '', // Kecamatan
+          oldRow[14] || '', // Kab/Kota
+          oldRow[15] || '', // Provinsi
+          oldRow[16] || '', // Nama Wali
+          oldRow[17] || '', // Nomor WA Wali
+          oldRow[18] || 'Aktif' // Status
+        ];
+        remappedRows.push(newRow);
+      }
+      
+      sheet.getRange(1, 1, remappedRows.length, standardHeaders.length).setValues(remappedRows);
+    } else {
+      sheet.getRange(1, 1, 1, standardHeaders.length).setValues([standardHeaders]);
+    }
+    
+    sheet.getRange(1, 1, 1, standardHeaders.length)
+         .setFontWeight('bold')
+         .setBackground('#e9efe9')
+         .setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    sheet.autoResizeColumns(1, standardHeaders.length);
+  }
+  return standardHeaders;
+}
+
+/**
  * Fungsi untuk melakukan Setup (Pembuatan Kolom) otomatis untuk Sheet Data Santri.
  * Bisa dijalankan langsung dari editor Apps Script atau dipanggil via frontend.
  */
@@ -1137,27 +1203,7 @@ function setupDataSantriSheet() {
       sheet = ss.insertSheet('Data_Santri');
     }
     
-    // Header Kolom Data Santri sesuai urutan UI
-    const headers = [
-      'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
-      'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
-      'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
-    ];
-    
-    // Set text Header di baris ke-1
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    
-    // Mempercantik Format Header (Tebal & Background warna UI Khodim)
-    sheet.getRange(1, 1, 1, headers.length)
-         .setFontWeight('bold')
-         .setBackground('#e9efe9')
-         .setFontColor('#006948');
-         
-    // Bekukan (freeze) baris pertama agar header selalu terlihat saat di-scroll ke bawah
-    sheet.setFrozenRows(1);
-    
-    // Sesuaikan kelebaran kolom otomatis agar muat
-    sheet.autoResizeColumns(1, headers.length);
+    const headers = ensureSantriHeaders_(sheet);
     
     Logger.log('Tab Data_Santri dan struktur kolom berhasil dibuat/disinkronkan!');
     return { success: true, message: 'Berhasil' };
@@ -1173,11 +1219,13 @@ function setupDataSantriSheet() {
 function getDataSantri() {
   try {
     const ss = getTenantContextSpreadsheet();
-    const sheet = ss.getSheetByName('Data_Santri');
+    let sheet = ss.getSheetByName('Data_Santri');
     
     if (!sheet) {
       return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     }
+    
+    ensureSantriHeaders_(sheet);
     
     const data = sheet.getDataRange().getValues();
     if (data.length <= 1) {
@@ -1252,6 +1300,8 @@ function addDataSantri(santriData) {
       return { success: false, message: 'Tab Data_Santri tidak ditemukan. Silakan Setup Database dulu.' };
     }
     
+    ensureSantriHeaders_(sheet);
+    
     // Ambil header untuk mapping
     const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
     
@@ -1293,6 +1343,8 @@ function updateDataSantri(santriData) {
     if (!sheet) {
       return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     }
+    
+    ensureSantriHeaders_(sheet);
     
     const nis = String(santriData['NIS'] || '').trim();
     if (!nis) {

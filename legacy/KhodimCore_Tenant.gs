@@ -541,10 +541,9 @@ var KhodimTenant = (function () {
             // 2. Data_Santri
             var santriSheet = newSpreadsheet.getSheetByName('Data_Santri') || newSpreadsheet.insertSheet('Data_Santri');
             var santriHeaders = [
-                'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Tempat Lahir', 'Tanggal Lahir',
-                'Kategori', 'Tahun Masuk', 'Asrama/Kamar', 'Tingkatan Al-Qur\'an',
-                'Tingkatan Diniyah', 'Tingkatan Formal', 'Jalan RT/RW', 'Desa/Kelurahan',
-                'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
+                'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
+                'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
+                'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
             ];
             headerStyle(santriSheet, santriHeaders);
 
