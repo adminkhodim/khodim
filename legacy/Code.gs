@@ -430,7 +430,7 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'assignSantriToHalaqah') {
     return assignSantriToHalaqah(args && args[0], args && args[1]);
   } else if (action === 'setSantriTahfidzTarget') {
-    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4]);
+    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5]);
   } else if (action === 'getSantriTahfidzTargets') {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
@@ -3642,9 +3642,9 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
 }
 
 /**
- * Menyimpan atau memperbarui Target Capaian per santri (Mendukung Halaman, Mingguan, Bulanan)
+ * Menyimpan atau memperbarui Target Capaian 3 Indikator per santri (Sesi, Mingguan, Bulanan)
  */
-function setSantriTahfidzTarget(nis, targetText, deadline, targetType, targetValue) {
+function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBulanan, deadline, targetType) {
   try {
     const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
@@ -3653,12 +3653,53 @@ function setSantriTahfidzTarget(nis, targetText, deadline, targetType, targetVal
       sheet = ss.getSheetByName('DB_Tahfidz_Target');
     }
     
-    // Pastikan header standar
-    const targetHeaders = ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'NILAI_TARGET'];
+    // Pastikan header standar 3 indikator
+    const targetHeaders = ['NIS', 'NAMA_SANTRI', 'TARGET_SESI', 'TARGET_MINGGUAN', 'TARGET_BULANAN', 'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'LAST_UPDATED'];
+    
     if (sheet.getLastRow() === 0) {
       sheet.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
       sheet.getRange(1, 1, 1, targetHeaders.length).setFontWeight('bold').setBackground('#f0f7f3');
     }
+    
+    // Header mapper dinamis
+    var headerRow = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), targetHeaders.length)).getValues()[0];
+    var colMap = {};
+    for (var h = 0; h < headerRow.length; h++) {
+      var hName = String(headerRow[h] || '').trim().toUpperCase();
+      if (hName) colMap[hName] = h + 1;
+    }
+    
+    // Auto-repair header jika kolom 3 indikator belum ada
+    if (!colMap['TARGET_SESI'] || !colMap['TARGET_MINGGUAN'] || !colMap['TARGET_BULANAN']) {
+      sheet.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
+      sheet.getRange(1, 1, 1, targetHeaders.length).setFontWeight('bold').setBackground('#f0f7f3');
+      for (var th = 0; th < targetHeaders.length; th++) {
+        colMap[targetHeaders[th]] = th + 1;
+      }
+    }
+    
+    // Normalisasi parameter input
+    var sesiVal = targetSesiOrText || '';
+    var mingguanVal = targetMingguan || '';
+    var bulananVal = targetBulanan || '';
+    
+    // Penanganan backward-compatible jika dipanggil format lama
+    if (!targetMingguan && !targetBulanan && targetType) {
+      if (targetType === 'MINGGUAN') {
+        mingguanVal = sesiVal;
+        sesiVal = '1 Halaman / Setor';
+      } else if (targetType === 'BULANAN') {
+        bulananVal = sesiVal;
+        sesiVal = '1 Halaman / Setor';
+      }
+    }
+    
+    if (!sesiVal) sesiVal = '1 Halaman / Setor';
+    if (!mingguanVal) mingguanVal = '1 Juz / Pekan';
+    if (!bulananVal) bulananVal = '2 Juz / Bulan';
+    
+    var summaryText = `${sesiVal} | ${mingguanVal} | ${bulananVal}`;
+    var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
     
     const data = sheet.getDataRange().getValues();
     let rowIndex = -1;
@@ -3669,32 +3710,46 @@ function setSantriTahfidzTarget(nis, targetText, deadline, targetType, targetVal
       }
     }
     
-    // Tipe target: HALAMAN | MINGGUAN | BULANAN | TAHUNAN
-    var type = targetType || 'HALAMAN';
-    if (!targetType) {
-      var low = String(targetText || '').toLowerCase();
-      if (low.indexOf('pekan') >= 0 || low.indexOf('minggu') >= 0) type = 'MINGGUAN';
-      else if (low.indexOf('bulan') >= 0) type = 'BULANAN';
-      else if (low.indexOf('tahun') >= 0) type = 'TAHUNAN';
-    }
-    
     if (rowIndex > 0) {
-      sheet.getRange(rowIndex, 3).setValue(targetText || '');
-      if (deadline !== undefined) sheet.getRange(rowIndex, 4).setValue(deadline || '');
-      if (type) sheet.getRange(rowIndex, 5).setValue(type);
-      if (targetValue !== undefined) sheet.getRange(rowIndex, 6).setValue(targetValue || '');
+      if (colMap['TARGET_SESI']) sheet.getRange(rowIndex, colMap['TARGET_SESI']).setValue(sesiVal);
+      if (colMap['TARGET_MINGGUAN']) sheet.getRange(rowIndex, colMap['TARGET_MINGGUAN']).setValue(mingguanVal);
+      if (colMap['TARGET_BULANAN']) sheet.getRange(rowIndex, colMap['TARGET_BULANAN']).setValue(bulananVal);
+      if (colMap['TARGET_CAPAIAN']) sheet.getRange(rowIndex, colMap['TARGET_CAPAIAN']).setValue(summaryText);
+      if (deadline !== undefined && colMap['DEADLINE']) sheet.getRange(rowIndex, colMap['DEADLINE']).setValue(deadline || '');
+      if (colMap['TIPE_TARGET']) sheet.getRange(rowIndex, colMap['TIPE_TARGET']).setValue(targetType || '3_INDIKATOR');
+      if (colMap['LAST_UPDATED']) sheet.getRange(rowIndex, colMap['LAST_UPDATED']).setValue(nowStr);
     } else {
-      sheet.appendRow([nis, '', targetText || '', deadline || '', type, targetValue || '']);
+      var newRow = new Array(targetHeaders.length).fill('');
+      newRow[colMap['NIS'] - 1] = nis;
+      newRow[colMap['NAMA_SANTRI'] - 1] = '';
+      newRow[colMap['TARGET_SESI'] - 1] = sesiVal;
+      newRow[colMap['TARGET_MINGGUAN'] - 1] = mingguanVal;
+      newRow[colMap['TARGET_BULANAN'] - 1] = bulananVal;
+      newRow[colMap['TARGET_CAPAIAN'] - 1] = summaryText;
+      newRow[colMap['DEADLINE'] - 1] = deadline || '';
+      newRow[colMap['TIPE_TARGET'] - 1] = targetType || '3_INDIKATOR';
+      newRow[colMap['LAST_UPDATED'] - 1] = nowStr;
+      sheet.appendRow(newRow);
     }
     
-    return { success: true, message: 'Target capaian santri berhasil disimpan.' };
+    return { 
+      success: true, 
+      message: '3 Indikator target capaian santri berhasil disimpan ke database.',
+      data: {
+        nis: nis,
+        targetSesi: sesiVal,
+        targetMingguan: mingguanVal,
+        targetBulanan: bulananVal,
+        targetText: summaryText
+      }
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
 }
 
 /**
- * Mengambil map target capaian seluruh santri
+ * Mengambil map target capaian seluruh santri (3 Indikator)
  */
 function getSantriTahfidzTargets() {
   try {
@@ -3703,22 +3758,37 @@ function getSantriTahfidzTargets() {
     if (!sheet) return { success: true, data: {} };
     
     const data = sheet.getDataRange().getValues();
+    if (data.length <= 1) return { success: true, data: {} };
+    
+    var headerRow = data[0];
+    var colMap = {};
+    for (var h = 0; h < headerRow.length; h++) {
+      var hName = String(headerRow[h] || '').trim().toUpperCase();
+      if (hName) colMap[hName] = h;
+    }
+    
     const targets = {};
     for (var i = 1; i < data.length; i++) {
-      const nis = String(data[i][0] || '').trim();
-      const target = String(data[i][2] || '').trim();
-      const deadline = String(data[i][3] || '').trim();
-      const type = String(data[i][4] || '').trim();
-      const val = String(data[i][5] || '').trim();
-      if (nis) {
-        var inferredType = type || (target.toLowerCase().indexOf('pekan') >= 0 ? 'MINGGUAN' : (target.toLowerCase().indexOf('bulan') >= 0 ? 'BULANAN' : 'HALAMAN'));
-        targets[nis] = {
-          targetText: target,
-          deadline: deadline,
-          targetType: inferredType,
-          targetValue: val
-        };
-      }
+      const row = data[i];
+      const nis = String(row[colMap['NIS'] !== undefined ? colMap['NIS'] : 0] || '').trim();
+      if (!nis) continue;
+      
+      const targetSesi = colMap['TARGET_SESI'] !== undefined ? String(row[colMap['TARGET_SESI']] || '').trim() : '';
+      const targetMingguan = colMap['TARGET_MINGGUAN'] !== undefined ? String(row[colMap['TARGET_MINGGUAN']] || '').trim() : '';
+      const targetBulanan = colMap['TARGET_BULANAN'] !== undefined ? String(row[colMap['TARGET_BULANAN']] || '').trim() : '';
+      const legacyTarget = colMap['TARGET_CAPAIAN'] !== undefined ? String(row[colMap['TARGET_CAPAIAN']] || '').trim() : '';
+      const deadline = colMap['DEADLINE'] !== undefined ? String(row[colMap['DEADLINE']] || '').trim() : '';
+      const type = colMap['TIPE_TARGET'] !== undefined ? String(row[colMap['TIPE_TARGET']] || '').trim() : '';
+      
+      targets[nis] = {
+        nis: nis,
+        targetSesi: targetSesi || '1 Halaman / Setor',
+        targetMingguan: targetMingguan || '1 Juz / Pekan',
+        targetBulanan: targetBulanan || '2 Juz / Bulan',
+        targetText: legacyTarget || (targetSesi ? `${targetSesi} | ${targetMingguan} | ${targetBulanan}` : '1 Halaman / Setor'),
+        deadline: deadline,
+        targetType: type || '3_INDIKATOR'
+      };
     }
     return { success: true, data: targets };
   } catch (error) {

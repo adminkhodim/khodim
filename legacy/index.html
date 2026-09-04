@@ -13716,6 +13716,24 @@
                 </div>
             </div>
 
+            <!-- Statistik Rekapitulasi Realita vs Target (3 Indikator: Sesi, Mingguan, Bulanan) -->
+            <div class="px-6 py-3.5 bg-surface-container-low/40 border-b border-outline-variant/30 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px] text-primary">analytics</span>
+                        Rekapitulasi Realita vs Target (3 Indikator)
+                    </h4>
+                    <span class="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 w-fit">
+                        Target Capaian - Realita Capaian = Hasil Rekap
+                    </span>
+                </div>
+
+                <!-- 3 Bento Grid Cards untuk Sesi, Mingguan, Bulanan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="tahfidz-modal-recap-cards">
+                    <!-- Dynamic Recap Cards via JS -->
+                </div>
+            </div>
+
             <!-- Timeline Content -->
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
                 <div class="flex justify-between items-center mb-4">
@@ -13992,19 +14010,19 @@
         </div>
     </aside>
 
-    <!-- Modal Pop-up: Edit Target Capaian Santri -->
+    <!-- Modal Pop-up: Edit Target Capaian Santri (3 Indikator) -->
     <aside id="tahfidz-target-modal"
         class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
-        <div class="w-full max-w-[500px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[90vh] relative animate-scale-up">
+        <div class="w-full max-w-[560px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
             
             <!-- Header -->
             <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#fffbf0] text-[#ba8a1a] flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-[#fffbf0] text-[#ba8a1a] flex items-center justify-center shadow-xs">
                         <span class="material-symbols-outlined text-[24px]">flag</span>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri</h3>
+                        <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri (3 Indikator)</h3>
                         <p id="tahfidz-target-santri-sub" class="text-xs text-on-surface-variant">Ahmad Fauzi &bull; NIS: 10293</p>
                     </div>
                 </div>
@@ -14014,47 +14032,74 @@
                 </button>
             </div>
 
-            <!-- Form Body -->
+            <!-- Form Body: 3 Indikator (Sesi, Mingguan, Bulanan) -->
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-4">
-                <form id="form-edit-tahfidz-target" onsubmit="saveSantriTarget(event)">
+                <form id="form-edit-tahfidz-target" onsubmit="saveSantriTarget(event)" class="space-y-4">
                     <input type="hidden" id="tahfidz-target-nis" name="nis">
-                    <input type="hidden" id="tahfidz-target-type" name="targetType" value="HALAMAN">
 
-                    <!-- Basis Tipe Target (Halaman, Mingguan, Bulanan) -->
-                    <div>
-                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Basis Periode Target <span class="text-error">*</span></label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="selectTargetTypeMode('HALAMAN')" id="target-mode-btn-halaman"
-                                class="p-2.5 rounded-xl border-2 border-primary bg-primary/10 text-primary font-bold text-xs flex flex-col items-center gap-1 transition-all">
-                                <span class="material-symbols-outlined text-[18px]">menu_book</span>
-                                <span>Halaman / Sesi</span>
-                            </button>
-                            <button type="button" onclick="selectTargetTypeMode('MINGGUAN')" id="target-mode-btn-mingguan"
-                                class="p-2.5 rounded-xl border border-outline-variant/60 text-on-surface-variant font-semibold text-xs flex flex-col items-center gap-1 hover:border-primary/50 transition-all">
-                                <span class="material-symbols-outlined text-[18px]">calendar_view_week</span>
-                                <span>Mingguan</span>
-                            </button>
-                            <button type="button" onclick="selectTargetTypeMode('BULANAN')" id="target-mode-btn-bulanan"
-                                class="p-2.5 rounded-xl border border-outline-variant/60 text-on-surface-variant font-semibold text-xs flex flex-col items-center gap-1 hover:border-primary/50 transition-all">
-                                <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-                                <span>Bulanan</span>
-                            </button>
+                    <!-- 1. Indikator Target Sesi / Halaman -->
+                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-blue-200/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-blue-900 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-[16px] text-blue-600">menu_book</span>
+                                1. Target per Sesi / Setor <span class="text-error">*</span>
+                            </label>
+                            <span class="text-[10px] font-bold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-full">Per Sesi</span>
+                        </div>
+                        <input type="text" id="tahfidz-target-sesi" name="targetSesi" required
+                            placeholder="Misal: 1 Halaman / Setor"
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
+                        
+                        <!-- Quick presets chip -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1/2 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1/2 Halaman</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Halaman</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '2 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 2 Halaman</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1 Lembar (2 Hlm) / Hari')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Lembar/Hari</button>
                         </div>
                     </div>
 
-                    <!-- Custom Target Input -->
-                    <div>
-                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Label / Nilai Target <span class="text-error">*</span></label>
-                        <input type="text" id="tahfidz-target-input-text" name="targetText" required
-                            placeholder="Misal: 1 Halaman / Setor..."
-                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                    <!-- 2. Indikator Target Mingguan (Pekan) -->
+                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-emerald-200/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-emerald-900 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-[16px] text-emerald-600">calendar_view_week</span>
+                                2. Target Mingguan (Pekan Ini) <span class="text-error">*</span>
+                            </label>
+                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full">Per Pekan</span>
+                        </div>
+                        <input type="text" id="tahfidz-target-mingguan" name="targetMingguan" required
+                            placeholder="Misal: 1 Juz / Pekan"
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                        
+                        <!-- Quick presets chip -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '1/2 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 1/2 Juz</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '1 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 1 Juz/Pekan</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '2 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 2 Juz</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '5 Halaman / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 5 Halaman</button>
+                        </div>
                     </div>
 
-                    <!-- Preset Target Chips Dinamis -->
-                    <div class="mt-2">
-                        <label class="block text-[11px] font-semibold text-on-surface-variant mb-2">Pilih Template Target Cepat:</label>
-                        <div id="tahfidz-target-presets-container" class="flex flex-wrap gap-2">
-                            <!-- Populated dynamically via selectTargetTypeMode -->
+                    <!-- 3. Indikator Target Bulanan -->
+                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-purple-200/60 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-purple-900 flex items-center gap-1.5 uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-[16px] text-purple-600">calendar_month</span>
+                                3. Target Bulanan <span class="text-error">*</span>
+                            </label>
+                            <span class="text-[10px] font-bold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded-full">Per Bulan</span>
+                        </div>
+                        <input type="text" id="tahfidz-target-bulanan" name="targetBulanan" required
+                            placeholder="Misal: 2 Juz / Bulan"
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none">
+                        
+                        <!-- Quick presets chip -->
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '1 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 1 Juz</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '2 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 2 Juz/Bulan</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '3 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 3 Juz</button>
+                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', 'Khatam 30 Juz Tahun Ini')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ Khatam 30 Juz</button>
                         </div>
                     </div>
 
@@ -14063,15 +14108,18 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-end gap-2.5 rounded-b-3xl">
-                <button type="button" onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
-                    class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface transition-colors rounded-xl">
-                    Batal
-                </button>
-                <button type="button" onclick="document.getElementById('hidden-submit-target').click()" id="btn-save-santri-target"
-                    class="px-5 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
-                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan Target
-                </button>
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl">
+                <span class="text-[11px] text-on-surface-variant font-medium">Tersimpan ke database <code>DB_Tahfidz_Target</code></span>
+                <div class="flex gap-2">
+                    <button type="button" onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
+                        class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface transition-colors rounded-xl border border-outline-variant/60">
+                        Batal
+                    </button>
+                    <button type="button" onclick="document.getElementById('hidden-submit-target').click()" id="btn-save-santri-target"
+                        class="px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan 3 Target
+                    </button>
+                </div>
             </div>
         </div>
     </aside>
@@ -20946,23 +20994,23 @@
                     }
                 });
 
-                // Target styling & type badge
-                const rawTarget = tahfidzSantriTargets[s.nis] || s.targetCapaian || '1 Halaman / Setor';
-                const targetText = typeof rawTarget === 'object' ? (rawTarget.targetText || '1 Halaman / Setor') : rawTarget;
-                let targetType = typeof rawTarget === 'object' && rawTarget.targetType ? rawTarget.targetType : 'HALAMAN';
-                if (!rawTarget.targetType) {
-                    const low = targetText.toLowerCase();
-                    if (low.includes('pekan') || low.includes('minggu')) targetType = 'MINGGUAN';
-                    else if (low.includes('bulan') || low.includes('tahun')) targetType = 'BULANAN';
-                }
+                // Target 3 Indikator (Sesi, Mingguan, Bulanan)
+                const rawTarget = tahfidzSantriTargets[s.nis] || s.targetCapaian;
+                let tSesi = '1 Halaman / Setor';
+                let tMingguan = '1 Juz / Pekan';
+                let tBulanan = '2 Juz / Bulan';
 
-                let targetTypeBadge = '';
-                if (targetType === 'MINGGUAN') {
-                    targetTypeBadge = '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Mingguan</span>';
-                } else if (targetType === 'BULANAN') {
-                    targetTypeBadge = '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">Bulanan</span>';
-                } else {
-                    targetTypeBadge = '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Halaman</span>';
+                if (typeof rawTarget === 'object' && rawTarget !== null) {
+                    tSesi = rawTarget.targetSesi || tSesi;
+                    tMingguan = rawTarget.targetMingguan || tMingguan;
+                    tBulanan = rawTarget.targetBulanan || tBulanan;
+                } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
+                    const parts = rawTarget.split('|').map(p => p.trim());
+                    if (parts[0]) tSesi = parts[0];
+                    if (parts[1]) tMingguan = parts[1];
+                    if (parts[2]) tBulanan = parts[2];
+                } else if (typeof rawTarget === 'string' && rawTarget) {
+                    tSesi = rawTarget;
                 }
 
                 // Realita Performance Indicator
@@ -21030,17 +21078,25 @@
                         </div>
                     </td>
 
-                    <!-- 2. Target Capaian -->
-                    <td class="px-6 py-4">
-                        <div class="flex items-center gap-2">
-                            <div class="bg-surface-container-low px-3 py-1.5 rounded-xl border border-outline-variant/40 inline-flex flex-col gap-1">
-                                <div class="flex items-center gap-1.5">
-                                    ${targetTypeBadge}
-                                    <span class="text-xs font-bold text-on-surface">${targetText}</span>
+                    <!-- 2. Target Capaian (3 Indikator) -->
+                    <td class="px-6 py-3.5">
+                        <div class="flex items-start justify-between gap-2 max-w-[240px]">
+                            <div class="space-y-1 w-full">
+                                <div class="flex items-center justify-between text-[11px] bg-blue-50/80 text-blue-900 px-2 py-0.5 rounded-md border border-blue-200/60 font-semibold">
+                                    <span class="flex items-center gap-1 text-[10px] text-blue-600 font-bold"><span class="material-symbols-outlined text-[13px]">menu_book</span> Sesi</span>
+                                    <span class="font-bold truncate max-w-[125px]">${tSesi}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] bg-emerald-50/80 text-emerald-900 px-2 py-0.5 rounded-md border border-emerald-200/60 font-semibold">
+                                    <span class="flex items-center gap-1 text-[10px] text-emerald-600 font-bold"><span class="material-symbols-outlined text-[13px]">calendar_view_week</span> Pekan</span>
+                                    <span class="font-bold truncate max-w-[125px]">${tMingguan}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] bg-purple-50/80 text-purple-900 px-2 py-0.5 rounded-md border border-purple-200/60 font-semibold">
+                                    <span class="flex items-center gap-1 text-[10px] text-purple-600 font-bold"><span class="material-symbols-outlined text-[13px]">calendar_month</span> Bulan</span>
+                                    <span class="font-bold truncate max-w-[125px]">${tBulanan}</span>
                                 </div>
                             </div>
-                            <button onclick="openEditTargetModal('${s.nis}')" title="Ubah Target Capaian"
-                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/40">
+                            <button onclick="openEditTargetModal('${s.nis}')" title="Ubah 3 Target Capaian"
+                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/40 shrink-0">
                                 <span class="material-symbols-outlined text-[15px]">edit</span>
                             </button>
                         </div>
@@ -21671,76 +21727,12 @@
         }
 
         // ================= TARGET CAPAIAN SANTRI =================
-        const TAHFIDZ_TARGET_PRESETS = {
-            'HALAMAN': [
-                '1 Halaman / Setor',
-                '2 Halaman / Setor',
-                '1/2 Halaman / Setor',
-                '1 Lembar (2 Hlm) / Hari',
-                '2 Lembar / Hari'
-            ],
-            'MINGGUAN': [
-                '1/2 Juz / Pekan',
-                '1 Juz / Pekan',
-                '2 Juz / Pekan',
-                '5 Halaman / Pekan',
-                '10 Halaman / Pekan'
-            ],
-            'BULANAN': [
-                '1 Juz / Bulan',
-                '2 Juz / Bulan',
-                '3 Juz / Bulan',
-                '5 Juz / Semester',
-                'Khatam 30 Juz Tahun Ini'
-            ]
-        };
-
-        function selectTargetTypeMode(mode, currentVal) {
-            const validMode = (mode || 'HALAMAN').toUpperCase();
-            const targetTypeInput = document.getElementById('tahfidz-target-type');
-            if (targetTypeInput) targetTypeInput.value = validMode;
-
-            // Update button styles
-            const modes = ['HALAMAN', 'MINGGUAN', 'BULANAN'];
-            modes.forEach(m => {
-                const btn = document.getElementById(`target-mode-btn-${m.toLowerCase()}`);
-                if (btn) {
-                    if (m === validMode) {
-                        btn.className = 'p-2.5 rounded-xl border-2 border-primary bg-primary/10 text-primary font-bold text-xs flex flex-col items-center gap-1 transition-all shadow-xs';
-                    } else {
-                        btn.className = 'p-2.5 rounded-xl border border-outline-variant/60 text-on-surface-variant font-semibold text-xs flex flex-col items-center gap-1 hover:border-primary/50 hover:bg-surface-container-low transition-all bg-transparent';
-                    }
-                }
-            });
-
-            // Update input placeholder
-            const textInput = document.getElementById('tahfidz-target-input-text');
-            if (textInput) {
-                if (validMode === 'MINGGUAN') {
-                    textInput.placeholder = 'Misal: 1 Juz / Pekan atau 5 Halaman / Pekan...';
-                } else if (validMode === 'BULANAN') {
-                    textInput.placeholder = 'Misal: 1 Juz / Bulan atau 5 Juz / Semester...';
-                } else {
-                    textInput.placeholder = 'Misal: 1 Halaman / Setor atau 1 Lembar / Hari...';
-                }
-                if (currentVal !== undefined && currentVal !== null) {
-                    textInput.value = currentVal;
-                }
-            }
-
-            // Render Presets
-            const container = document.getElementById('tahfidz-target-presets-container');
-            if (container) {
-                container.innerHTML = '';
-                const presets = TAHFIDZ_TARGET_PRESETS[validMode] || TAHFIDZ_TARGET_PRESETS['HALAMAN'];
-                presets.forEach(p => {
-                    const chip = document.createElement('button');
-                    chip.type = 'button';
-                    chip.onclick = function() { setTargetPreset(p); };
-                    chip.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-container-low hover:bg-primary/10 hover:text-primary hover:border-primary/40 border border-outline-variant/50 text-on-surface transition-all active:scale-95 flex items-center gap-1';
-                    chip.innerHTML = `<span class="material-symbols-outlined text-[14px] text-primary">add_circle</span> ${p}`;
-                    container.appendChild(chip);
-                });
+        // ================= TARGET CAPAIAN SANTRI (3 INDIKATOR) =================
+        function setFieldPreset(fieldId, val) {
+            const el = document.getElementById(fieldId);
+            if (el) {
+                el.value = val;
+                el.focus();
             }
         }
 
@@ -21754,17 +21746,32 @@
             const subText = document.getElementById('tahfidz-target-santri-sub');
             if (subText) subText.textContent = `${santri.nama} • NIS: ${santri.nis}`;
 
-            const rawTarget = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
-            const targetText = typeof rawTarget === 'object' ? (rawTarget.targetText || '1 Halaman / Setor') : rawTarget;
-            let detectedMode = typeof rawTarget === 'object' && rawTarget.targetType ? rawTarget.targetType : 'HALAMAN';
-            
-            if (!rawTarget.targetType) {
-                const low = targetText.toLowerCase();
-                if (low.includes('pekan') || low.includes('minggu')) detectedMode = 'MINGGUAN';
-                else if (low.includes('bulan') || low.includes('semester') || low.includes('tahun')) detectedMode = 'BULANAN';
+            const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
+            let tSesi = '1 Halaman / Setor';
+            let tMingguan = '1 Juz / Pekan';
+            let tBulanan = '2 Juz / Bulan';
+
+            if (typeof rawTarget === 'object' && rawTarget !== null) {
+                tSesi = rawTarget.targetSesi || tSesi;
+                tMingguan = rawTarget.targetMingguan || tMingguan;
+                tBulanan = rawTarget.targetBulanan || tBulanan;
+            } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
+                const parts = rawTarget.split('|').map(p => p.trim());
+                if (parts[0]) tSesi = parts[0];
+                if (parts[1]) tMingguan = parts[1];
+                if (parts[2]) tBulanan = parts[2];
+            } else if (typeof rawTarget === 'string' && rawTarget) {
+                tSesi = rawTarget;
             }
 
-            selectTargetTypeMode(detectedMode, targetText);
+            const inputSesi = document.getElementById('tahfidz-target-sesi');
+            if (inputSesi) inputSesi.value = tSesi;
+
+            const inputMingguan = document.getElementById('tahfidz-target-mingguan');
+            if (inputMingguan) inputMingguan.value = tMingguan;
+
+            const inputBulanan = document.getElementById('tahfidz-target-bulanan');
+            if (inputBulanan) inputBulanan.value = tBulanan;
 
             document.getElementById('tahfidz-target-modal').classList.remove('hidden');
         }
@@ -21775,28 +21782,21 @@
             }
         }
 
-        function setTargetPreset(val) {
-            const textInput = document.getElementById('tahfidz-target-input-text');
-            if (textInput) {
-                textInput.value = val;
-                textInput.focus();
-            }
-        }
-
         function saveSantriTarget(event) {
             event.preventDefault();
             const form = event.target;
             const nis = form.nis.value;
-            const targetText = form.targetText.value.trim();
-            const targetType = form.targetType ? form.targetType.value : 'HALAMAN';
+            const targetSesi = (document.getElementById('tahfidz-target-sesi')?.value || '1 Halaman / Setor').trim();
+            const targetMingguan = (document.getElementById('tahfidz-target-mingguan')?.value || '1 Juz / Pekan').trim();
+            const targetBulanan = (document.getElementById('tahfidz-target-bulanan')?.value || '2 Juz / Bulan').trim();
 
-            if (!targetText) {
-                showToast("Target capaian tidak boleh kosong", true);
+            if (!targetSesi || !targetMingguan || !targetBulanan) {
+                showToast("Semua 3 indikator target harus diisi", true);
                 return;
             }
 
             const btn = document.getElementById('btn-save-santri-target');
-            const orig = btn ? btn.innerHTML : 'Simpan Target';
+            const orig = btn ? btn.innerHTML : 'Simpan 3 Target';
             if (btn) {
                 btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
                 btn.disabled = true;
@@ -21807,22 +21807,36 @@
                     btn.innerHTML = orig;
                     btn.disabled = false;
                 }
-                tahfidzSantriTargets[nis] = { targetText: targetText, targetType: targetType };
+                const summary = `${targetSesi} | ${targetMingguan} | ${targetBulanan}`;
+                tahfidzSantriTargets[nis] = {
+                    nis: nis,
+                    targetSesi: targetSesi,
+                    targetMingguan: targetMingguan,
+                    targetBulanan: targetBulanan,
+                    targetText: summary,
+                    targetType: '3_INDIKATOR'
+                };
                 
-                // Update local state
+                // Update local santri object
                 const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
                 if (santri) {
-                    santri.targetCapaian = targetText;
-                    santri.targetType = targetType;
+                    santri.targetCapaian = summary;
+                    santri.targetSesi = targetSesi;
+                    santri.targetMingguan = targetMingguan;
+                    santri.targetBulanan = targetBulanan;
                 }
 
                 const modalTarget = document.getElementById('tahfidz-modal-target');
                 if (modalTarget && currentActiveTahfidzNis === nis) {
-                    modalTarget.textContent = targetText;
+                    modalTarget.textContent = `${targetSesi} (Sesi)`;
                 }
 
                 renderTahfidzCurrentPage();
-                showToast("Target capaian santri berhasil diperbarui!", false);
+                if (currentActiveTahfidzNis === nis) {
+                    openTahfidzHistory(nis);
+                }
+
+                showToast("3 Indikator target capaian santri berhasil disimpan ke database!", false);
                 document.getElementById('tahfidz-target-modal').classList.add('hidden');
             }
 
@@ -21835,7 +21849,7 @@
                         btn.disabled = false;
                     }
                     showToast("Gagal menyimpan target: " + err, true);
-                }).setSantriTahfidzTarget(nis, targetText, targetType);
+                }).setSantriTahfidzTarget(nis, targetSesi, targetMingguan, targetBulanan, '');
             } else {
                 setTimeout(handleTargetSaved, 300);
             }
@@ -21928,13 +21942,32 @@
                 }
             }
 
+            // Target 3 Indikator Parsing
+            const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
+            let tSesi = '1 Halaman / Setor';
+            let tMingguan = '1 Juz / Pekan';
+            let tBulanan = '2 Juz / Bulan';
+
+            if (typeof rawTarget === 'object' && rawTarget !== null) {
+                tSesi = rawTarget.targetSesi || tSesi;
+                tMingguan = rawTarget.targetMingguan || tMingguan;
+                tBulanan = rawTarget.targetBulanan || tBulanan;
+            } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
+                const parts = rawTarget.split('|').map(p => p.trim());
+                if (parts[0]) tSesi = parts[0];
+                if (parts[1]) tMingguan = parts[1];
+                if (parts[2]) tBulanan = parts[2];
+            } else if (typeof rawTarget === 'string' && rawTarget) {
+                tSesi = rawTarget;
+            }
+
             // Summary metrics
             const progressPercent = Math.min(100, Math.round((santri.maxJuz / 30) * 100));
             const elJuz = document.getElementById('tahfidz-modal-juz');
             if (elJuz) elJuz.innerHTML = `Juz ${santri.maxJuz} <span class="text-xs font-normal text-on-surface-variant">(${progressPercent}%)</span>`;
 
             const elTarget = document.getElementById('tahfidz-modal-target');
-            if (elTarget) elTarget.textContent = santri.targetCapaian || tahfidzSantriTargets[santri.nis] || '1 Halaman / Setor';
+            if (elTarget) elTarget.textContent = `${tSesi} (Sesi)`;
 
             const elCount = document.getElementById('tahfidz-modal-count');
             if (elCount) elCount.textContent = `${santriRecords.length} Kali`;
@@ -21947,6 +21980,155 @@
 
             const elTotalRec = document.getElementById('tahfidz-modal-total-records');
             if (elTotalRec) elTotalRec.textContent = `${santriRecords.length} Catatan`;
+
+            // ================= REKAPITULASI REALITA VS TARGET (3 INDIKATOR) =================
+            // Rumus: Target Capaian - Realita Capaian Terbaru = Hasil Rekap (Evaluasi)
+            const lastRec = santriRecords[0];
+            let sesiRealitaText = 'Belum ada setoran';
+            let sesiRekapFormula = `Target: ${tSesi} - Belum ada setoran`;
+            let sesiStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Setor</span>';
+            let sesiProgress = 0;
+
+            if (lastRec) {
+                sesiRealitaText = `${lastRec.AYAT_HALAMAN || '1 Sesi'} (Juz ${lastRec.JUZ})`;
+                const isLancar = String(lastRec.STATUS_KELANCARAN || '').toLowerCase().includes('lancar');
+                sesiProgress = isLancar ? 100 : 70;
+                sesiRekapFormula = `Target: ${tSesi} | Realita: ${lastRec.AYAT_HALAMAN || '1 Sesi'}`;
+                sesiStatusBadge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tercapai (${lastRec.STATUS_KELANCARAN || 'Lancar'})</span>`;
+            }
+
+            // 2. Perhitungan Mingguan (7 Hari Terakhir)
+            const now = new Date();
+            const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
+            const recordsPekan = santriRecords.filter(r => {
+                const d = new Date(r.TANGGAL);
+                return !isNaN(d.getTime()) && d >= sevenDaysAgo;
+            });
+            const countPekan = recordsPekan.length;
+            let mingguanProgress = Math.min(100, Math.round((countPekan / 3) * 100));
+            let mingguanStatusBadge = '';
+            let mingguanRekapText = '';
+
+            if (countPekan >= 2) {
+                mingguanProgress = 100;
+                mingguanStatusBadge = '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">On-Track</span>';
+                mingguanRekapText = `Target: ${tMingguan} - Realita: ${countPekan}x Setor = Tercapai Optimal`;
+            } else if (countPekan === 1) {
+                mingguanProgress = 50;
+                mingguanStatusBadge = '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Berjalan (50%)</span>';
+                mingguanRekapText = `Target: ${tMingguan} - Realita: 1x Setor = Sisa 50%`;
+            } else {
+                mingguanProgress = 0;
+                mingguanStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Tertinggal (0%)</span>';
+                mingguanRekapText = `Target: ${tMingguan} - Realita: 0 = Perlu Setoran Pekan Ini`;
+            }
+
+            // 3. Perhitungan Bulanan (Bulan Berjalan)
+            const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const recordsBulan = santriRecords.filter(r => {
+                const d = new Date(r.TANGGAL);
+                return !isNaN(d.getTime()) && d >= firstDayOfMonth;
+            });
+            const countBulan = recordsBulan.length;
+            let bulananProgress = Math.min(100, Math.round((countBulan / 8) * 100));
+            let bulananStatusBadge = '';
+            let bulananRekapText = '';
+
+            if (countBulan >= 8) {
+                bulananProgress = 100;
+                bulananStatusBadge = '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x Setor = Selesai`;
+            } else if (countBulan >= 4) {
+                bulananProgress = Math.round((countBulan / 8) * 100);
+                bulananStatusBadge = `<span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">Progres ${bulananProgress}%</span>`;
+                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x = Sisa ${100 - bulananProgress}%`;
+            } else if (countBulan > 0) {
+                bulananProgress = Math.round((countBulan / 8) * 100);
+                bulananStatusBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Awal Bulan (${bulananProgress}%)</span>`;
+                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x = Perlu Akselerasi`;
+            } else {
+                bulananProgress = 0;
+                bulananStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Ada (0%)</span>';
+                bulananRekapText = `Target: ${tBulanan} - Realita: 0 = Belum ada setoran bulan ini`;
+            }
+
+            // Render 3 Recap Cards
+            const recapContainer = document.getElementById('tahfidz-modal-recap-cards');
+            if (recapContainer) {
+                recapContainer.innerHTML = `
+                    <!-- Card 1: Sesi -->
+                    <div class="p-3 bg-surface rounded-2xl border border-blue-200/70 shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-blue-900 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px] text-blue-600">menu_book</span> Capaian Sesi
+                            </span>
+                            ${sesiStatusBadge}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Target: <strong class="text-on-surface">${tSesi}</strong></span>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Realita: <strong class="text-blue-700">${sesiRealitaText}</strong></span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-blue-100/60 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${sesiProgress}%"></div>
+                        </div>
+                        <p class="text-[9.5px] font-medium text-blue-950 bg-blue-50/80 px-2 py-1 rounded-lg border border-blue-200/50 leading-tight">
+                            <strong>Rekap:</strong> ${sesiRekapFormula}
+                        </p>
+                    </div>
+
+                    <!-- Card 2: Mingguan -->
+                    <div class="p-3 bg-surface rounded-2xl border border-emerald-200/70 shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px] text-emerald-600">calendar_view_week</span> Capaian Pekan
+                            </span>
+                            ${mingguanStatusBadge}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Target: <strong class="text-on-surface">${tMingguan}</strong></span>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Realita: <strong class="text-emerald-700">${countPekan}x Setor (7 Hari)</strong></span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-emerald-100/60 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${mingguanProgress}%"></div>
+                        </div>
+                        <p class="text-[9.5px] font-medium text-emerald-950 bg-emerald-50/80 px-2 py-1 rounded-lg border border-emerald-200/50 leading-tight">
+                            <strong>Rekap:</strong> ${mingguanRekapText}
+                        </p>
+                    </div>
+
+                    <!-- Card 3: Bulanan -->
+                    <div class="p-3 bg-surface rounded-2xl border border-purple-200/70 shadow-2xs space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px] text-purple-600">calendar_month</span> Capaian Bulan
+                            </span>
+                            ${bulananStatusBadge}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Target: <strong class="text-on-surface">${tBulanan}</strong></span>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-on-surface-variant">
+                                <span>Realita: <strong class="text-purple-700">${countBulan}x Setor (Bulan Ini)</strong></span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-purple-100/60 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: ${bulananProgress}%"></div>
+                        </div>
+                        <p class="text-[9.5px] font-medium text-purple-950 bg-purple-50/80 px-2 py-1 rounded-lg border border-purple-200/50 leading-tight">
+                            <strong>Rekap:</strong> ${bulananRekapText}
+                        </p>
+                    </div>
+                `;
+            }
 
             // Timeline Items
             const timelineContainer = document.getElementById('tahfidz-timeline-list');
