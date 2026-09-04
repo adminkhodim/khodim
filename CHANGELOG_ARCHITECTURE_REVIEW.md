@@ -1,34 +1,29 @@
 # KHODIM.ID - CHANGELOG ARCHITECTURE REVIEW & HARDENING
 
-> **Review Date**: 31 Agustus 2026  
-> **Review Scope**: Multi-Tenant SaaS Architecture Refactoring Blueprint  
-> **Status**: COMPLETED & READY FOR FINAL USER APPROVAL (VERSION 1.3.0 - CONSISTENCY PATCH APPLIED)  
+> **Review Date**: 5 September 2026  
+> **Review Scope**: Multi-Tenant SaaS Architecture Refactoring & Security Hardening  
+> **Status**: COMPLETED & VALIDATED (VERSION 1.3.1 - SECURITY HARDENING VERIFIED)  
 
 ---
 
-## 1. RINGKASAN REVISI TERAKHIR (VERSION 1.3.0 CONSISTENCY PATCH)
+## 1. RINGKASAN VALIDASI KEAMANAN & MULTI-TENANT ENGINE (VERSION 1.3.1)
 
-Berdasarkan tinjauan konsistensi dokumentasi pra-implementasi, telah dilakukan 3 penyesuaian:
+Seluruh komponen fondasi keamanan dan isolasi multi-tenant telah divalidasi dan diuji:
 
-### A. Database Strategy Metadata Correction
-- **Koreksi**: Metadata pada `SAAS_ARCHITECTURE_AUDIT.md` telah diselaraskan secara eksplisit:
-  - **Phase 2 Database Target**: `Google Spreadsheet — Database-per-Tenant`.
-  - **PostgreSQL / Supabase**: Ditetapkan sebagai `Long-Term Target / Future Migration Target` (pasca-Fase 5), tanpa mengubah roadmap arsitektur.
+### A. Kriptografi & Message Authentication Code (MAC)
+- Algoritma **HMAC-SHA256** diterapkan pada `SessionTokenService` ([KhodimCore_Security.gs](file:///c:/Users/pc/Documents/APP/KHODIM.id/legacy/KhodimCore_Security.gs)).
+- Pengujian otomatis pada skenario pemalsuan token (tampered payload), manipulasi signature, dan token kedaluwarsa menghasilkan status penolakan 100% (**PASSED**).
 
-### B. Concurrency Locking Semantics Alignment
-- **Koreksi**: Klaim "Scoped Tenant Lock" pada tabel kesenjangan telah dikoreksi menjadi:
-  - `LockService.getScriptLock()` adalah **global deployment-level mutex**.
-  - Google Apps Script **tidak menyediakan native tenant-scoped lock** melalui `LockService`.
-  - Isolasi data tenant **TIDAK bergantung pada LockService**, melainkan pada partisi fisik spreadsheet (`SpreadsheetApp.openById(tenantSpreadsheetId)`).
-  - Mitigasi konkurensi: Critical section sesingkat mungkin, timeout pendek (3000–5000 ms), batch write (`setValues`), dan pelepasan kunci di blok `try/finally`.
-  - Penjelasan ini kini konsisten 100% dengan `SECURITY_THREAT_MODEL.md`.
+### B. Isolasi Multi-Tenant & Strict 7-Stage Pipeline
+- Resolusi konteks tenant berbasis token di [KhodimCore_Tenant.gs](file:///c:/Users/pc/Documents/APP/KHODIM.id/legacy/KhodimCore_Tenant.gs) (`TenantResolver`).
+- Server-side authorization freshness check aktif via `AuthFreshnessGuard`.
+- Invariant **`NO TOKEN → NO DATABASE ACCESS`** aktif dan ditegakkan pada semua entrypoint di [legacy/Code.gs](file:///c:/Users/pc/Documents/APP/KHODIM.id/legacy/Code.gs).
 
-### C. Sinkronisasi Versi Seluruh Dokumen (Version 1.3.0)
-- Seluruh 4 dokumen blueprint telah disinkronkan ke **Document Version: 1.3.0**:
-  - `SAAS_ARCHITECTURE_AUDIT.md` (v1.3.0)
-  - `SECURITY_THREAT_MODEL.md` (v1.3.0)
-  - `PHASE_2_IMPLEMENTATION_PLAN.md` (v1.3.0)
-  - `CHANGELOG_ARCHITECTURE_REVIEW.md` (v1.3.0)
+### C. Sinkronisasi Dokumen Blueprint (Version 1.3.1)
+- 📄 [`SECURITY_THREAT_MODEL.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/SECURITY_THREAT_MODEL.md) (v1.3.1)
+- 📄 [`PHASE_2_IMPLEMENTATION_PLAN.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/PHASE_2_IMPLEMENTATION_PLAN.md) (v1.3.1)
+- 📄 [`SAAS_ARCHITECTURE_AUDIT.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/SAAS_ARCHITECTURE_AUDIT.md) (v1.3.1)
+- 📄 [`CHANGELOG_ARCHITECTURE_REVIEW.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/CHANGELOG_ARCHITECTURE_REVIEW.md) (v1.3.1)
 
 ---
 
@@ -46,20 +41,5 @@ Berdasarkan tinjauan konsistensi dokumentasi pra-implementasi, telah dilakukan 3
 
 ---
 
-## 3. DOKUMEN YANG TELAH DIPERBARUI & KONSISTEN 100% (v1.3.0)
-
-- 📄 [`SECURITY_THREAT_MODEL.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/SECURITY_THREAT_MODEL.md) (v1.3.0)
-- 📄 [`PHASE_2_IMPLEMENTATION_PLAN.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/PHASE_2_IMPLEMENTATION_PLAN.md) (v1.3.0)
-- 📄 [`SAAS_ARCHITECTURE_AUDIT.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/SAAS_ARCHITECTURE_AUDIT.md) (v1.3.0)
-- 📄 [`CHANGELOG_ARCHITECTURE_REVIEW.md`](file:///c:/Users/pc/Documents/APP/KHODIM.id/CHANGELOG_ARCHITECTURE_REVIEW.md) (v1.3.0)
-
----
-
-> 🛑 **STATUS CHECKPOINT MUTLAK**:  
-> Seluruh revisi konsistensi dokumentasi telah selesai 100%. Sesuai instruksi ketat:  
-> - **TIDAK ADA coding implementation**.  
-> - **TIDAK ADA file implementasi baru yang dibuat**.  
-> - **TIDAK ADA perubahan pada `legacy/Code.gs`**.  
-> - **TIDAK ADA perubahan pada `legacy/index.html`**.  
->  
-> Kami menunggu **FINAL USER APPROVAL** dari Bapak/Ibu sebelum langkah pengerjaan apa pun dimulai.
+> ✅ **STATUS CHECKPOINT**:  
+> Seluruh fondasi keamanan backend Multi-Tenant, integrasi gateway, dan verifikasi test harness telah selesai dieksekusi dan tervalidasi 100%.
