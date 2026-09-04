@@ -15683,6 +15683,7 @@
             const dataPesantrenContent = document.getElementById('data-pesantren-content');
             const paketLanggananContent = document.getElementById('paket-langganan-content');
             const backupKeamananContent = document.getElementById('backup-keamanan-content');
+            const masterControlPlaneContent = document.getElementById('master-control-plane-content');
             const placeholderContent = document.getElementById('placeholder-content');
             const submenuGridContent = document.getElementById('submenu-grid-content');
 
@@ -15733,6 +15734,7 @@
             dataPesantrenContent.style.display = 'none';
             paketLanggananContent.style.display = 'none';
             backupKeamananContent.style.display = 'none';
+            if (masterControlPlaneContent) masterControlPlaneContent.style.display = 'none';
             placeholderContent.style.display = 'none';
             submenuGridContent.style.display = 'none';
             pageActions.innerHTML = ''; // Bersihkan action button
@@ -32442,6 +32444,41 @@
                     .getMasterControlPlaneData();
             } else if (typeof callAppsScriptJSONP === 'function') {
                 callAppsScriptJSONP('getMasterControlPlaneData', [], handleSuccess, handleFailure);
+            } else {
+                // Fallback otomatis untuk preview / standalone mode
+                setTimeout(() => {
+                    handleSuccess({
+                        success: true,
+                        metrics: {
+                            totalTenants: 4,
+                            activeTenants: 3,
+                            pendingTenants: 1,
+                            suspendedTenants: 0,
+                            totalSantri: 1250,
+                            mrr: 2450000
+                        },
+                        tenants: [
+                            { tenantId: 'default', namaLembaga: 'Pondok Pesantren Demo Utama', plan: 'ENTERPRISE', status: 'ACTIVE', adminEmail: 'demo@khodim.com', domainCustom: 'demo.khodim.com', spreadsheetId: '1k16KlEIL0Rl8RctzJl9IEWbe5rjs1SBUddPlyoiT2yY', driveFolderId: '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q', schemaVersion: '1.3.0', createdAt: '2026-09-04' },
+                            { tenantId: 'asnawiyyah', namaLembaga: 'Pondok Pesantren Asnawiyyah', plan: 'PRO', status: 'ACTIVE', adminEmail: 'admin@asnawiyyah.id', domainCustom: 'asnawiyyah.khodim.com', spreadsheetId: '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE', driveFolderId: '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', schemaVersion: '1.3.0', createdAt: '2026-08-15' },
+                            { tenantId: 'alhikmah_surabaya', namaLembaga: 'Pesantren Tahfidz Al-Hikmah', plan: 'STARTER', status: 'ACTIVE', adminEmail: 'info@alhikmah.sch.id', domainCustom: 'alhikmah.khodim.com', spreadsheetId: '', driveFolderId: '', schemaVersion: '1.3.0', createdAt: '2026-08-20' },
+                            { tenantId: 'tebuireng_jombang', namaLembaga: 'Pondok Pesantren Tebuireng Cabang', plan: 'ENTERPRISE', status: 'PENDING', adminEmail: 'sekretariat@tebuireng.org', domainCustom: 'tebuireng.khodim.com', spreadsheetId: '', driveFolderId: '', schemaVersion: '1.3.0', createdAt: '2026-09-01' }
+                        ],
+                        plans: [
+                            { planId: 'FREE_TRIAL', planName: 'Free Starter Trial (14 Hari)', maxSantri: 50, maxUstadz: 10, storageLimitGb: 2, pricePerMonth: 0, status: 'ACTIVE' },
+                            { planId: 'STARTER', planName: 'Paket Starter Pesantren', maxSantri: 150, maxUstadz: 25, storageLimitGb: 10, pricePerMonth: 150000, status: 'ACTIVE' },
+                            { planId: 'PRO', planName: 'Paket Pro Unggulan', maxSantri: 500, maxUstadz: 75, storageLimitGb: 50, pricePerMonth: 350000, status: 'ACTIVE' },
+                            { planId: 'ENTERPRISE', planName: 'Paket Enterprise Mandiri', maxSantri: 5000, maxUstadz: 500, storageLimitGb: 500, pricePerMonth: 1000000, status: 'ACTIVE' }
+                        ],
+                        subscriptions: [
+                            { subId: 'SUB-001', tenantId: 'default', planId: 'ENTERPRISE', billingCycle: 'YEARLY', amount: 12000000, status: 'ACTIVE', startDate: '2026-01-01', nextBillingDate: '2027-01-01' },
+                            { subId: 'SUB-002', tenantId: 'asnawiyyah', planId: 'PRO', billingCycle: 'MONTHLY', amount: 350000, status: 'ACTIVE', startDate: '2026-08-01', nextBillingDate: '2026-10-01' }
+                        ],
+                        securityAlerts: [],
+                        auditLogs: [
+                            { logId: 'LOG-HQ-001', timestamp: new Date().toISOString(), tenantId: 'GLOBAL', userId: 'ROOT-001', action: 'SUPERADMIN_LOGIN', details: '{"ip":"127.0.0.1"}' }
+                        ]
+                    });
+                }, 200);
             }
         }
 

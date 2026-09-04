@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Khodim - Dashboard Manajemen</title>
+    <title>KHODIM.COM - Sistem Manajemen Pesantren</title>
 
     <!-- Fonts -->
     <link
@@ -20,6 +20,10 @@
     <script src="https://unpkg.com/html5-qrcode"></script>
     <!-- SheetJS for Native Excel .xlsx Generation -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Firebase SDK (Pattern A Hybrid Stack) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
 
     <!-- Custom Tailwind Configuration from DESIGN.md -->
     <script id="tailwind-config">
@@ -910,6 +914,18 @@
     <!-- Main Content Wrapper -->
     <main class="flex-1 flex flex-col min-w-0 lg:ml-sidebar transition-all-ease h-screen bg-background relative">
 
+        <!-- Impersonation Active Banner -->
+        <div id="khodim-impersonation-banner" style="display: none;" class="bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-900 px-4 py-2.5 flex items-center justify-between shadow-md z-40 sticky top-0 font-medium text-xs md:text-sm border-b border-amber-600/30">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-slate-950 animate-pulse">admin_panel_settings</span>
+                <span>Mode Impersonasi Tenant: <strong id="impersonation-tenant-name" class="font-bold text-slate-950">Pesantren</strong> (<span id="impersonation-tenant-id" class="font-mono text-xs text-slate-800"></span>)</span>
+                <span class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-900/10 text-slate-900 text-[10px] font-bold uppercase tracking-wider">Superadmin Mode</span>
+            </div>
+            <button onclick="exitTenantImpersonation()" class="bg-slate-950 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-[16px]">logout</span> Kembali ke KHODIM HQ
+            </button>
+        </div>
+
         <!-- Header -->
         <header
             class="h-[72px] px-6 lg:px-8 bg-surface/90 backdrop-blur-md border-b border-outline-variant/40 flex items-center justify-between sticky top-0 z-30 shrink-0 shadow-sm">
@@ -928,6 +944,13 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button onclick="openFirebaseMigrationModal()"
+                    class="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-full text-xs font-bold shadow-md hover:shadow-lg transition-all active:scale-95"
+                    title="Migrasi Database Spreadsheet ke Firebase Firestore">
+                    <span class="material-symbols-outlined text-[17px] animate-pulse">local_fire_department</span>
+                    <span class="hidden md:inline">Migrasi ke Firebase</span>
+                </button>
+
                 <button onclick="showToast('Belum ada pemberitahuan baru', true)"
                     class="w-10 h-10 text-on-surface-variant hover:bg-surface-container hover:text-primary rounded-full transition-colors flex items-center justify-center relative">
                     <span class="material-symbols-outlined text-[22px]">notifications</span>
@@ -12842,6 +12865,362 @@
                     </div>
                 </div>
 
+                
+                <!-- K. MASTER CONTROL PLANE (KHODIM HQ) -->
+                <div id="master-control-plane-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
+                    <!-- Hero Command Center Header -->
+                    <div class="bg-gradient-to-r from-[#0d2818] via-[#04471c] to-[#006948] rounded-2xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6 border border-emerald-500/20">
+                        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute left-1/4 top-0 w-48 h-48 bg-teal-300/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="relative z-10 flex items-center gap-5">
+                            <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-[#85f8c4] shrink-0 shadow-inner backdrop-blur-md">
+                                <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1;">hub</span>
+                            </div>
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/60 text-[#85f8c4] text-xs font-bold mb-2 border border-emerald-400/30 backdrop-blur-sm">
+                                    <span class="w-2 h-2 rounded-full bg-[#85f8c4] animate-ping"></span>
+                                    <span>PLATFORM CONTROL PLANE • ROOT LEVEL</span>
+                                </div>
+                                <h2 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight">KHODIM HQ — Fleet Command Center</h2>
+                                <p class="text-white/80 text-xs md:text-sm mt-1 max-w-2xl leading-relaxed">
+                                    Pusat tata kelola armada seluruh tenant pesantren, antrean approval pendaftaran baru, lisensi SaaS, pemantauan audit keamanan global, dan impersonasi tenant.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
+                            <button onclick="handleInitMasterDatabase()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 backdrop-blur-md transition-all active:scale-95 shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">database</span> Inisialisasi Master DB
+                            </button>
+                            <button onclick="loadMasterControlPlaneData(true)" class="bg-[#85f8c4] hover:bg-[#a3ffd2] text-[#005137] px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg transition-all active:scale-95">
+                                <span id="hq-refresh-icon" class="material-symbols-outlined text-[18px]">refresh</span> Refresh Fleet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Metrics KPI Cards (4 Bento Cards) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+                        <!-- Total Tenants -->
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-soft flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Total Pesantren</p>
+                                <h3 id="hq-stat-total-tenants" class="font-display text-3xl font-extrabold text-on-surface mt-1">--</h3>
+                                <p class="text-[11px] text-on-surface-variant/80 mt-1 flex items-center gap-1 font-medium">
+                                    <span class="material-symbols-outlined text-[14px] text-emerald-600">domain</span> Terdaftar di Platform
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[26px]">corporate_fare</span>
+                            </div>
+                        </div>
+
+                        <!-- Active Tenants -->
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-soft flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Pesantren Aktif</p>
+                                <h3 id="hq-stat-active-tenants" class="font-display text-3xl font-extrabold text-emerald-600 mt-1">--</h3>
+                                <p class="text-[11px] text-on-surface-variant/80 mt-1 flex items-center gap-1 font-medium">
+                                    <span id="hq-stat-suspended-tenants" class="font-bold text-rose-600">0</span> Suspended
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100/50 text-emerald-800 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[26px]">verified</span>
+                            </div>
+                        </div>
+
+                        <!-- Pending Approvals -->
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-soft flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Antrean Onboarding</p>
+                                <h3 id="hq-stat-pending-tenants" class="font-display text-3xl font-extrabold text-amber-600 mt-1">--</h3>
+                                <p class="text-[11px] text-amber-700/90 mt-1 flex items-center gap-1 font-semibold">
+                                    <span class="material-symbols-outlined text-[14px] text-amber-600">pending_actions</span> Menunggu Approval
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[26px]">hourglass_top</span>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Santri & MRR -->
+                        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-soft flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Santri & SaaS MRR</p>
+                                <h3 id="hq-stat-mrr" class="font-display text-2xl font-extrabold text-primary mt-1">--</h3>
+                                <p class="text-[11px] text-on-surface-variant/80 mt-1 flex items-center gap-1 font-medium">
+                                    <span id="hq-stat-santri" class="font-bold text-on-surface">--</span> Santri Terkelola
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[26px]">payments</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Master Navigation Tabs -->
+                    <div class="flex items-center gap-2 border-b border-outline-variant/60 pb-2 overflow-x-auto no-scrollbar">
+                        <button onclick="switchMasterControlTab('tenants')" id="hq-tab-tenants" class="hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-primary text-white shadow-sm flex items-center gap-2 shrink-0 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">domain</span> Registri Seluruh Pesantren
+                        </button>
+                        <button onclick="switchMasterControlTab('approvals')" id="hq-tab-approvals" class="hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-2 shrink-0 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">verified_user</span> Antrean Approval <span id="hq-approval-badge-count" class="ml-1 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+                        </button>
+                        <button onclick="switchMasterControlTab('plans')" id="hq-tab-plans" class="hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-2 shrink-0 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">credit_card</span> Paket & Billing SaaS
+                        </button>
+                        <button onclick="switchMasterControlTab('security')" id="hq-tab-security" class="hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-2 shrink-0 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">security</span> Log Keamanan & Audit
+                        </button>
+                        <button onclick="switchMasterControlTab('config')" id="hq-tab-config" class="hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-2 shrink-0 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">tune</span> Pengaturan Global
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: REGISTRI PESANTREN -->
+                    <div id="hq-section-tenants" class="space-y-4">
+                        <!-- Filters & Search Bar -->
+                        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/60 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex flex-wrap items-center gap-3 flex-1">
+                                <!-- Search Input -->
+                                <div class="relative flex-1 min-w-[220px]">
+                                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+                                    <input type="text" id="hq-search-tenants" onkeyup="filterMasterTenants()" placeholder="Cari nama pesantren, tenant ID, email admin..." class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 text-on-surface" />
+                                </div>
+                                <!-- Status Filter -->
+                                <select id="hq-filter-status" onchange="filterMasterTenants()" class="px-3 py-2 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="ACTIVE">ACTIVE (Aktif)</option>
+                                    <option value="PENDING">PENDING (Menunggu)</option>
+                                    <option value="SUSPENDED">SUSPENDED (Ditangguhkan)</option>
+                                </select>
+                                <!-- Plan Filter -->
+                                <select id="hq-filter-plan" onchange="filterMasterTenants()" class="px-3 py-2 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50">
+                                    <option value="ALL">Semua Paket</option>
+                                    <option value="STARTER">Starter</option>
+                                    <option value="PRO">Pro</option>
+                                    <option value="ENTERPRISE">Enterprise</option>
+                                    <option value="CUSTOM">Custom</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="hq-tenant-count-label" class="text-xs font-semibold text-on-surface-variant">Memuat data...</span>
+                            </div>
+                        </div>
+
+                        <!-- Tenant Table Container -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-soft overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs md:text-sm border-collapse">
+                                    <thead>
+                                        <tr class="bg-surface-container-low border-b border-outline-variant/60 text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">
+                                            <th class="py-3.5 px-4">Lembaga Pesantren</th>
+                                            <th class="py-3.5 px-4">Tenant ID & Domain</th>
+                                            <th class="py-3.5 px-4">Paket SaaS</th>
+                                            <th class="py-3.5 px-4">Status</th>
+                                            <th class="py-3.5 px-4">Database & Cloud Storage</th>
+                                            <th class="py-3.5 px-4">Admin PIC</th>
+                                            <th class="py-3.5 px-4 text-center">Aksi Kendali Superadmin</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hq-tenants-tbody" class="divide-y divide-outline-variant/40">
+                                        <tr>
+                                            <td colspan="7" class="py-12 text-center text-on-surface-variant">
+                                                <div class="flex flex-col items-center justify-center gap-3">
+                                                    <span class="material-symbols-outlined text-[36px] text-primary animate-spin">progress_activity</span>
+                                                    <p class="font-medium text-sm">Menghubungkan ke KHODIM Master Control Plane...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ANTREAN APPROVAL -->
+                    <div id="hq-section-approvals" class="space-y-4" style="display: none;">
+                        <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-soft">
+                            <div class="flex items-center justify-between pb-4 border-b border-outline-variant/50 mb-4">
+                                <div>
+                                    <h3 class="font-display text-lg font-bold text-on-surface">Antrean Pendaftaran Pesantren Baru</h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Tinjau permohonan registrasi workspace pesantren baru dan aktifkan dengan 1-klik provisioning.</p>
+                                </div>
+                                <span id="hq-pending-counter-pill" class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-300 text-xs font-bold">0 Menunggu</span>
+                            </div>
+                            <div id="hq-approvals-list" class="space-y-4">
+                                <p class="text-center py-10 text-on-surface-variant text-sm">Tidak ada permohonan pending saat ini.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: PAKET & BILLING SAAS -->
+                    <div id="hq-section-plans" class="space-y-6" style="display: none;">
+                        <!-- Pricing Tier Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="hq-plans-grid">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+
+                        <!-- Active Subscriptions Table -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-soft p-5">
+                            <h3 class="font-display text-lg font-bold text-on-surface mb-3">Daftar Langganan & Siklus Billing Aktif</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs md:text-sm">
+                                    <thead>
+                                        <tr class="bg-surface-container-low border-b border-outline-variant/60 text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">
+                                            <th class="py-3 px-4">Sub ID</th>
+                                            <th class="py-3 px-4">Tenant ID</th>
+                                            <th class="py-3 px-4">Paket</th>
+                                            <th class="py-3 px-4">Periode Aktif</th>
+                                            <th class="py-3 px-4">Nominal</th>
+                                            <th class="py-3 px-4">Metode & Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hq-subscriptions-tbody" class="divide-y divide-outline-variant/40">
+                                        <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Memuat data langganan...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: LOG KEAMANAN & AUDIT -->
+                    <div id="hq-section-security" class="space-y-6" style="display: none;">
+                        <!-- Security Alerts -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-soft p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[22px]">warning</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display text-base md:text-lg font-bold text-on-surface">Peringatan Keamanan Global</h3>
+                                        <p class="text-xs text-on-surface-variant">Deteksi anomali akses, brute-force login, dan peringatan isolasi tenant.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="hq-security-alerts-list" class="space-y-3">
+                                <p class="text-xs text-on-surface-variant py-4 text-center">Tidak ada ancaman keamanan terdeteksi.</p>
+                            </div>
+                        </div>
+
+                        <!-- Global Audit Logs -->
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-soft p-5">
+                            <h3 class="font-display text-base md:text-lg font-bold text-on-surface mb-3">Global Audit Trail Lintas Tenant</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs md:text-sm">
+                                    <thead>
+                                        <tr class="bg-surface-container-low border-b border-outline-variant/60 text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">
+                                            <th class="py-3 px-4">Waktu</th>
+                                            <th class="py-3 px-4">Tenant ID</th>
+                                            <th class="py-3 px-4">Pengguna</th>
+                                            <th class="py-3 px-4">Aksi / Event</th>
+                                            <th class="py-3 px-4">Detail Payload</th>
+                                            <th class="py-3 px-4">IP / User Agent</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hq-audit-tbody" class="divide-y divide-outline-variant/40">
+                                        <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Memuat audit log...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: PENGATURAN GLOBAL -->
+                    <div id="hq-section-config" class="space-y-6" style="display: none;">
+                        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/60 shadow-soft p-6">
+                            <h3 class="font-display text-lg font-bold text-on-surface mb-2">Konfigurasi Master Platform Control Plane</h3>
+                            <p class="text-xs text-on-surface-variant mb-6">Parameter global SaaS yang berlaku di seluruh tenant pesantren.</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="hq-config-form">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-on-surface">Auto-Approve Registrasi Pesantren Baru</label>
+                                    <select id="hq-cfg-auto-approve" class="w-full px-3.5 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm">
+                                        <option value="false">Manual Approval (Ditinjau Superadmin)</option>
+                                        <option value="true">Otomatis Aktifkan Langsung</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-on-surface">Default Starter Plan Trial (Hari)</label>
+                                    <input type="number" id="hq-cfg-trial-days" value="30" class="w-full px-3.5 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm text-on-surface" />
+                                </div>
+                                <div class="space-y-2 md:col-span-2">
+                                    <label class="text-xs font-bold text-on-surface">Global System Announcement Banner (Kosongkan jika tidak ada)</label>
+                                    <input type="text" id="hq-cfg-global-banner" placeholder="Contoh: Pemeliharaan server terjadwal hari Ahad pukul 01:00 WIB..." class="w-full px-3.5 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-xs md:text-sm text-on-surface" />
+                                </div>
+                            </div>
+
+                            <div class="mt-6 flex justify-end">
+                                <button onclick="showToast('Konfigurasi platform berhasil diperbarui.', true)" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Konfigurasi Global
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL UBAH STATUS TENANT -->
+                <div id="modal-tenant-status" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-6 w-full max-w-md mx-4 animate-in fade-in duration-200">
+                        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/60 mb-4">
+                            <h3 class="font-display text-base font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">toggle_on</span> Ubah Status Tenant
+                            </h3>
+                            <button onclick="closeModal('modal-tenant-status')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="modal-status-tenant-id" />
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs font-semibold text-on-surface-variant">Pilih Status Baru:</label>
+                                <select id="modal-status-select" class="w-full mt-1.5 px-3.5 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-sm font-medium">
+                                    <option value="ACTIVE">ACTIVE — Akses Penuh Normal</option>
+                                    <option value="SUSPENDED">SUSPENDED — Kunci Akses Masuk</option>
+                                    <option value="PENDING_SETUP">PENDING_SETUP — Menunggu Setup Awal</option>
+                                    <option value="ARCHIVED">ARCHIVED — Diarsipkan</option>
+                                </select>
+                            </div>
+                            <p class="text-[11px] text-on-surface-variant/80">Perubahan status berlaku langsung secara realtime untuk seluruh pengguna tenant terkait.</p>
+                        </div>
+                        <div class="mt-6 flex items-center justify-end gap-3">
+                            <button onclick="closeModal('modal-tenant-status')" class="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface-container">Batal</button>
+                            <button onclick="submitTenantStatusChange()" class="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary-container shadow-sm">Terapkan Perubahan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL UBAH PAKET TENANT -->
+                <div id="modal-tenant-plan" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+                    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-2xl p-6 w-full max-w-md mx-4 animate-in fade-in duration-200">
+                        <div class="flex items-center justify-between pb-3 border-b border-outline-variant/60 mb-4">
+                            <h3 class="font-display text-base font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-indigo-600">diamond</span> Ubah Tier Paket SaaS
+                            </h3>
+                            <button onclick="closeModal('modal-tenant-plan')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="modal-plan-tenant-id" />
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs font-semibold text-on-surface-variant">Pilih Paket:</label>
+                                <select id="modal-plan-select" class="w-full mt-1.5 px-3.5 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-sm font-medium">
+                                    <option value="STARTER">STARTER (Gratis / Komunitas)</option>
+                                    <option value="PRO">PRO (Fitur Komprehensif)</option>
+                                    <option value="ENTERPRISE">ENTERPRISE (Multi-Kampus & Dedicated DB)</option>
+                                </select>
+                            </div>
+                            <p class="text-[11px] text-on-surface-variant/80">Kuota santri dan modul fitur akan otomatis disesuaikan dengan tier baru.</p>
+                        </div>
+                        <div class="mt-6 flex items-center justify-end gap-3">
+                            <button onclick="closeModal('modal-tenant-plan')" class="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface-container">Batal</button>
+                            <button onclick="submitTenantPlanChange()" class="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary-container shadow-sm">Simpan Paket Baru</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 9. ROLE MATRIX CONTENT (Manajemen Peran) -->
                 <div id="role-matrix-content" style="display: none;" class="space-y-6">
                     <div
@@ -13854,7 +14233,7 @@
                 </div>
                 <button type="button" onclick="document.getElementById('form-pegawai-modal').classList.add('hidden')"
                     class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
+                        <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
 
@@ -13862,6 +14241,26 @@
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
                 <form id="form-input-pegawai" class="space-y-5" onsubmit="submitFormPegawai(event)">
                     <input type="hidden" id="input-pegawai-id" name="id">
+
+                    <!-- Photo Upload Dropzone Pegawai -->
+                    <div class="flex flex-col items-center justify-center p-4 bg-surface-container-low/40 rounded-2xl border border-dashed border-outline-variant/60 hover:border-primary transition-all group">
+                        <div class="relative w-24 h-24 rounded-2xl border-2 border-outline-variant/60 bg-surface-container-low flex items-center justify-center overflow-hidden mb-2 group-hover:border-primary transition-all shadow-xs">
+                            <img id="preview-foto-pegawai" src="" class="hidden w-full h-full object-cover">
+                            <div id="placeholder-foto-pegawai" class="text-on-surface-variant flex flex-col items-center group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-[32px]">add_a_photo</span>
+                                <span class="text-[10px] font-bold mt-1">Upload Foto</span>
+                            </div>
+                            <input type="file" id="input-foto-pegawai" accept="image/*"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                onchange="previewPegawaiFoto(event)">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <p class="text-[11px] text-on-surface-variant font-medium">Format JPG/PNG, maks 5MB (otomatis dikompres)</p>
+                            <button type="button" id="btn-hapus-foto-pegawai" onclick="hapusFotoPegawaiPreview()" class="hidden text-[11px] text-error hover:underline font-bold">Hapus Foto</button>
+                        </div>
+                        <input type="hidden" id="hidden-foto-pegawai-base64" name="fotoBase64" value="">
+                        <input type="hidden" id="hidden-foto-pegawai-existing" name="existingFoto" value="">
+                    </div>
 
                     <!-- Section 1: Data Pokok Identitas -->
                     <div>
@@ -14032,7 +14431,7 @@
                 <!-- Profile Header -->
                 <div class="flex flex-col items-center text-center">
                     <div id="detail-pegawai-avatar"
-                        class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-2xl font-bold mb-3 shadow-md border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/40">
+                        class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-2xl font-bold mb-3 shadow-md border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/40 overflow-hidden">
                         AS
                     </div>
                     <div class="flex items-center gap-2">
@@ -14506,7 +14905,7 @@
                 const roleEl = document.getElementById('header-user-role');
                 if (roleEl) roleEl.innerText = 'Pengurus';
                 const brandTitle = document.querySelector('#sidebar h1, .brand-title');
-                if (brandTitle) brandTitle.innerText = 'Khodim.id';
+                if (brandTitle) brandTitle.innerText = 'Khodim.com';
             } catch (e) {
                 console.warn("DOM reset warning:", e);
             }
@@ -14536,6 +14935,10 @@
                 if (role) {
                     const roleEl = document.getElementById('header-user-role');
                     if (roleEl) roleEl.innerText = role;
+                }
+
+                if (typeof checkAndRenderImpersonationBanner === 'function') {
+                    checkAndRenderImpersonationBanner();
                 }
             } catch (e) {
                 console.warn("Brand sync error:", e);
@@ -14766,6 +15169,7 @@
             { id: 'pengumuman', icon: 'campaign', label: 'Pengumuman & Notif', badge: 'BARU', sub: ['Buat Pengumuman', 'Notifikasi ke Wali', 'Template Pesan', { label: 'Riwayat Pemberitahuan', isReport: true }] },
             { id: 'laporan', icon: 'analytics', label: 'Laporan (Admin)', sub: [{ label: 'Rekap Kesantrian', isReport: true }, { label: 'Rekap Akademik', isReport: true }, { label: 'Rekap Keuangan', isReport: true }, { label: 'Rekap Kepegawaian', isReport: true }, { label: 'Laporan Komprehensif', isReport: true }, 'Ekspor PDF / Excel'] },
             { id: 'pimpinan', icon: 'stars', label: 'Pimpinan', sub: [{ label: 'Dasbor Eksekutif', isReport: true }, { label: 'Laporan (Hanya Baca)', isReport: true }, 'Persetujuan Izin Perpulangan'] },
+            { id: 'master_control', icon: 'hub', label: 'KHODIM HQ', badge: 'HQ', isPlatformSuperAdminOnly: true, sub: ['Fleet Overview', 'Registri Pesantren', 'Antrean Approval', 'Paket & Billing SaaS', 'Log Keamanan Global', 'Pengaturan Sistem Global'] },
             { id: 'pengaturan', icon: 'settings', label: 'Pengaturan', sub: ['Manajemen Pengguna', 'Manajemen Peran (Role)', 'Data Pesantren', 'Paket & Langganan', 'Backup & Keamanan'] },
         ];
 
@@ -14839,7 +15243,15 @@
             'Manajemen Peran (Role)': { icon: 'admin_panel_settings', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Hak Akses RBAC', desc: 'Matriks wewenang dan pembatasan menu tiap kategori akun.' },
             'Data Pesantren': { icon: 'storefront', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Profil Lembaga', desc: 'Nama resmi yayasan/pesantren, kop surat, logo, dan alamat.' },
             'Paket & Langganan': { icon: 'workspace_premium', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Billing Khodim', desc: 'Status lisensi, batas kuota santri, dan aktivasi modul addon.' },
-            'Backup & Keamanan': { icon: 'security', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Proteksi Data', desc: 'Pencadangan database spreadsheet, log aktivitas, dan proteksi sesi.' }
+            'Backup & Keamanan': { icon: 'security', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Proteksi Data', desc: 'Pencadangan database spreadsheet, log aktivitas, dan proteksi sesi.' },
+
+            // KHODIM HQ — Master Control Plane
+            'Fleet Overview': { icon: 'hub', color: 'emerald', bg: 'bg-emerald-50 text-emerald-800 border-emerald-300', badge: 'HQ Command', desc: 'Metrik makro armada seluruh tenant pesantren, pertumbuhan santri, dan status sistem SaaS.' },
+            'Registri Pesantren': { icon: 'domain', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Multi-Tenant', desc: 'Daftar seluruh tenant pesantren, link database spreadsheet, status aktif, dan impersonasi.' },
+            'Antrean Approval': { icon: 'verified_user', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Onboarding', desc: 'Verifikasi dan aktivasi 1-klik pendaftaran pesantren baru dalam antrean onboarding.' },
+            'Paket & Billing SaaS': { icon: 'credit_card', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'SaaS Billing', desc: 'Kelola tier paket berlangganan (Starter, Pro, Enterprise), masa aktif, dan siklus tagihan.' },
+            'Log Keamanan Global': { icon: 'security', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Global Audit', desc: 'Audit trail lintas tenant, deteksi insiden keamanan, login anomaly, dan log modifikasi skema.' },
+            'Pengaturan Sistem Global': { icon: 'tune', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Control Plane', desc: 'Parameter sistem global, mode pemeliharaan (maintenance), banner pengumuman SaaS, dan flags.' }
         };
 
         // Data Roles untuk Matriks (Role-Based Access Control)
@@ -14899,10 +15311,32 @@
         let openMenu = null;
         let activeRoleTab = 'superadmin';
 
+        function isPlatformSuperAdmin() {
+            try {
+                const sessionStr = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                if (sessionStr) {
+                    const parsed = JSON.parse(sessionStr);
+                    if (parsed) {
+                        const role = String(parsed.role || '').toUpperCase();
+                        const username = String(parsed.username || '').toLowerCase();
+                        const email = String(parsed.email || '').toLowerCase();
+                        const tenantId = getAuthenticatedTenantId();
+                        if (role === 'PLATFORM_SUPERADMIN' || role === 'SUPER_ADMIN' || username === 'superadmin' || email === 'superadmin@khodim.com' || (role === 'SUPERADMIN' && (tenantId === 'default' || !tenantId))) {
+                            return true;
+                        }
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
         // 2. Rendering Sidebar Navigasi Dinamis
         function renderNav() {
             const nav = document.getElementById('sidebar-nav');
-            nav.innerHTML = menus.map(m => {
+            if (!nav) return;
+            const isSuper = isPlatformSuperAdmin();
+            const visibleMenus = menus.filter(m => !m.isPlatformSuperAdminOnly || isSuper);
+            nav.innerHTML = visibleMenus.map(m => {
                 const isOpen = openMenu === m.id;
                 const isActive = activeMenu === m.id;
                 const hasSub = m.sub.length > 0;
@@ -15249,6 +15683,7 @@
             const dataPesantrenContent = document.getElementById('data-pesantren-content');
             const paketLanggananContent = document.getElementById('paket-langganan-content');
             const backupKeamananContent = document.getElementById('backup-keamanan-content');
+            const masterControlPlaneContent = document.getElementById('master-control-plane-content');
             const placeholderContent = document.getElementById('placeholder-content');
             const submenuGridContent = document.getElementById('submenu-grid-content');
 
@@ -15299,6 +15734,7 @@
             dataPesantrenContent.style.display = 'none';
             paketLanggananContent.style.display = 'none';
             backupKeamananContent.style.display = 'none';
+            if (masterControlPlaneContent) masterControlPlaneContent.style.display = 'none';
             placeholderContent.style.display = 'none';
             submenuGridContent.style.display = 'none';
             pageActions.innerHTML = ''; // Bersihkan action button
@@ -15852,6 +16288,25 @@
                 paketLanggananContent.style.display = 'flex';
                 pageActions.innerHTML = ``; // Tidak ada action global, action ada di dalam card masing-masing
 
+            } else if (menuId === 'master_control') {
+                if (pageHeaderArea) pageHeaderArea.style.display = 'none';
+                if (masterControlPlaneContent) {
+                    masterControlPlaneContent.style.display = 'flex';
+                }
+                loadMasterControlPlaneData();
+                if (sub === 'Registri Pesantren') {
+                    switchMasterControlTab('tenants');
+                } else if (sub === 'Antrean Approval') {
+                    switchMasterControlTab('approvals');
+                } else if (sub === 'Paket & Billing SaaS') {
+                    switchMasterControlTab('plans');
+                } else if (sub === 'Log Keamanan Global') {
+                    switchMasterControlTab('security');
+                } else if (sub === 'Pengaturan Sistem Global') {
+                    switchMasterControlTab('config');
+                } else {
+                    switchMasterControlTab('tenants');
+                }
             } else if (menuId === 'pengaturan' && sub === 'Backup & Keamanan') {
                 subtitle.innerHTML = 'Kelola integritas data pesantren melalui pencadangan otomatis dan protokol keamanan berlapis.';
                 backupKeamananContent.style.display = 'flex';
@@ -21327,7 +21782,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">KARTU MUTABA'AH TAHFIDZ AL-QUR'AN</h1>
-                        <p class="subtitle">Sistem Informasi Pesantren Terpadu - KHODIM.id</p>
+                        <p class="subtitle">Sistem Informasi Pesantren Terpadu - KHODIM.COM</p>
                     </div>
 
                     <table class="santri-info">
@@ -21438,7 +21893,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">REKAPITULASI CAPAIAN TAHFIDZ AL-QUR'AN</h1>
-                        <p>Pesantren Terpadu KHODIM.id &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+                        <p>Pesantren Terpadu KHODIM.COM &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
                     </div>
                     <table>
                         <thead>
@@ -21972,6 +22427,10 @@
                 const isAktif = String(p.STATUS_AKTIF || 'aktif').toLowerCase() === 'aktif';
                 const hpFormatted = p.NO_HP_WA ? String(p.NO_HP_WA).replace(/[^0-9]/g, '') : '';
                 const waLink = hpFormatted ? `https://wa.me/${hpFormatted.startsWith('0') ? '62' + hpFormatted.slice(1) : hpFormatted}` : '#';
+                const fotoUrl = p.FOTO || '';
+                const avatarMarkup = fotoUrl 
+                    ? `<img src="${fotoUrl}" alt="${rawName}" class="w-10 h-10 rounded-2xl object-cover shrink-0 shadow-xs border border-outline-variant/40" onerror="this.outerHTML='<div class=\\'w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs\\'>${initials}</div>'">`
+                    : `<div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">${initials}</div>`;
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-surface-container-low/40 transition-colors group';
@@ -21979,9 +22438,7 @@
                 tr.innerHTML = `
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                                ${initials}
-                            </div>
+                            ${avatarMarkup}
                             <div>
                                 <div class="flex items-center gap-1.5">
                                     <p class="font-bold text-on-surface text-sm group-hover:text-primary transition-colors cursor-pointer" onclick="openDetailPegawaiModal('${p.ID_PEGAWAI}')">
@@ -22048,6 +22505,51 @@
             });
         }
 
+        // ================= HELPER UPLOAD FOTO PEGAWAI =================
+        function previewPegawaiFoto(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (file) {
+                if (typeof compressImageFile === 'function') {
+                    compressImageFile(file, 800, 800, 0.8, function(compressedBase64) {
+                        if (preview) { preview.src = compressedBase64; preview.classList.remove('hidden'); }
+                        if (placeholder) placeholder.classList.add('hidden');
+                        if (hiddenBase64) hiddenBase64.value = compressedBase64;
+                        if (btnHapus) btnHapus.classList.remove('hidden');
+                    });
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (preview) { preview.src = e.target.result; preview.classList.remove('hidden'); }
+                        if (placeholder) placeholder.classList.add('hidden');
+                        if (hiddenBase64) hiddenBase64.value = e.target.result;
+                        if (btnHapus) btnHapus.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function hapusFotoPegawaiPreview() {
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const hiddenExisting = document.getElementById('hidden-foto-pegawai-existing');
+            const fileInput = document.getElementById('input-foto-pegawai');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+            if (placeholder) placeholder.classList.remove('hidden');
+            if (hiddenBase64) hiddenBase64.value = '';
+            if (hiddenExisting) hiddenExisting.value = '';
+            if (fileInput) fileInput.value = '';
+            if (btnHapus) btnHapus.classList.add('hidden');
+        }
+
         // ================= FORM TAMBAH / EDIT PEGAWAI =================
         function openTambahPegawaiModal() {
             const form = document.getElementById('form-input-pegawai');
@@ -22061,6 +22563,8 @@
 
             const tglInput = document.getElementById('input-pegawai-tgl-masuk');
             if (tglInput) tglInput.value = new Date().toISOString().split('T')[0];
+
+            hapusFotoPegawaiPreview();
 
             document.getElementById('form-pegawai-modal').classList.remove('hidden');
         }
@@ -22093,6 +22597,29 @@
             document.getElementById('input-pegawai-email').value = p.EMAIL || '';
             document.getElementById('input-pegawai-alamat').value = p.ALAMAT || '';
             document.getElementById('input-pegawai-catatan').value = p.CATATAN || '';
+
+            // Handle Preview Foto Eksisting
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const hiddenExisting = document.getElementById('hidden-foto-pegawai-existing');
+            const fileInput = document.getElementById('input-foto-pegawai');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (fileInput) fileInput.value = '';
+            if (hiddenBase64) hiddenBase64.value = '';
+
+            if (p.FOTO) {
+                if (preview) { preview.src = p.FOTO; preview.classList.remove('hidden'); }
+                if (placeholder) placeholder.classList.add('hidden');
+                if (hiddenExisting) hiddenExisting.value = p.FOTO;
+                if (btnHapus) btnHapus.classList.remove('hidden');
+            } else {
+                if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (hiddenExisting) hiddenExisting.value = '';
+                if (btnHapus) btnHapus.classList.add('hidden');
+            }
 
             document.getElementById('form-pegawai-modal').classList.remove('hidden');
         }
@@ -22129,7 +22656,9 @@
                 noHpWa: form.noHp.value.trim(),
                 email: form.email.value.trim(),
                 alamat: form.alamat.value.trim(),
-                catatan: form.catatan.value.trim()
+                catatan: form.catatan.value.trim(),
+                fotoBase64: form.fotoBase64 ? form.fotoBase64.value : '',
+                foto: form.existingFoto ? form.existingFoto.value : ''
             };
 
             const submitBtn = document.getElementById('btn-submit-pegawai');
@@ -22139,11 +22668,13 @@
                 submitBtn.disabled = true;
             }
 
-            function handleSuccess(newId) {
+            function handleSuccess(newId, uploadedFotoUrl) {
                 if (submitBtn) {
                     submitBtn.innerHTML = origHtml;
                     submitBtn.disabled = false;
                 }
+
+                const finalFoto = uploadedFotoUrl || (pegawaiData.fotoBase64 ? pegawaiData.fotoBase64 : pegawaiData.foto) || '';
 
                 if (isEdit) {
                     const idx = allPegawaiList.findIndex(item => String(item.ID_PEGAWAI).trim() === String(pegawaiData.id).trim());
@@ -22166,7 +22697,8 @@
                             'NO_HP_WA': pegawaiData.noHp,
                             'EMAIL': pegawaiData.email,
                             'ALAMAT': pegawaiData.alamat,
-                            'CATATAN': pegawaiData.catatan
+                            'CATATAN': pegawaiData.catatan,
+                            'FOTO': finalFoto
                         };
                     }
                     showToast("Data pegawai berhasil diperbarui!", false);
@@ -22189,7 +22721,8 @@
                         'ESTIMASI_GAJI': pegawaiData.estimasiGaji,
                         'KEHADIRAN_PCT': 100,
                         'ALAMAT': pegawaiData.alamat,
-                        'CATATAN': pegawaiData.catatan
+                        'CATATAN': pegawaiData.catatan,
+                        'FOTO': finalFoto
                     };
                     allPegawaiList.unshift(createdObj);
                     showToast("Pegawai baru berhasil ditambahkan!", false);
@@ -22203,7 +22736,7 @@
                 const gasCall = isEdit ? google.script.run.updatePegawai(pegawaiData) : google.script.run.addPegawai(pegawaiData);
                 google.script.run.withSuccessHandler(function (res) {
                     if (res && res.success) {
-                        handleSuccess(res.data ? res.data.id : null);
+                        handleSuccess(res.data ? res.data.id : null, res.data ? res.data.fotoUrl : null);
                     } else {
                         if (submitBtn) {
                             submitBtn.innerHTML = origHtml;
@@ -22269,7 +22802,15 @@
             const initials = rawName.substring(0, 2).toUpperCase();
             const gajiFormatted = p.ESTIMASI_GAJI ? `Rp ${(parseFloat(p.ESTIMASI_GAJI)/1000000).toFixed(1)} Jt` : 'Rp -';
 
-            document.getElementById('detail-pegawai-avatar').textContent = initials;
+            const avatarEl = document.getElementById('detail-pegawai-avatar');
+            if (avatarEl) {
+                if (p.FOTO) {
+                    avatarEl.innerHTML = `<img src="${p.FOTO}" alt="${rawName}" class="w-full h-full object-cover rounded-3xl" onerror="this.outerHTML='${initials}'">`;
+                } else {
+                    avatarEl.textContent = initials;
+                }
+            }
+
             document.getElementById('detail-pegawai-nama').textContent = displayedName;
             document.getElementById('detail-pegawai-jabatan-sub').textContent = `${p.JABATAN || 'Staf'} • ${p.UNIT_KERJA || 'Unit Pesantren'}`;
             document.getElementById('detail-pegawai-nip-badge').textContent = `NIP: ${p.NIP || '-'}`;
@@ -22328,9 +22869,11 @@
                     <title>Biodata Pegawai - ${displayedName}</title>
                     <style>
                         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; color: #1a1a1a; }
-                        .header { text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 25px; }
-                        .title { font-size: 20px; font-weight: bold; color: #006948; margin: 0; text-transform: uppercase; }
-                        .subtitle { font-size: 13px; color: #666; margin-top: 5px; }
+                        .header { position: relative; text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 25px; min-height: 115px; }
+                        .title { font-size: 18px; font-weight: bold; color: #006948; margin: 0; text-transform: uppercase; padding-right: 100px; }
+                        .subtitle { font-size: 12px; color: #666; margin-top: 5px; padding-right: 100px; }
+                        .photo-frame { position: absolute; right: 0; top: 0; width: 85px; height: 110px; border: 2px solid #006948; border-radius: 8px; overflow: hidden; }
+                        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
                         table.bio { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
                         table.bio td { padding: 8px 12px; border-bottom: 1px solid #eee; }
                         table.bio td.label { width: 28%; font-weight: bold; color: #444; background: #f9fbf9; }
@@ -22340,8 +22883,9 @@
                 </head>
                 <body>
                     <div class="header">
+                        ${p.FOTO ? `<div class="photo-frame"><img src="${p.FOTO}" alt="${displayedName}"></div>` : ''}
                         <h1 class="title">LEMBAR BIODATA RESMI TENAGA PENDIDIK & KEPENDIDIKAN</h1>
-                        <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.id</p>
+                        <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.COM</p>
                     </div>
 
                     <table class="bio">
@@ -22465,7 +23009,7 @@
                 <body>
                     <div class="header">
                         <h1 class="title">REKAPITULASI DATA TENAGA PENDIDIK & KEPENDIDIKAN</h1>
-                        <p>Pesantren Terpadu KHODIM.id &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+                        <p>Pesantren Terpadu KHODIM.COM &bull; Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
                     </div>
                     <table>
                         <thead>
@@ -26645,7 +27189,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.id</p>
+                        <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT JALAN & IZIN KELUAR SANTRI</div>
                     <table class="table-info">
@@ -27523,7 +28067,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.id</p>
+                        <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT PERINGATAN KEDISIPLINAN SANTRI (${spLevel.label})</div>
                     <table class="table-info">
@@ -28394,7 +28938,7 @@
                 <body>
                     <div class="kop">
                         <h2>PONDOK PESANTREN AL-ANWAR</h2>
-                        <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.id Master UUD</p>
+                        <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.com Master UUD</p>
                         <h3 style="margin: 10px 0 0; font-size: 14px; text-decoration: underline;">BUKU SAKU TATA TERTIB, KEDISIPLINAN & ABSENSI SANTRI</h3>
                     </div>
 
@@ -30499,7 +31043,7 @@
             const r = globalLaporanKesantrian.ringkasan;
             const periode = document.getElementById('lap-kes-filter-periode')?.value || 'Semester Ganjil 2026/2027';
 
-            let csvContent = 'LAPORAN REKAPITULASI KESANTRIAN KHODIM.ID\n';
+            let csvContent = 'LAPORAN REKAPITULASI KESANTRIAN KHODIM.COM\n';
             csvContent += `Periode,${periode}\n`;
             csvContent += `Tanggal Cetak,${new Date().toLocaleDateString('id-ID')}\n\n`;
 
@@ -31633,7 +32177,890 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
-    </script>
+
+        // =========================================================================
+        // --- FIREBASE FIRESTORE HYBRID MIGRATION ENGINE (Pattern A) ---
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAZZl8tFlcmEgpFy7umgtLjJTvhDZkwxHY",
+            authDomain: "khodim-id-db.firebaseapp.com",
+            projectId: "khodim-id-db",
+            storageBucket: "khodim-id-db.firebasestorage.app",
+            messagingSenderId: "611449145568",
+            appId: "1:611449145568:web:7172f4ac697473ff12e885",
+            measurementId: "G-DF8L9FTJCR"
+        };
+
+        let khodimFirebaseApp = null;
+        let khodimFirestoreDb = null;
+
+        function getKhodimFirestoreInstance() {
+            if (!khodimFirebaseApp) {
+                if (typeof firebase !== 'undefined') {
+                    khodimFirebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+                    khodimFirestoreDb = firebase.firestore();
+                } else {
+                    console.error("Firebase SDK belum termuat.");
+                }
+            }
+            return khodimFirestoreDb;
+        }
+
+        function openFirebaseMigrationModal() {
+            const modal = document.getElementById('modal-firebase-migration');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeFirebaseMigrationModal() {
+            const modal = document.getElementById('modal-firebase-migration');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function appendMigrationLog(msg, type = 'info') {
+            const consoleEl = document.getElementById('migration-log-console');
+            if (!consoleEl) return;
+            const time = new Date().toLocaleTimeString('id-ID');
+            let colorClass = 'text-slate-300';
+            if (type === 'success') colorClass = 'text-emerald-400 font-bold';
+            if (type === 'warn') colorClass = 'text-amber-400 font-semibold';
+            if (type === 'error') colorClass = 'text-rose-400 font-bold';
+            if (type === 'header') colorClass = 'text-cyan-300 font-bold';
+
+            const logLine = document.createElement('div');
+            logLine.className = colorClass;
+            logLine.textContent = `[${time}] ${msg}`;
+            consoleEl.appendChild(logLine);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        async function startFirebaseMigration() {
+            const btnStart = document.getElementById('btn-start-migration');
+            const btnClose = document.getElementById('btn-close-migration');
+            const progressSec = document.getElementById('migration-progress-section');
+            const progressBar = document.getElementById('migration-progress-bar');
+            const progressPercent = document.getElementById('migration-percentage-text');
+            const statusText = document.getElementById('migration-status-text');
+
+            if (btnStart) {
+                btnStart.disabled = true;
+                btnStart.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Memproses...`;
+            }
+            if (btnClose) btnClose.disabled = true;
+            if (progressSec) progressSec.classList.remove('hidden');
+
+            appendMigrationLog("--- MEMULAI PROSES EKSPOR SPREADSHEET KE FIREBASE ---", "header");
+            appendMigrationLog("1. Mengambil token otentikasi sesi aktif...", "info");
+
+            const token = getKhodimSessionToken();
+            const db = getKhodimFirestoreInstance();
+
+            if (!db) {
+                appendMigrationLog("ERROR: Gagal menginisialisasi Firestore SDK. Periksa koneksi internet.", "error");
+                showToast("Gagal inisialisasi Firebase", false);
+                if (btnStart) { btnStart.disabled = false; btnStart.innerHTML = `Mulai Migrasi Database`; }
+                if (btnClose) btnClose.disabled = false;
+                return;
+            }
+
+            appendMigrationLog("2. Menghubungi backend GAS untuk membaca data Spreadsheet...", "info");
+
+            const onExportSuccess = async function (res) {
+                if (!res || !res.success || !res.tables) {
+                    appendMigrationLog(`ERROR: Gagal membaca database: ${res ? res.message : 'Unknown error'}`, "error");
+                    showToast("Gagal membaca database Spreadsheet: " + (res ? res.message : ''), false);
+                    if (btnStart) { btnStart.disabled = false; btnStart.innerHTML = `Mulai Migrasi Database`; }
+                    if (btnClose) btnClose.disabled = false;
+                    return;
+                }
+
+                const tenantId = res.tenantId || 'default';
+                const tables = res.tables;
+                const tableNames = Object.keys(tables);
+                const totalTables = tableNames.length;
+                const totalRows = res.totalRows || 0;
+
+                appendMigrationLog(`Data berhasil diekstrak! Total: ${totalTables} tabel, ${totalRows} baris data.`, "success");
+                appendMigrationLog(`Tenant Target: tenants/${tenantId}`, "header");
+
+                let processedRows = 0;
+                let tableIndex = 0;
+
+                try {
+                    await db.collection('tenants').doc(tenantId).set({
+                        tenantId: tenantId,
+                        spreadsheetId: res.spreadsheetId || '',
+                        spreadsheetName: res.spreadsheetName || '',
+                        lastMigratedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        totalTables: totalTables,
+                        totalRows: totalRows,
+                        status: 'ACTIVE'
+                    }, { merge: true });
+
+                    for (const tblName of tableNames) {
+                        tableIndex++;
+                        const rows = tables[tblName] || [];
+                        const collectionName = tblName.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+                        
+                        appendMigrationLog(`[${tableIndex}/${totalTables}] Menyuntikkan tabel ${tblName} (${rows.length} baris)...`, "info");
+
+                        if (rows.length > 0) {
+                            const BATCH_SIZE = 400;
+                            for (let b = 0; b < rows.length; b += BATCH_SIZE) {
+                                const chunk = rows.slice(b, b + BATCH_SIZE);
+                                const batch = db.batch();
+
+                                chunk.forEach((row, rIdx) => {
+                                    const globalIndex = b + rIdx;
+                                    const docId = String(row['NIS'] || row['ID'] || row['ID_PENGGUNA'] || row['USER_ID'] || row['ID_SETORAN'] || row['ID_KAMAR'] || row['ID_GEDUNG'] || row['ID_PEGAWAI'] || row['ID_ALUMNI'] || row['ID_MUTASI'] || row['NO_PENDAFTARAN'] || ('row_' + (globalIndex + 1)));
+                                    
+                                    const cleanDocId = docId.replace(/[\/\#\?\[\]]/g, '_');
+                                    const docRef = db.collection('tenants').doc(tenantId).collection(collectionName).doc(cleanDocId);
+                                    
+                                    batch.set(docRef, {
+                                        ...row,
+                                        _syncedAt: firebase.firestore.FieldValue.serverTimestamp()
+                                    }, { merge: true });
+                                });
+
+                                await batch.commit();
+                                processedRows += chunk.length;
+
+                                const currentProgress = totalRows > 0 ? Math.round((processedRows / totalRows) * 100) : 100;
+                                if (progressBar) progressBar.style.width = `${currentProgress}%`;
+                                if (progressPercent) progressPercent.textContent = `${currentProgress}%`;
+                                if (statusText) statusText.innerHTML = `<span class="material-symbols-outlined text-[16px] text-primary animate-spin">sync</span> Menyuntikkan ${tblName} (${processedRows}/${totalRows})...`;
+                            }
+                        }
+
+                        appendMigrationLog(`✓ Tabel ${tblName} berhasil diinjeksi ke tenants/${tenantId}/${collectionName}`, "success");
+                    }
+
+                    if (progressBar) progressBar.style.width = `100%`;
+                    if (progressPercent) progressPercent.textContent = `100%`;
+                    if (statusText) statusText.innerHTML = `<span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span> Migrasi 100% Selesai!`;
+
+                    appendMigrationLog("🎉 SEMUA DATA SPREADSHEET BERHASIL DIMIGRASIKAN KE FIREBASE FIRESTORE!", "success");
+                    showToast("Migrasi ke Firebase Firestore Berhasil 100%!", true);
+
+                } catch (migrationErr) {
+                    appendMigrationLog("ERROR saat injeksi Firestore: " + migrationErr.message, "error");
+                    console.error("Firestore Migration Error:", migrationErr);
+                    showToast("Terjadi kesalahan saat injeksi Firestore: " + migrationErr.message, false);
+                } finally {
+                    if (btnStart) {
+                        btnStart.disabled = false;
+                        btnStart.innerHTML = `<span class="material-symbols-outlined text-[18px]">done_all</span> Selesai (Migrasi Ulang)`;
+                    }
+                    if (btnClose) btnClose.disabled = false;
+                }
+            };
+
+            const onExportError = function (err) {
+                appendMigrationLog("ERROR: Gagal memanggil fungsi ekspor backend: " + err, "error");
+                console.error("Export Error:", err);
+                showToast("Gagal ekspor: " + err, false);
+                if (btnStart) { btnStart.disabled = false; btnStart.innerHTML = `Mulai Migrasi Database`; }
+                if (btnClose) btnClose.disabled = false;
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(onExportSuccess)
+                    .withFailureHandler(onExportError)
+                    .exportSpreadsheetDataForMigration(token);
+            } else if (typeof callAppsScriptPostIframe === 'function') {
+                callAppsScriptPostIframe('exportSpreadsheetDataForMigration', [token], onExportSuccess, onExportError);
+            } else {
+                appendMigrationLog("Mode Dev / Non-GAS: Menghasilkan data simulasi...", "warn");
+                setTimeout(() => {
+                    onExportSuccess({
+                        success: true,
+                        tenantId: 'demo_pesantren',
+                        spreadsheetId: 'DEMO_SS_ID',
+                        spreadsheetName: 'Demo Pesantren DB',
+                        totalTables: 2,
+                        totalRows: 2,
+                        tables: {
+                            'Data_Santri': [{ NIS: '2026001', 'Nama Lengkap': 'Ahmad Fauzi', Kategori: 'Tahfidz Anak', Status: 'Aktif' }],
+                            'DB_Tahfidz': [{ ID_Setoran: 'ST-001', NIS: '2026001', Surat: 'An-Naba', Ayat: '1-40', Nilai: 'A' }]
+                        }
+                    });
+                }, 800);
+            }
+        }
+    
+        // =========================================================================
+        // KHODIM HQ — MASTER CONTROL PLANE CLIENT CONTROLLER
+        // =========================================================================
+        let globalMasterControlData = null;
+
+        function loadMasterControlPlaneData(forceRefresh = false) {
+            const refreshIcon = document.getElementById('hq-refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            const tbody = document.getElementById('hq-tenants-tbody');
+            if (tbody && (!globalMasterControlData || forceRefresh)) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-3">
+                                <span class="material-symbols-outlined text-[36px] text-primary animate-spin">progress_activity</span>
+                                <p class="font-medium text-sm">Menghubungkan ke KHODIM Master Control Plane...</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            const handleSuccess = function(res) {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success) {
+                    globalMasterControlData = data;
+                    renderMasterControlPlaneUI(data);
+                    if (forceRefresh) showToast('Data armada KHODIM HQ berhasil diperbarui.', true);
+                } else {
+                    const errMsg = (data && data.message) || 'Gagal memuat data master control plane.';
+                    showToast(errMsg, false);
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-600 font-semibold">${errMsg}</td></tr>`;
+                    }
+                }
+            };
+
+            const handleFailure = function(err) {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                const msg = (err && err.message) ? err.message : String(err || 'Gagal menghubungi server.');
+                showToast(msg, false);
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-600 font-semibold">${msg}</td></tr>`;
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleFailure)
+                    .getMasterControlPlaneData();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getMasterControlPlaneData', [], handleSuccess, handleFailure);
+            } else {
+                // Fallback otomatis untuk preview / standalone mode
+                setTimeout(() => {
+                    handleSuccess({
+                        success: true,
+                        metrics: {
+                            totalTenants: 4,
+                            activeTenants: 3,
+                            pendingTenants: 1,
+                            suspendedTenants: 0,
+                            totalSantri: 1250,
+                            mrr: 2450000
+                        },
+                        tenants: [
+                            { tenantId: 'default', namaLembaga: 'Pondok Pesantren Demo Utama', plan: 'ENTERPRISE', status: 'ACTIVE', adminEmail: 'demo@khodim.com', domainCustom: 'demo.khodim.com', spreadsheetId: '1k16KlEIL0Rl8RctzJl9IEWbe5rjs1SBUddPlyoiT2yY', driveFolderId: '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q', schemaVersion: '1.3.0', createdAt: '2026-09-04' },
+                            { tenantId: 'asnawiyyah', namaLembaga: 'Pondok Pesantren Asnawiyyah', plan: 'PRO', status: 'ACTIVE', adminEmail: 'admin@asnawiyyah.id', domainCustom: 'asnawiyyah.khodim.com', spreadsheetId: '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE', driveFolderId: '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', schemaVersion: '1.3.0', createdAt: '2026-08-15' },
+                            { tenantId: 'alhikmah_surabaya', namaLembaga: 'Pesantren Tahfidz Al-Hikmah', plan: 'STARTER', status: 'ACTIVE', adminEmail: 'info@alhikmah.sch.id', domainCustom: 'alhikmah.khodim.com', spreadsheetId: '', driveFolderId: '', schemaVersion: '1.3.0', createdAt: '2026-08-20' },
+                            { tenantId: 'tebuireng_jombang', namaLembaga: 'Pondok Pesantren Tebuireng Cabang', plan: 'ENTERPRISE', status: 'PENDING', adminEmail: 'sekretariat@tebuireng.org', domainCustom: 'tebuireng.khodim.com', spreadsheetId: '', driveFolderId: '', schemaVersion: '1.3.0', createdAt: '2026-09-01' }
+                        ],
+                        plans: [
+                            { planId: 'FREE_TRIAL', planName: 'Free Starter Trial (14 Hari)', maxSantri: 50, maxUstadz: 10, storageLimitGb: 2, pricePerMonth: 0, status: 'ACTIVE' },
+                            { planId: 'STARTER', planName: 'Paket Starter Pesantren', maxSantri: 150, maxUstadz: 25, storageLimitGb: 10, pricePerMonth: 150000, status: 'ACTIVE' },
+                            { planId: 'PRO', planName: 'Paket Pro Unggulan', maxSantri: 500, maxUstadz: 75, storageLimitGb: 50, pricePerMonth: 350000, status: 'ACTIVE' },
+                            { planId: 'ENTERPRISE', planName: 'Paket Enterprise Mandiri', maxSantri: 5000, maxUstadz: 500, storageLimitGb: 500, pricePerMonth: 1000000, status: 'ACTIVE' }
+                        ],
+                        subscriptions: [
+                            { subId: 'SUB-001', tenantId: 'default', planId: 'ENTERPRISE', billingCycle: 'YEARLY', amount: 12000000, status: 'ACTIVE', startDate: '2026-01-01', nextBillingDate: '2027-01-01' },
+                            { subId: 'SUB-002', tenantId: 'asnawiyyah', planId: 'PRO', billingCycle: 'MONTHLY', amount: 350000, status: 'ACTIVE', startDate: '2026-08-01', nextBillingDate: '2026-10-01' }
+                        ],
+                        securityAlerts: [],
+                        auditLogs: [
+                            { logId: 'LOG-HQ-001', timestamp: new Date().toISOString(), tenantId: 'GLOBAL', userId: 'ROOT-001', action: 'SUPERADMIN_LOGIN', details: '{"ip":"127.0.0.1"}' }
+                        ]
+                    });
+                }, 200);
+            }
+        }
+
+        function renderMasterControlPlaneUI(data) {
+            if (!data) return;
+            const metrics = data.metrics || {};
+            const tenants = data.tenants || [];
+            const plans = data.plans || [];
+            const subscriptions = data.subscriptions || [];
+            const securityAlerts = data.securityAlerts || [];
+            const auditLogs = data.auditLogs || [];
+
+            // 1. Render Metrics
+            const elTotal = document.getElementById('hq-stat-total-tenants');
+            if (elTotal) elTotal.innerText = metrics.totalTenants || tenants.length || '0';
+
+            const elActive = document.getElementById('hq-stat-active-tenants');
+            if (elActive) elActive.innerText = metrics.activeTenants || '0';
+
+            const elSuspended = document.getElementById('hq-stat-suspended-tenants');
+            if (elSuspended) elSuspended.innerText = (metrics.suspendedTenants || 0) + ' Suspended';
+
+            const elPending = document.getElementById('hq-stat-pending-tenants');
+            if (elPending) elPending.innerText = metrics.pendingTenants || '0';
+
+            const elSantri = document.getElementById('hq-stat-santri');
+            if (elSantri) elSantri.innerText = (metrics.estimatedTotalSantri || 0).toLocaleString('id-ID');
+
+            const elMrr = document.getElementById('hq-stat-mrr');
+            if (elMrr) {
+                elMrr.innerText = 'Rp ' + (metrics.mrr || 0).toLocaleString('id-ID');
+            }
+
+            const approvalBadge = document.getElementById('hq-approval-badge-count');
+            if (approvalBadge) {
+                if (metrics.pendingTenants > 0) {
+                    approvalBadge.innerText = metrics.pendingTenants;
+                    approvalBadge.classList.remove('hidden');
+                } else {
+                    approvalBadge.classList.add('hidden');
+                }
+            }
+
+            const pendingPill = document.getElementById('hq-pending-counter-pill');
+            if (pendingPill) {
+                pendingPill.innerText = (metrics.pendingTenants || 0) + ' Menunggu';
+            }
+
+            // 2. Render Tenants Table
+            filterMasterTenants();
+
+            // 3. Render Approvals List
+            renderApprovalsList(tenants.filter(t => t.status === 'PENDING' || t.status === 'PENDING_APPROVAL' || t.status === 'PENDING_SETUP'));
+
+            // 4. Render Plans & Subscriptions
+            renderPlansGrid(plans);
+            renderSubscriptionsTable(subscriptions);
+
+            // 5. Render Security Alerts & Audit
+            renderSecurityAlerts(securityAlerts);
+            renderAuditLogs(auditLogs);
+        }
+
+        function filterMasterTenants() {
+            if (!globalMasterControlData || !globalMasterControlData.tenants) return;
+            const query = (document.getElementById('hq-search-tenants')?.value || '').toLowerCase().trim();
+            const statusFilter = document.getElementById('hq-filter-status')?.value || 'ALL';
+            const planFilter = document.getElementById('hq-filter-plan')?.value || 'ALL';
+
+            const filtered = globalMasterControlData.tenants.filter(t => {
+                const matchQuery = !query || 
+                    (t.tenantId && t.tenantId.toLowerCase().includes(query)) ||
+                    (t.name && t.name.toLowerCase().includes(query)) ||
+                    (t.domain && t.domain.toLowerCase().includes(query)) ||
+                    (t.adminEmail && t.adminEmail.toLowerCase().includes(query));
+
+                const matchStatus = statusFilter === 'ALL' || 
+                    (statusFilter === 'ACTIVE' && t.status === 'ACTIVE') ||
+                    (statusFilter === 'PENDING' && (t.status === 'PENDING' || t.status === 'PENDING_SETUP' || t.status === 'PENDING_APPROVAL')) ||
+                    (statusFilter === 'SUSPENDED' && t.status === 'SUSPENDED');
+
+                const matchPlan = planFilter === 'ALL' || (t.plan && t.plan.toUpperCase() === planFilter.toUpperCase());
+
+                return matchQuery && matchStatus && matchPlan;
+            });
+
+            const countLabel = document.getElementById('hq-tenant-count-label');
+            if (countLabel) {
+                countLabel.innerText = `Menampilkan ${filtered.length} dari ${globalMasterControlData.tenants.length} Lembaga`;
+            }
+
+            const tbody = document.getElementById('hq-tenants-tbody');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[32px] text-outline">search_off</span>
+                                <p class="font-medium text-sm">Tidak ada pesantren yang sesuai filter pencarian.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const isCurrent = (t.tenantId === getAuthenticatedTenantId());
+                const statusBadge = t.status === 'ACTIVE' 
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> ACTIVE</span>'
+                    : t.status === 'SUSPENDED'
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-300 text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> SUSPENDED</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-300 text-[11px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> PENDING</span>';
+
+                const planBadge = t.plan === 'PRO'
+                    ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black border border-amber-300">PRO</span>'
+                    : t.plan === 'ENTERPRISE'
+                    ? '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-black border border-purple-300">ENTERPRISE</span>'
+                    : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold border border-slate-300">STARTER</span>';
+
+                const sheetLink = t.spreadsheetId ? `<a href="https://docs.google.com/spreadsheets/d/${t.spreadsheetId}/edit" target="_blank" class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-semibold text-xs hover:underline"><span class="material-symbols-outlined text-[16px]">table_view</span> Buka Sheet</a>` : '<span class="text-on-surface-variant/60 text-xs">-</span>';
+                const driveLink = t.driveFolderId ? `<a href="https://drive.google.com/drive/folders/${t.driveFolderId}" target="_blank" class="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 font-semibold text-xs hover:underline ml-2"><span class="material-symbols-outlined text-[16px]">folder</span> Drive</a>` : '';
+
+                return `
+                    <tr class="hover:bg-surface-container-low/50 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0 border border-primary/20">
+                                    ${t.name ? t.name.substring(0, 2).toUpperCase() : 'PS'}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-on-surface leading-tight">${t.name || 'Pesantren Tanpa Nama'}</p>
+                                    <p class="text-[11px] text-on-surface-variant/80 mt-0.5">${t.createdAt ? 'Sejak ' + String(t.createdAt).substring(0, 10) : 'Lembaga Aktif'}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-xs">
+                            <span class="bg-surface-container px-2 py-0.5 rounded font-semibold text-on-surface">${t.tenantId}</span>
+                            ${t.domain ? `<p class="text-[11px] text-on-surface-variant mt-1 font-sans">${t.domain}</p>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4">${planBadge}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center flex-wrap">
+                                ${sheetLink} ${driveLink}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <p class="font-semibold text-on-surface">${t.adminEmail || '-'}</p>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                <button onclick="handleImpersonateTenant('${t.tenantId}')" title="Masuk & Periksa sebagai Tenant (Impersonasi)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-all active:scale-95">
+                                    <span class="material-symbols-outlined text-[16px]">switch_account</span> Switch
+                                </button>
+                                <button onclick="openModalTenantStatus('${t.tenantId}', '${t.status}')" title="Ubah Status Tenant" class="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">toggle_on</span>
+                                </button>
+                                <button onclick="openModalTenantPlan('${t.tenantId}', '${t.plan}')" title="Ubah Paket SaaS" class="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">diamond</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderApprovalsList(pendingTenants) {
+            const container = document.getElementById('hq-approvals-list');
+            if (!container) return;
+
+            if (!pendingTenants || pendingTenants.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[40px] text-emerald-600 mb-2">task_alt</span>
+                        <p class="font-bold text-base text-on-surface">Semua Registrasi Sudah Selesai Ditinjau</p>
+                        <p class="text-xs text-on-surface-variant mt-1">Tidak ada antrean pendaftaran pesantren baru yang menunggu verifikasi saat ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pendingTenants.map(t => {
+                return `
+                    <div class="p-5 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-bold text-base text-on-surface">${t.name}</span>
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded border border-amber-300">MENUNGGU VERIFIKASI</span>
+                            </div>
+                            <p class="text-xs text-on-surface-variant">Tenant ID: <strong class="font-mono text-on-surface">${t.tenantId}</strong> | Email PIC: <strong class="text-on-surface">${t.adminEmail}</strong></p>
+                            <p class="text-xs text-on-surface-variant">Tanggal Pengajuan: ${t.createdAt || 'Baru Saja'}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <button onclick="handleApproveTenant('${t.tenantId}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">verified</span> Setujui & Aktifkan
+                            </button>
+                            <button onclick="handleUpdateTenantStatus('${t.tenantId}', 'SUSPENDED')" class="bg-surface hover:bg-rose-50 text-rose-700 border border-rose-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+                                Tolak
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPlansGrid(plans) {
+            const container = document.getElementById('hq-plans-grid');
+            if (!container) return;
+
+            const defaultPlans = plans.length > 0 ? plans : [
+                { planId: 'STARTER', name: 'Starter (Gratis)', maxSantri: 150, maxUstadz: 20, storageLimitGb: 5, price: 0, features: ['Modul Kesantrian & PSB', 'Absensi & Rekam Medis', 'Jadwal & Agenda Santri'] },
+                { planId: 'PRO', name: 'Pro Pesantren', maxSantri: 1000, maxUstadz: 100, storageLimitGb: 50, price: 499000, features: ['Semua Fitur Starter', 'Akuntansi Komprehensif', 'Notifikasi WhatsApp Massal', 'Portal Wali Santri'] },
+                { planId: 'ENTERPRISE', name: 'Enterprise Multi-Kampus', maxSantri: 5000, maxUstadz: 500, storageLimitGb: 500, price: 1999000, features: ['Semua Fitur Pro', 'Dedicated Database', 'Multi-Cabang Kampus', 'Priority 24/7 SLA Support'] }
+            ];
+
+            container.innerHTML = defaultPlans.map(p => {
+                const isPro = (p.planId === 'PRO');
+                return `
+                    <div class="bg-surface-container-lowest p-6 rounded-2xl border ${isPro ? 'border-primary ring-2 ring-primary/20' : 'border-outline-variant/60'} shadow-soft flex flex-col justify-between relative">
+                        ${isPro ? '<span class="absolute top-4 right-4 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full">POPULER</span>' : ''}
+                        <div>
+                            <h4 class="font-display text-lg font-extrabold text-on-surface">${p.name}</h4>
+                            <p class="font-display text-2xl font-black text-primary mt-2">Rp ${(p.price || 0).toLocaleString('id-ID')} <span class="text-xs font-normal text-on-surface-variant">/ bulan</span></p>
+                            <ul class="mt-4 space-y-2 text-xs text-on-surface-variant">
+                                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">groups</span> Maks. ${p.maxSantri || 0} Santri</li>
+                                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">badge</span> Maks. ${p.maxUstadz || 0} Ustadz & Pegawai</li>
+                                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">cloud</span> Cloud Storage: ${p.storageLimitGb || 5} GB</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSubscriptionsTable(subscriptions) {
+            const tbody = document.getElementById('hq-subscriptions-tbody');
+            if (!tbody) return;
+
+            if (!subscriptions || subscriptions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-on-surface-variant text-xs">Belum ada catatan langganan aktif.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = subscriptions.map(s => {
+                return `
+                    <tr class="hover:bg-surface-container-low/50">
+                        <td class="py-3 px-4 font-mono text-xs">${s.subId}</td>
+                        <td class="py-3 px-4 font-bold text-xs">${s.tenantId}</td>
+                        <td class="py-3 px-4 text-xs font-semibold">${s.planId}</td>
+                        <td class="py-3 px-4 text-xs text-on-surface-variant">${s.startDate || '-'} s/d ${s.endDate || '-'}</td>
+                        <td class="py-3 px-4 text-xs font-bold text-primary">Rp ${(s.amount || 0).toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'PAID' ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-amber-50 text-amber-700 border border-amber-300'}">${s.status || 'ACTIVE'}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderSecurityAlerts(alerts) {
+            const container = document.getElementById('hq-security-alerts-list');
+            if (!container) return;
+
+            if (!alerts || alerts.length === 0) {
+                container.innerHTML = '<p class="text-xs text-emerald-700 font-semibold py-4 text-center bg-emerald-50 rounded-xl border border-emerald-200">✅ Seluruh sistem armada tenant beroperasi aman tanpa ancaman.</p>';
+                return;
+            }
+
+            container.innerHTML = alerts.map(a => {
+                return `
+                    <div class="p-3.5 rounded-xl border border-rose-200 bg-rose-50/50 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px] text-rose-600">error</span>
+                            <div>
+                                <p class="text-xs font-bold text-rose-900">${a.type || 'Peringatan Keamanan'}</p>
+                                <p class="text-[11px] text-rose-700">${a.details || a.message || ''} (Tenant: ${a.tenantId || 'GLOBAL'})</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-200 text-rose-900">${a.severity || 'WARN'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAuditLogs(logs) {
+            const tbody = document.getElementById('hq-audit-tbody');
+            if (!tbody) return;
+
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-on-surface-variant text-xs">Belum ada riwayat log audit.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.slice(0, 50).map(l => {
+                return `
+                    <tr class="hover:bg-surface-container-low/50 font-mono text-[11px]">
+                        <td class="py-2.5 px-4 text-on-surface-variant">${l.timestamp ? String(l.timestamp).substring(0, 19) : '-'}</td>
+                        <td class="py-2.5 px-4 font-bold text-on-surface">${l.tenantId || 'SYSTEM'}</td>
+                        <td class="py-2.5 px-4 text-on-surface">${l.userEmail || l.userId || '-'}</td>
+                        <td class="py-2.5 px-4 font-bold text-primary font-sans">${l.action || '-'}</td>
+                        <td class="py-2.5 px-4 truncate max-w-xs text-on-surface-variant">${typeof l.details === 'object' ? JSON.stringify(l.details) : String(l.details || '-')}</td>
+                        <td class="py-2.5 px-4 text-on-surface-variant">${l.ipAddress || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function switchMasterControlTab(tabId) {
+            const tabs = ['tenants', 'approvals', 'plans', 'security', 'config'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('hq-tab-' + t);
+                const section = document.getElementById('hq-section-' + t);
+                if (btn && section) {
+                    if (t === tabId) {
+                        btn.className = 'hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold bg-primary text-white shadow-sm flex items-center gap-2 shrink-0 transition-all';
+                        section.style.display = (t === 'plans' || t === 'security' || t === 'config') ? 'block' : 'block';
+                    } else {
+                        btn.className = 'hq-tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-2 shrink-0 transition-all';
+                        section.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function handleApproveTenant(tenantId) {
+            if (!confirm(`Setujui dan aktifkan pesantren '${tenantId}' sekarang?`)) return;
+
+            showToast('Memproses aktivasi tenant & provisioning database...', true);
+            const handleRes = function(res) {
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success) {
+                    showToast(data.message || 'Tenant berhasil diaktifkan!', true);
+                    loadMasterControlPlaneData(true);
+                } else {
+                    showToast((data && data.message) || 'Gagal mengaktifkan tenant.', false);
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => showToast(String(err), false)).approveTenantRegistration(tenantId);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('approveTenantRegistration', [tenantId], handleRes, err => showToast(String(err), false));
+            }
+        }
+
+        function openModalTenantStatus(tenantId, currentStatus) {
+            document.getElementById('modal-status-tenant-id').value = tenantId;
+            document.getElementById('modal-status-select').value = currentStatus || 'ACTIVE';
+            document.getElementById('modal-tenant-status').classList.remove('hidden');
+        }
+
+        function openModalTenantPlan(tenantId, currentPlan) {
+            document.getElementById('modal-plan-tenant-id').value = tenantId;
+            document.getElementById('modal-plan-select').value = currentPlan || 'PRO';
+            document.getElementById('modal-tenant-plan').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
+        function submitTenantStatusChange() {
+            const tenantId = document.getElementById('modal-status-tenant-id').value;
+            const newStatus = document.getElementById('modal-status-select').value;
+            closeModal('modal-tenant-status');
+            handleUpdateTenantStatus(tenantId, newStatus);
+        }
+
+        function submitTenantPlanChange() {
+            const tenantId = document.getElementById('modal-plan-tenant-id').value;
+            const newPlan = document.getElementById('modal-plan-select').value;
+            closeModal('modal-tenant-plan');
+            handleUpdateTenantPlan(tenantId, newPlan);
+        }
+
+        function handleUpdateTenantStatus(tenantId, newStatus) {
+            showToast(`Memperbarui status tenant '${tenantId}' ke ${newStatus}...`, true);
+            const handleRes = function(res) {
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success) {
+                    showToast(data.message || 'Status tenant berhasil diperbarui.', true);
+                    loadMasterControlPlaneData(true);
+                } else {
+                    showToast((data && data.message) || 'Gagal mengubah status.', false);
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => showToast(String(err), false)).setTenantStatus(tenantId, newStatus);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('setTenantStatus', [tenantId, newStatus], handleRes, err => showToast(String(err), false));
+            }
+        }
+
+        function handleUpdateTenantPlan(tenantId, newPlan) {
+            showToast(`Memperbarui paket tenant '${tenantId}' ke ${newPlan}...`, true);
+            const handleRes = function(res) {
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success) {
+                    showToast(data.message || 'Paket tenant berhasil diperbarui.', true);
+                    loadMasterControlPlaneData(true);
+                } else {
+                    showToast((data && data.message) || 'Gagal mengubah paket.', false);
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => showToast(String(err), false)).setTenantPlan(tenantId, newPlan);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('setTenantPlan', [tenantId, newPlan], handleRes, err => showToast(String(err), false));
+            }
+        }
+
+        function handleImpersonateTenant(tenantId) {
+            if (!confirm(`Beralih dan masuk ke workspace tenant '${tenantId}' sebagai inspeksi superadmin?`)) return;
+
+            showToast(`Membuat scoped token impersonasi untuk '${tenantId}'...`, true);
+            const handleRes = function(res) {
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success && data.token) {
+                    // Simpan sesi superadmin asli untuk kembali
+                    const origToken = getKhodimSessionToken();
+                    const origSession = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                    sessionStorage.setItem('khodim_impersonation_orig', JSON.stringify({ token: origToken, session: origSession }));
+
+                    // Pasang token impersonasi
+                    const impersonatedUser = data.user || { username: 'superadmin_impersonated', role: 'SUPERADMIN', tenant: data.tenant };
+                    setKhodimSession(data.token, impersonatedUser, false);
+
+                    showToast(`Berhasil beralih ke tenant '${(data.tenant && data.tenant.name) || tenantId}'. Memuat ulang dashboard...`, true);
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 800);
+                } else {
+                    showToast((data && data.message) || 'Gagal membuat sesi impersonasi.', false);
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => showToast(String(err), false)).generateImpersonationToken(tenantId);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('generateImpersonationToken', [tenantId], handleRes, err => showToast(String(err), false));
+            }
+        }
+
+        function exitTenantImpersonation() {
+            try {
+                const origStr = sessionStorage.getItem('khodim_impersonation_orig');
+                if (origStr) {
+                    const orig = JSON.parse(origStr);
+                    if (orig && orig.token) {
+                        setKhodimSession(orig.token, orig.session, false);
+                    }
+                    sessionStorage.removeItem('khodim_impersonation_orig');
+                }
+            } catch (e) {
+                console.warn('Error restoring session:', e);
+            }
+            showToast('Keluar dari mode impersonasi. Kembali ke KHODIM HQ...', true);
+            setTimeout(() => {
+                window.location.hash = '#/master_control';
+                window.location.reload();
+            }, 600);
+        }
+
+        function checkAndRenderImpersonationBanner() {
+            try {
+                const origStr = sessionStorage.getItem('khodim_impersonation_orig');
+                const banner = document.getElementById('khodim-impersonation-banner');
+                if (origStr && banner) {
+                    const sessionStr = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                    const parsed = sessionStr ? JSON.parse(sessionStr) : {};
+                    const tenantName = parsed.nama_lembaga || parsed.tenant_name || (parsed.tenant && parsed.tenant.name) || getAuthenticatedTenantId();
+                    const tenantId = getAuthenticatedTenantId();
+
+                    const nameEl = document.getElementById('impersonation-tenant-name');
+                    const idEl = document.getElementById('impersonation-tenant-id');
+                    if (nameEl) nameEl.innerText = tenantName;
+                    if (idEl) idEl.innerText = tenantId;
+                    banner.style.display = 'flex';
+                } else if (banner) {
+                    banner.style.display = 'none';
+                }
+            } catch (e) {}
+        }
+
+        function handleInitMasterDatabase() {
+            if (!confirm('Jalankan inisialisasi / migrasi Master Tenant Database sekarang? Database Spreadsheet Induk akan disiapkan jika belum ada.')) return;
+
+            showToast('Menjalankan seeder setupMasterTenantDatabase()...', true);
+            const handleRes = function(res) {
+                const data = (res && res.result) ? res.result : res;
+                if (data && data.success) {
+                    showToast('Master Tenant Database berhasil diinisialisasi!', true);
+                    loadMasterControlPlaneData(true);
+                } else {
+                    showToast((data && data.message) || 'Inisialisasi database master selesai.', true);
+                    loadMasterControlPlaneData(true);
+                }
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => showToast(String(err), false)).setupMasterTenantDatabase();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('setupMasterTenantDatabase', [], handleRes, err => showToast(String(err), false));
+            }
+        }
+
+        // Jalankan pengecekan banner impersonasi saat script dimuat
+        setTimeout(checkAndRenderImpersonationBanner, 300);
+
+</script>
+
+    <div id="modal-firebase-migration" class="fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fadeIn">
+            <div class="px-6 py-5 bg-gradient-to-r from-[#006948] via-[#005137] to-[#1c3829] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base tracking-tight flex items-center gap-2">
+                            Migrasi Database ke Firebase Firestore
+                            <span class="text-[10px] bg-amber-400/20 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-full font-mono font-normal">Spark $0 Free</span>
+                        </h3>
+                        <p class="text-xs text-white/70 mt-0.5">Suntikkan seluruh data real Spreadsheet aktif ke Google Firebase NoSQL</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFirebaseMigrationModal()" class="w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 flex-1 custom-scrollbar">
+                <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-on-surface flex items-start gap-3">
+                    <span class="material-symbols-outlined text-amber-600 text-[22px] shrink-0 mt-0.5">info</span>
+                    <div class="text-xs space-y-1">
+                        <p class="font-bold text-on-surface">Target Project: <span class="font-mono text-primary font-bold">khodim-id-db</span></p>
+                        <p class="text-on-surface-variant">Data dari seluruh sheet aktif akan diekspor dan diinjeksi ke koleksi Firestore secara hierarkis per-tenant (<code class="bg-surface-container px-1 py-0.5 rounded font-mono text-[11px]">tenants/{tenantId}/...</code>).</p>
+                    </div>
+                </div>
+
+                <div id="migration-progress-section" class="space-y-3 hidden">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span id="migration-status-text" class="text-on-surface flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-primary animate-spin">sync</span>
+                            <span>Mempersiapkan data...</span>
+                        </span>
+                        <span id="migration-percentage-text" class="text-primary font-bold font-mono">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-surface-container rounded-full overflow-hidden border border-outline-variant/40">
+                        <div id="migration-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-primary transition-all duration-300 rounded-full" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Log Eksekusi Real-Time</label>
+                    <div id="migration-log-console" class="w-full h-48 bg-slate-900 text-emerald-400 font-mono text-[11px] p-3 rounded-xl overflow-y-auto border border-slate-800 space-y-1 leading-relaxed shadow-inner custom-scrollbar">
+                        <div class="text-slate-400">[READY] Firebase SDK terhubung ke project: khodim-id-db.</div>
+                        <div class="text-slate-400">[READY] Klik "Mulai Migrasi Database" untuk memulai proses injeksi.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant/40 flex items-center justify-between shrink-0">
+                <button type="button" onclick="closeFirebaseMigrationModal()" id="btn-close-migration"
+                    class="px-4 py-2 border border-outline-variant text-on-surface-variant hover:bg-surface font-semibold text-xs rounded-xl transition-colors">
+                    Batal / Tutup
+                </button>
+                <button type="button" onclick="startFirebaseMigration()" id="btn-start-migration"
+                    class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+                    <span>Mulai Migrasi Database</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
