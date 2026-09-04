@@ -623,7 +623,13 @@ var KhodimTenant = (function () {
 
             // 10. DB_Pegawai & DB_Data_Pesantren
             var pegawaiSheet = newSpreadsheet.getSheetByName('DB_Pegawai') || newSpreadsheet.insertSheet('DB_Pegawai');
-            headerStyle(pegawaiSheet, ['ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'JABATAN', 'UNIT_KERJA', 'STATUS_KEPEGAWAIAN', 'NO_HP', 'EMAIL', 'STATUS']);
+            headerStyle(pegawaiSheet, [
+                'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG',
+                'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR',
+                'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI',
+                'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
+            ]);
+
 
             var dataPesantrenSheet = newSpreadsheet.getSheetByName('DB_Data_Pesantren') || newSpreadsheet.insertSheet('DB_Data_Pesantren');
             headerStyle(dataPesantrenSheet, ['Kunci', 'Nilai']);

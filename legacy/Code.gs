@@ -3538,6 +3538,32 @@ function addTahfidzRecord(record) {
 // ==========================================
 
 /**
+ * Helper untuk memastikan 18 Header Standar DB_Pegawai terpasang dengan benar di baris 1
+ */
+function ensurePegawaiHeaders_(sheet) {
+  const standardHeaders = [
+    'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG', 
+    'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR', 
+    'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI', 
+    'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
+  ];
+  if (!sheet) return standardHeaders;
+
+  const lastCol = sheet.getLastColumn();
+  const currentHeaders = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+  
+  // Jika jumlah kolom < 18 atau posisi kolom GELAR_DEPAN / JENIS_KELAMIN belum selaras, sinkronkan header!
+  if (currentHeaders.length < standardHeaders.length || currentHeaders[3] !== 'GELAR_DEPAN' || currentHeaders[5] !== 'JENIS_KELAMIN') {
+    sheet.getRange(1, 1, 1, standardHeaders.length).setValues([standardHeaders]);
+    sheet.getRange(1, 1, 1, standardHeaders.length)
+      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    sheet.autoResizeColumns(1, standardHeaders.length);
+  }
+  return standardHeaders;
+}
+
+/**
  * Menyiapkan sheet DB_Pegawai
  */
 function setupPegawaiSheet() {
@@ -3547,16 +3573,7 @@ function setupPegawaiSheet() {
     if (!sheet) {
       sheet = ss.insertSheet('DB_Pegawai');
     }
-    const headers = [
-      'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG', 
-      'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR', 
-      'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI', 
-      'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
-    ];
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length)
-      .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
-    sheet.setFrozenRows(1);
+    const headers = ensurePegawaiHeaders_(sheet);
     
     // Tambah data default jika sheet kosong
     if (sheet.getLastRow() <= 1) {
@@ -3591,12 +3608,17 @@ function getPegawaiData() {
       setupPegawaiSheet();
       sheet = ss.getSheetByName('DB_Pegawai');
     }
+    
+    // Pastikan header selalu selaras dengan 18 kolom standar
+    ensurePegawaiHeaders_(sheet);
+
     const data = sheet.getDataRange().getValues();
     if (data.length <= 1) return { success: true, data: [] };
     
     const headers = data[0];
     const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     const rows = [];
+
     
     for (var i = 1; i < data.length; i++) {
       if (!data[i][0] || data[i][0].toString().trim() === '') continue;
