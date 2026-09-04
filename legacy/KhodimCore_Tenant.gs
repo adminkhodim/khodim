@@ -627,7 +627,7 @@ var KhodimTenant = (function () {
                 'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG',
                 'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR',
                 'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI',
-                'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
+                'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN', 'FOTO'
             ]);
 
 

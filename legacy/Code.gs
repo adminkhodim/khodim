@@ -369,6 +369,8 @@ function executeSecurePipeline(action, args, payload, e) {
     return deletePegawai(args && args[0]);
   } else if (action === 'importPegawaiBulk') {
     return importBulkPegawai(args && args[0]);
+  } else if (action === 'uploadFotoPegawaiDirect') {
+    return uploadFotoPegawaiDirect(args && args[0], args && args[1]);
 
   // 11. Alumni
   } else if (action === 'getAlumniData') {
@@ -3538,22 +3540,22 @@ function addTahfidzRecord(record) {
 // ==========================================
 
 /**
- * Helper untuk memastikan 18 Header Standar DB_Pegawai terpasang dengan benar di baris 1
+ * Helper untuk memastikan 19 Header Standar DB_Pegawai terpasang dengan benar di baris 1
  */
 function ensurePegawaiHeaders_(sheet) {
   const standardHeaders = [
     'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG', 
     'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR', 
     'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI', 
-    'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN'
+    'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN', 'FOTO'
   ];
   if (!sheet) return standardHeaders;
 
   const lastCol = sheet.getLastColumn();
   const currentHeaders = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
   
-  // Jika jumlah kolom < 18 atau posisi kolom GELAR_DEPAN / JENIS_KELAMIN belum selaras, sinkronkan header!
-  if (currentHeaders.length < standardHeaders.length || currentHeaders[3] !== 'GELAR_DEPAN' || currentHeaders[5] !== 'JENIS_KELAMIN') {
+  // Jika jumlah kolom < 19 atau posisi kolom GELAR_DEPAN / JENIS_KELAMIN / FOTO belum selaras, sinkronkan header!
+  if (currentHeaders.length < standardHeaders.length || currentHeaders[3] !== 'GELAR_DEPAN' || currentHeaders[5] !== 'JENIS_KELAMIN' || currentHeaders[18] !== 'FOTO') {
     sheet.getRange(1, 1, 1, standardHeaders.length).setValues([standardHeaders]);
     sheet.getRange(1, 1, 1, standardHeaders.length)
       .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
@@ -3578,14 +3580,14 @@ function setupPegawaiSheet() {
     // Tambah data default jika sheet kosong
     if (sheet.getLastRow() <= 1) {
       const mockData = [
-        ['PGW-001', '198005122010', 'Nasichatul Fuadah', 'Nyai Hj.', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Pengasuh', 'Kepengasuhan / Tarbiyah', 'S2', '081234567801', 'fuadah@pesantren.id', 'Aktif', '2010-07-15', 8500000, 100, 'Kompleks Pengasuh Pondok', 'Pengasuh Utama Putri & Tahfidz'],
-        ['PGW-002', '198508212015', 'Robi\'atul Awaliyah', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bidang Tahfidz Anak', 'Madrasah Aliyah', 'S2', '081234567802', 'robiatul@pesantren.id', 'Aktif', '2015-08-01', 5800000, 98, 'Asrama Putri Blok B', 'Koordinator Bimbingan Tahfidz Anak'],
-        ['PGW-003', '199203152021', 'Izza Nazila', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bendahara Keuangan Santri', 'Umum & Sarpras', 'S1', '081234567803', 'izza@pesantren.id', 'Aktif', '2021-02-10', 4200000, 95, 'Jl. Magelang KM 7', 'Bendahara Administrasi & SPP'],
-        ['PGW-004', '198811102012', 'Nazirul Muhammad', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Kepesantrenan', 'Tahfidz Al-Qur\'an', 'S1', '081234567804', 'nazirul@pesantren.id', 'Aktif', '2012-09-01', 6500000, 99, 'Asrama Asatidz Kav. 1', 'Kepala Kepesantrenan & Penguji Mutqin'],
-        ['PGW-005', '199001052018', 'Laila Luthfiana Nurul Islam', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Musyrif Asrama Tahfidz Anak', 'Tahfidz Anak', 'S1', '081234567805', 'laila@pesantren.id', 'Aktif', '2018-07-10', 4800000, 96, 'Asrama Tahfidz Putri', 'Pembina Halaqah & Asrama Tahfidz Anak'],
-        ['PGW-006', '199506202022', 'Naya Aulia', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pengabdian', 'Pendamping Asrama Tahfidz Anak', 'Kepengasuhan / Tarbiyah', 'S1', '081234567806', 'naya@pesantren.id', 'Aktif', '2022-07-01', 3500000, 94, 'Kamar Pembina Asrama Putri', 'Pendamping Ibadah & Tahsin Santri'],
-        ['PGW-007', '198304142008', 'Ulin Nuha', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Yayasan', 'Madrasah Aliyah', 'S2', '081234567807', 'ulinnuha@pesantren.id', 'Aktif', '2008-01-15', 9000000, 100, 'Jl. Kaliurang KM 9', 'Ketua Yayasan & Dewan Pembina'],
-        ['PGW-008', '199407122020', 'Hidayatullah Zen', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Guru Madrasah Diniyah', 'Umum & Sarpras', 'D3', '081234567808', 'zen@pesantren.id', 'Aktif', '2020-03-01', 4000000, 95, 'Kompleks Pesantren', 'Pengampu Kitab Kuning & Halaqah']
+        ['PGW-001', '198005122010', 'Nasichatul Fuadah', 'Nyai Hj.', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Pengasuh', 'Kepengasuhan / Tarbiyah', 'S2', '081234567801', 'fuadah@pesantren.id', 'Aktif', '2010-07-15', 8500000, 100, 'Kompleks Pengasuh Pondok', 'Pengasuh Utama Putri & Tahfidz', ''],
+        ['PGW-002', '198508212015', 'Robi\'atul Awaliyah', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bidang Tahfidz Anak', 'Madrasah Aliyah', 'S2', '081234567802', 'robiatul@pesantren.id', 'Aktif', '2015-08-01', 5800000, 98, 'Asrama Putri Blok B', 'Koordinator Bimbingan Tahfidz Anak', ''],
+        ['PGW-003', '199203152021', 'Izza Nazila', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Bendahara Keuangan Santri', 'Umum & Sarpras', 'S1', '081234567803', 'izza@pesantren.id', 'Aktif', '2021-02-10', 4200000, 95, 'Jl. Magelang KM 7', 'Bendahara Administrasi & SPP', ''],
+        ['PGW-004', '198811102012', 'Nazirul Muhammad', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Kepesantrenan', 'Tahfidz Al-Qur\'an', 'S1', '081234567804', 'nazirul@pesantren.id', 'Aktif', '2012-09-01', 6500000, 99, 'Asrama Asatidz Kav. 1', 'Kepala Kepesantrenan & Penguji Mutqin', ''],
+        ['PGW-005', '199001052018', 'Laila Luthfiana Nurul Islam', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pegawai Tetap', 'Musyrif Asrama Tahfidz Anak', 'Tahfidz Anak', 'S1', '081234567805', 'laila@pesantren.id', 'Aktif', '2018-07-10', 4800000, 96, 'Asrama Tahfidz Putri', 'Pembina Halaqah & Asrama Tahfidz Anak', ''],
+        ['PGW-006', '199506202022', 'Naya Aulia', 'Ustadzah', 'Al-Hafidzah', 'Perempuan', 'Pengabdian', 'Pendamping Asrama Tahfidz Anak', 'Kepengasuhan / Tarbiyah', 'S1', '081234567806', 'naya@pesantren.id', 'Aktif', '2022-07-01', 3500000, 94, 'Kamar Pembina Asrama Putri', 'Pendamping Ibadah & Tahsin Santri', ''],
+        ['PGW-007', '198304142008', 'Ulin Nuha', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Kepala Yayasan', 'Madrasah Aliyah', 'S2', '081234567807', 'ulinnuha@pesantren.id', 'Aktif', '2008-01-15', 9000000, 100, 'Jl. Kaliurang KM 9', 'Ketua Yayasan & Dewan Pembina', ''],
+        ['PGW-008', '199407122020', 'Hidayatullah Zen', 'Ustadz', 'Al-Hafidz', 'Laki-laki', 'Pegawai Tetap', 'Guru Madrasah Diniyah', 'Umum & Sarpras', 'D3', '081234567808', 'zen@pesantren.id', 'Aktif', '2020-03-01', 4000000, 95, 'Kompleks Pesantren', 'Pengampu Kitab Kuning & Halaqah', '']
       ];
       sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
     }
@@ -3609,7 +3611,7 @@ function getPegawaiData() {
       sheet = ss.getSheetByName('DB_Pegawai');
     }
     
-    // Pastikan header selalu selaras dengan 18 kolom standar
+    // Pastikan header selalu selaras dengan 19 kolom standar
     ensurePegawaiHeaders_(sheet);
 
     const data = sheet.getDataRange().getValues();
@@ -3618,7 +3620,6 @@ function getPegawaiData() {
     const headers = data[0];
     const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
     const rows = [];
-
     
     for (var i = 1; i < data.length; i++) {
       if (!data[i][0] || data[i][0].toString().trim() === '') continue;
@@ -3638,6 +3639,7 @@ function getPegawaiData() {
       obj['STATUS_AKTIF'] = obj['STATUS_AKTIF'] ? String(obj['STATUS_AKTIF']).trim() : 'Aktif';
       obj['KEHADIRAN_PCT'] = obj['KEHADIRAN_PCT'] !== undefined && obj['KEHADIRAN_PCT'] !== '' ? parseFloat(obj['KEHADIRAN_PCT']) : 96;
       obj['ESTIMASI_GAJI'] = obj['ESTIMASI_GAJI'] !== undefined && obj['ESTIMASI_GAJI'] !== '' ? parseFloat(obj['ESTIMASI_GAJI']) : 4500000;
+      obj['FOTO'] = obj['FOTO'] ? String(obj['FOTO']).trim() : '';
       rows.push(obj);
     }
     return { success: true, data: rows };
@@ -3725,7 +3727,7 @@ function getPegawaiFullData() {
 }
 
 /**
- * Menambahkan data Pegawai baru
+ * Menambahkan data Pegawai baru (termasuk upload foto ke Google Drive)
  */
 function addPegawai(pegawai) {
   try {
@@ -3735,6 +3737,9 @@ function addPegawai(pegawai) {
       setupPegawaiSheet();
       sheet = ss.getSheetByName('DB_Pegawai');
     }
+    
+    // Pastikan header 19 kolom
+    ensurePegawaiHeaders_(sheet);
     
     // Generate ID
     const lastRow = sheet.getLastRow();
@@ -3756,6 +3761,15 @@ function addPegawai(pegawai) {
       dateStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     }
     
+    // Handle upload foto jika ada base64
+    let fotoUrl = pegawai.foto || pegawai.FOTO || '';
+    if (pegawai.fotoBase64) {
+      const uploadRes = uploadFotoToDriveInternal(idRecord, pegawai.fotoBase64);
+      if (uploadRes && uploadRes.success) {
+        fotoUrl = uploadRes.url;
+      }
+    }
+    
     const newRow = [
       idRecord,
       pegawai.nip || '',
@@ -3774,26 +3788,29 @@ function addPegawai(pegawai) {
       parseFloat(pegawai.estimasiGaji) || 0,
       parseFloat(pegawai.kehadiranPct) || 100,
       pegawai.alamat || '',
-      pegawai.catatan || ''
+      pegawai.catatan || '',
+      fotoUrl
     ];
     
     sheet.appendRow(newRow);
     sheet.autoResizeColumns(1, newRow.length);
     
-    return { success: true, message: 'Data pegawai berhasil disimpan.', data: { id: idRecord } };
+    return { success: true, message: 'Data pegawai berhasil disimpan.', data: { id: idRecord, fotoUrl: fotoUrl } };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
 }
 
 /**
- * Memperbarui data Pegawai
+ * Memperbarui data Pegawai (termasuk update foto)
  */
 function updatePegawai(pegawai) {
   try {
     const ss = getTenantContextSpreadsheet();
     var sheet = ss.getSheetByName('DB_Pegawai');
     if (!sheet) return { success: false, message: 'Sheet DB_Pegawai tidak ditemukan.' };
+    
+    ensurePegawaiHeaders_(sheet);
     
     const data = sheet.getDataRange().getValues();
     let rowIndex = -1;
@@ -3808,6 +3825,15 @@ function updatePegawai(pegawai) {
     }
     
     if (rowIndex === -1) return { success: false, message: 'Pegawai tidak ditemukan.' };
+    
+    // Handle upload foto baru jika ada
+    let fotoUrl = pegawai.foto || pegawai.FOTO || (data[rowIndex - 1][18] || '');
+    if (pegawai.fotoBase64) {
+      const uploadRes = uploadFotoToDriveInternal(targetId || 'Pegawai', pegawai.fotoBase64);
+      if (uploadRes && uploadRes.success) {
+        fotoUrl = uploadRes.url;
+      }
+    }
     
     const updatedRow = [
       targetId || data[rowIndex - 1][0],
@@ -3827,11 +3853,55 @@ function updatePegawai(pegawai) {
       parseFloat(pegawai.estimasiGaji) || data[rowIndex - 1][14],
       parseFloat(pegawai.kehadiranPct) || data[rowIndex - 1][15],
       pegawai.alamat || data[rowIndex - 1][16],
-      pegawai.catatan || data[rowIndex - 1][17]
+      pegawai.catatan || data[rowIndex - 1][17],
+      fotoUrl
     ];
     
     sheet.getRange(rowIndex, 1, 1, updatedRow.length).setValues([updatedRow]);
-    return { success: true, message: 'Data pegawai berhasil diperbarui.' };
+    return { success: true, message: 'Data pegawai berhasil diperbarui.', data: { id: targetId, fotoUrl: fotoUrl } };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Upload foto pegawai langsung ke Google Drive dan sinkronkan ke DB_Pegawai
+ */
+function uploadFotoPegawaiDirect(idPegawai, base64Data) {
+  try {
+    const uploadRes = uploadFotoToDriveInternal(idPegawai || 'Pegawai', base64Data);
+    if (!uploadRes.success) {
+      return { success: false, message: uploadRes.message };
+    }
+    
+    const fotoUrl = uploadRes.url;
+    
+    // Update Kolom FOTO (kolom 19) di DB_Pegawai
+    const ss = getTenantContextSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Pegawai');
+    if (sheet) {
+      ensurePegawaiHeaders_(sheet);
+      const data = sheet.getDataRange().getValues();
+      const headers = data[0];
+      const idColIdx = headers.indexOf('ID_PEGAWAI') !== -1 ? headers.indexOf('ID_PEGAWAI') : 0;
+      const nipColIdx = headers.indexOf('NIP') !== -1 ? headers.indexOf('NIP') : 1;
+      const fotoColIdx = headers.indexOf('FOTO') !== -1 ? headers.indexOf('FOTO') : 18;
+      
+      const targetId = String(idPegawai).trim();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][idColIdx]).trim() === targetId || String(data[i][nipColIdx]).trim() === targetId) {
+          sheet.getRange(i + 1, fotoColIdx + 1).setValue(fotoUrl);
+          break;
+        }
+      }
+    }
+    
+    return { 
+      success: true, 
+      url: fotoUrl, 
+      fileId: uploadRes.fileId, 
+      message: 'Foto pegawai berhasil diunggah ke Google Drive.' 
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }

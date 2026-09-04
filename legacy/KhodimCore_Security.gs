@@ -324,7 +324,7 @@ var KhodimSecurity = (function () {
                 // UUD & Tata Tertib
                 'getUUDPesantrenFull', 'getMasterPeraturanData', 'saveMasterPeraturan', 'deleteMasterPeraturan', 'getMasterAbsensiData', 'saveMasterAbsensi', 'deleteMasterAbsensi', 'importUUDBulk',
                 // Kepegawaian
-                'getPegawaiData', 'savePegawai', 'deletePegawai', 'importPegawaiBulk',
+                'getPegawaiData', 'getPegawaiFullData', 'savePegawai', 'addPegawai', 'updatePegawai', 'deletePegawai', 'importPegawaiBulk', 'uploadFotoPegawaiDirect',
                 // Alumni
                 'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
                 // Laporan Kesantrian

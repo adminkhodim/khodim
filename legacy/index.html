@@ -13865,7 +13865,7 @@
                 </div>
                 <button type="button" onclick="document.getElementById('form-pegawai-modal').classList.add('hidden')"
                     class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
+                        <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
             </div>
 
@@ -13873,6 +13873,26 @@
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
                 <form id="form-input-pegawai" class="space-y-5" onsubmit="submitFormPegawai(event)">
                     <input type="hidden" id="input-pegawai-id" name="id">
+
+                    <!-- Photo Upload Dropzone Pegawai -->
+                    <div class="flex flex-col items-center justify-center p-4 bg-surface-container-low/40 rounded-2xl border border-dashed border-outline-variant/60 hover:border-primary transition-all group">
+                        <div class="relative w-24 h-24 rounded-2xl border-2 border-outline-variant/60 bg-surface-container-low flex items-center justify-center overflow-hidden mb-2 group-hover:border-primary transition-all shadow-xs">
+                            <img id="preview-foto-pegawai" src="" class="hidden w-full h-full object-cover">
+                            <div id="placeholder-foto-pegawai" class="text-on-surface-variant flex flex-col items-center group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-[32px]">add_a_photo</span>
+                                <span class="text-[10px] font-bold mt-1">Upload Foto</span>
+                            </div>
+                            <input type="file" id="input-foto-pegawai" accept="image/*"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                onchange="previewPegawaiFoto(event)">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <p class="text-[11px] text-on-surface-variant font-medium">Format JPG/PNG, maks 5MB (otomatis dikompres)</p>
+                            <button type="button" id="btn-hapus-foto-pegawai" onclick="hapusFotoPegawaiPreview()" class="hidden text-[11px] text-error hover:underline font-bold">Hapus Foto</button>
+                        </div>
+                        <input type="hidden" id="hidden-foto-pegawai-base64" name="fotoBase64" value="">
+                        <input type="hidden" id="hidden-foto-pegawai-existing" name="existingFoto" value="">
+                    </div>
 
                     <!-- Section 1: Data Pokok Identitas -->
                     <div>
@@ -14043,7 +14063,7 @@
                 <!-- Profile Header -->
                 <div class="flex flex-col items-center text-center">
                     <div id="detail-pegawai-avatar"
-                        class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-2xl font-bold mb-3 shadow-md border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/40">
+                        class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-2xl font-bold mb-3 shadow-md border-4 border-surface-container-lowest outline outline-1 outline-outline-variant/40 overflow-hidden">
                         AS
                     </div>
                     <div class="flex items-center gap-2">
@@ -21983,6 +22003,10 @@
                 const isAktif = String(p.STATUS_AKTIF || 'aktif').toLowerCase() === 'aktif';
                 const hpFormatted = p.NO_HP_WA ? String(p.NO_HP_WA).replace(/[^0-9]/g, '') : '';
                 const waLink = hpFormatted ? `https://wa.me/${hpFormatted.startsWith('0') ? '62' + hpFormatted.slice(1) : hpFormatted}` : '#';
+                const fotoUrl = p.FOTO || '';
+                const avatarMarkup = fotoUrl 
+                    ? `<img src="${fotoUrl}" alt="${rawName}" class="w-10 h-10 rounded-2xl object-cover shrink-0 shadow-xs border border-outline-variant/40" onerror="this.outerHTML='<div class=\\'w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs\\'>${initials}</div>'">`
+                    : `<div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">${initials}</div>`;
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-surface-container-low/40 transition-colors group';
@@ -21990,9 +22014,7 @@
                 tr.innerHTML = `
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                                ${initials}
-                            </div>
+                            ${avatarMarkup}
                             <div>
                                 <div class="flex items-center gap-1.5">
                                     <p class="font-bold text-on-surface text-sm group-hover:text-primary transition-colors cursor-pointer" onclick="openDetailPegawaiModal('${p.ID_PEGAWAI}')">
@@ -22059,6 +22081,51 @@
             });
         }
 
+        // ================= HELPER UPLOAD FOTO PEGAWAI =================
+        function previewPegawaiFoto(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (file) {
+                if (typeof compressImageFile === 'function') {
+                    compressImageFile(file, 800, 800, 0.8, function(compressedBase64) {
+                        if (preview) { preview.src = compressedBase64; preview.classList.remove('hidden'); }
+                        if (placeholder) placeholder.classList.add('hidden');
+                        if (hiddenBase64) hiddenBase64.value = compressedBase64;
+                        if (btnHapus) btnHapus.classList.remove('hidden');
+                    });
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (preview) { preview.src = e.target.result; preview.classList.remove('hidden'); }
+                        if (placeholder) placeholder.classList.add('hidden');
+                        if (hiddenBase64) hiddenBase64.value = e.target.result;
+                        if (btnHapus) btnHapus.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function hapusFotoPegawaiPreview() {
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const hiddenExisting = document.getElementById('hidden-foto-pegawai-existing');
+            const fileInput = document.getElementById('input-foto-pegawai');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+            if (placeholder) placeholder.classList.remove('hidden');
+            if (hiddenBase64) hiddenBase64.value = '';
+            if (hiddenExisting) hiddenExisting.value = '';
+            if (fileInput) fileInput.value = '';
+            if (btnHapus) btnHapus.classList.add('hidden');
+        }
+
         // ================= FORM TAMBAH / EDIT PEGAWAI =================
         function openTambahPegawaiModal() {
             const form = document.getElementById('form-input-pegawai');
@@ -22072,6 +22139,8 @@
 
             const tglInput = document.getElementById('input-pegawai-tgl-masuk');
             if (tglInput) tglInput.value = new Date().toISOString().split('T')[0];
+
+            hapusFotoPegawaiPreview();
 
             document.getElementById('form-pegawai-modal').classList.remove('hidden');
         }
@@ -22104,6 +22173,29 @@
             document.getElementById('input-pegawai-email').value = p.EMAIL || '';
             document.getElementById('input-pegawai-alamat').value = p.ALAMAT || '';
             document.getElementById('input-pegawai-catatan').value = p.CATATAN || '';
+
+            // Handle Preview Foto Eksisting
+            const preview = document.getElementById('preview-foto-pegawai');
+            const placeholder = document.getElementById('placeholder-foto-pegawai');
+            const hiddenBase64 = document.getElementById('hidden-foto-pegawai-base64');
+            const hiddenExisting = document.getElementById('hidden-foto-pegawai-existing');
+            const fileInput = document.getElementById('input-foto-pegawai');
+            const btnHapus = document.getElementById('btn-hapus-foto-pegawai');
+
+            if (fileInput) fileInput.value = '';
+            if (hiddenBase64) hiddenBase64.value = '';
+
+            if (p.FOTO) {
+                if (preview) { preview.src = p.FOTO; preview.classList.remove('hidden'); }
+                if (placeholder) placeholder.classList.add('hidden');
+                if (hiddenExisting) hiddenExisting.value = p.FOTO;
+                if (btnHapus) btnHapus.classList.remove('hidden');
+            } else {
+                if (preview) { preview.src = ''; preview.classList.add('hidden'); }
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (hiddenExisting) hiddenExisting.value = '';
+                if (btnHapus) btnHapus.classList.add('hidden');
+            }
 
             document.getElementById('form-pegawai-modal').classList.remove('hidden');
         }
@@ -22140,7 +22232,9 @@
                 noHpWa: form.noHp.value.trim(),
                 email: form.email.value.trim(),
                 alamat: form.alamat.value.trim(),
-                catatan: form.catatan.value.trim()
+                catatan: form.catatan.value.trim(),
+                fotoBase64: form.fotoBase64 ? form.fotoBase64.value : '',
+                foto: form.existingFoto ? form.existingFoto.value : ''
             };
 
             const submitBtn = document.getElementById('btn-submit-pegawai');
@@ -22150,11 +22244,13 @@
                 submitBtn.disabled = true;
             }
 
-            function handleSuccess(newId) {
+            function handleSuccess(newId, uploadedFotoUrl) {
                 if (submitBtn) {
                     submitBtn.innerHTML = origHtml;
                     submitBtn.disabled = false;
                 }
+
+                const finalFoto = uploadedFotoUrl || (pegawaiData.fotoBase64 ? pegawaiData.fotoBase64 : pegawaiData.foto) || '';
 
                 if (isEdit) {
                     const idx = allPegawaiList.findIndex(item => String(item.ID_PEGAWAI).trim() === String(pegawaiData.id).trim());
@@ -22177,7 +22273,8 @@
                             'NO_HP_WA': pegawaiData.noHp,
                             'EMAIL': pegawaiData.email,
                             'ALAMAT': pegawaiData.alamat,
-                            'CATATAN': pegawaiData.catatan
+                            'CATATAN': pegawaiData.catatan,
+                            'FOTO': finalFoto
                         };
                     }
                     showToast("Data pegawai berhasil diperbarui!", false);
@@ -22200,7 +22297,8 @@
                         'ESTIMASI_GAJI': pegawaiData.estimasiGaji,
                         'KEHADIRAN_PCT': 100,
                         'ALAMAT': pegawaiData.alamat,
-                        'CATATAN': pegawaiData.catatan
+                        'CATATAN': pegawaiData.catatan,
+                        'FOTO': finalFoto
                     };
                     allPegawaiList.unshift(createdObj);
                     showToast("Pegawai baru berhasil ditambahkan!", false);
@@ -22214,7 +22312,7 @@
                 const gasCall = isEdit ? google.script.run.updatePegawai(pegawaiData) : google.script.run.addPegawai(pegawaiData);
                 google.script.run.withSuccessHandler(function (res) {
                     if (res && res.success) {
-                        handleSuccess(res.data ? res.data.id : null);
+                        handleSuccess(res.data ? res.data.id : null, res.data ? res.data.fotoUrl : null);
                     } else {
                         if (submitBtn) {
                             submitBtn.innerHTML = origHtml;
@@ -22280,7 +22378,15 @@
             const initials = rawName.substring(0, 2).toUpperCase();
             const gajiFormatted = p.ESTIMASI_GAJI ? `Rp ${(parseFloat(p.ESTIMASI_GAJI)/1000000).toFixed(1)} Jt` : 'Rp -';
 
-            document.getElementById('detail-pegawai-avatar').textContent = initials;
+            const avatarEl = document.getElementById('detail-pegawai-avatar');
+            if (avatarEl) {
+                if (p.FOTO) {
+                    avatarEl.innerHTML = `<img src="${p.FOTO}" alt="${rawName}" class="w-full h-full object-cover rounded-3xl" onerror="this.outerHTML='${initials}'">`;
+                } else {
+                    avatarEl.textContent = initials;
+                }
+            }
+
             document.getElementById('detail-pegawai-nama').textContent = displayedName;
             document.getElementById('detail-pegawai-jabatan-sub').textContent = `${p.JABATAN || 'Staf'} • ${p.UNIT_KERJA || 'Unit Pesantren'}`;
             document.getElementById('detail-pegawai-nip-badge').textContent = `NIP: ${p.NIP || '-'}`;
@@ -22339,9 +22445,11 @@
                     <title>Biodata Pegawai - ${displayedName}</title>
                     <style>
                         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; color: #1a1a1a; }
-                        .header { text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 25px; }
-                        .title { font-size: 20px; font-weight: bold; color: #006948; margin: 0; text-transform: uppercase; }
-                        .subtitle { font-size: 13px; color: #666; margin-top: 5px; }
+                        .header { position: relative; text-align: center; border-bottom: 2px solid #006948; padding-bottom: 15px; margin-bottom: 25px; min-height: 115px; }
+                        .title { font-size: 18px; font-weight: bold; color: #006948; margin: 0; text-transform: uppercase; padding-right: 100px; }
+                        .subtitle { font-size: 12px; color: #666; margin-top: 5px; padding-right: 100px; }
+                        .photo-frame { position: absolute; right: 0; top: 0; width: 85px; height: 110px; border: 2px solid #006948; border-radius: 8px; overflow: hidden; }
+                        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
                         table.bio { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
                         table.bio td { padding: 8px 12px; border-bottom: 1px solid #eee; }
                         table.bio td.label { width: 28%; font-weight: bold; color: #444; background: #f9fbf9; }
@@ -22351,6 +22459,7 @@
                 </head>
                 <body>
                     <div class="header">
+                        ${p.FOTO ? `<div class="photo-frame"><img src="${p.FOTO}" alt="${displayedName}"></div>` : ''}
                         <h1 class="title">LEMBAR BIODATA RESMI TENAGA PENDIDIK & KEPENDIDIKAN</h1>
                         <p class="subtitle">Sistem Informasi Manajemen Kepegawaian Pesantren Terpadu - KHODIM.id</p>
                     </div>
