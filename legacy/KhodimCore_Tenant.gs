@@ -123,6 +123,60 @@ var KhodimTenant = (function () {
                     new Date().toISOString(),
                     JSON.stringify({ maxSantri: 1000, features: ['all'] })
                 ]);
+            } else {
+                // Auto-healer: Cek jika header baris ke-1 belum memiliki SCHEMA_VERSION
+                var currentHeaders = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                if (currentHeaders.indexOf('SCHEMA_VERSION') === -1 || currentHeaders.length < this.HEADERS.length || currentHeaders[8] !== 'SCHEMA_VERSION') {
+                    var remappedRows = [this.HEADERS];
+                    for (var r = 1; r < values.length; r++) {
+                        var oldRow = values[r];
+                        var tenantId = oldRow[0] || '';
+                        if (!tenantId) continue;
+
+                        var namaLembaga = oldRow[1] || tenantId;
+                        var spreadsheetId = oldRow[2] || '';
+                        var driveFolderId = oldRow[3] || '';
+                        var domainCustom = oldRow[4] || '';
+                        var plan = oldRow[5] || 'PRO';
+                        var status = oldRow[6] || 'ACTIVE';
+                        var adminEmail = oldRow[7] || '';
+
+                        var schemaVersion = '1.0.0';
+                        var createdAt = new Date().toISOString();
+                        var configJson = '{}';
+
+                        // Cek apakah baris ini adalah baris dengan SCHEMA_VERSION di col I
+                        if (String(oldRow[8]).startsWith('1.') || String(oldRow[8]) === '1.0.0') {
+                            schemaVersion = oldRow[8];
+                            createdAt = oldRow[9] || createdAt;
+                            configJson = oldRow[10] || oldRow[9] || '{}';
+                        } else {
+                            // oldRow[8] adalah createdAt (format lama 10 kolom)
+                            createdAt = oldRow[8] || createdAt;
+                            configJson = oldRow[9] || '{}';
+                        }
+
+                        remappedRows.push([
+                            tenantId,
+                            namaLembaga,
+                            spreadsheetId,
+                            driveFolderId,
+                            domainCustom,
+                            plan,
+                            status,
+                            adminEmail,
+                            schemaVersion,
+                            createdAt,
+                            (typeof configJson === 'object' ? JSON.stringify(configJson) : String(configJson))
+                        ]);
+                    }
+
+                    sheet.clear();
+                    sheet.getRange(1, 1, remappedRows.length, this.HEADERS.length).setValues(remappedRows);
+                    sheet.getRange(1, 1, 1, this.HEADERS.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    sheet.setFrozenRows(1);
+                    sheet.autoResizeColumns(1, this.HEADERS.length);
+                }
             }
             return sheet;
         },

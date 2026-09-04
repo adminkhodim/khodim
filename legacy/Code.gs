@@ -48,7 +48,7 @@ function executeSecurePipeline(action, args, payload, e) {
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
     // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet') {
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
@@ -61,6 +61,8 @@ function executeSecurePipeline(action, args, payload, e) {
       } else if (action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet') {
         var targetSsParam = (args && args[0]) || (payload && payload.spreadsheetId) || (e && e.parameter && e.parameter.spreadsheetId) || '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE';
         return fixTenantSpreadsheetSantri(targetSsParam);
+      } else if (action === 'fixMasterTenantsSheetLayout') {
+        return fixMasterTenantsSheetLayout();
       }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
@@ -6864,6 +6866,16 @@ function renewSession(sessionToken) {
 
 function backfillTenantCustomDomains() {
   return KhodimTenant.MasterTenantsConfig.backfillEmptyTenantCustomDomains();
+}
+
+function fixMasterTenantsSheetLayout() {
+  var sheet = KhodimTenant.MasterTenantsConfig.ensureMasterTenantsSheet();
+  if (!sheet) return { success: false, message: 'Gagal membuka sheet MASTER_TENANTS' };
+  return { 
+    success: true, 
+    message: 'Sheet MASTER_TENANTS berhasil dirapikan menjadi 11 kolom kanonikal (SCHEMA_VERSION, CREATED_AT, CONFIG_JSON).',
+    headers: KhodimTenant.MasterTenantsConfig.HEADERS
+  };
 }
 
 /**
