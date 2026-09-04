@@ -144,14 +144,15 @@ var KhodimRepository = (function () {
             'NIS': nis,
             'Nama Lengkap': String(santriDto['Nama Lengkap']).trim(),
             'Jenis(L/P)': santriDto['Jenis(L/P)'] || santriDto['Jenis Kelamin'] || 'L',
-            'Tempat Lahir': santriDto['Tempat Lahir'] || '',
-            'Tanggal Lahir': santriDto['Tanggal Lahir'] || '',
+            'Foto Profil': santriDto['Foto Profil'] || santriDto.fotoUrl || santriDto.foto || '',
             'Kategori': santriDto['Kategori'] || 'Tahfidz Anak',
-            'Tahun Masuk': santriDto['Tahun Masuk'] || String(new Date().getFullYear()),
             'Asrama/Kamar': santriDto['Asrama/Kamar'] || '',
             'Tingkatan Al-Qur\'an': santriDto['Tingkatan Al-Qur\'an'] || santriDto['Tingkatan Al-Quran'] || '',
             'Tingkatan Diniyah': santriDto['Tingkatan Diniyah'] || '',
             'Tingkatan Formal': santriDto['Tingkatan Formal'] || '',
+            'Tahun Masuk': santriDto['Tahun Masuk'] || String(new Date().getFullYear()),
+            'Tempat Lahir': santriDto['Tempat Lahir'] || '',
+            'Tanggal Lahir': santriDto['Tanggal Lahir'] || '',
             'Jalan RT/RW': santriDto['Jalan RT/RW'] || '',
             'Desa/Kelurahan': santriDto['Desa/Kelurahan'] || '',
             'Kecamatan': santriDto['Kecamatan'] || '',
@@ -210,21 +211,17 @@ var KhodimRepository = (function () {
         // 2. Validasi per baris
         for (var j = 0; j < santriArray.length; j++) {
             var item = santriArray[j];
-            var rowNum = j + 1;
-            var nis = item.NIS ? String(item.NIS).trim() : '';
-            var nama = item['Nama Lengkap'] ? String(item['Nama Lengkap']).trim() : '';
+            var rowNum = j + 2;
+            var nis = item['NIS'] || item['nis'] || '';
+            var nama = item['Nama Lengkap'] || item['NAMA_LENGKAP'] || item['Nama'] || item['nama'] || '';
 
-            if (!nis) {
-                errors.push({ row: rowNum, error: "NIS is missing." });
+            if (!nis || !nama) {
+                errors.push({ row: rowNum, nis: nis || 'N/A', error: "NIS and Nama Lengkap are required." });
                 continue;
             }
 
-            if (!nama) {
-                errors.push({ row: rowNum, nis: nis, error: "Nama Lengkap is missing." });
-                continue;
-            }
+            var cleanNis = String(nis).trim().toLowerCase();
 
-            var cleanNis = nis.toLowerCase();
             if (existingNisSet[cleanNis]) {
                 errors.push({ row: rowNum, nis: nis, error: "NIS '" + nis + "' already exists in database." });
                 continue;
@@ -241,14 +238,15 @@ var KhodimRepository = (function () {
                 'NIS': nis,
                 'Nama Lengkap': nama,
                 'Jenis(L/P)': item['Jenis(L/P)'] || item['Jenis Kelamin'] || 'L',
-                'Tempat Lahir': item['Tempat Lahir'] || '',
-                'Tanggal Lahir': item['Tanggal Lahir'] || '',
+                'Foto Profil': item['Foto Profil'] || item.fotoUrl || '',
                 'Kategori': item['Kategori'] || 'Tahfidz Anak',
-                'Tahun Masuk': item['Tahun Masuk'] || String(new Date().getFullYear()),
                 'Asrama/Kamar': item['Asrama/Kamar'] || '',
                 'Tingkatan Al-Qur\'an': item['Tingkatan Al-Qur\'an'] || item['Tingkatan Al-Quran'] || '',
                 'Tingkatan Diniyah': item['Tingkatan Diniyah'] || '',
                 'Tingkatan Formal': item['Tingkatan Formal'] || '',
+                'Tahun Masuk': item['Tahun Masuk'] || String(new Date().getFullYear()),
+                'Tempat Lahir': item['Tempat Lahir'] || '',
+                'Tanggal Lahir': item['Tanggal Lahir'] || '',
                 'Jalan RT/RW': item['Jalan RT/RW'] || '',
                 'Desa/Kelurahan': item['Desa/Kelurahan'] || '',
                 'Kecamatan': item['Kecamatan'] || '',

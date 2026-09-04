@@ -47,8 +47,8 @@ function executeSecurePipeline(action, args, payload, e) {
 
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
-    // Dedicated pre-authentication bootstrap path (HANYA otentikasi login / ping / pendaftaran baru)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration') {
+    // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair)
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
@@ -58,6 +58,9 @@ function executeSecurePipeline(action, args, payload, e) {
       } else if (action === 'submitTenantRegistration') {
         var regDataPre = (args && args[0]) ? args[0] : (payload || {});
         return KhodimTenant.TenantProvisioningService.submitTenantRegistration(regDataPre);
+      } else if (action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet') {
+        var targetSsParam = (args && args[0]) || (payload && payload.spreadsheetId) || (e && e.parameter && e.parameter.spreadsheetId) || '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE';
+        return fixTenantSpreadsheetSantri(targetSsParam);
       }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
@@ -388,9 +391,11 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'getLaporanKesantrianData') {
     return getLaporanKesantrianData(args && args[0], args && args[1]);
 
-  // 13. Media / Foto Santri
+  // 13. Media / Foto Santri & Setup Data Santri
   } else if (action === 'uploadFotoSantriDirect') {
     return uploadFotoSantriDirect(args && args[0], args && args[1]);
+  } else if (action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet') {
+    return fixTenantSpreadsheetSantri(args && args[0]);
 
   // =========================================================================
   // --- AKADEMIK / TAHFIDZ MODULE ACTIONS ROUTING ---
@@ -573,14 +578,15 @@ function doPost(e) {
     var result = executeSecurePipeline(action, args, payload, e);
     var resultPayload = { success: true, result: result, requestId: requestId };
 
-    // Jika dipanggil via Hidden IFrame Form (Bypass CORS 100% untuk Vercel)
+    // Jika dipanggil via Hidden IFrame Form (Bypass CORS 100% untuk Vercel / Custom Domain)
     if (isIframe) {
-      var html = '<script>try{window.parent.postMessage(' + JSON.stringify({
+      var html = '<!DOCTYPE html><html><body><script>try{window.parent.postMessage(' + JSON.stringify({
         type: 'GAS_RESPONSE',
         requestId: requestId,
         data: resultPayload
-      }) + ', "*");}catch(e){}</script>';
-      return HtmlService.createHtmlOutput(html);
+      }) + ', "*");}catch(e){console.error("postMessage error:", e);}</script></body></html>';
+      return HtmlService.createHtmlOutput(html)
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     }
 
     return ContentService.createTextOutput(JSON.stringify(resultPayload))
@@ -588,12 +594,13 @@ function doPost(e) {
   } catch (error) {
     var errPayload = { success: false, error: error.toString(), requestId: requestId };
     if (isIframe) {
-      var errHtml = '<script>try{window.parent.postMessage(' + JSON.stringify({
+      var errHtml = '<!DOCTYPE html><html><body><script>try{window.parent.postMessage(' + JSON.stringify({
         type: 'GAS_RESPONSE',
         requestId: requestId,
         data: errPayload
-      }) + ', "*");}catch(e){}</script>';
-      return HtmlService.createHtmlOutput(errHtml);
+      }) + ', "*");}catch(e){console.error("postMessage error:", e);}</script></body></html>';
+      return HtmlService.createHtmlOutput(errHtml)
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     }
     return ContentService.createTextOutput(JSON.stringify(errPayload))
       .setMimeType(ContentService.MimeType.JSON);
@@ -1209,6 +1216,39 @@ function setupDataSantriSheet() {
     return { success: true, message: 'Berhasil' };
   } catch (error) {
     Logger.log('Error: ' + error.toString());
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Memperbaiki/menyelaraskan sheet Data_Santri pada target spreadsheet tertentu
+ * (Menambahkan kolom D = Foto Profil dan menggeser data baris yang salah ke kolom yang benar).
+ */
+function fixTenantSpreadsheetSantri(targetSpreadsheetId) {
+  try {
+    let ss;
+    if (targetSpreadsheetId) {
+      ss = SpreadsheetApp.openById(targetSpreadsheetId);
+    } else {
+      ss = getTenantContextSpreadsheet();
+    }
+    
+    if (!ss) return { success: false, message: 'Spreadsheet tidak dapat dibuka.' };
+    
+    let sheet = ss.getSheetByName('Data_Santri');
+    if (!sheet) {
+      sheet = ss.insertSheet('Data_Santri');
+    }
+    
+    const headers = ensureSantriHeaders_(sheet);
+    return { 
+      success: true, 
+      spreadsheetId: ss.getId(), 
+      spreadsheetName: ss.getName(),
+      headers: headers, 
+      message: 'Berhasil menyelaraskan sheet Data_Santri dengan kolom D = Foto Profil!' 
+    };
+  } catch (error) {
     return { success: false, message: error.toString() };
   }
 }

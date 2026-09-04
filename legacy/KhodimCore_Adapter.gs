@@ -122,6 +122,11 @@ var KhodimAdapter = (function () {
     GoogleSpreadsheetAdapter.prototype.getSheet = function (tableName) {
         var ss = this.getSpreadsheet();
         var sheet = ss.getSheetByName(tableName);
+        if (sheet && tableName === 'Data_Santri' && typeof ensureSantriHeaders_ === 'function') {
+            ensureSantriHeaders_(sheet);
+        } else if (sheet && tableName === 'DB_Pegawai' && typeof ensurePegawaiHeaders_ === 'function') {
+            ensurePegawaiHeaders_(sheet);
+        }
         return sheet;
     };
 

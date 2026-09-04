@@ -301,7 +301,7 @@ var KhodimSecurity = (function () {
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 // Data Santri
                 'getSantriList', 'getDataSantri', 'addSantri', 'addDataSantri', 'updateSantri', 'updateDataSantri', 
-                'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail', 'uploadFotoSantriDirect',
+                'deleteSantri', 'deleteDataSantri', 'importSantriBulk', 'getSantriDetail', 'uploadFotoSantriDirect', 'fixTenantSpreadsheetSantri', 'setupDataSantriSheet',
                 // Users & Roles (Tenant-Level Only)
                 'getUsersList', 'getUserList', 'saveUser', 'addUser', 'updateUser', 'deleteUser',
                 'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole',
