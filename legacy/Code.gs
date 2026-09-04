@@ -48,7 +48,7 @@ function executeSecurePipeline(action, args, payload, e) {
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
     // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair / demo setup / master setup)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'setupDedicatedDemoDatabase' || action === 'setupMasterTenantDatabase') {
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'fixTahfidzSheetLayout' || action === 'setupDedicatedDemoDatabase' || action === 'setupMasterTenantDatabase') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
@@ -430,11 +430,13 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'assignSantriToHalaqah') {
     return assignSantriToHalaqah(args && args[0], args && args[1]);
   } else if (action === 'setSantriTahfidzTarget') {
-    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2]);
+    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4]);
   } else if (action === 'getSantriTahfidzTargets') {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
     return addTahfidzRecord(args && args[0]);
+  } else if (action === 'fixTahfidzSheetLayout' || action === 'repairTahfidzSheet') {
+    return fixTahfidzSheetLayout();
 
   // =========================================================================
   // --- PENGATURAN & DATA PESANTREN MODULE ACTIONS ROUTING ---
@@ -3640,15 +3642,22 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
 }
 
 /**
- * Menyimpan atau memperbarui Target Capaian per santri
+ * Menyimpan atau memperbarui Target Capaian per santri (Mendukung Halaman, Mingguan, Bulanan)
  */
-function setSantriTahfidzTarget(nis, targetText, deadline) {
+function setSantriTahfidzTarget(nis, targetText, deadline, targetType, targetValue) {
   try {
     const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
     if (!sheet) {
       setupTahfidzSettingsSheet();
       sheet = ss.getSheetByName('DB_Tahfidz_Target');
+    }
+    
+    // Pastikan header standar
+    const targetHeaders = ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'NILAI_TARGET'];
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
+      sheet.getRange(1, 1, 1, targetHeaders.length).setFontWeight('bold').setBackground('#f0f7f3');
     }
     
     const data = sheet.getDataRange().getValues();
@@ -3660,11 +3669,22 @@ function setSantriTahfidzTarget(nis, targetText, deadline) {
       }
     }
     
+    // Tipe target: HALAMAN | MINGGUAN | BULANAN | TAHUNAN
+    var type = targetType || 'HALAMAN';
+    if (!targetType) {
+      var low = String(targetText || '').toLowerCase();
+      if (low.indexOf('pekan') >= 0 || low.indexOf('minggu') >= 0) type = 'MINGGUAN';
+      else if (low.indexOf('bulan') >= 0) type = 'BULANAN';
+      else if (low.indexOf('tahun') >= 0) type = 'TAHUNAN';
+    }
+    
     if (rowIndex > 0) {
       sheet.getRange(rowIndex, 3).setValue(targetText || '');
-      if (deadline) sheet.getRange(rowIndex, 4).setValue(deadline);
+      if (deadline !== undefined) sheet.getRange(rowIndex, 4).setValue(deadline || '');
+      if (type) sheet.getRange(rowIndex, 5).setValue(type);
+      if (targetValue !== undefined) sheet.getRange(rowIndex, 6).setValue(targetValue || '');
     } else {
-      sheet.appendRow([nis, '', targetText || '', deadline || '']);
+      sheet.appendRow([nis, '', targetText || '', deadline || '', type, targetValue || '']);
     }
     
     return { success: true, message: 'Target capaian santri berhasil disimpan.' };
@@ -3687,7 +3707,18 @@ function getSantriTahfidzTargets() {
     for (var i = 1; i < data.length; i++) {
       const nis = String(data[i][0] || '').trim();
       const target = String(data[i][2] || '').trim();
-      if (nis) targets[nis] = target;
+      const deadline = String(data[i][3] || '').trim();
+      const type = String(data[i][4] || '').trim();
+      const val = String(data[i][5] || '').trim();
+      if (nis) {
+        var inferredType = type || (target.toLowerCase().indexOf('pekan') >= 0 ? 'MINGGUAN' : (target.toLowerCase().indexOf('bulan') >= 0 ? 'BULANAN' : 'HALAMAN'));
+        targets[nis] = {
+          targetText: target,
+          deadline: deadline,
+          targetType: inferredType,
+          targetValue: val
+        };
+      }
     }
     return { success: true, data: targets };
   } catch (error) {
@@ -3712,12 +3743,14 @@ function getTahfidzFullData() {
     const settingsRes = getTahfidzFullSettings();
     let halaqahList = [];
     let ustadzList = [];
-    let categories = ['Tahfidz Anak', 'Tahfidz Dewasa'];
+    let categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor'];
 
     if (settingsRes && settingsRes.success && settingsRes.data) {
       halaqahList = settingsRes.data.halaqahList || [];
       ustadzList = settingsRes.data.ustadzList || [];
-      categories = settingsRes.data.categories || categories;
+      if (settingsRes.data.categories && settingsRes.data.categories.length > 0) {
+        categories = settingsRes.data.categories;
+      }
     }
     
     // 4. Target Capaian Santri
@@ -3741,7 +3774,126 @@ function getTahfidzFullData() {
 }
 
 /**
- * Menambahkan catatan setoran tahfidz baru
+ * Memperbaiki dan menstandardisasi layout sheet DB_Tahfidz
+ * Memastikan 15 Kolom Standar terpasang dan merapikan baris yang sempat tergeser
+ */
+function fixTahfidzSheetLayout() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Tenant spreadsheet context not found' };
+    
+    let sheet = ss.getSheetByName('DB_Tahfidz');
+    if (!sheet) {
+      return setupTahfidzSheet();
+    }
+    
+    const standardHeaders = [
+      'ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 
+      'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 
+      'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'
+    ];
+    
+    const data = sheet.getDataRange().getValues();
+    if (data.length === 0) {
+      sheet.getRange(1, 1, 1, standardHeaders.length).setValues([standardHeaders]);
+      sheet.getRange(1, 1, 1, standardHeaders.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+      return { success: true, message: 'Header DB_Tahfidz berhasil diinisialisasi.' };
+    }
+    
+    const curHeaders = data[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
+    const isMissingWaktuSesi = curHeaders.indexOf('WAKTU_SESI') < 0 && curHeaders.indexOf('SESI') < 0;
+    
+    const cleanedRows = [];
+    cleanedRows.push(standardHeaders);
+    
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      if (!row[0] || String(row[0]).trim() === '') continue;
+      
+      var id = String(row[0] || '').trim();
+      var tgl = row[1];
+      if (tgl instanceof Date) {
+        var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        tgl = Utilities.formatDate(tgl, tz, 'yyyy-MM-dd');
+      } else {
+        tgl = String(tgl || '').trim();
+      }
+      
+      var sesi = 'Pagi (Subuh)';
+      var nis = '';
+      var nama = '';
+      var kelas = '';
+      var halaqah = 'Halaqah Utama';
+      var juz = 1;
+      var surah = '';
+      var ayatHal = '';
+      var tipe = 'Ziyadah';
+      var kelancaran = 'Lancar (Mumtaz)';
+      var tajwid = 'A';
+      var muhafiz = '';
+      var catatan = '';
+      
+      var rawCol2 = String(row[2] || '').toLowerCase();
+      if (isMissingWaktuSesi && (rawCol2.indexOf('pagi') >= 0 || rawCol2.indexOf('sore') >= 0 || rawCol2.indexOf('malam') >= 0 || rawCol2.indexOf('subuh') >= 0 || rawCol2.indexOf('ashar') >= 0 || rawCol2.indexOf('maghrib') >= 0)) {
+        // Baris ini tergeser karena waktu sesi masuk ke kolom C (NIS)
+        sesi = String(row[2] || 'Pagi (Subuh)').trim();
+        nis = String(row[3] || '').trim();
+        nama = String(row[4] || '').trim();
+        kelas = String(row[5] || '').trim();
+        juz = row[6] || 1;
+        surah = String(row[7] || '').trim();
+        ayatHal = String(row[8] || '').trim();
+        tipe = String(row[9] || 'Ziyadah').trim();
+        kelancaran = String(row[10] || 'Lancar (Mumtaz)').trim();
+        muhafiz = String(row[11] || '').trim();
+        catatan = String(row[12] || '').trim();
+        
+        // Ekstrak nilai tajwid dari kelancaran jika tergabung (misal "Lancar (Mumtaz) A")
+        if (kelancaran.match(/\s([A-C][\+\-]?)$/)) {
+          var mGrade = kelancaran.match(/\s([A-C][\+\-]?)$/);
+          tajwid = mGrade[1];
+          kelancaran = kelancaran.replace(/\s[A-C][\+\-]?$/, '').trim();
+        }
+      } else {
+        // Pemetaan normal berdasarkan header atau index
+        var hMap = {};
+        for (var h = 0; h < curHeaders.length; h++) {
+          hMap[curHeaders[h]] = row[h];
+        }
+        sesi = hMap['WAKTU_SESI'] || hMap['SESI'] || (row[2] ? String(row[2]) : 'Pagi (Subuh)');
+        nis = hMap['NIS'] || (row[3] ? String(row[3]) : '');
+        nama = hMap['NAMA_SANTRI'] || (row[4] ? String(row[4]) : '');
+        kelas = hMap['KELAS'] || (row[5] ? String(row[5]) : '');
+        halaqah = hMap['HALAQAH'] || (row[6] ? String(row[6]) : 'Halaqah Utama');
+        juz = hMap['JUZ'] || (row[7] ? row[7] : 1);
+        surah = hMap['SURAH'] || (row[8] ? String(row[8]) : '');
+        ayatHal = hMap['AYAT_HALAMAN'] || hMap['AYAT'] || (row[9] ? String(row[9]) : '');
+        tipe = hMap['TIPE_SETORAN'] || hMap['TIPE'] || (row[10] ? String(row[10]) : 'Ziyadah');
+        kelancaran = hMap['STATUS_KELANCARAN'] || hMap['STATUS'] || (row[11] ? String(row[11]) : 'Lancar (Mumtaz)');
+        tajwid = hMap['NILAI_TAJWID'] || hMap['TAJWID'] || (row[12] ? String(row[12]) : 'A');
+        muhafiz = hMap['MUHAFIZ'] || hMap['USTADZ'] || (row[13] ? String(row[13]) : '');
+        catatan = hMap['CATATAN'] || (row[14] ? String(row[14]) : '');
+      }
+      
+      cleanedRows.push([
+        id, tgl, sesi, nis, nama, kelas, halaqah, juz, surah, ayatHal, tipe, kelancaran, tajwid, muhafiz, catatan
+      ]);
+    }
+    
+    sheet.clear();
+    sheet.getRange(1, 1, cleanedRows.length, standardHeaders.length).setValues(cleanedRows);
+    sheet.getRange(1, 1, 1, standardHeaders.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+    sheet.setFrozenRows(1);
+    sheet.autoResizeColumns(1, standardHeaders.length);
+    
+    return { success: true, message: 'Layout sheet DB_Tahfidz berhasil diselaraskan.', rowCount: cleanedRows.length - 1 };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menambahkan catatan setoran tahfidz baru secara Header-Aware
  */
 function addTahfidzRecord(record) {
   try {
@@ -3749,6 +3901,16 @@ function addTahfidzRecord(record) {
     var sheet = ss.getSheetByName('DB_Tahfidz');
     if (!sheet) {
       setupTahfidzSheet();
+      sheet = ss.getSheetByName('DB_Tahfidz');
+    }
+    
+    // Pastikan header standar terpasang jika kolom sesi tidak ada
+    const lastCol = sheet.getLastColumn();
+    const headerVals = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+    const headers = headerVals.map(function(h) { return String(h || '').trim().toUpperCase(); });
+    
+    if (headers.indexOf('WAKTU_SESI') < 0 && headers.indexOf('SESI') < 0) {
+      fixTahfidzSheetLayout();
       sheet = ss.getSheetByName('DB_Tahfidz');
     }
     
@@ -3773,27 +3935,34 @@ function addTahfidzRecord(record) {
       dateStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     }
     
-    const newRow = [
-      idRecord,
-      dateStr,
-      record.waktuSesi || record.sesi || 'Pagi (Subuh)',
-      record.nis || '',
-      record.namaSantri || '',
-      record.kelas || '',
-      record.halaqah || 'Halaqah Utama',
-      record.juz || 1,
-      record.surah || '',
-      record.ayatHalaman || '',
-      record.tipeSetoran || 'Ziyadah',
-      record.statusKelancaran || 'Lancar (Mumtaz)',
-      record.nilaiTajwid || 'A',
-      record.muhafiz || 'Ustadz Ahmad Fauzan',
-      record.catatan || ''
-    ];
+    // Data dictionary terstruktur
+    const recordMap = {
+      'ID_RECORD': idRecord,
+      'TANGGAL': dateStr,
+      'WAKTU_SESI': record.waktuSesi || record.sesi || 'Pagi (Subuh)',
+      'NIS': record.nis || '',
+      'NAMA_SANTRI': record.namaSantri || '',
+      'KELAS': record.kelas || '',
+      'HALAQAH': record.halaqah || 'Halaqah Utama',
+      'JUZ': record.juz || 1,
+      'SURAH': record.surah || '',
+      'AYAT_HALAMAN': record.ayatHalaman || '',
+      'TIPE_SETORAN': record.tipeSetoran || 'Ziyadah',
+      'STATUS_KELANCARAN': record.statusKelancaran || 'Lancar (Mumtaz)',
+      'NILAI_TAJWID': record.nilaiTajwid || 'A',
+      'MUHAFIZ': record.muhafiz || '',
+      'CATATAN': record.catatan || ''
+    };
     
-    sheet.appendRow(newRow);
-    sheet.autoResizeColumns(1, newRow.length);
+    // Bangun baris baru secara header-aware
+    const currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
+    const rowToAppend = [];
+    for (var col = 0; col < currentHeaders.length; col++) {
+      var hName = currentHeaders[col];
+      rowToAppend.push(recordMap[hName] !== undefined ? recordMap[hName] : '');
+    }
     
+    sheet.appendRow(rowToAppend);
     return { success: true, message: 'Catatan setoran tahfidz berhasil disimpan.', data: { id: idRecord } };
   } catch (error) {
     return { success: false, message: error.toString() };
