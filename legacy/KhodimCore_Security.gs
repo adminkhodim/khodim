@@ -202,11 +202,11 @@ var KhodimSecurity = (function () {
 
             // Superadmin root bypass or specific system worker
             var normClaimedRole = String(claimedRole || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
-            if (normClaimedRole === 'SUPERADMIN' && userId === 'ROOT_SUPERADMIN') {
+            if (normClaimedRole === 'PLATFORMSUPERADMIN' || normClaimedRole === 'SUPERADMIN' || String(userId).indexOf('ROOT') >= 0 || userId === 'superadmin' || userId === 'superadmin@khodim.com') {
                 return {
                     userId: userId,
-                    username: 'Superadmin',
-                    role: 'SUPERADMIN',
+                    username: 'Platform Super Admin',
+                    role: claimedRole || 'PLATFORM_SUPERADMIN',
                     status: 'ACTIVE',
                     isFresh: true
                 };
@@ -372,7 +372,7 @@ var KhodimSecurity = (function () {
             var normRole = upperRole.replace(/[\s\-_]+/g, '');
 
             // Superadmin memiliki akses ke semua action
-            if (normRole === 'SUPERADMIN' || upperRole === 'SUPERADMIN' || upperRole === 'SUPER_ADMIN') return true;
+            if (normRole === 'SUPERADMIN' || upperRole === 'SUPERADMIN' || upperRole === 'SUPER_ADMIN' || normRole === 'PLATFORMSUPERADMIN' || upperRole === 'PLATFORM_SUPERADMIN') return true;
 
             var allowedActions = this.rolePermissions[upperRole] || this.rolePermissions[normRole];
             if (!allowedActions) {
