@@ -1046,7 +1046,12 @@ var KhodimTenant = (function () {
             });
 
             return provResult;
-        }
+        },
+
+        /**
+         * Setup & Seed Dedicated Demo Database Spreadsheet
+         */
+        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase
     };
 
     return {
@@ -1054,6 +1059,426 @@ var KhodimTenant = (function () {
         MasterTenantsConfig: MasterTenantsConfig,
         TenantResolver: TenantResolver,
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
-        TenantProvisioningService: TenantProvisioningService
+        TenantProvisioningService: TenantProvisioningService,
+        setupDedicatedDemoDatabase: setupDedicatedDemoDatabase
     };
 })();
+
+/**
+ * ============================================================================
+ * KHODIM.COM - DEDICATED DEMO SPREADSHEET PROVISIONER & SEEDER (Top-Level)
+ * ============================================================================
+ * Menyiapkan database Google Spreadsheet khusus Akun Demo (Tenant ID: demo)
+ * dengan 25 tabel lengkap, format kanonikal, serta dataset simulasi komprehensif.
+ */
+function setupDedicatedDemoDatabase() {
+    try {
+        Logger.log("=== MEMULAI PENYIAPAN DATABASE AKUN DEMO KHODIM ===");
+        var tenantId = 'demo';
+        var namaLembaga = 'Pondok Pesantren Khodim Demo';
+        var adminEmail = 'demo@khodim.com';
+        var domainCustom = 'demo.khodim.com';
+
+        // 1. Folder Drive Tenant Demo
+        var rootDrive = KhodimTenant.TenantProvisioningService.resolveTenantsRootFolder();
+        var folderName = 'demo';
+        var folders = rootDrive.tenantsFolder.getFoldersByName(folderName);
+        var demoFolder = folders.hasNext() ? folders.next() : rootDrive.tenantsFolder.createFolder(folderName);
+        var demoFolderId = demoFolder.getId();
+
+        // 2. Buat Spreadsheet Baru
+        var ssTitle = "KHODIM Database — " + namaLembaga;
+        var newSs = SpreadsheetApp.create(ssTitle);
+        var newSsId = newSs.getId();
+        
+        // Pindahkan file ke dalam folder tenant demo
+        var driveFile = DriveApp.getFileById(newSsId);
+        driveFile.moveTo(demoFolder);
+        try {
+            driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (eShare) {}
+
+        var headerStyle = function (sheet, headers) {
+            sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+            sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+            sheet.setFrozenRows(1);
+        };
+
+        var hashPass = function (raw) {
+            try {
+                return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(raw))
+                    .map(function (b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); })
+                    .join('');
+            } catch (e) {
+                return String(raw);
+            }
+        };
+
+        // -------------------------------------------------------------
+        // 1. DB_USERS
+        // -------------------------------------------------------------
+        var userSheet = newSs.getSheetByName('DB_USERS') || newSs.insertSheet('DB_USERS');
+        var userHeaders = [
+            'USER_ID', 'NAMA_LENGKAP', 'EMAIL', 'USERNAME', 'PASSWORD',
+            'ROLE', 'JABATAN', 'NO_WA', 'STATUS', 'STATUS_AKUN',
+            'LEMBAGA_ID', 'NAMA_LEMBAGA', 'TERAKHIR_LOGIN'
+        ];
+        headerStyle(userSheet, userHeaders);
+
+        var demoUsers = [
+            ['USR-DEMO-001', 'Administrator Demo Utama', 'demo@khodim.com', 'demo', hashPass('demo'), 'SUPERADMIN', 'Super Administrator Platform', '081234567890', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, new Date().toISOString()],
+            ['USR-DEMO-002', 'Ustadz H. Ahmad Fauzi, Lc.', 'kesantrian@khodim.com', 'kesantrian', hashPass('demo123'), 'ADMIN_KESANTRIAN', 'Kepala Bidang Kesantrian', '081234567891', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-DEMO-003', 'Ustadzah Siti Maryam, S.E.', 'bendahara@khodim.com', 'bendahara', hashPass('demo123'), 'BENDAHARA', 'Bendahara Utama & Keuangan', '081234567892', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-DEMO-004', 'Ustadz M. Ridwan, Al-Hafizh', 'tahfidz@khodim.com', 'asatidz_tahfidz', hashPass('demo123'), 'GURU_TAHFIDZ', 'Koordinator Asatidz Tahfidz', '081234567893', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-DEMO-005', 'KH. Abdullah Syukri', 'pengasuh@khodim.com', 'pengasuh', hashPass('demo123'), 'PENGASUH', 'Majelis Pengasuh Pesantren', '081234567894', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, '']
+        ];
+        userSheet.getRange(2, 1, demoUsers.length, userHeaders.length).setValues(demoUsers);
+
+        // -------------------------------------------------------------
+        // 2. Data_Santri (20 Kolom Standar Kanonikal)
+        // -------------------------------------------------------------
+        var santriSheet = newSs.getSheetByName('Data_Santri') || newSs.insertSheet('Data_Santri');
+        var santriHeaders = [
+            'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
+            'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
+            'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
+        ];
+        headerStyle(santriSheet, santriHeaders);
+
+        var demoSantri = [
+            ['2026001', 'Muhammad Rayhan Al-Fatih', 'L', 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Abu Bakar - Kamar 101', 'Juz 15', 'Wustho 2', 'Madrasah Aliyah', '2024', 'Surabaya', '2008-04-12', 'Jl. Ahmad Yani No. 15 RT 02/03', 'Gayungan', 'Gayungan', 'Kota Surabaya', 'Jawa Timur', 'H. Bambang Sulistyo', '081234567801', 'Aktif'],
+            ['2026002', 'Fathimah Azzahra', 'P', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80', 'Reguler Diniyah', 'Gedung Khadijah - Kamar 201', 'Juz 8', 'Ula 3', 'Madrasah Tsanawiyah', '2025', 'Malang', '2009-08-25', 'Jl. Ijen No. 44 RT 01/05', 'Oro-oro Dowo', 'Klojen', 'Kota Malang', 'Jawa Timur', 'Drs. H. Mulyadi', '081234567802', 'Aktif'],
+            ['2026003', 'Ahmad Zaki Mubarak', 'L', 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Abu Bakar - Kamar 102', 'Juz 22', 'Wustho 3', 'Madrasah Aliyah', '2023', 'Sidoarjo', '2007-11-03', 'Jl. Pahlawan No. 8 RT 04/02', 'Sidokumpul', 'Sidoarjo', 'Kab. Sidoarjo', 'Jawa Timur', 'Ir. H. Gunawan', '081234567803', 'Aktif'],
+            ['2026004', 'Aisyah Nur Ramadhani', 'P', 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Khadijah - Kamar 202', 'Juz 12', 'Wustho 1', 'Madrasah Tsanawiyah', '2024', 'Jombang', '2009-02-17', 'Jl. Gus Dur No. 102 RT 03/01', 'Candi Mulyo', 'Jombang', 'Kab. Jombang', 'Jawa Timur', 'H. Abdul Rasyid', '081234567804', 'Aktif'],
+            ['2026005', 'Bilal Ibnu Rabah', 'L', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80', 'Reguler Diniyah', 'Gedung Abu Bakar - Kamar 101', 'Juz 5', 'Ula 2', 'Madrasah Tsanawiyah', '2025', 'Gresik', '2010-06-19', 'Jl. Veteran No. 23 RT 02/04', 'Sidomoro', 'Kebomas', 'Kab. Gresik', 'Jawa Timur', 'Drs. H. Syarifuddin', '081234567805', 'Aktif'],
+            ['2026006', 'Khadijah Al-Kubro', 'P', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Khadijah - Kamar 201', 'Juz 18', 'Wustho 2', 'Madrasah Aliyah', '2024', 'Kediri', '2008-09-09', 'Jl. Dhoho No. 77 RT 05/02', 'Pakelan', 'Kota', 'Kota Kediri', 'Jawa Timur', 'H. Mansyur Hidayat', '081234567806', 'Aktif'],
+            ['2026007', 'Umar Farouq Al-Habsyi', 'L', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Abu Bakar - Kamar 102', 'Juz 28', 'Ulya 1', 'Madrasah Aliyah', '2023', 'Pasuruan', '2007-03-30', 'Jl. Balaikota No. 12 RT 01/01', 'Kandangsapi', 'Panggungrejo', 'Kota Pasuruan', 'Jawa Timur', 'Habib Husein Assegaf', '081234567807', 'Aktif'],
+            ['2026008', 'Zainab Binti Ali', 'P', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80', 'Reguler Diniyah', 'Gedung Khadijah - Kamar 202', 'Juz 6', 'Ula 3', 'Madrasah Tsanawiyah', '2025', 'Mojokerto', '2009-12-14', 'Jl. Majapahit No. 89 RT 03/06', 'Kranggan', 'Prajurit Kulon', 'Kota Mojokerto', 'Jawa Timur', 'H. Subagio', '081234567808', 'Aktif'],
+            ['2026009', 'Ali Zainal Abidin', 'L', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Umar - Kamar 103', 'Juz 14', 'Wustho 1', 'Madrasah Tsanawiyah', '2024', 'Banyuwangi', '2008-07-21', 'Jl. S. Parman No. 5 RT 02/01', 'Pakis', 'Banyuwangi', 'Kab. Banyuwangi', 'Jawa Timur', 'H. Slamet Riyadi', '081234567809', 'Aktif'],
+            ['2026010', 'Maryam Qonitah', 'P', 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&auto=format&fit=crop&q=80', 'Tahfidz Intensif', 'Gedung Khadijah - Kamar 201', 'Juz 20', 'Wustho 3', 'Madrasah Aliyah', '2023', 'Tuban', '2007-05-16', 'Jl. Basuki Rahmat No. 33 RT 01/02', 'Kebonsari', 'Tuban', 'Kab. Tuban', 'Jawa Timur', 'H. Munawir', '081234567810', 'Aktif']
+        ];
+        santriSheet.getRange(2, 1, demoSantri.length, santriHeaders.length).setValues(demoSantri);
+
+        // -------------------------------------------------------------
+        // 3. DB_Pegawai (19 Kolom Standar Kanonikal)
+        // -------------------------------------------------------------
+        var pegawaiSheet = newSs.getSheetByName('DB_Pegawai') || newSs.insertSheet('DB_Pegawai');
+        var pegawaiHeaders = [
+            'ID_PEGAWAI', 'NIP', 'NAMA_LENGKAP', 'GELAR_DEPAN', 'GELAR_BELAKANG',
+            'JENIS_KELAMIN', 'STATUS_KEPEGAWAIAN', 'JABATAN', 'UNIT_KERJA', 'PENDIDIKAN_TERAKHIR',
+            'NO_HP_WA', 'EMAIL', 'STATUS_AKTIF', 'TANGGAL_MASUK', 'ESTIMASI_GAJI',
+            'KEHADIRAN_PCT', 'ALAMAT', 'CATATAN', 'FOTO'
+        ];
+        headerStyle(pegawaiSheet, pegawaiHeaders);
+
+        var demoPegawai = [
+            ['PGW-001', '198507152010011001', 'Ahmad Fauzi', 'Ustadz H.', 'Lc., M.Pd.I.', 'Laki-laki', 'Pegawai Tetap', 'Kepala Bidang Kesantrian', 'Madrasah Aliyah', 'S2', '081234567891', 'fauzi@khodim.com', 'Aktif', '2018-07-01', 4500000, 98, 'Kompleks Pesantren Blok A-1', 'Pengasuh Halaqah An-Nur', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'],
+            ['PGW-002', '198803202012012002', 'Siti Maryam', 'Ustadzah Hj.', 'S.E., M.Ak.', 'Perempuan', 'Pegawai Tetap', 'Kepala Tata Usaha & Bendahara', 'Sekretariat & Keuangan', 'S2', '081234567892', 'maryam@khodim.com', 'Aktif', '2019-01-15', 4200000, 100, 'Kompleks Pesantren Blok B-3', 'Koordinator Dana & Wakaf', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80'],
+            ['PGW-003', '199201102015011003', 'M. Ridwan Al-Hafizh', 'Ustadz', 'S.Pd.I., S.Q.', 'Laki-laki', 'Pegawai Tetap', 'Koordinator Tahfidz Al-Qur\'an', 'Tahfidz Center', 'S1', '081234567893', 'ridwan@khodim.com', 'Aktif', '2020-08-01', 3800000, 96, 'Kompleks Asrama Putra Lt. 2', 'Pemegang Sanad Riwayah Hafs', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'],
+            ['PGW-004', '199011052016012004', 'Aisyah Rahmawati', 'Ustadzah', 'S.Pd.', 'Perempuan', 'Pegawai Tetap', 'Guru Bahasa Arab & Diniyah', 'Madrasah Tsanawiyah', 'S1', '081234567895', 'aisyah@khodim.com', 'Aktif', '2021-03-01', 3500000, 95, 'Jl. Pesantren No. 12', 'Pembina Asrama Khadijah', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop&q=80'],
+            ['PGW-005', '199406182018011005', 'Syamsul Hadi', 'Ustadz', 'S.Ag.', 'Laki-laki', 'Pegawai Kontrak', 'Guru Fiqih & Ushul Fiqih', 'Madrasah Aliyah', 'S1', '081234567896', 'syamsul@khodim.com', 'Aktif', '2022-07-15', 3200000, 92, 'Jl. Mawar No. 4', 'Koordinator Bahtsul Masail', ''],
+            ['PGW-006', '199602282020011006', 'Dedi Kurniawan', '', 'A.Md.Kom.', 'Laki-laki', 'Pegawai Tetap', 'Staff IT & Operator Database', 'Sekretariat & IT', 'D3', '081234567897', 'dedi@khodim.com', 'Aktif', '2023-01-02', 3000000, 99, 'Jl. Kenanga No. 8', 'Admin Sistem & Jaringan', '']
+        ];
+        pegawaiSheet.getRange(2, 1, demoPegawai.length, pegawaiHeaders.length).setValues(demoPegawai);
+
+        // -------------------------------------------------------------
+        // 4. DB_Gedung & DB_Kamar
+        // -------------------------------------------------------------
+        var gedungSheet = newSs.getSheetByName('DB_Gedung') || newSs.insertSheet('DB_Gedung');
+        headerStyle(gedungSheet, ['ID_GEDUNG', 'NAMA_GEDUNG', 'TIPE', 'JUMLAH_LANTAI', 'STATUS']);
+        var demoGedung = [
+            ['GDG-01', 'Gedung Abu Bakar', 'Putra', 2, 'Aktif'],
+            ['GDG-02', 'Gedung Khadijah', 'Putri', 2, 'Aktif'],
+            ['GDG-03', 'Gedung Umar Bin Khattab', 'Putra', 1, 'Aktif']
+        ];
+        gedungSheet.getRange(2, 1, demoGedung.length, 5).setValues(demoGedung);
+
+        var kamarSheet = newSs.getSheetByName('DB_Kamar') || newSs.insertSheet('DB_Kamar');
+        headerStyle(kamarSheet, ['ID_KAMAR', 'ID_GEDUNG', 'NAMA_KAMAR', 'LANTAI', 'TIPE_KAMAR', 'KAPASITAS', 'STATUS']);
+        var demoKamar = [
+            ['KMR-101', 'GDG-01', 'Kamar Abu Bakar 101', 1, 'Standard', 12, 'Tersedia'],
+            ['KMR-102', 'GDG-01', 'Kamar Abu Bakar 102', 1, 'Standard', 12, 'Tersedia'],
+            ['KMR-201', 'GDG-02', 'Kamar Khadijah 201', 2, 'Standard', 15, 'Tersedia'],
+            ['KMR-202', 'GDG-02', 'Kamar Khadijah 202', 2, 'Standard', 15, 'Tersedia'],
+            ['KMR-103', 'GDG-03', 'Kamar Umar 103', 1, 'Standard', 10, 'Tersedia']
+        ];
+        kamarSheet.getRange(2, 1, demoKamar.length, 7).setValues(demoKamar);
+
+        // -------------------------------------------------------------
+        // 5. DB_Tahfidz_Halaqah, DB_Tahfidz, DB_Tahfidz_Target
+        // -------------------------------------------------------------
+        var halaqahSheet = newSs.getSheetByName('DB_Tahfidz_Halaqah') || newSs.insertSheet('DB_Tahfidz_Halaqah');
+        headerStyle(halaqahSheet, ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI']);
+        var demoHalaqah = [
+            ['HLQ-01', 'Halaqah Al-Fatih', 'Tahfidz Intensif Putra', 'PGW-003', 'Ustadz M. Ridwan Al-Hafizh', 'Target 30 Juz', '2026001, 2026003, 2026007'],
+            ['HLQ-02', 'Halaqah An-Nur', 'Tahfidz Intensif Putri', 'PGW-004', 'Ustadzah Aisyah Rahmawati', 'Target 30 Juz', '2026002, 2026004, 2026006, 2026010'],
+            ['HLQ-03', 'Halaqah Al-Barakah', 'Reguler Diniyah', 'PGW-001', 'Ustadz H. Ahmad Fauzi, Lc.', 'Target 5 Juz', '2026005, 2026008, 2026009']
+        ];
+        halaqahSheet.getRange(2, 1, demoHalaqah.length, 7).setValues(demoHalaqah);
+
+        var tahfidzSheet = newSs.getSheetByName('DB_Tahfidz') || newSs.insertSheet('DB_Tahfidz');
+        headerStyle(tahfidzSheet, [
+            'ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI',
+            'KELAS', 'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN',
+            'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'
+        ]);
+        var demoTahfidz = [
+            ['ST-001', '2026-09-01', 'Subuh', '2026001', 'Muhammad Rayhan Al-Fatih', 'Madrasah Aliyah', 'Halaqah Al-Fatih', 15, 'Al-Isra', '1-25', 'Ziyadah', 'Lancar', 'A (Mumtaz)', 'Ustadz M. Ridwan Al-Hafizh', 'Makhraj huruf & mad thobi\'i sangat baik'],
+            ['ST-002', '2026-09-01', 'Subuh', '2026002', 'Fathimah Azzahra', 'Madrasah Tsanawiyah', 'Halaqah An-Nur', 8, 'Al-An\'am', '50-80', 'Ziyadah', 'Lancar', 'A (Mumtaz)', 'Ustadzah Aisyah Rahmawati', 'Perhatikan hukum ikhfa haqiqi'],
+            ['ST-003', '2026-09-02', 'Ashar', '2026003', 'Ahmad Zaki Mubarak', 'Madrasah Aliyah', 'Halaqah Al-Fatih', 22, 'Al-Ahzab', '1-30', 'Muraja\'ah', 'Lancar', 'A (Mumtaz)', 'Ustadz M. Ridwan Al-Hafizh', 'Hafalan sangat kokoh'],
+            ['ST-004', '2026-09-02', 'Subuh', '2026004', 'Aisyah Nur Ramadhani', 'Madrasah Tsanawiyah', 'Halaqah An-Nur', 12, 'Yusuf', '1-40', 'Ziyadah', 'Cukup Lancar', 'B+ (Jayyid Jiddan)', 'Ustadzah Aisyah Rahmawati', 'Tingkatkan pengulangan ayat mutasyabihat'],
+            ['ST-005', '2026-09-03', 'Subuh', '2026007', 'Umar Farouq Al-Habsyi', 'Madrasah Aliyah', 'Halaqah Al-Fatih', 28, 'Al-Mujadilah', '1-22', 'Ziyadah', 'Lancar', 'A (Mumtaz)', 'Ustadz M. Ridwan Al-Hafizh', 'Sangat baik, siap tasmi\' 1 juz']
+        ];
+        tahfidzSheet.getRange(2, 1, demoTahfidz.length, 15).setValues(demoTahfidz);
+
+        var targetSheet = newSs.getSheetByName('DB_Tahfidz_Target') || newSs.insertSheet('DB_Tahfidz_Target');
+        headerStyle(targetSheet, ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET']);
+        var demoTarget = [
+            ['2026001', 'Muhammad Rayhan Al-Fatih', '20 Juz', '2026-12-31'],
+            ['2026002', 'Fathimah Azzahra', '10 Juz', '2026-12-31'],
+            ['2026003', 'Ahmad Zaki Mubarak', '30 Juz (Mutqin)', '2026-12-31'],
+            ['2026004', 'Aisyah Nur Ramadhani', '15 Juz', '2026-12-31'],
+            ['2026007', 'Umar Farouq Al-Habsyi', '30 Juz (Khatam)', '2026-10-30']
+        ];
+        targetSheet.getRange(2, 1, demoTarget.length, 4).setValues(demoTarget);
+
+        // -------------------------------------------------------------
+        // 6. DB_Jadwal & Absensi
+        // -------------------------------------------------------------
+        var jadwalSheet = newSs.getSheetByName('DB_Jadwal') || newSs.insertSheet('DB_Jadwal');
+        headerStyle(jadwalSheet, ['ID_JADWAL', 'TIPE', 'NAMA_KEGIATAN', 'KATEGORI', 'HARI', 'TANGGAL', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'LOKASI', 'PJ', 'DESKRIPSI']);
+        var demoJadwal = [
+            ['JDW-01', 'Rutin', 'Sholat Subuh Berjamaah & Zikir', 'Ibadah', 'Setiap Hari', '', '04:15', '05:00', 'Masjid Utama', 'Ustadz Ahmad Fauzi', 'Wajib seluruh santri dan asatidz'],
+            ['JDW-02', 'Rutin', 'Halaqah Tahfidz Pagi (Ziyadah)', 'Tahfidz', 'Senin - Sabtu', '', '05:15', '06:30', 'Halaqah Area', 'Ustadz M. Ridwan', 'Setoran hafalan baru'],
+            ['JDW-03', 'Rutin', 'Madrasah Diniyah & Formal', 'Akademik', 'Senin - Kamis', '', '07:30', '12:00', 'Ruang Kelas', 'Ustadzah Aisyah', 'KBM Diniyah dan Kurikulum Nasional'],
+            ['JDW-04', 'Rutin', 'Halaqah Muraja\'ah Sore', 'Tahfidz', 'Senin - Jumat', '', '16:00', '17:15', 'Serambi Masjid', 'Ustadz M. Ridwan', 'Pengulangan hafalan mutqin'],
+            ['JDW-05', 'Rutin', 'Kajian Kitab Kuning Malam (Fathul Qorib)', 'Diniyah', 'Senin & Rabu', '', '19:30', '20:45', 'Masjid Utama', 'KH. Abdullah Syukri', 'Kajian Fiqih bersama Dewan Pengasuh']
+        ];
+        jadwalSheet.getRange(2, 1, demoJadwal.length, 11).setValues(demoJadwal);
+
+        var absensiSheet = newSs.getSheetByName('Absensi') || newSs.insertSheet('Absensi');
+        headerStyle(absensiSheet, ['ID', 'Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas/Kamar', 'Kategori', 'Kegiatan', 'Status', 'Keterangan']);
+        var demoAbsensi = [
+            ['ABS-001', '2026-09-04', '04:20', '2026001', 'Muhammad Rayhan Al-Fatih', 'Kamar Abu Bakar 101', 'Ibadah', 'Sholat Subuh', 'Hadir', 'Tepat waktu di shaf pertama'],
+            ['ABS-002', '2026-09-04', '04:20', '2026002', 'Fathimah Azzahra', 'Kamar Khadijah 201', 'Ibadah', 'Sholat Subuh', 'Hadir', 'Hadir'],
+            ['ABS-003', '2026-09-04', '04:20', '2026003', 'Ahmad Zaki Mubarak', 'Kamar Abu Bakar 102', 'Ibadah', 'Sholat Subuh', 'Hadir', 'Muadzin Subuh'],
+            ['ABS-004', '2026-09-04', '04:20', '2026005', 'Bilal Ibnu Rabah', 'Kamar Abu Bakar 101', 'Ibadah', 'Sholat Subuh', 'Izin', 'Sedang demam di UKS']
+        ];
+        absensiSheet.getRange(2, 1, demoAbsensi.length, 10).setValues(demoAbsensi);
+
+        // -------------------------------------------------------------
+        // 7. DB_PSB_Gelombang & DB_PSB_Pendaftar
+        // -------------------------------------------------------------
+        var psbGelSheet = newSs.getSheetByName('DB_PSB_Gelombang') || newSs.insertSheet('DB_PSB_Gelombang');
+        headerStyle(psbGelSheet, ['ID Gelombang', 'Nama Gelombang', 'Kategori', 'Tanggal Buka', 'Tanggal Tutup', 'Target Kuota', 'Status']);
+        var demoGel = [
+            ['GEL-2026-1', 'Gelombang 1 — Inden Unggulan', 'Tahfidz & Diniyah', '2026-08-01', '2026-12-31', 100, 'Buka'],
+            ['GEL-2026-2', 'Gelombang 2 — Reguler', 'Reguler', '2027-01-01', '2027-04-30', 80, 'Belum Buka']
+        ];
+        psbGelSheet.getRange(2, 1, demoGel.length, 7).setValues(demoGel);
+
+        var psbPenSheet = newSs.getSheetByName('DB_PSB_Pendaftar') || newSs.insertSheet('DB_PSB_Pendaftar');
+        headerStyle(psbPenSheet, [
+            'No_Pendaftaran', 'Gelombang', 'Kategori_Pendaftaran', 'Jalur', 'NISN', 'NIK', 'Nama_Lengkap',
+            'Jenis_Kelamin', 'Tempat_Lahir', 'Tanggal_Lahir', 'Alamat', 'Asal_Sekolah', 'Nama_Ayah',
+            'Pekerjaan_Ayah', 'Nama_Ibu', 'Pekerjaan_Ibu', 'No_WA', 'Nilai_Tes_Alquran', 'Nilai_Tes_Akademik',
+            'Status_Kelulusan', 'Status_Verifikasi', 'Status_Berkas', 'Catatan_Admin', 'Foto_Pendaftar'
+        ]);
+        var demoPen = [
+            ['PSB-26-001', 'Gelombang 1 — Inden Unggulan', 'Tahfidz Intensif', 'Prestasi', '0081234567', '3578012345670001', 'Abdullah Faqih', 'L', 'Surabaya', '2011-05-10', 'Jl. Barata Jaya No. 12', 'SDIT Al-Uswah Surabaya', 'H. Mochammad Taufiq', 'Wiraswasta', 'Hj. Nurul Hidayati', 'Guru', '081234567888', 92, 88, 'Lulus', 'Terverifikasi', 'Lengkap', 'Rekomendasi Halaqah A', ''],
+            ['PSB-26-002', 'Gelombang 1 — Inden Unggulan', 'Tahfidz Intensif', 'Reguler', '0092345678', '3578012345670002', 'Salma Salsabila', 'P', 'Malang', '2012-01-18', 'Jl. Candi Mendut No. 5', 'MI Miftahul Huda Malang', 'H. Arif Rahman', 'PNS', 'Siti Fatimah', 'Ibu Rumah Tangga', '081234567889', 89, 90, 'Lulus', 'Terverifikasi', 'Lengkap', 'Berkas fisik sudah diterima', '']
+        ];
+        psbPenSheet.getRange(2, 1, demoPen.length, 24).setValues(demoPen);
+
+        // -------------------------------------------------------------
+        // 8. DB_Izin_Santri, DB_Pelanggaran_Santri, DB_Kesehatan_Santri
+        // -------------------------------------------------------------
+        var izinSheet = newSs.getSheetByName('DB_Izin_Santri') || newSs.insertSheet('DB_Izin_Santri');
+        headerStyle(izinSheet, ['ID_IZIN', 'NIS', 'NAMA_SANTRI', 'KAMAR_ASRAMA', 'KEPERLUAN', 'TANGGAL_KELUAR', 'TANGGAL_KEMBALI', 'STATUS_APPROVAL', 'STATUS_PERJALANAN', 'APPROVER', 'WAKTU_CHECKOUT', 'WAKTU_CHECKIN', 'CATATAN']);
+        var demoIzin = [
+            ['IZN-001', '2026001', 'Muhammad Rayhan Al-Fatih', 'Kamar Abu Bakar 101', 'Menghadiri Pernikahan Saudara Kandung', '2026-09-05', '2026-09-07', 'Approved', 'Belum Berangkat', 'Ustadz H. Ahmad Fauzi, Lc.', '', '', 'Wajib lapor kembali sebelum maghrib']
+        ];
+        izinSheet.getRange(2, 1, demoIzin.length, 13).setValues(demoIzin);
+
+        var pelSheet = newSs.getSheetByName('DB_Pelanggaran_Santri') || newSs.insertSheet('DB_Pelanggaran_Santri');
+        headerStyle(pelSheet, ['ID_PELANGGARAN', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KAMAR_ASRAMA', 'JENIS_PELANGGARAN', 'KATEGORI', 'POIN', 'SANKSI', 'STATUS_SANKSI', 'PETUGAS', 'CATATAN']);
+        var demoPel = [
+            ['PLG-001', '2026-08-28', '2026005', 'Bilal Ibnu Rabah', 'Kamar Abu Bakar 101', 'Terlambat Masuk Halaqah Subuh >15 Menit', 'Kedisiplinan Ringan', 5, 'Membaca Al-Qur\'an 1 Juz di Serambi', 'Selesai', 'Ustadz M. Ridwan', 'Sudah menyelesaikan sanksi']
+        ];
+        pelSheet.getRange(2, 1, demoPel.length, 12).setValues(demoPel);
+
+        var kesSheet = newSs.getSheetByName('DB_Kesehatan_Santri') || newSs.insertSheet('DB_Kesehatan_Santri');
+        headerStyle(kesSheet, ['ID_PEMERIKSAAN', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KELUHAN', 'DIAGNOSA', 'TINDAKAN', 'OBAT', 'TENAGA_MEDIS', 'STATUS', 'CATATAN']);
+        var demoKes = [
+            ['KSH-001', '2026-09-04', '2026005', 'Bilal Ibnu Rabah', 'Demam dan Pusing', 'Febris / Gejala Flu', 'Istirahat di UKS & kompres', 'Paracetamol 500mg, Vitamin C', 'dr. H. Hendra (Dokter Pesantren)', 'Dalam Perawatan', 'Istirahat 1 hari']
+        ];
+        kesSheet.getRange(2, 1, demoKes.length, 11).setValues(demoKes);
+
+        // -------------------------------------------------------------
+        // 9. Master_Peraturan, Master_Absensi, Master_Ambang_SP
+        // -------------------------------------------------------------
+        var perSheet = newSs.getSheetByName('Master_Peraturan') || newSs.insertSheet('Master_Peraturan');
+        headerStyle(perSheet, ['ID_PERATURAN', 'PASAL', 'DESKRIPSI_PELANGGARAN', 'KATEGORI', 'POIN_PELANGGARAN', 'SANKSI_DEFAULT', 'STATUS']);
+        var demoPer = [
+            ['REG-01', 'Pasal 1 Ayat 1', 'Terlambat kegiatan wajib / sholat berjamaah', 'Ringan', 5, 'Teguran lisan & tadarus 1 juz', 'Aktif'],
+            ['REG-02', 'Pasal 2 Ayat 3', 'Keluar area pesantren tanpa surat izin resmi', 'Sedang', 25, 'Peringatan tertulis & khidmah asrama 3 hari', 'Aktif'],
+            ['REG-03', 'Pasal 3 Ayat 1', 'Membawa / menggunakan HP/gadget ilegal tanpa izin', 'Sedang', 30, 'Penyitaan barang & pemanggilan wali santri', 'Aktif'],
+            ['REG-04', 'Pasal 4 Ayat 1', 'Perkelahian / tindak kekerasan fisik', 'Berat', 75, 'Surat Peringatan 2 (SP2) & skorsing 1 pekan', 'Aktif']
+        ];
+        perSheet.getRange(2, 1, demoPer.length, 7).setValues(demoPer);
+
+        var mAbsSheet = newSs.getSheetByName('Master_Absensi') || newSs.insertSheet('Master_Absensi');
+        headerStyle(mAbsSheet, ['ID_MASTER_ABSENSI', 'KODE_KEGIATAN', 'NAMA_KEGIATAN', 'KATEGORI', 'HARI', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'STATUS']);
+        var demoMAbs = [
+            ['M-ABS-01', 'SHOLAT_SUBUH', 'Sholat Subuh Berjamaah', 'Ibadah', 'Setiap Hari', '04:15', '05:00', 'Aktif'],
+            ['M-ABS-02', 'TAHFIDZ_PAGI', 'Halaqah Tahfidz Pagi', 'Tahfidz', 'Senin - Sabtu', '05:15', '06:30', 'Aktif'],
+            ['M-ABS-03', 'KBM_DINIYAH', 'KBM Madrasah Diniyah', 'Akademik', 'Senin - Kamis', '07:30', '12:00', 'Aktif']
+        ];
+        mAbsSheet.getRange(2, 1, demoMAbs.length, 8).setValues(demoMAbs);
+
+        var spSheet = newSs.getSheetByName('Master_Ambang_SP') || newSs.insertSheet('Master_Ambang_SP');
+        headerStyle(spSheet, ['TINGKAT_SP', 'AMBANG_POIN_MIN', 'AMBANG_POIN_MAX', 'TINDAKAN_DEFAULT', 'STATUS']);
+        var demoSP = [
+            ['Peringatan Lisan', 1, 20, 'Nasihat oleh Wali Asrama / Wali Kamar', 'Aktif'],
+            ['SP-1 (Peringatan 1)', 21, 50, 'Surat Peringatan I & Notifikasi WhatsApp ke Wali', 'Aktif'],
+            ['SP-2 (Peringatan 2)', 51, 80, 'Surat Peringatan II & Pemanggilan Orang Tua ke Pesantren', 'Aktif'],
+            ['SP-3 (Peringatan 3)', 81, 100, 'Sidang Dewan Pengasuh & Rekomendasi Pengembalian ke Orang Tua', 'Aktif']
+        ];
+        spSheet.getRange(2, 1, demoSP.length, 5).setValues(demoSP);
+
+        // -------------------------------------------------------------
+        // 10. DB_Alumni, DB_Legalisir_Alumni, DB_Riwayat_Mutasi
+        // -------------------------------------------------------------
+        var alSheet = newSs.getSheetByName('DB_Alumni') || newSs.insertSheet('DB_Alumni');
+        headerStyle(alSheet, ['ID_ALUMNI', 'NIS', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'TAHUN_LULUS', 'ANGKATAN', 'STATUS_ALUMNI', 'KAMPUS_INSTANSI', 'NO_WA', 'EMAIL', 'ALAMAT']);
+        var demoAl = [
+            ['ALM-001', '2020001', 'Muhammad Ihsan Kamil, Lc.', 'Laki-laki', '2024', 'Angkatan 10', 'Kuliah', 'Universitas Al-Azhar Kairo Mesir', '081234567870', 'ihsan.kamil@alumni.khodim.com', 'Kairo, Mesir'],
+            ['ALM-002', '2020002', 'Nurul Annisa, S.H.', 'Perempuan', '2024', 'Angkatan 10', 'Kuliah & Bekerja', 'UIN Sunan Ampel Surabaya', '081234567871', 'nurul.annisa@alumni.khodim.com', 'Surabaya, Jawa Timur']
+        ];
+        alSheet.getRange(2, 1, demoAl.length, 11).setValues(demoAl);
+
+        var legSheet = newSs.getSheetByName('DB_Legalisir_Alumni') || newSs.insertSheet('DB_Legalisir_Alumni');
+        headerStyle(legSheet, ['ID_LEGALISIR', 'ID_ALUMNI', 'NAMA_ALUMNI', 'DOKUMEN', 'JUMLAH_LEMBAR', 'STATUS', 'TANGGAL_AJUAN', 'TANGGAL_SELESAI']);
+        var demoLeg = [
+            ['LEG-001', 'ALM-001', 'Muhammad Ihsan Kamil, Lc.', 'Ijazah Pesantren & Syahadah Tahfidz 30 Juz', 5, 'Selesai', '2026-08-15', '2026-08-17']
+        ];
+        legSheet.getRange(2, 1, demoLeg.length, 8).setValues(demoLeg);
+
+        var mutSheet = newSs.getSheetByName('DB_Riwayat_Mutasi') || newSs.insertSheet('DB_Riwayat_Mutasi');
+        headerStyle(mutSheet, ['ID_MUTASI', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'JENIS_MUTASI', 'DARI_KELAS', 'KE_KELAS', 'ALASAN', 'STATUS', 'OPERATOR']);
+
+        // -------------------------------------------------------------
+        // 11. DB_ROLES, Log_Audit, Log_Security_Alerts
+        // -------------------------------------------------------------
+        var roleSheet = newSs.getSheetByName('DB_ROLES') || newSs.insertSheet('DB_ROLES');
+        var roleHeaders = ['ROLE_ID', 'ROLE_NAME', 'DESCRIPTION', 'BADGE', 'CATEGORY', 'ICON', 'PERMISSIONS_JSON', 'IS_SYSTEM'];
+        headerStyle(roleSheet, roleHeaders);
+        var defaultRoles = [
+            ['SUPERADMIN', 'Super Administrator', 'Akses penuh seluruh modul sistem.', 'Sistem', 'UTAMA', 'admin_panel_settings', JSON.stringify(['*']), true],
+            ['ADMIN_KESANTRIAN', 'Admin Kesantrian', 'Pengelolaan santri, kamar, perizinan, dan kedisiplinan.', 'Sistem', 'KESANTRIAN', 'school', JSON.stringify(['getDataSantri', 'addDataSantri', 'updateDataSantri', 'deleteDataSantri', 'getDashboardData', 'getKamarStats', 'getDataGedung', 'getDataKamar', 'getSantriTanpaKamar', 'getIzinKeluarData', 'saveIzinKeluar', 'getPelanggaranData', 'savePelanggaran']), true],
+            ['BENDAHARA', 'Bendahara Keuangan', 'Pengelolaan tagihan, kas, dan keuangan pesantren.', 'Sistem', 'KEUANGAN', 'account_balance_wallet', JSON.stringify(['getDashboardData', 'getDataSantri']), true],
+            ['PENGASUH', 'Dewan Pengasuh', 'Persetujuan izin khusus, pengawasan santri dan laporan.', 'Sistem', 'UTAMA', 'supervisor_account', JSON.stringify(['getDashboardData', 'getDataSantri', 'approveIzinPengasuh', 'getIzinKeluarData', 'getPelanggaranData']), true],
+            ['GURU_TAHFIDZ', 'Asatidz Tahfidz', 'Pencatatan setoran hafalan, mutabaah, dan halaqah.', 'Sistem', 'AKADEMIK', 'menu_book', JSON.stringify(['getDashboardData', 'getTahfidzFullData', 'getTahfidzData', 'addTahfidzRecord']), true]
+        ];
+        roleSheet.getRange(2, 1, defaultRoles.length, roleHeaders.length).setValues(defaultRoles);
+
+        var auditSheet = newSs.getSheetByName('Log_Audit') || newSs.insertSheet('Log_Audit');
+        headerStyle(auditSheet, ['LOG_ID', 'TIMESTAMP', 'TENANT_ID', 'USER_ID', 'ACTION', 'TARGET_ID', 'DETAILS_JSON', 'IP_ADDRESS']);
+        auditSheet.appendRow(['LOG-DEMO-INIT', new Date().toISOString(), tenantId, 'USR-DEMO-001', 'SETUP_DEMO_DATABASE_SUCCESS', newSsId, JSON.stringify({ namaLembaga: namaLembaga }), '127.0.0.1']);
+
+        var secSheet = newSs.getSheetByName('Log_Security_Alerts') || newSs.insertSheet('Log_Security_Alerts');
+        headerStyle(secSheet, ['ALERT_ID', 'TIMESTAMP', 'TENANT_ID', 'USER_ID', 'SEVERITY', 'EVENT_TYPE', 'DETAILS_JSON', 'STATUS']);
+
+        // -------------------------------------------------------------
+        // 12. DB_Data_Pesantren
+        // -------------------------------------------------------------
+        var dataPesantrenSheet = newSs.getSheetByName('DB_Data_Pesantren') || newSs.insertSheet('DB_Data_Pesantren');
+        headerStyle(dataPesantrenSheet, ['Kunci', 'Nilai']);
+        dataPesantrenSheet.appendRow(['NAMA_PESANTREN', namaLembaga]);
+        dataPesantrenSheet.appendRow(['ID_LEMBAGA', tenantId]);
+        dataPesantrenSheet.appendRow(['ALAMAT', 'Jl. Pesantren Percontohan No. 01, Kompleks Pendidikan Terpadu']);
+        dataPesantrenSheet.appendRow(['KOTA', 'Surabaya']);
+        dataPesantrenSheet.appendRow(['PROVINSI', 'Jawa Timur']);
+        dataPesantrenSheet.appendRow(['TELEPON', '0812-3456-7890']);
+        dataPesantrenSheet.appendRow(['EMAIL', 'demo@khodim.com']);
+        dataPesantrenSheet.appendRow(['WEBSITE', 'demo.khodim.com']);
+        dataPesantrenSheet.appendRow(['NOMOR_STATISTIK_PESANTREN', '510035780001']);
+        dataPesantrenSheet.appendRow(['SK_KEMENAG', 'Kd.13.35/PP.00.7/1420/2020']);
+
+        // Hapus 'Sheet1' bawaan Google Sheets jika ada
+        var allSheets = newSs.getSheets();
+        for (var s = 0; s < allSheets.length; s++) {
+            var sName = allSheets[s].getName();
+            if ((sName === 'Sheet1' || sName === 'Sheet 1') && allSheets.length > 1) {
+                try {
+                    newSs.deleteSheet(allSheets[s]);
+                } catch (eDel) {}
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 13. Daftarkan di MasterTenantsConfig
+        // -------------------------------------------------------------
+        var tenantPayload = {
+            tenantId: tenantId,
+            namaLembaga: namaLembaga,
+            spreadsheetId: newSsId,
+            driveFolderId: demoFolderId,
+            domainCustom: domainCustom,
+            plan: 'ENTERPRISE',
+            status: 'ACTIVE',
+            adminEmail: adminEmail,
+            schemaVersion: '1.3.0',
+            createdAt: new Date().toISOString(),
+            config: {
+                shortName: 'Demo Khodim',
+                city: 'Surabaya',
+                province: 'Jawa Timur',
+                address: 'Jl. Pesantren Percontohan No. 01',
+                instPhone: '081234567890',
+                isDemoAccount: true
+            }
+        };
+        KhodimTenant.MasterTenantsConfig.registerOrUpdateTenant(tenantPayload);
+
+        // Alias tenant demo_pesantren juga kita daftarkan ke spreadsheet yang sama
+        KhodimTenant.MasterTenantsConfig.registerOrUpdateTenant({
+            tenantId: 'demo_pesantren',
+            namaLembaga: namaLembaga,
+            spreadsheetId: newSsId,
+            driveFolderId: demoFolderId,
+            domainCustom: domainCustom,
+            plan: 'ENTERPRISE',
+            status: 'ACTIVE',
+            adminEmail: adminEmail,
+            schemaVersion: '1.3.0',
+            createdAt: new Date().toISOString(),
+            config: { isDemoAccount: true }
+        });
+
+        var result = {
+            success: true,
+            message: "Database Spreadsheet Akun Demo berhasil disiapkan dengan 25 tabel dan data simulasi lengkap!",
+            tenantId: tenantId,
+            namaLembaga: namaLembaga,
+            spreadsheetId: newSsId,
+            spreadsheetUrl: newSs.getUrl(),
+            driveFolderId: demoFolderId,
+            adminEmail: adminEmail,
+            loginCredentials: [
+                { role: 'SUPERADMIN', username: 'demo', email: 'demo@khodim.com', password: 'demo' },
+                { role: 'ADMIN_KESANTRIAN', username: 'kesantrian', email: 'kesantrian@khodim.com', password: 'demo123' },
+                { role: 'BENDAHARA', username: 'bendahara', email: 'bendahara@khodim.com', password: 'demo123' },
+                { role: 'GURU_TAHFIDZ', username: 'asatidz_tahfidz', email: 'tahfidz@khodim.com', password: 'demo123' },
+                { role: 'PENGASUH', username: 'pengasuh', email: 'pengasuh@khodim.com', password: 'demo123' }
+            ]
+        };
+
+        Logger.log("=== SETUP DEMO DATABASE SUKSES ===");
+        Logger.log(JSON.stringify(result, null, 2));
+        return result;
+    } catch (error) {
+        Logger.log("[ERROR setupDedicatedDemoDatabase]: " + error.toString());
+        return { success: false, message: error.toString() };
+    }
+}
