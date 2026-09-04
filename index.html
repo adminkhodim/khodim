@@ -327,7 +327,49 @@
 
 <body class="bg-surface font-sans text-on-surface antialiased selection:bg-primary/20 select-none">
 
-    <div id="login-view" class="fixed inset-0 z-[999] bg-surface flex items-center justify-center p-4 overflow-y-auto transition-all duration-500">
+    <!-- ========================================================================= -->
+    <!-- OPENING SPLASH SCREEN / BOOTLOADER (KHODIM OS)                            -->
+    <!-- ========================================================================= -->
+    <div id="app-splash-screen" class="fixed inset-0 z-[100000] bg-[#021b14] flex flex-col items-center justify-center p-6 select-none transition-all duration-700 ease-out">
+        <!-- Ambient Glow Elements -->
+        <div class="absolute w-[500px] sm:w-[650px] h-[500px] sm:h-[650px] bg-emerald-500/15 rounded-full blur-[140px] pointer-events-none animate-pulse"></div>
+        <div class="absolute w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] bg-teal-400/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center max-w-lg mx-auto space-y-6">
+            <!-- Opening Brand Logo -->
+            <div class="relative group px-4">
+                <div class="absolute -inset-3 bg-gradient-to-r from-emerald-500/20 via-teal-400/25 to-emerald-400/20 rounded-3xl blur-2xl opacity-75 animate-pulse"></div>
+                <img src="https://i.ibb.co.com/BVjpjhjk/Platform-Operasional-Pesantren.png" 
+                     alt="Platform Operasional Pesantren" 
+                     class="relative max-w-[260px] sm:max-w-[340px] md:max-w-[420px] w-auto h-auto object-contain drop-shadow-[0_15px_35px_rgba(0,0,0,0.65)] transition-all duration-700 transform scale-100 hover:scale-105">
+            </div>
+
+            <!-- Progress Bar & Status Indicator -->
+            <div class="w-52 sm:w-64 space-y-2.5 pt-2">
+                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden backdrop-blur-sm p-0.5 border border-white/5 shadow-inner">
+                    <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200 rounded-full w-[25%] transition-all duration-500 ease-out shadow-[0_0_14px_rgba(52,211,153,0.9)]"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-emerald-200/80 font-medium px-1 font-mono">
+                    <span id="splash-status-text" class="flex items-center gap-1.5">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        Memuat Ekosistem...
+                    </span>
+                    <span id="splash-progress-pct" class="text-emerald-400 font-bold">25%</span>
+                </div>
+            </div>
+
+            <!-- Tagline & System Version -->
+            <div class="pt-4 flex flex-col items-center gap-1 border-t border-white/10 w-full">
+                <p class="text-[11px] tracking-widest uppercase font-semibold text-emerald-300/80">Sistem Manajemen Terpadu Pesantren</p>
+                <p class="text-[10px] text-emerald-500/50 font-mono tracking-wider">KHODIM v1.3 • Cloud Multi-Tenant Architecture</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- LOGIN VIEW (Form Autentikasi Pengguna)                                    -->
+    <!-- ========================================================================= -->
+    <div id="login-view" style="display: none;" class="fixed inset-0 z-[999] bg-surface flex items-center justify-center p-4 overflow-y-auto opacity-0 scale-95 transition-all duration-500">
         <div
             class="absolute top-[-10%] right-[-10%] w-[50%] h-[40%] bg-primary/5 rounded-full blur-[120px] pointer-events-none">
         </div>
@@ -16459,12 +16501,53 @@
             }
         }
 
+        // =========================================================================
+        // OPENING SPLASH SCREEN & BOOTLOADER CONTROLLER
+        // =========================================================================
+        function setSplashProgress(pct, text) {
+            const bar = document.getElementById('splash-progress-bar');
+            const pctLabel = document.getElementById('splash-progress-pct');
+            const statusText = document.getElementById('splash-status-text');
+            if (bar) bar.style.width = pct + '%';
+            if (pctLabel) pctLabel.innerText = pct + '%';
+            if (statusText && text) {
+                statusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> ${text}`;
+            }
+        }
+
+        let splashDismissed = false;
+        function dismissSplashScreen(targetView = 'dashboard') {
+            if (splashDismissed) return;
+            splashDismissed = true;
+
+            setSplashProgress(100, targetView === 'dashboard' ? 'Sistem Siap Digunakan' : 'Menyiapkan Form Autentikasi');
+
+            setTimeout(() => {
+                const splash = document.getElementById('app-splash-screen');
+                const loginView = document.getElementById('login-view');
+
+                if (targetView === 'login') {
+                    if (loginView) {
+                        loginView.style.display = 'flex';
+                        loginView.offsetHeight; // trigger reflow
+                        loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                    }
+                }
+
+                if (splash) {
+                    splash.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                    }, 700);
+                }
+            }, 600);
+        }
+
         // 4. Inisialisasi Google Apps Script Dummy Data & Session Hook
         let currentApprovalId = "";
 
         document.addEventListener('DOMContentLoaded', function () {
-            // Pulihkan rute aktif dari URL hash atau session
-            restoreActiveRoute();
+            setSplashProgress(25, 'Memuat Konfigurasi Ekosistem...');
 
             // Pre-fill tenant ID jika pernah tersimpan
             try {
@@ -16479,19 +16562,22 @@
             const savedToken = getKhodimSessionToken();
             const savedSession = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
             const sessionIdentifier = savedToken || savedSession;
-            const loginView = document.getElementById('login-view');
-            const setupView = document.getElementById('setup-view');
+
+            // Safety timer: jangan biarkan splash screen tertahan lebih dari 3.2 detik
+            const splashSafetyTimer = setTimeout(() => {
+                if (!splashDismissed) {
+                    console.warn("[SPLASH] Safety timer fired, auto-dismissing splash.");
+                    dismissSplashScreen(sessionIdentifier ? 'dashboard' : 'login');
+                }
+            }, 3200);
 
             if (sessionIdentifier) {
-                if (loginView) {
-                    loginView.style.display = 'none';
-                    loginView.classList.add('hidden');
-                }
-                
-                showToast('Memulihkan sesi login...', true);
-                
+                setSplashProgress(60, 'Memverifikasi Sesi Keamanan & Hak Akses...');
+
                 const onSessionSuccess = function (res) {
+                    clearTimeout(splashSafetyTimer);
                     if (res && res.is_logged_in) {
+                        setSplashProgress(90, 'Menyiapkan Ruang Kerja...');
                         const isRemember = Boolean(localStorage.getItem('khodim_edu_token') || localStorage.getItem('khodim_edu_session'));
                         const tokenToSave = res.sessionToken || savedToken || '';
                         setKhodimSession(tokenToSave, res, isRemember);
@@ -16512,28 +16598,30 @@
                         } else if (typeof callAppsScriptJSONP === 'function') {
                             callAppsScriptJSONP('getDashboardData', [], populateDashboard, err => console.warn("Dashboard warning:", err));
                         }
+
+                        dismissSplashScreen('dashboard');
                     } else {
                         // Sesi tidak valid, bersihkan dan tampilkan login
                         clearKhodimSession();
                         resetClientAppState();
-                        if (loginView) {
-                            loginView.style.display = 'flex';
-                            loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
-                        }
-                        showLoginError('Sesi telah berakhir atau tidak valid. Silakan login kembali.');
-                        showToast('Sesi telah berakhir atau tidak valid.', false);
+                        showLoginError('Sesi telah berakhir. Silakan login kembali.');
+                        dismissSplashScreen('login');
                     }
                 };
 
                 const onSessionError = function (err) {
+                    clearTimeout(splashSafetyTimer);
                     console.warn("Session check fallback:", err);
-                    clearKhodimSession();
-                    resetClientAppState();
-                    if (loginView) {
-                        loginView.style.display = 'flex';
-                        loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
+                    // Jika terjadi network timeout tapi token sesi lokal bertipe signed JWT ada, restore route
+                    if (savedToken && savedToken.split('.').length === 3) {
+                        console.log("[SPLASH] Network glitch with local signed token, restoring route.");
+                        restoreActiveRoute();
+                        dismissSplashScreen('dashboard');
+                    } else {
+                        clearKhodimSession();
+                        resetClientAppState();
+                        dismissSplashScreen('login');
                     }
-                    showLoginError('Email atau kata sandi tidak valid.');
                 };
 
                 if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -16543,14 +16631,25 @@
                         .checkUserSession(sessionIdentifier);
                 } else if (typeof callAppsScriptJSONP === 'function') {
                     callAppsScriptJSONP('checkUserSession', [sessionIdentifier], onSessionSuccess, onSessionError);
+                } else {
+                    // Fallback preview
+                    setTimeout(() => {
+                        onSessionSuccess({
+                            is_logged_in: true,
+                            sessionToken: savedToken,
+                            user_id: 'ROOT-001',
+                            nama_pengguna: 'Super Admin Platform',
+                            role: 'PLATFORM_SUPERADMIN',
+                            id_lembaga: 'default',
+                            nama_lembaga: 'KHODIM HQ — Platform Control Plane'
+                        });
+                    }, 400);
                 }
             } else {
                 // Belum login, pastikan client state bersih
+                clearTimeout(splashSafetyTimer);
                 resetClientAppState();
-                if (loginView) {
-                    loginView.style.display = 'flex';
-                    loginView.classList.remove('hidden', 'opacity-0', 'scale-95');
-                }
+                dismissSplashScreen('login');
             }
         });
 
