@@ -392,53 +392,85 @@ var KhodimTenant = (function () {
         },
 
         /**
-         * Mengambil atau membuat subfolder "Foto Profil Santri" untuk tenant
+         * Mengambil atau membuat subfolder "Foto Profil Santri" atau "Foto Profil Pegawai" untuk tenant
+         * @param {Object} tenantContext
+         * @param {string} [category] 'santri' | 'pegawai'
          */
-        getTenantFotoFolder: function (tenantContext) {
-            if (!tenantContext) return null;
-            var tenantId = String(tenantContext.tenantId || 'default').trim().toLowerCase();
+        getTenantFotoFolder: function (tenantContext, category) {
+            var cat = String(category || 'santri').trim().toLowerCase();
+            var isPegawai = (cat === 'pegawai' || cat === 'foto profil pegawai');
+            var targetFolderName = isPegawai ? 'Foto Profil Pegawai' : 'Foto Profil Santri';
 
-            // 1. Coba dari tenantContext.fotoFolderId
-            if (tenantContext.fotoFolderId) {
-                try {
-                    return DriveApp.getFolderById(tenantContext.fotoFolderId);
-                } catch (e1) {}
+            var tenantId = 'default';
+            if (tenantContext && tenantContext.tenantId) {
+                tenantId = String(tenantContext.tenantId).trim().toLowerCase();
             }
 
-            // 2. Cek Master Registry
+            // 1. Cek config tenant
             var cfg = this.getTenantConfig(tenantId);
-            if (cfg && cfg.fotoFolderId) {
-                try {
-                    return DriveApp.getFolderById(cfg.fotoFolderId);
-                } catch (e2) {}
+
+            // Khusus santri, jika ada fotoFolderId langsung di context / config
+            if (!isPegawai) {
+                if (tenantContext && tenantContext.fotoFolderId) {
+                    try {
+                        return DriveApp.getFolderById(tenantContext.fotoFolderId);
+                    } catch (e1) {}
+                }
+                if (cfg && cfg.fotoFolderId) {
+                    try {
+                        return DriveApp.getFolderById(cfg.fotoFolderId);
+                    } catch (e2) {}
+                }
             }
 
-            // 3. Fallback: Ambil dari root driveFolderId tenant, cari atau buat subfolder "Foto Profil Santri"
-            var rootDriveId = (cfg && cfg.driveFolderId) || tenantContext.driveFolderId;
+            // 2. Ambil dari root driveFolderId tenant, cari atau buat subfolder targetFolderName
+            var rootDriveId = (cfg && cfg.driveFolderId) || (tenantContext && tenantContext.driveFolderId);
+            if (!rootDriveId && tenantId === 'default') {
+                rootDriveId = '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q';
+            }
+
             if (rootDriveId) {
                 try {
                     var rootFolder = DriveApp.getFolderById(rootDriveId);
-                    var subIter = rootFolder.getFoldersByName('Foto Profil Santri');
+                    var subIter = rootFolder.getFoldersByName(targetFolderName);
                     var subFolder = null;
                     if (subIter.hasNext()) {
                         subFolder = subIter.next();
                     } else {
-                        subFolder = rootFolder.createFolder('Foto Profil Santri');
+                        subFolder = rootFolder.createFolder(targetFolderName);
+                        try {
+                            subFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+                        } catch (eShare) {}
                     }
                     if (subFolder) {
-                        try {
-                            this.updateTenantFotoFolderId(tenantId, subFolder.getId());
-                        } catch (eUpd) {}
+                        if (!isPegawai) {
+                            try {
+                                this.updateTenantFotoFolderId(tenantId, subFolder.getId());
+                            } catch (eUpd) {}
+                        }
                         return subFolder;
                     }
                 } catch (e3) {}
             }
 
-            // 4. Default hardcoded fallback
+            // 3. Fallback jika default tenant
             if (tenantId === 'default') {
-                try {
-                    return DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
-                } catch (eDef) {}
+                if (isPegawai) {
+                    try {
+                        var mainRoot = DriveApp.getFolderById('13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q');
+                        var pegIter = mainRoot.getFoldersByName('Foto Profil Pegawai');
+                        if (pegIter.hasNext()) return pegIter.next();
+                        var newPegFolder = mainRoot.createFolder('Foto Profil Pegawai');
+                        try {
+                            newPegFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+                        } catch (eSh) {}
+                        return newPegFolder;
+                    } catch (ePegDef) {}
+                } else {
+                    try {
+                        return DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
+                    } catch (eDef) {}
+                }
             }
 
             return null;
@@ -978,13 +1010,22 @@ var KhodimTenant = (function () {
                 });
                 journal.registryCreated = true;
 
-                // 4. Resolusi Root Folder Drive & Pembuatan Folder Tenant & Subfolder Foto Profil Santri
+                // 4. Resolusi Root Folder Drive & Pembuatan Folder Tenant & Subfolder Foto Profil Santri & Pegawai
                 var rootDrive = this.resolveTenantsRootFolder();
                 var tenantFolder = rootDrive.tenantsFolder.createFolder(generatedTenantId);
                 journal.tenantFolderId = tenantFolder.getId();
 
                 var fotoFolder = tenantFolder.createFolder('Foto Profil Santri');
+                try {
+                    fotoFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+                } catch (eShSantri) {}
                 journal.fotoFolderId = fotoFolder.getId();
+
+                var fotoPegawaiFolder = tenantFolder.createFolder('Foto Profil Pegawai');
+                try {
+                    fotoPegawaiFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+                } catch (eShPeg) {}
+                journal.fotoPegawaiFolderId = fotoPegawaiFolder.getId();
 
                 // 5. Pembuatan Spreadsheet Database Fisik Baru
                 var ssTitle = "KHODIM Database — " + namaLembaga;
@@ -1368,7 +1409,7 @@ var KhodimTenant = (function () {
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
         SchemaMigrationService: SchemaMigrationService,
-        getTenantFotoFolder: function(ctx) { return MasterTenantsConfig.getTenantFotoFolder(ctx); },
+        getTenantFotoFolder: function(ctx, category) { return MasterTenantsConfig.getTenantFotoFolder(ctx, category); },
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
         setupMasterTenantDatabase: setupMasterTenantDatabase,
         getMasterControlPlaneData: getMasterControlPlaneData,
@@ -1393,7 +1434,7 @@ function setupDedicatedDemoDatabase() {
         var adminEmail = 'demo@khodim.com';
         var domainCustom = 'demo.khodim.com';
 
-        // 1. Folder Drive Tenant Demo & Subfolder Foto Profil Santri
+        // 1. Folder Drive Tenant Demo & Subfolder Foto Profil Santri & Pegawai
         var rootDrive = KhodimTenant.TenantProvisioningService.resolveTenantsRootFolder();
         var folderName = 'demo';
         var folders = rootDrive.tenantsFolder.getFoldersByName(folderName);
@@ -1402,7 +1443,17 @@ function setupDedicatedDemoDatabase() {
 
         var demoFotoFolders = demoFolder.getFoldersByName('Foto Profil Santri');
         var demoFotoFolder = demoFotoFolders.hasNext() ? demoFotoFolders.next() : demoFolder.createFolder('Foto Profil Santri');
+        try {
+            demoFotoFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (eShD1) {}
         var demoFotoFolderId = demoFotoFolder.getId();
+
+        var demoFotoPegFolders = demoFolder.getFoldersByName('Foto Profil Pegawai');
+        var demoFotoPegFolder = demoFotoPegFolders.hasNext() ? demoFotoPegFolders.next() : demoFolder.createFolder('Foto Profil Pegawai');
+        try {
+            demoFotoPegFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (eShD2) {}
+        var demoFotoPegFolderId = demoFotoPegFolder.getId();
 
         // 2. Buat Spreadsheet Baru
         var ssTitle = "KHODIM Database — " + namaLembaga;

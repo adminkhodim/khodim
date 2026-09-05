@@ -1533,32 +1533,44 @@ function getDataSantri() {
 /**
  * TAHAP 5: Menambahkan data Santri baru ke Tab Data_Santri
  */
-function uploadFotoToDriveInternal(nis, base64Data, tenantContext) {
+function uploadFotoToDriveInternal(nisOrId, base64Data, tenantContext, category) {
   try {
     let ctx = tenantContext;
     if (!ctx && typeof __currentTenantContext !== 'undefined') {
       ctx = __currentTenantContext;
     }
     
+    const cat = String(category || 'santri').trim().toLowerCase();
+    const isPegawai = (cat === 'pegawai' || cat === 'foto profil pegawai');
+    
     let folder = null;
     if (typeof KhodimTenant !== 'undefined' && KhodimTenant.getTenantFotoFolder) {
-      folder = KhodimTenant.getTenantFotoFolder(ctx);
+      folder = KhodimTenant.getTenantFotoFolder(ctx, isPegawai ? 'pegawai' : 'santri');
     }
     
     if (!folder) {
-      let folderId = ctx ? (ctx.fotoFolderId || ctx.driveFolderId) : null;
+      let folderId = ctx ? (isPegawai ? ctx.driveFolderId : (ctx.fotoFolderId || ctx.driveFolderId)) : null;
       if (!folderId && ctx && (ctx.tenantId === 'asnawiyyah' || ctx.spreadsheetId === '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE')) {
         folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
       }
-      if (!folderId && (!ctx || ctx.tenantId === 'default')) {
-        folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
-      }
       if (!folderId) {
-        folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+        folderId = isPegawai ? '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q' : '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
       }
       
       try {
         folder = DriveApp.getFolderById(folderId);
+        if (isPegawai && folder) {
+          // Cari atau buat subfolder 'Foto Profil Pegawai' di dalam folder
+          var subIt = folder.getFoldersByName('Foto Profil Pegawai');
+          if (subIt.hasNext()) {
+            folder = subIt.next();
+          } else {
+            folder = folder.createFolder('Foto Profil Pegawai');
+            try {
+              folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+            } catch (eShF) {}
+          }
+        }
       } catch (eFolder) {
         try {
           folder = DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
@@ -1575,7 +1587,8 @@ function uploadFotoToDriveInternal(nis, base64Data, tenantContext) {
       rawBase64 = base64Data.split(',')[1];
     }
     
-    const fileName = (nis || 'Santri') + '_Profil_' + new Date().getTime();
+    const prefix = isPegawai ? 'Pegawai_' : 'Santri_';
+    const fileName = prefix + (nisOrId || 'Profil') + '_' + new Date().getTime();
     const blob = Utilities.newBlob(Utilities.base64Decode(rawBase64), contentType, fileName);
     const file = folder.createFile(blob);
     
@@ -4362,7 +4375,7 @@ function addPegawai(pegawai) {
     // Handle upload foto jika ada base64
     let fotoUrl = pegawai.foto || pegawai.FOTO || '';
     if (pegawai.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(idRecord, pegawai.fotoBase64);
+      const uploadRes = uploadFotoToDriveInternal(idRecord, pegawai.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
       if (uploadRes && uploadRes.success) {
         fotoUrl = uploadRes.url;
       }
@@ -4427,7 +4440,7 @@ function updatePegawai(pegawai) {
     // Handle upload foto baru jika ada
     let fotoUrl = pegawai.foto || pegawai.FOTO || (data[rowIndex - 1][18] || '');
     if (pegawai.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(targetId || 'Pegawai', pegawai.fotoBase64);
+      const uploadRes = uploadFotoToDriveInternal(targetId || 'Pegawai', pegawai.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
       if (uploadRes && uploadRes.success) {
         fotoUrl = uploadRes.url;
       }
@@ -4467,7 +4480,8 @@ function updatePegawai(pegawai) {
  */
 function uploadFotoPegawaiDirect(idPegawai, base64Data) {
   try {
-    const uploadRes = uploadFotoToDriveInternal(idPegawai || 'Pegawai', base64Data);
+    const ctx = typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null;
+    const uploadRes = uploadFotoToDriveInternal(idPegawai || 'Pegawai', base64Data, ctx, 'pegawai');
     if (!uploadRes.success) {
       return { success: false, message: uploadRes.message };
     }

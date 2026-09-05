@@ -22861,24 +22861,31 @@
             }
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
-                const gasCall = isEdit ? google.script.run.updatePegawai(pegawaiData) : google.script.run.addPegawai(pegawaiData);
-                google.script.run.withSuccessHandler(function (res) {
-                    if (res && res.success) {
-                        handleSuccess(res.data ? res.data.id : null, res.data ? res.data.fotoUrl : null);
-                    } else {
+                const runner = google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.success) {
+                            handleSuccess(res.data ? res.data.id : null, res.data ? res.data.fotoUrl : null);
+                        } else {
+                            if (submitBtn) {
+                                submitBtn.innerHTML = origHtml;
+                                submitBtn.disabled = false;
+                            }
+                            showToast("Gagal menyimpan pegawai: " + (res ? res.message : 'Unknown error'), true);
+                        }
+                    })
+                    .withFailureHandler(function (err) {
                         if (submitBtn) {
                             submitBtn.innerHTML = origHtml;
                             submitBtn.disabled = false;
                         }
-                        showToast("Gagal menyimpan pegawai: " + (res ? res.message : 'Unknown error'), true);
-                    }
-                }).withFailureHandler(function (err) {
-                    if (submitBtn) {
-                        submitBtn.innerHTML = origHtml;
-                        submitBtn.disabled = false;
-                    }
-                    showToast("Gagal menyimpan pegawai: " + err, true);
-                });
+                        showToast("Gagal menyimpan pegawai: " + err, true);
+                    });
+
+                if (isEdit) {
+                    runner.updatePegawai(pegawaiData);
+                } else {
+                    runner.addPegawai(pegawaiData);
+                }
             } else {
                 setTimeout(() => {
                     handleSuccess();
