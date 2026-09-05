@@ -23219,11 +23219,12 @@
                 btn.disabled = false;
 
                 if (response && response.success) {
-                    showToast(response.message || 'Data santri berhasil disimpan.', true);
+                    showToast(response.message || 'Data Berhasil Disimpan', true);
                     closeTambahSantri();
                     
-                    if (response.fotoUrl) {
-                        santriData['Foto Profil'] = response.fotoUrl;
+                    const newFotoUrl = response.fotoUrl || (response.data && response.data['Foto Profil']) || (response.data && response.data.fotoUrl) || santriData['Foto Profil'] || '';
+                    if (newFotoUrl) {
+                        santriData['Foto Profil'] = newFotoUrl;
                     }
 
                     if (isEditMode) {
@@ -23235,8 +23236,22 @@
                         globalDataSantri.push(santriData);
                     }
                     
+                    // Simpan perubahan ke tenant-scoped localStorage cache
+                    const activeTenantId = typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : null;
+                    try {
+                        if (activeTenantId && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                            localStorage.setItem('khodim_cache_data_santri_' + activeTenantId, JSON.stringify({
+                                timestamp: Date.now(),
+                                tenantId: activeTenantId,
+                                data: globalDataSantri
+                            }));
+                        }
+                    } catch (e) {
+                        console.warn("Penyimpanan cache data santri:", e);
+                    }
+
                     resetForm();
-                    applySantriFilter(); // Render ulang tabel
+                    applySantriFilter(false); // Render ulang tabel langsung tanpa reload mandiri
                 } else {
                     showToast('Gagal: ' + (response ? response.message : 'Terjadi kesalahan sistem.'), false);
                 }

@@ -129,7 +129,7 @@ function executeSecurePipeline(action, args, payload, e) {
       var santriRepoAdd = new KhodimRepository.SantriRepository();
       var newSantri = (args && args[0]) ? args[0] : {};
       var created = santriRepoAdd.createSantri(tenantContext, newSantri);
-      return { success: true, message: 'Data santri berhasil ditambahkan.', data: created };
+      return { success: true, message: 'Data Berhasil Disimpan', data: created, fotoUrl: (created && created['Foto Profil']) || '' };
     } else {
       return addLegacyDataSantriForTenant(tenantContext, args && args[0]);
     }
@@ -139,7 +139,7 @@ function executeSecurePipeline(action, args, payload, e) {
       var updPayload = (args && args[0]) ? args[0] : {};
       var nis = updPayload.NIS || (args && args[1]);
       var updated = santriRepoUpd.updateSantri(tenantContext, nis, updPayload);
-      return { success: true, message: 'Data santri berhasil diperbarui.', data: updated };
+      return { success: true, message: 'Data Berhasil Disimpan', data: updated, fotoUrl: (updated && updated['Foto Profil']) || '' };
     } else {
       return updateLegacyDataSantriForTenant(tenantContext, args && args[0]);
     }
@@ -1620,8 +1620,9 @@ function addDataSantri(santriData) {
     
     return { 
       success: true, 
-      message: 'Data santri berhasil ditambahkan.',
-      fotoUrl: santriData['Foto Profil'] || ''
+      message: 'Data Berhasil Disimpan',
+      fotoUrl: santriData['Foto Profil'] || '',
+      data: santriData
     };
   } catch (error) {
     return { success: false, message: error.toString() };
@@ -1726,8 +1727,9 @@ function updateDataSantri(santriData) {
     
     return { 
       success: true, 
-      message: 'Data santri berhasil diperbarui.',
-      fotoUrl: santriData['Foto Profil'] || ''
+      message: 'Data Berhasil Disimpan',
+      fotoUrl: santriData['Foto Profil'] || '',
+      data: santriData
     };
   } catch (error) {
     return { success: false, message: error.toString() };
