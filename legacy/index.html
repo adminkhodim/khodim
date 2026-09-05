@@ -21519,8 +21519,55 @@
         let tahfidzCurrentPage = 1;
         const tahfidzPageSize = 8;
         let currentActiveTahfidzNis = '';
-        let tahfidzCustomHalaqahList = ['Halaqah Al-Fatih', 'Halaqah Al-Ikhlas', 'Halaqah Al-Furqan', 'Halaqah An-Nur'];
-        let tahfidzCustomMuhafizList = ['Ustadz Ahmad Fauzan', 'Ustadz Hamzah Fansuri', 'Ustadz Abdul Somad', 'Ustadz Adi Hidayat', 'Ustadz Salim A. Fillah'];
+
+        function normalizeHalaqahItem(h, idx) {
+            if (typeof h === 'object' && h !== null) {
+                const id = h.id || h.ID_HALAQAH || `HLQ-${Date.now()}_${(idx || 0) + 1}`;
+                const nama = String(h.nama || h.NAMA_HALAQAH || `Halaqah ${(idx || 0) + 1}`).trim();
+                const kategori = String(h.kategori || h.KATEGORI || 'Tahfidz Anak').trim();
+                const idMuhafiz = String(h.idMuhafiz || h.ID_MUHAFIZ || '').trim();
+                const namaMuhafiz = String(h.namaMuhafiz || h.NAMA_MUHAFIZ || 'Belum Ditunjuk').trim();
+                const target = String(h.target || h.TARGET_PROGRAM || '1 Halaman / Setor').trim();
+                
+                let santriNis = [];
+                if (Array.isArray(h.santriNis)) santriNis = h.santriNis.map(n => String(n).trim()).filter(Boolean);
+                else if (typeof h.santriNis === 'string' && h.santriNis) santriNis = h.santriNis.split(',').map(n => String(n).trim()).filter(Boolean);
+                else if (Array.isArray(h.DAFTAR_NIS_SANTRI)) santriNis = h.DAFTAR_NIS_SANTRI.map(n => String(n).trim()).filter(Boolean);
+                else if (typeof h.DAFTAR_NIS_SANTRI === 'string' && h.DAFTAR_NIS_SANTRI) santriNis = h.DAFTAR_NIS_SANTRI.split(',').map(n => String(n).trim()).filter(Boolean);
+
+                return {
+                    id: id,
+                    nama: nama,
+                    kategori: kategori,
+                    idMuhafiz: idMuhafiz,
+                    namaMuhafiz: namaMuhafiz,
+                    target: target,
+                    santriNis: santriNis
+                };
+            }
+            const strName = String(h || `Halaqah ${(idx || 0) + 1}`).trim();
+            return {
+                id: `HLQ-${(idx || 0) + 1}`,
+                nama: strName,
+                kategori: strName.toLowerCase().includes('dewasa') ? 'Tahfidz Dewasa' : 'Tahfidz Anak',
+                idMuhafiz: '',
+                namaMuhafiz: 'Belum Ditunjuk',
+                target: '1 Halaman / Setor',
+                santriNis: []
+            };
+        }
+
+        function normalizeHalaqahList(list) {
+            if (!Array.isArray(list) || list.length === 0) return [];
+            return list.map((item, idx) => normalizeHalaqahItem(item, idx));
+        }
+
+        let tahfidzCustomHalaqahList = [
+            { id: 'HLQ-001', nama: 'Halaqah A', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-005', namaMuhafiz: 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] },
+            { id: 'HLQ-002', nama: 'Halaqah B', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-006', namaMuhafiz: 'Ustadzah Naya Aulia, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] },
+            { id: 'HLQ-003', nama: 'Halaqah C', kategori: 'Tahfidz Dewasa', idMuhafiz: 'PGW-001', namaMuhafiz: 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] }
+        ];
+        let tahfidzCustomMuhafizList = ['Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'Ustadzah Naya Aulia, Al-Hafidzah', 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', 'Ustadz Ahmad Fauzan, Al-Hafidz'];
         let tahfidzSantriTargets = {};
 
         // Kamus Pemetaan 30 Juz ke 114 Surah Al-Qur'an
@@ -21575,23 +21622,31 @@
             // Inisialisasi dropdown surah sesuai Juz default (Juz 1)
             onTahfidzJuzChange();
 
+            function applyTahfidzPayload(data) {
+                if (!data) return;
+                allTahfidzRecords = Array.isArray(data.records) ? data.records : [];
+                
+                let loadedSantri = Array.isArray(data.santriList) ? data.santriList : [];
+                if (loadedSantri.length === 0 && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                    loadedSantri = globalDataSantri;
+                }
+                allTahfidzSantriList = loadedSantri;
+                
+                if (data.halaqahList && Array.isArray(data.halaqahList) && data.halaqahList.length > 0) {
+                    tahfidzCustomHalaqahList = normalizeHalaqahList(data.halaqahList);
+                }
+                tahfidzSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
+                
+                populateTahfidzSantriDropdown(allTahfidzSantriList);
+                populateTahfidzFilterDropdowns();
+                processAndRenderTahfidzData();
+            }
+
             // Panggil endpoint batch getTahfidzFullData() jika GAS aktif
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (response) {
                     if (response && response.success && response.data) {
-                        const data = response.data;
-                        allTahfidzRecords = data.records || [];
-                        allTahfidzSantriList = data.santriList || [];
-                        if (data.halaqahList && Array.isArray(data.halaqahList) && data.halaqahList.length > 0) {
-                            if (typeof data.halaqahList[0] === 'object') {
-                                tahfidzCustomHalaqahList = data.halaqahList;
-                            }
-                        }
-                        tahfidzSantriTargets = data.targets || {};
-                        
-                        populateTahfidzSantriDropdown(allTahfidzSantriList);
-                        populateTahfidzFilterDropdowns();
-                        processAndRenderTahfidzData();
+                        applyTahfidzPayload(response.data);
                     } else {
                         fallbackTahfidzMockData();
                     }
@@ -21606,7 +21661,7 @@
 
         function getUstadzListForTahfidz() {
             // Ambil dari allPegawaiList jika tersedia
-            if (allPegawaiList && allPegawaiList.length > 0) {
+            if (typeof allPegawaiList !== 'undefined' && Array.isArray(allPegawaiList) && allPegawaiList.length > 0) {
                 return allPegawaiList.filter(p => {
                     const st = String(p.STATUS_AKTIF || 'Aktif').toLowerCase();
                     return st !== 'non-aktif';
@@ -21638,57 +21693,49 @@
         }
 
         function fallbackTahfidzMockData() {
-            // Mock data master santri berbasis Tingkatan Al-Qur'an
-            if (!allTahfidzSantriList || allTahfidzSantriList.length === 0) {
+            // Gunakan globalDataSantri jika tersedia
+            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allTahfidzSantriList = globalDataSantri;
+            } else if (!allTahfidzSantriList || allTahfidzSantriList.length === 0) {
                 allTahfidzSantriList = [
-                    { 'NIS': '10293', 'Nama Lengkap': 'Ahmad Fauzi', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-01', 'Halaqah': 'Halaqah Al-Fatih' },
-                    { 'NIS': '10294', 'Nama Lengkap': 'Budi Santoso', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-02', 'Halaqah': 'Halaqah Al-Ikhlas' },
-                    { 'NIS': '10295', 'Nama Lengkap': 'Muhammad Zaki', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-03', 'Halaqah': 'Halaqah Al-Fatih' },
-                    { 'NIS': '10296', 'Nama Lengkap': 'Fathir Ahmad', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-01', 'Halaqah': 'Halaqah Al-Furqan' },
-                    { 'NIS': '10297', 'Nama Lengkap': 'Rayhan Pratama', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPS', 'Asrama/Kamar': 'Asrama Ali / KM-04', 'Halaqah': 'Halaqah Al-Ikhlas' },
-                    { 'NIS': '10298', 'Nama Lengkap': 'Abdullah Karim', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-02', 'Halaqah': 'Halaqah Al-Furqan' },
-                    { 'NIS': '10299', 'Nama Lengkap': 'Farhan Ramadhan', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 12 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-01', 'Halaqah': 'Halaqah Al-Fatih' },
-                    { 'NIS': '10300', 'Nama Lengkap': 'Hasan Basri', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Ali / KM-03', 'Halaqah': 'Halaqah Al-Ikhlas' },
-                    { 'NIS': '10301', 'Nama Lengkap': 'Zaid bin Tsabit', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-02', 'Halaqah': 'Halaqah Al-Furqan' },
-                    { 'NIS': '10302', 'Nama Lengkap': 'Ali Zainal', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-04', 'Halaqah': 'Halaqah Al-Fatih' }
+                    { 'NIS': '10293', 'Nama Lengkap': 'Ahmad Fauzi', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-01', 'Halaqah': 'Halaqah A' },
+                    { 'NIS': '10294', 'Nama Lengkap': 'Budi Santoso', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-02', 'Halaqah': 'Halaqah B' },
+                    { 'NIS': '10295', 'Nama Lengkap': 'Muhammad Zaki', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-03', 'Halaqah': 'Halaqah A' },
+                    { 'NIS': '10296', 'Nama Lengkap': 'Fathir Ahmad', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-01', 'Halaqah': 'Halaqah C' },
+                    { 'NIS': '10297', 'Nama Lengkap': 'Rayhan Pratama', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPS', 'Asrama/Kamar': 'Asrama Ali / KM-04', 'Halaqah': 'Halaqah B' },
+                    { 'NIS': '10298', 'Nama Lengkap': 'Abdullah Karim', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-02', 'Halaqah': 'Halaqah C' },
+                    { 'NIS': '10299', 'Nama Lengkap': 'Farhan Ramadhan', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 12 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-01', 'Halaqah': 'Halaqah A' },
+                    { 'NIS': '10300', 'Nama Lengkap': 'Hasan Basri', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Ali / KM-03', 'Halaqah': 'Halaqah B' },
+                    { 'NIS': '10301', 'Nama Lengkap': 'Zaid bin Tsabit', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-02', 'Halaqah': 'Halaqah C' },
+                    { 'NIS': '10302', 'Nama Lengkap': 'Ali Zainal', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-04', 'Halaqah': 'Halaqah A' }
                 ];
             }
 
-            // Mock struktur kelompok halaqah berbasis kategori & asatidz dari DB_Pegawai
-            tahfidzCustomHalaqahList = [
-                { id: 'HLQ-001', nama: 'Halaqah Al-Fatih', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-002', namaMuhafiz: 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', target: 'Juz 30 (Juz \'Amma) Mutqin', santriNis: ['10293', '10295', '10299', '10302'] },
-                { id: 'HLQ-002', nama: 'Halaqah Al-Ikhlas', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-005', namaMuhafiz: 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', target: 'Juz 29 - 30 & Tahsin Dasar', santriNis: ['10294', '10297', '10300'] },
-                { id: 'HLQ-003', nama: 'Halaqah Al-Furqan', kategori: 'Tahfidz Dewasa', idMuhafiz: 'PGW-004', namaMuhafiz: 'Ustadz Nazirul Muhammad, Al-Hafidz', target: 'Ziyadah 30 Juz Berkelanjutan', santriNis: ['10296', '10298', '10301'] },
-                { id: 'HLQ-004', nama: 'Halaqah An-Nur', kategori: 'Tahfidz Dewasa', idMuhafiz: 'PGW-007', namaMuhafiz: 'Ustadz Ulin Nuha, Al-Hafidz', target: 'Muraja\'ah Akbar & Mutqin 30 Juz', santriNis: [] }
-            ];
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
 
             // Mock Targets
-            tahfidzSantriTargets = {
-                '10293': '1 Halaman / Setor',
-                '10294': '2 Halaman / Hari',
-                '10295': '1/2 Juz / Pekan',
-                '10296': 'Khatam 30 Juz Mutqin',
-                '10297': '1 Halaman / Setor',
-                '10298': '1 Juz / Bulan',
-                '10299': '1/2 Juz / Pekan',
-                '10300': '1 Halaman / Setor',
-                '10301': 'Khatam 30 Juz Mutqin',
-                '10302': '1 Halaman / Setor'
-            };
+            if (!tahfidzSantriTargets || Object.keys(tahfidzSantriTargets).length === 0) {
+                tahfidzSantriTargets = {
+                    '10293': '1 Halaman / Setor',
+                    '10294': '2 Halaman / Hari',
+                    '10295': '1/2 Juz / Pekan',
+                    '10296': 'Khatam 30 Juz Mutqin',
+                    '10297': '1 Halaman / Setor',
+                    '10298': '1 Juz / Bulan',
+                    '10299': '1/2 Juz / Pekan',
+                    '10300': '1 Halaman / Setor',
+                    '10301': 'Khatam 30 Juz Mutqin',
+                    '10302': '1 Halaman / Setor'
+                };
+            }
 
             // Mock data setoran riwayat tersinkron dengan nama asatidz
             if (!allTahfidzRecords || allTahfidzRecords.length === 0) {
                 allTahfidzRecords = [
-                    { 'ID_RECORD': 'TF-001', 'TANGGAL': '2026-08-28', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10293', 'NAMA_SANTRI': 'Ahmad Fauzi', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 5, 'SURAH': 'Al-Ma\'idah', 'AYAT_HALAMAN': 'Hal 108', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', 'CATATAN': 'Makhraj huruf jim dan qaf sudah bagus dan tartil.' },
-                    { 'ID_RECORD': 'TF-002', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10294', 'NAMA_SANTRI': 'Budi Santoso', 'KELAS': 'Kelas 11 IPS', 'HALAQAH': 'Halaqah Al-Ikhlas', 'JUZ': 29, 'SURAH': 'Al-Mulk', 'AYAT_HALAMAN': 'Hal 562', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Hafalan sangat lancar, terus pertahankan mutqin.' },
-                    { 'ID_RECORD': 'TF-003', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10295', 'NAMA_SANTRI': 'Muhammad Zaki', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 12, 'SURAH': 'Yusuf', 'AYAT_HALAMAN': 'Ayat 1-25', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'B+', 'MUHAFIZ': 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', 'CATATAN': 'Perhatikan panjang mad wajib muttashil.' },
-                    { 'ID_RECORD': 'TF-004', 'TANGGAL': '2026-08-26', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10296', 'NAMA_SANTRI': 'Fathir Ahmad', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 30, 'SURAH': 'An-Naba\'', 'AYAT_HALAMAN': 'Lengkap 1 Juz', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Ustadz Nazirul Muhammad, Al-Hafidz', 'CATATAN': 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.' },
-                    { 'ID_RECORD': 'TF-005', 'TANGGAL': '2026-08-25', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10297', 'NAMA_SANTRI': 'Rayhan Pratama', 'KELAS': 'Kelas 10 IPS', 'HALAQAH': 'Halaqah Al-Ikhlas', 'JUZ': 3, 'SURAH': 'Ali \'Imran', 'AYAT_HALAMAN': 'Hal 50-52', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Cukup (Jayyid)', 'NILAI_TAJWID': 'B', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Perlu murojaah mandiri 2x lagi sebelum lanjut juz berikutnya.' },
-                    { 'ID_RECORD': 'TF-006', 'TANGGAL': '2026-08-25', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10298', 'NAMA_SANTRI': 'Abdullah Karim', 'KELAS': 'Kelas 11 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 18, 'SURAH': 'Al-Mu\'minun', 'AYAT_HALAMAN': 'Ayat 1-50', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadz Nazirul Muhammad, Al-Hafidz', 'CATATAN': 'Bagus, fashahah dan tajwid sangat baik.' },
-                    { 'ID_RECORD': 'TF-007', 'TANGGAL': '2026-08-24', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10299', 'NAMA_SANTRI': 'Farhan Ramadhan', 'KELAS': 'Kelas 12 IPS', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 24, 'SURAH': 'Fussilat', 'AYAT_HALAMAN': 'Hal 477', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', 'CATATAN': 'Mutqin.' },
-                    { 'ID_RECORD': 'TF-008', 'TANGGAL': '2026-08-24', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10300', 'NAMA_SANTRI': 'Hasan Basri', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah Al-Ikhlas', 'JUZ': 2, 'SURAH': 'Al-Baqarah', 'AYAT_HALAMAN': 'Hal 25', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Cukup (Jayyid)', 'NILAI_TAJWID': 'B', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Perbaiki waqaf dan ibtida\'.' },
-                    { 'ID_RECORD': 'TF-009', 'TANGGAL': '2026-08-23', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10301', 'NAMA_SANTRI': 'Zaid bin Tsabit', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah Al-Furqan', 'JUZ': 30, 'SURAH': 'An-Nas', 'AYAT_HALAMAN': 'Juz 30 Selesai', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Ustadz Ulin Nuha, Al-Hafidz', 'CATATAN': 'Khatam 30 Juz.' },
-                    { 'ID_RECORD': 'TF-010', 'TANGGAL': '2026-08-22', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10302', 'NAMA_SANTRI': 'Ali Zainal', 'KELAS': 'Kelas 11 IPA', 'HALAQAH': 'Halaqah Al-Fatih', 'JUZ': 8, 'SURAH': 'Al-An\'am', 'AYAT_HALAMAN': 'Hal 130', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', 'CATATAN': 'Lancar tartil.' }
+                    { 'ID_RECORD': 'TF-001', 'TANGGAL': '2026-08-28', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10293', 'NAMA_SANTRI': 'Ahmad Fauzi', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah A', 'JUZ': 5, 'SURAH': 'Al-Ma\'idah', 'AYAT_HALAMAN': 'Hal 108', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Makhraj huruf jim dan qaf sudah bagus dan tartil.' },
+                    { 'ID_RECORD': 'TF-002', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10294', 'NAMA_SANTRI': 'Budi Santoso', 'KELAS': 'Kelas 11 IPS', 'HALAQAH': 'Halaqah B', 'JUZ': 29, 'SURAH': 'Al-Mulk', 'AYAT_HALAMAN': 'Hal 562', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Naya Aulia, Al-Hafidzah', 'CATATAN': 'Hafalan sangat lancar, terus pertahankan mutqin.' },
+                    { 'ID_RECORD': 'TF-003', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10295', 'NAMA_SANTRI': 'Muhammad Zaki', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah A', 'JUZ': 12, 'SURAH': 'Yusuf', 'AYAT_HALAMAN': 'Ayat 1-25', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'B+', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Perhatikan panjang mad wajib muttashil.' },
+                    { 'ID_RECORD': 'TF-004', 'TANGGAL': '2026-08-26', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10296', 'NAMA_SANTRI': 'Fathir Ahmad', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah C', 'JUZ': 30, 'SURAH': 'An-Naba\'', 'AYAT_HALAMAN': 'Lengkap 1 Juz', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', 'CATATAN': 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.' }
                 ];
             }
 
@@ -21725,7 +21772,7 @@
             let filteredList = allTahfidzSantriList;
             if (selectedHalaqah) {
                 filteredList = allTahfidzSantriList.filter(s => {
-                    const h = (s['Halaqah'] || s.halaqah || '').toLowerCase().trim();
+                    const h = String(s['Halaqah'] || s.halaqah || '').toLowerCase().trim();
                     return h.includes(selectedHalaqah);
                 });
             }
@@ -21734,7 +21781,10 @@
 
             // Set Muhafiz pembina otomatis jika halaqah dipilih
             if (selectedHalaqah) {
-                const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase().includes(selectedHalaqah));
+                const matchedH = tahfidzCustomHalaqahList.find(item => {
+                    const hName = typeof item === 'object' ? item.nama : String(item || '');
+                    return hName.toLowerCase().includes(selectedHalaqah);
+                });
                 if (matchedH && matchedH.namaMuhafiz) {
                     const mSelect = document.getElementById('tahfidz-select-muhafiz');
                     if (mSelect) mSelect.value = matchedH.namaMuhafiz;
@@ -21762,7 +21812,10 @@
                 }
 
                 // Otomatis pilih muhafiz pembina halaqah tersebut
-                const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === opt.dataset.halaqah.toLowerCase());
+                const matchedH = tahfidzCustomHalaqahList.find(item => {
+                    const hName = typeof item === 'object' ? item.nama : String(item || '');
+                    return hName.toLowerCase() === opt.dataset.halaqah.toLowerCase();
+                });
                 if (matchedH && matchedH.namaMuhafiz) {
                     const mSelect = document.getElementById('tahfidz-select-muhafiz');
                     if (mSelect) mSelect.value = matchedH.namaMuhafiz;
@@ -21807,7 +21860,7 @@
             const katVal = katForm.value.toLowerCase().trim();
             hFormFilter.innerHTML = '<option value="">-- Semua Halaqah --</option>';
             tahfidzCustomHalaqahList.forEach(h => {
-                const name = typeof h === 'object' ? h.nama : h;
+                const name = typeof h === 'object' ? h.nama : String(h || '');
                 const hKat = (typeof h === 'object' && h.kategori ? h.kategori : '').toLowerCase();
                 if (!katVal || hKat === katVal || hKat.includes(katVal) || katVal.includes(hKat)) {
                     const opt = document.createElement('option');
@@ -21822,8 +21875,9 @@
         }
 
         function populateTahfidzFilterDropdowns() {
-            const halaqahList = tahfidzCustomHalaqahList.map(h => typeof h === 'object' ? h.nama : h);
-            const muhafizList = [...new Set(tahfidzCustomHalaqahList.map(h => typeof h === 'object' ? h.namaMuhafiz : h).filter(Boolean))];
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
+            const halaqahList = tahfidzCustomHalaqahList.map(h => h.nama);
+            const muhafizList = [...new Set(tahfidzCustomHalaqahList.map(h => h.namaMuhafiz).filter(Boolean))];
 
             // 0. Filter Kategori di Form Modal Catat Setoran
             const katForm = document.getElementById('tahfidz-filter-kategori-form');
@@ -21852,8 +21906,8 @@
                 hFilter.innerHTML = '<option value="">Semua Halaqah</option>';
                 tahfidzCustomHalaqahList.forEach(h => {
                     const opt = document.createElement('option');
-                    const name = typeof h === 'object' ? h.nama : h;
-                    const kat = typeof h === 'object' ? ` (${h.kategori})` : '';
+                    const name = h.nama;
+                    const kat = h.kategori ? ` (${h.kategori})` : '';
                     opt.value = name;
                     opt.textContent = `${name}${kat}`;
                     hFilter.appendChild(opt);
@@ -21868,7 +21922,7 @@
                 hFormFilter.innerHTML = '<option value="">-- Semua Halaqah --</option>';
                 tahfidzCustomHalaqahList.forEach(h => {
                     const opt = document.createElement('option');
-                    const name = typeof h === 'object' ? h.nama : h;
+                    const name = h.nama;
                     opt.value = name;
                     opt.textContent = name;
                     hFormFilter.appendChild(opt);
@@ -21915,10 +21969,11 @@
             if (hFilter) {
                 hFilter.innerHTML = '<option value="">Semua Halaqah</option>';
                 tahfidzCustomHalaqahList.forEach(h => {
-                    if (!katVal || (h.kategori && h.kategori.toLowerCase() === katVal)) {
+                    const hKat = String(h.kategori || '').toLowerCase();
+                    if (!katVal || hKat === katVal || hKat.includes(katVal) || katVal.includes(hKat)) {
                         const opt = document.createElement('option');
                         opt.value = h.nama;
-                        opt.textContent = `${h.nama} (${h.kategori})`;
+                        opt.textContent = `${h.nama} (${h.kategori || 'Umum'})`;
                         hFilter.appendChild(opt);
                     }
                 });
@@ -21929,11 +21984,13 @@
         }
 
         function processAndRenderTahfidzData() {
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
+
             // Sinkronkan relasi Halaqah santri dari struktur tahfidzCustomHalaqahList
             tahfidzCustomHalaqahList.forEach(h => {
                 if (h.santriNis && Array.isArray(h.santriNis)) {
                     h.santriNis.forEach(nis => {
-                        const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis).trim() === String(nis).trim());
+                        const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
                         if (targetSantri) {
                             targetSantri['Halaqah'] = h.nama;
                             targetSantri.halaqah = h.nama;
@@ -22063,33 +22120,56 @@
             const statusVal = sFilter ? sFilter.value.toLowerCase().trim() : '';
 
             filteredTahfidzSantri = aggregatedTahfidzSantri.filter(s => {
+                const sHalaqah = String(s.halaqah || '').toLowerCase().trim();
+                const sNama = String(s.nama || '').toLowerCase();
+                const sNis = String(s.nis || '').toLowerCase();
+                const sKelas = String(s.kelas || '').toLowerCase();
+                const sKamar = String(s.kamar || '').toLowerCase();
+                const sTarget = String(s.targetCapaian || '').toLowerCase();
+                const sTingkatQuran = String(s.tingkatQuran || '').toLowerCase();
+
                 // Search text filter
                 const matchSearch = !searchVal || 
-                    s.nama.toLowerCase().includes(searchVal) || 
-                    s.nis.toLowerCase().includes(searchVal) || 
-                    s.kelas.toLowerCase().includes(searchVal) ||
-                    s.kamar.toLowerCase().includes(searchVal) ||
-                    s.halaqah.toLowerCase().includes(searchVal) ||
-                    (s.targetCapaian && s.targetCapaian.toLowerCase().includes(searchVal));
+                    sNama.includes(searchVal) || 
+                    sNis.includes(searchVal) || 
+                    sKelas.includes(searchVal) ||
+                    sKamar.includes(searchVal) ||
+                    sHalaqah.includes(searchVal) ||
+                    sTarget.includes(searchVal);
 
                 if (!matchSearch) return false;
 
                 // Kategori Halaqah filter
                 if (katVal) {
-                    const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === s.halaqah.toLowerCase());
-                    if (matchedH && matchedH.kategori && matchedH.kategori.toLowerCase() !== katVal) {
-                        return false;
+                    const matchedH = tahfidzCustomHalaqahList.find(item => {
+                        const hName = typeof item === 'object' ? (item.nama || '') : String(item || '');
+                        return hName.toLowerCase() === sHalaqah;
+                    });
+
+                    if (matchedH) {
+                        const hKat = String(matchedH.kategori || '').toLowerCase();
+                        if (hKat && !hKat.includes(katVal) && !katVal.includes(hKat)) {
+                            return false;
+                        }
+                    } else {
+                        // Jika santri belum di-plot ke halaqah manapun, periksa kecocokan tingkat quran / kelas
+                        if (!sTingkatQuran.includes(katVal) && !sKelas.includes(katVal) && !katVal.includes(sTingkatQuran)) {
+                            return false;
+                        }
                     }
                 }
 
                 // Halaqah filter
-                if (halaqahVal && !s.halaqah.toLowerCase().includes(halaqahVal)) {
+                if (halaqahVal && !sHalaqah.includes(halaqahVal)) {
                     return false;
                 }
 
                 // Muhafiz filter
                 if (muhafizVal) {
-                    const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === s.halaqah.toLowerCase());
+                    const matchedH = tahfidzCustomHalaqahList.find(item => {
+                        const hName = typeof item === 'object' ? (item.nama || '') : String(item || '');
+                        return hName.toLowerCase() === sHalaqah;
+                    });
                     const halaqahMuhafiz = matchedH && matchedH.namaMuhafiz ? matchedH.namaMuhafiz.toLowerCase() : '';
                     const lastMuhafiz = s.lastRecord && s.lastRecord.MUHAFIZ ? s.lastRecord.MUHAFIZ.toLowerCase() : '';
                     
@@ -22235,9 +22315,12 @@
                 }
 
                 // Deteksi kategori halaqah
-                const matchedH = tahfidzCustomHalaqahList.find(h => h.nama.toLowerCase() === s.halaqah.toLowerCase());
+                const matchedH = tahfidzCustomHalaqahList.find(h => {
+                    const hName = typeof h === 'object' ? h.nama : String(h || '');
+                    return hName.toLowerCase() === String(s.halaqah || '').toLowerCase();
+                });
                 const kategoriHalaqah = matchedH ? matchedH.kategori : '';
-                const isAnak = kategoriHalaqah.toLowerCase().includes('anak');
+                const isAnak = (kategoriHalaqah || '').toLowerCase().includes('anak');
                 const halaqahBadgeClass = isAnak 
                     ? 'bg-[#adedd3]/30 text-[#006948] border-[#85f8c4]'
                     : 'bg-primary/10 text-primary border-primary/20';
@@ -22385,12 +22468,14 @@
         let selectedSantriForPlotting = new Set();
 
         function openTahfidzSettingsModal() {
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
             renderTahfidzSettingsLists();
             switchTahfidzSettingsTab('halaqah');
             document.getElementById('tahfidz-settings-modal').classList.remove('hidden');
         }
 
         function switchTahfidzSettingsTab(tab, halaqahId) {
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
             const btnHalaqah = document.getElementById('tab-settings-halaqah');
             const btnPlotting = document.getElementById('tab-settings-plotting');
             const btnMatriks = document.getElementById('tab-settings-matriks');
@@ -22427,6 +22512,8 @@
         }
 
         function renderTahfidzSettingsLists() {
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
+
             // 1. Populate Dropdown Ustadz Muhafiz dari DB_Pegawai
             const ustadzSelect = document.getElementById('tahfidz-select-new-muhafiz');
             if (ustadzSelect) {
@@ -22511,7 +22598,7 @@
             }
 
             let idMuhafiz = '';
-            let namaMuhafiz = 'Ustadz Pembina';
+            let namaMuhafiz = 'Belum Ditunjuk';
             if (selectMuhafiz && selectMuhafiz.selectedIndex > 0) {
                 const opt = selectMuhafiz.options[selectMuhafiz.selectedIndex];
                 idMuhafiz = opt.value;
@@ -22561,6 +22648,8 @@
         }
 
         function renderHalaqahSantriPlottingView() {
+            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
+
             // Populate select halaqah
             const selectEl = document.getElementById('tahfidz-plotting-select-halaqah');
             if (selectEl) {
@@ -22621,7 +22710,7 @@
 
                 santriNisList.forEach((nis, idx) => {
                     const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim()) || 
-                                   allTahfidzSantriList.find(s => String(s['NIS'] || s.nis).trim() === String(nis).trim()) || 
+                                   allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim()) || 
                                    { nis: nis, nama: 'Santri', kelas: '-', maxJuz: 0 };
 
                     const initials = (santri.nama || 'ST').substring(0, 2).toUpperCase();
@@ -22661,7 +22750,7 @@
                 h.santriNis.splice(idx, 1);
                 
                 // Update master santri halaqah
-                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis).trim() === String(nis).trim());
+                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
                 if (targetSantri) {
                     targetSantri['Halaqah'] = 'Halaqah Utama';
                     targetSantri.halaqah = 'Halaqah Utama';
@@ -22729,9 +22818,9 @@
             container.innerHTML = '';
 
             const filtered = allTahfidzSantriList.filter(s => {
-                const nama = (s['Nama Lengkap'] || s.nama || '').toLowerCase();
+                const nama = String(s['Nama Lengkap'] || s.nama || '').toLowerCase();
                 const nis = String(s['NIS'] || s.nis || '').toLowerCase();
-                const tingkatQuran = (s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '').toLowerCase();
+                const tingkatQuran = String(s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '').toLowerCase();
 
                 if (searchVal && !nama.includes(searchVal) && !nis.includes(searchVal)) return false;
                 if (tingkatVal && !tingkatQuran.includes(tingkatVal)) return false;
@@ -22836,7 +22925,7 @@
                 }
 
                 // Update master santri halaqah
-                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis).trim() === String(nis).trim());
+                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
                 if (targetSantri) {
                     targetSantri['Halaqah'] = currentHalaqah.nama;
                     targetSantri.halaqah = currentHalaqah.nama;
@@ -22907,10 +22996,13 @@
                 btn.disabled = true;
             }
 
-            function handleSettingsSaved() {
+            function handleSettingsSaved(savedList) {
                 if (btn) {
                     btn.innerHTML = orig;
                     btn.disabled = false;
+                }
+                if (savedList && Array.isArray(savedList) && savedList.length > 0) {
+                    tahfidzCustomHalaqahList = normalizeHalaqahList(savedList);
                 }
                 populateTahfidzFilterDropdowns();
                 processAndRenderTahfidzData();
@@ -22920,7 +23012,7 @@
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (res) {
-                    handleSettingsSaved();
+                    handleSettingsSaved(res && res.data ? res.data : null);
                 }).withFailureHandler(function (err) {
                     if (btn) {
                         btn.innerHTML = orig;
@@ -22931,7 +23023,7 @@
                     halaqahList: tahfidzCustomHalaqahList
                 });
             } else {
-                setTimeout(handleSettingsSaved, 350);
+                setTimeout(() => handleSettingsSaved(null), 350);
             }
         }
 
