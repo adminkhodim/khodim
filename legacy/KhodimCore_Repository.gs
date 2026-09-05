@@ -942,17 +942,24 @@ var KhodimRepository = (function () {
         var filter = filterOptions || {};
         var statusFilter = filter.status ? String(filter.status).trim().toLowerCase() : '';
         var search = filter.search ? String(filter.search).trim().toLowerCase() : '';
+        var unitFilter = filter.unit ? String(filter.unit).trim().toLowerCase() : '';
 
         return this.findAll(tenantContext, function (row) {
             if (statusFilter && statusFilter !== 'semua') {
-                var rowStatus = String(row['Status'] || row['STATUS'] || 'Aktif').trim().toLowerCase();
+                var rowStatus = String(row['STATUS_AKTIF'] || row['Status'] || row['STATUS'] || 'Aktif').trim().toLowerCase();
                 if (rowStatus !== statusFilter) return false;
             }
+            if (unitFilter && unitFilter !== 'semua') {
+                var rowUnit = String(row['UNIT_KERJA'] || row['Unit Kerja'] || row['UNIT'] || '').trim().toLowerCase();
+                if (rowUnit.indexOf(unitFilter) === -1) return false;
+            }
             if (search) {
-                var nama = String(row['Nama Lengkap'] || row['NAMA'] || '').toLowerCase();
+                var nama = String(row['NAMA_LENGKAP'] || row['Nama Lengkap'] || row['NAMA'] || '').toLowerCase();
                 var nip = String(row['NIP'] || row['nip'] || '').toLowerCase();
-                var jabatan = String(row['Jabatan'] || row['JABATAN'] || '').toLowerCase();
-                var match = (nama.indexOf(search) >= 0) || (nip.indexOf(search) >= 0) || (jabatan.indexOf(search) >= 0);
+                var jabatan = String(row['JABATAN'] || row['Jabatan'] || '').toLowerCase();
+                var unit = String(row['UNIT_KERJA'] || row['Unit Kerja'] || '').toLowerCase();
+                var noHp = String(row['NO_HP_WA'] || row['No HP / WA'] || row['NO_HP'] || '').toLowerCase();
+                var match = (nama.indexOf(search) >= 0) || (nip.indexOf(search) >= 0) || (jabatan.indexOf(search) >= 0) || (unit.indexOf(search) >= 0) || (noHp.indexOf(search) >= 0);
                 if (!match) return false;
             }
             return true;
@@ -960,20 +967,30 @@ var KhodimRepository = (function () {
     };
 
     PegawaiRepository.prototype.savePegawai = function (tenantContext, pegawaiData) {
-        if (!pegawaiData || !pegawaiData['Nama Lengkap']) {
+        if (!pegawaiData || (!pegawaiData['NAMA_LENGKAP'] && !pegawaiData['Nama Lengkap'] && !pegawaiData.namaLengkap)) {
             throw new Error("VALIDATION_ERROR: Nama lengkap pegawai is required.");
         }
         var nip = String(pegawaiData.NIP || pegawaiData.nip || ('PEG-' + Date.now())).trim();
         var record = {
+            'ID_PEGAWAI': pegawaiData.ID_PEGAWAI || pegawaiData.id || ('PGW-' + Date.now().toString().slice(-4)),
             'NIP': nip,
-            'Nama Lengkap': pegawaiData['Nama Lengkap'] || pegawaiData.namaLengkap,
-            'Jenis Kelamin': pegawaiData['Jenis Kelamin'] || pegawaiData.jenisKelamin || 'L',
-            'Jabatan': pegawaiData['Jabatan'] || pegawaiData.jabatan || 'Ustadz Pengajar',
-            'Kategori': pegawaiData['Kategori'] || pegawaiData.kategori || 'Pengajar',
-            'No HP / WA': pegawaiData['No HP / WA'] || pegawaiData.noWa || pegawaiData.noHp || '',
-            'Email': pegawaiData['Email'] || pegawaiData.email || '',
-            'Alamat': pegawaiData['Alamat'] || pegawaiData.alamat || '',
-            'Status': pegawaiData['Status'] || pegawaiData.status || 'Aktif'
+            'NAMA_LENGKAP': pegawaiData.NAMA_LENGKAP || pegawaiData['Nama Lengkap'] || pegawaiData.namaLengkap,
+            'GELAR_DEPAN': pegawaiData.GELAR_DEPAN || pegawaiData['Gelar Depan'] || '',
+            'GELAR_BELAKANG': pegawaiData.GELAR_BELAKANG || pegawaiData['Gelar Belakang'] || '',
+            'JENIS_KELAMIN': pegawaiData.JENIS_KELAMIN || pegawaiData['Jenis Kelamin'] || pegawaiData.jenisKelamin || 'Laki-laki',
+            'STATUS_KEPEGAWAIAN': pegawaiData.STATUS_KEPEGAWAIAN || pegawaiData['Status Kepegawaian'] || 'Pegawai Tetap',
+            'JABATAN': pegawaiData.JABATAN || pegawaiData['Jabatan'] || pegawaiData.jabatan || 'Guru Pengajar',
+            'UNIT_KERJA': pegawaiData.UNIT_KERJA || pegawaiData['Unit Kerja'] || pegawaiData.unitKerja || 'Kepengasuhan / Tarbiyah',
+            'PENDIDIKAN_TERAKHIR': pegawaiData.PENDIDIKAN_TERAKHIR || pegawaiData['Pendidikan Terakhir'] || 'S1',
+            'NO_HP_WA': pegawaiData.NO_HP_WA || pegawaiData['No HP / WA'] || pegawaiData.noWa || '',
+            'EMAIL': pegawaiData.EMAIL || pegawaiData['Email'] || pegawaiData.email || '',
+            'STATUS_AKTIF': pegawaiData.STATUS_AKTIF || pegawaiData['Status'] || pegawaiData.status || 'Aktif',
+            'TANGGAL_MASUK': pegawaiData.TANGGAL_MASUK || pegawaiData['Tanggal Masuk'] || Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd'),
+            'ESTIMASI_GAJI': pegawaiData.ESTIMASI_GAJI || pegawaiData['Estimasi Gaji'] || 4500000,
+            'KEHADIRAN_PCT': pegawaiData.KEHADIRAN_PCT || pegawaiData['Kehadiran'] || 96,
+            'ALAMAT': pegawaiData.ALAMAT || pegawaiData['Alamat'] || '',
+            'CATATAN': pegawaiData.CATATAN || pegawaiData['Catatan'] || '',
+            'FOTO': pegawaiData.FOTO || pegawaiData['Foto'] || ''
         };
 
         var existing = this.findById(tenantContext, nip);

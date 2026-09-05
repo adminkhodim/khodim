@@ -22191,12 +22191,24 @@
         function loadPegawaiData() {
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (response) {
-                    if (response && response.success && response.data) {
-                        const data = response.data;
-                        allPegawaiList = data.records || [];
-                        pegawaiUnitDistribution = data.unitDistribution || {};
-                        pegawaiPendingLeaves = data.pendingLeaves || [];
-                        processAndRenderPegawaiData(data.stats);
+                    if (response && response.success) {
+                        const payload = response.data || response.records || response;
+                        if (Array.isArray(payload)) {
+                            allPegawaiList = payload;
+                            pegawaiUnitDistribution = response.unitDistribution || {};
+                            pegawaiPendingLeaves = response.pendingLeaves || [];
+                            processAndRenderPegawaiData(response.stats);
+                        } else if (payload && typeof payload === 'object') {
+                            allPegawaiList = Array.isArray(payload.records) ? payload.records : (Array.isArray(payload.data) ? payload.data : []);
+                            pegawaiUnitDistribution = payload.unitDistribution || {};
+                            pegawaiPendingLeaves = payload.pendingLeaves || [];
+                            processAndRenderPegawaiData(payload.stats);
+                        } else {
+                            fallbackPegawaiMockData();
+                        }
+                    } else if (Array.isArray(response)) {
+                        allPegawaiList = response;
+                        processAndRenderPegawaiData();
                     } else {
                         fallbackPegawaiMockData();
                     }
@@ -22425,11 +22437,14 @@
             const aktifVal = aktifFilter ? aktifFilter.value.toLowerCase().trim() : '';
 
             filteredPegawaiList = allPegawaiList.filter(p => {
-                const fullName = `${p.GELAR_DEPAN || ''} ${p.NAMA_LENGKAP || ''} ${p.GELAR_BELAKANG || ''}`.toLowerCase();
-                const nip = String(p.NIP || '').toLowerCase();
-                const jabatan = String(p.JABATAN || '').toLowerCase();
-                const unit = String(p.UNIT_KERJA || '').toLowerCase();
-                const hp = String(p.NO_HP_WA || '').toLowerCase();
+                const nama = p.NAMA_LENGKAP || p['Nama Lengkap'] || p.NAMA || '';
+                const gelarD = p.GELAR_DEPAN || p['Gelar Depan'] || '';
+                const gelarB = p.GELAR_BELAKANG || p['Gelar Belakang'] || '';
+                const fullName = `${gelarD} ${nama} ${gelarB}`.toLowerCase();
+                const nip = String(p.NIP || p.nip || '').toLowerCase();
+                const jabatan = String(p.JABATAN || p['Jabatan'] || '').toLowerCase();
+                const unit = String(p.UNIT_KERJA || p['Unit Kerja'] || p['Kategori'] || '').toLowerCase();
+                const hp = String(p.NO_HP_WA || p['No HP / WA'] || p.noWa || p.NO_HP || '').toLowerCase();
 
                 // Search Box
                 const matchSearch = !searchVal || 
@@ -22442,20 +22457,22 @@
                 if (!matchSearch) return false;
 
                 // Unit Filter
-                if (unitVal && !unit.includes(unitVal.split(' ')[0])) {
+                if (unitVal && unitVal !== 'semua' && unitVal !== 'semua unit' && !unit.includes(unitVal.split(' ')[0])) {
                     return false;
                 }
 
                 // Status Kepegawaian Filter
-                if (statusVal) {
-                    const st = String(p.STATUS_KEPEGAWAIAN || '').toLowerCase();
+                if (statusVal && statusVal !== 'semua' && statusVal !== 'semua status') {
+                    const st = String(p.STATUS_KEPEGAWAIAN || p['Status Kepegawaian'] || '').toLowerCase();
                     if (!st.includes(statusVal.toLowerCase())) return false;
                 }
 
                 // Status Aktif Filter
-                if (aktifVal) {
-                    const akt = String(p.STATUS_AKTIF || 'aktif').toLowerCase();
-                    if (!akt.includes(aktifVal.toLowerCase())) return false;
+                if (aktifVal && aktifVal !== 'semua' && aktifVal !== 'semua status') {
+                    const rawAkt = String(p.STATUS_AKTIF || p['Status'] || p.status || '').trim().toLowerCase();
+                    const isNonAktif = rawAkt.includes('non') || rawAkt.includes('keluar') || rawAkt.includes('pensiun') || rawAkt.includes('berhenti');
+                    if (aktifVal === 'aktif' && isNonAktif) return false;
+                    if (aktifVal === 'non-aktif' && !isNonAktif) return false;
                 }
 
                 return true;

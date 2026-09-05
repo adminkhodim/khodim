@@ -398,11 +398,10 @@ function executeSecurePipeline(action, args, payload, e) {
     return importBulkUUD(args && args[0]);
 
   // 10. Kepegawaian (Data Ustadz & Pegawai)
-  } else if (action === 'getPegawaiData' || action === 'getPegawaiFullData' || action === 'getPegawaiList') {
-    var pegRepo = new KhodimRepository.PegawaiRepository();
-    var pegFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
-    var pegList = pegRepo.getPegawaiList(tenantContext, pegFilter);
-    return { success: true, data: pegList, pegawai: pegList };
+  } else if (action === 'getPegawaiFullData') {
+    return getPegawaiFullData();
+  } else if (action === 'getPegawaiData' || action === 'getPegawaiList') {
+    return getPegawaiData();
   } else if (action === 'savePegawai' || action === 'addPegawai') {
     var pegRepoSave = new KhodimRepository.PegawaiRepository();
     var pegData = (args && args[0]) ? args[0] : {};
@@ -4308,16 +4307,16 @@ function getPegawaiFullData() {
       data: {
         records: records,
         stats: {
-          totalPegawai: totalPegawai || 245,
-          totalUstadz: totalUstadz || 182,
-          ustadzPct: totalPegawai > 0 ? Math.round((totalUstadz / totalPegawai) * 100) : 74,
+          totalPegawai: totalPegawai,
+          totalUstadz: totalUstadz,
+          ustadzPct: totalPegawai > 0 ? Math.round((totalUstadz / totalPegawai) * 100) : 0,
           avgKehadiran: avgKehadiran,
-          totalEstimasiGaji: totalEstimasiGaji || 485500000
+          totalEstimasiGaji: totalEstimasiGaji
         },
         unitDistribution: unitMap,
         pendingLeaves: pendingLeaves,
         unitList: ['Madrasah Aliyah', 'Madrasah Tsanawiyah', 'Kepengasuhan / Tarbiyah', 'Tahfidz Al-Qur\'an', 'Umum & Sarpras'],
-        jabatanList: ['Kepala Madrasah', 'Wakil Kepala', 'Guru Pengajar', 'Wali Asrama / Musyrif', 'Koordinator Tahfidz', 'Staf TU & Administrasi', 'Staf Keamanan', 'Staf Sarpras & Kebersihan', 'Bendahara']
+        jabatanList: ['Pengasuh', 'Kepala Madrasah', 'Wakil Kepala', 'Guru Pengajar', 'Wali Asrama / Musyrif', 'Koordinator Tahfidz', 'Staf TU & Administrasi', 'Staf Keamanan', 'Staf Sarpras & Kebersihan', 'Bendahara']
       }
     };
   } catch (error) {
