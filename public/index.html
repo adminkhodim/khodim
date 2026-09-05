@@ -21986,11 +21986,77 @@
         function processAndRenderTahfidzData() {
             tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
 
-            // Sinkronkan relasi Halaqah santri dari struktur tahfidzCustomHalaqahList
+            // Fallback allTahfidzSantriList ke globalDataSantri jika masih kosong
+            if ((!allTahfidzSantriList || allTahfidzSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allTahfidzSantriList = globalDataSantri;
+            }
+
+            // Aggregasi data setoran per santri
+            const santriMap = {};
+
+            // 1. Masukkan master santri terlebih dahulu (Prioritas: Tingkatan Al-Qur'an)
+            (allTahfidzSantriList || []).forEach(s => {
+                const nis = String(s['NIS'] || s.nis || '').trim();
+                if (!nis) return;
+                const tingkatanQuran = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '-';
+                santriMap[nis] = {
+                    nis: nis,
+                    nama: s['Nama Lengkap'] || s.nama || ('Santri ' + nis),
+                    kelas: tingkatanQuran,
+                    tingkatQuran: tingkatanQuran,
+                    kamar: s['Asrama/Kamar'] || s.kamar || '',
+                    halaqah: s['Halaqah'] || s.halaqah || 'Belum Di-plot',
+                    targetCapaian: (tahfidzSantriTargets[nis] && (tahfidzSantriTargets[nis].targetText || tahfidzSantriTargets[nis].targetSesi)) ? (tahfidzSantriTargets[nis].targetText || tahfidzSantriTargets[nis].targetSesi) : (typeof tahfidzSantriTargets[nis] === 'string' ? tahfidzSantriTargets[nis] : '1 Halaman / Setor'),
+                    maxJuz: 0,
+                    totalSetoran: 0,
+                    lastRecord: null,
+                    allRecords: []
+                };
+            });
+
+            // 2. Sinkronkan relasi Halaqah santri dari struktur tahfidzCustomHalaqahList (DB_Tahfidz_Halaqah) & pastikan tidak ada santri halaqah yang tertinggal
             tahfidzCustomHalaqahList.forEach(h => {
                 if (h.santriNis && Array.isArray(h.santriNis)) {
                     h.santriNis.forEach(nis => {
-                        const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
+                        const nisStr = String(nis || '').trim();
+                        if (!nisStr) return;
+
+                        if (santriMap[nisStr]) {
+                            santriMap[nisStr].halaqah = h.nama;
+                            if (h.target && (!santriMap[nisStr].targetCapaian || santriMap[nisStr].targetCapaian === '1 Halaman / Setor')) {
+                                santriMap[nisStr].targetCapaian = h.target;
+                            }
+                        } else {
+                            // Cari di globalDataSantri jika belum masuk
+                            let foundS = null;
+                            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                                foundS = globalDataSantri.find(g => String(g['NIS'] || g.nis || '').trim() === nisStr);
+                            }
+                            if (!foundS && allTahfidzSantriList && Array.isArray(allTahfidzSantriList)) {
+                                foundS = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === nisStr);
+                            }
+
+                            const sName = foundS ? (foundS['Nama Lengkap'] || foundS.nama || ('Santri ' + nisStr)) : ('Santri ' + nisStr);
+                            const sKelas = foundS ? (foundS['Tingkatan Al-Qur\'an'] || foundS['Tingkat Quran'] || foundS['Al-Qur\'an'] || foundS['Tingkatan Formal'] || foundS.kelas || h.kategori || 'Tahfidz') : (h.kategori || 'Tahfidz');
+                            const sKamar = foundS ? (foundS['Asrama/Kamar'] || foundS.kamar || '') : '';
+
+                            santriMap[nisStr] = {
+                                nis: nisStr,
+                                nama: sName,
+                                kelas: sKelas,
+                                tingkatQuran: sKelas,
+                                kamar: sKamar,
+                                halaqah: h.nama,
+                                targetCapaian: (tahfidzSantriTargets[nisStr] && (tahfidzSantriTargets[nisStr].targetText || tahfidzSantriTargets[nisStr].targetSesi)) ? (tahfidzSantriTargets[nisStr].targetText || tahfidzSantriTargets[nisStr].targetSesi) : (typeof tahfidzSantriTargets[nisStr] === 'string' ? tahfidzSantriTargets[nisStr] : (h.target || '1 Halaman / Setor')),
+                                maxJuz: 0,
+                                totalSetoran: 0,
+                                lastRecord: null,
+                                allRecords: []
+                            };
+                        }
+
+                        // Update object master santri jika ada
+                        const targetSantri = (allTahfidzSantriList || []).find(s => String(s['NIS'] || s.nis || '').trim() === nisStr);
                         if (targetSantri) {
                             targetSantri['Halaqah'] = h.nama;
                             targetSantri.halaqah = h.nama;
@@ -21999,30 +22065,7 @@
                 }
             });
 
-            // Aggregasi data setoran per santri
-            const santriMap = {};
-
-            // Masukkan master santri terlebih dahulu (Prioritas: Tingkatan Al-Qur'an)
-            allTahfidzSantriList.forEach(s => {
-                const nis = String(s['NIS'] || s.nis || '').trim();
-                if (!nis) return;
-                const tingkatanQuran = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '-';
-                santriMap[nis] = {
-                    nis: nis,
-                    nama: s['Nama Lengkap'] || s.nama || 'Santri',
-                    kelas: tingkatanQuran,
-                    tingkatQuran: tingkatanQuran,
-                    kamar: s['Asrama/Kamar'] || s.kamar || '',
-                    halaqah: s['Halaqah'] || s.halaqah || 'Halaqah Utama',
-                    targetCapaian: tahfidzSantriTargets[nis] || '1 Halaman / Setor',
-                    maxJuz: 0,
-                    totalSetoran: 0,
-                    lastRecord: null,
-                    allRecords: []
-                };
-            });
-
-            // Olah seluruh record setoran
+            // 3. Olah seluruh record setoran (DB_Tahfidz)
             allTahfidzRecords.forEach(r => {
                 const nis = String(r.NIS || '').trim();
                 if (!nis) return;
@@ -22031,10 +22074,10 @@
                 if (!santriMap[nis]) {
                     santriMap[nis] = {
                         nis: nis,
-                        nama: r.NAMA_SANTRI || 'Santri',
+                        nama: r.NAMA_SANTRI || ('Santri ' + nis),
                         kelas: r.KELAS || '',
                         kamar: '',
-                        halaqah: r.HALAQAH || 'Halaqah Utama',
+                        halaqah: r.HALAQAH || 'Belum Di-plot',
                         targetCapaian: tahfidzSantriTargets[nis] || '1 Halaman / Setor',
                         maxJuz: 0,
                         totalSetoran: 0,
@@ -22472,6 +22515,22 @@
             renderTahfidzSettingsLists();
             switchTahfidzSettingsTab('halaqah');
             document.getElementById('tahfidz-settings-modal').classList.remove('hidden');
+
+            // Refresh data halaqah & muhafiz terbaru dari DB_Tahfidz_Halaqah jika GAS aktif
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.success && res.data) {
+                        if (res.data.halaqahList && Array.isArray(res.data.halaqahList) && res.data.halaqahList.length > 0) {
+                            tahfidzCustomHalaqahList = normalizeHalaqahList(res.data.halaqahList);
+                            renderTahfidzSettingsLists();
+                            if (currentPlottingHalaqahId) {
+                                renderHalaqahSantriPlottingView();
+                            }
+                            processAndRenderTahfidzData();
+                        }
+                    }
+                }).getTahfidzFullSettings();
+            }
         }
 
         function switchTahfidzSettingsTab(tab, halaqahId) {

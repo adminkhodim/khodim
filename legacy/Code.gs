@@ -3645,13 +3645,15 @@ function setupTahfidzSettingsSheet() {
 function getTahfidzFullSettings() {
   try {
     const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+
     let sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     if (!sheetHalaqah) {
       setupTahfidzSettingsSheet();
       sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
     }
     
-    const data = sheetHalaqah.getDataRange().getValues();
+    const data = sheetHalaqah ? sheetHalaqah.getDataRange().getValues() : [];
     const halaqahList = [];
     
     if (data.length > 1) {
@@ -3678,7 +3680,7 @@ function getTahfidzFullSettings() {
         if (!nama) continue;
         
         const rawNis = String(nisIdx !== -1 ? data[i][nisIdx] : (data[i][6] || ''));
-        const santriNis = rawNis ? rawNis.split(',').map(n => n.trim()).filter(Boolean) : [];
+        const santriNis = rawNis ? rawNis.split(',').map(n => String(n || '').trim()).filter(Boolean) : [];
         const kat = String(katIdx !== -1 ? data[i][katIdx] : (data[i][2] || 'Tahfidz Anak')).trim() || 'Tahfidz Anak';
         const idM = String(idMuhafizIdx !== -1 ? data[i][idMuhafizIdx] : (data[i][3] || '')).trim();
         const namaM = String(namaMuhafizIdx !== -1 ? data[i][namaMuhafizIdx] : (data[i][4] || '')).trim();
@@ -3700,7 +3702,7 @@ function getTahfidzFullSettings() {
     let ustadzList = [];
     try {
       const sheetPegawai = ss.getSheetByName('DB_Pegawai');
-      if (sheetPegawai) {
+      if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
         const pData = sheetPegawai.getDataRange().getValues();
         for (var p = 1; p < pData.length; p++) {
           const stAktif = String(pData[p][12] || 'Aktif').toLowerCase();
@@ -3957,6 +3959,8 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
 function getSantriTahfidzTargets() {
   try {
     const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: true, data: {} };
+
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
     if (!sheet) return { success: true, data: {} };
     
@@ -4004,41 +4008,74 @@ function getSantriTahfidzTargets() {
  */
 function getTahfidzFullData() {
   try {
-    // 1. Data Setoran
-    const tahfidzRes = getTahfidzData();
-    const records = (tahfidzRes && tahfidzRes.success) ? tahfidzRes.data : [];
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+
+    // 1. Data Setoran (DB_Tahfidz)
+    let records = [];
+    try {
+      let sheetTahfidz = ss.getSheetByName('DB_Tahfidz');
+      if (sheetTahfidz && sheetTahfidz.getLastRow() > 1) {
+        const data = sheetTahfidz.getDataRange().getValues();
+        const headers = data[0];
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (var i = 1; i < data.length; i++) {
+          if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+          var obj = {};
+          for (var j = 0; j < headers.length; j++) {
+            let val = data[i][j];
+            if (headers[j] === 'TANGGAL' && val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            obj[headers[j]] = val;
+          }
+          records.push(obj);
+        }
+      }
+    } catch (eT) {
+      console.warn("Read DB_Tahfidz error: " + eT);
+    }
     
-    // 2. Data Santri Master
+    // 2. Data Santri Master (Data_Santri)
     let santriList = [];
     try {
-      const santriRes = getDataSantri();
-      if (santriRes && santriRes.success && Array.isArray(santriRes.data) && santriRes.data.length > 0) {
-        santriList = santriRes.data;
-      }
-    } catch (eSantri) {
-      console.warn("getDataSantri in getTahfidzFullData failed, trying repo fallback: " + eSantri);
-    }
-
-    if (santriList.length === 0) {
-      try {
-        if (typeof KhodimRepository !== 'undefined' && KhodimRepository.SantriRepository) {
-          const sRepo = new KhodimRepository.SantriRepository();
-          const repoList = sRepo.findAllSantri(__currentTenantContext || null, {});
-          if (Array.isArray(repoList) && repoList.length > 0) {
-            santriList = repoList;
+      let sheetSantri = ss.getSheetByName('Data_Santri');
+      if (sheetSantri && sheetSantri.getLastRow() > 1) {
+        const sData = sheetSantri.getDataRange().getValues();
+        const sHeaders = sData[0].map(h => String(h || '').trim());
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (let i = 1; i < sData.length; i++) {
+          if (!sData[i][0] || String(sData[i][0]).trim() === '') continue;
+          let sObj = {};
+          for (let j = 0; j < sHeaders.length; j++) {
+            let val = sData[i][j];
+            if (val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            sObj[sHeaders[j]] = val;
           }
+          santriList.push(sObj);
         }
-      } catch (eRepo) {
-        console.warn("SantriRepository fallback failed: " + eRepo);
       }
+    } catch (eS) {
+      console.warn("Read Data_Santri error: " + eS);
     }
     
-    // 3. Halaqah & Muhafiz Settings (Full structured data)
+    // Fallback getDataSantri() jika sheet Data_Santri kosong atau belum terpanggil
+    if (santriList.length === 0) {
+      try {
+        const resSantri = getDataSantri();
+        if (resSantri && resSantri.success && Array.isArray(resSantri.data)) {
+          santriList = resSantri.data;
+        }
+      } catch (eGs) {}
+    }
+    
+    // 3. Halaqah & Muhafiz Settings (DB_Tahfidz_Halaqah)
     const settingsRes = getTahfidzFullSettings();
     let halaqahList = [];
     let ustadzList = [];
     let categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor'];
-
     if (settingsRes && settingsRes.success && settingsRes.data) {
       halaqahList = settingsRes.data.halaqahList || [];
       ustadzList = settingsRes.data.ustadzList || [];
@@ -4047,7 +4084,7 @@ function getTahfidzFullData() {
       }
     }
     
-    // 4. Target Capaian Santri
+    // 4. Target Capaian Santri (DB_Tahfidz_Target)
     const targetsRes = getSantriTahfidzTargets();
     const targets = (targetsRes && targetsRes.success) ? targetsRes.data : {};
     
