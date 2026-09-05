@@ -1191,12 +1191,183 @@ var KhodimTenant = (function () {
         generateImpersonationToken: generateImpersonationToken
     };
 
+    /**
+     * SchemaMigrationService
+     * Mengelola sinkronisasi dan migrasi skema tabel/kolom kanonikal multi-tenant.
+     * Mencegah ketidaksinkronan kolom (seperti NIK, FOTO_PROFIL) antar database tenant.
+     */
+    var SchemaMigrationService = {
+        /**
+         * 25 Tabel Kanonikal & Header Standar KHODIM SaaS
+         */
+        CANONICAL_TABLES: {
+            'DB_Data_Pesantren': ['ID', 'NAMA_PESANTREN', 'ALAMAT', 'KOTA', 'PROVINSI', 'NO_TELP', 'EMAIL', 'WEBSITE', 'NSPP', 'LOGO_URL', 'KOP_SURAT_URL', 'PIMPINAN_NAMA', 'PIMPINAN_GELAR', 'BENDAHARA_NAMA', 'SEKRETARIS_NAMA', 'ZONA_WAKTU', 'MATA_UANG', 'UPDATED_AT'],
+            'DB_USERS': ['ID_PENGGUNA', 'NAMA_LENGKAP', 'USERNAME', 'PASSWORD_HASH', 'ROLE', 'EMAIL', 'NO_HP', 'STATUS', 'TERAKHIR_LOGIN', 'DIBUAT_PADA'],
+            'DB_ROLES': ['ID_ROLE', 'NAMA_ROLE', 'DESKRIPSI', 'DAFTAR_IZIN', 'STATUS', 'DIBUAT_PADA'],
+            'Data_Santri': ['NIS', 'NIK', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'],
+            'DB_Tahfidz': ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'],
+            'DB_Tahfidz_Halaqah': ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI'],
+            'DB_Tahfidz_Target': ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET'],
+            'DB_Gedung': ['ID_GEDUNG', 'NAMA_GEDUNG', 'TIPE', 'JUMLAH_LANTAI', 'STATUS'],
+            'DB_Kamar': ['ID_KAMAR', 'ID_GEDUNG', 'NAMA_KAMAR', 'LANTAI', 'TIPE_KAMAR', 'KAPASITAS', 'STATUS'],
+            'DB_Pegawai': ['ID_PEGAWAI', 'NIP', 'NIK', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'JABATAN', 'STATUS_KEPEGAWAIAN', 'PENDIDIKAN_TERAKHIR', 'NO_HP', 'EMAIL', 'ALAMAT', 'TANGGAL_MASUK', 'STATUS_AKTIF', 'FOTO_PROFIL'],
+            'Absensi': ['ID', 'Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas/Kamar', 'Kategori', 'Kegiatan', 'Status', 'Keterangan'],
+            'DB_PSB_Gelombang': ['ID Gelombang', 'Nama Gelombang', 'Kategori', 'Tanggal Buka', 'Tanggal Tutup', 'Target Kuota', 'Status'],
+            'DB_PSB_Pendaftar': ['NO_PENDAFTARAN', 'GELOMBANG', 'KATEGORI_PENDAFTARAN', 'JALUR', 'NISN', 'NIK', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'TEMPAT_LAHIR', 'TANGGAL_LAHIR', 'ALAMAT', 'NAMA_WALI', 'NO_HP_WALI', 'STATUS_PENDAFTARAN', 'STATUS_BERKAS', 'NILAI_TES', 'STATUS_KELULUSAN', 'TANGGAL_DAFTAR'],
+            'DB_Izin_Santri': ['ID_IZIN', 'NIS', 'NAMA_SANTRI', 'KAMAR', 'ALASAN_IZIN', 'TANGGAL_MULAI', 'TANGGAL_SELESAI', 'STATUS_PERSETUJUAN', 'STATUS_KEPULANGAN', 'PENYETUJU', 'CATATAN_PENOLAKAN', 'TANGGAL_KEMBALI_REAL', 'CATATAN_KEMBALI'],
+            'DB_Pelanggaran_Santri': ['ID_PELANGGARAN', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KAMAR', 'KODE_PASAL', 'JENIS_PELANGGARAN', 'POIN', 'SANKSI_TAZIR', 'STATUS_HUKUMAN', 'PETUGAS_PENCATAT', 'CATATAN'],
+            'DB_Kesehatan_Santri': ['ID_REKAM_MEDIS', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KAMAR', 'KELUHAN', 'DIAGNOSIS', 'TINDAKAN_OBAT', 'STATUS_RAWAT', 'TENAGA_MEDIS', 'CATATAN'],
+            'Master_Peraturan': ['KODE_PASAL', 'KATEGORI', 'NAMA_PELANGGARAN', 'POIN', 'SANKSI_STANDAR', 'TINGKAT_PEMBINA', 'STATUS_AKTIF'],
+            'Master_Absensi': ['ID_KEBIJAKAN', 'NAMA_SESI', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'TOLERANSI_MENIT', 'HARI_AKTIF', 'STATUS'],
+            'Master_Ambang_SP': ['TINGKAT_SP', 'AMBANG_POIN_MIN', 'AMBANG_POIN_MAX', 'KONSEKUENSI', 'PEJABAT_PENANDATANGAN'],
+            'DB_Alumni': ['ID_ALUMNI', 'NIS', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'TAHUN_MASUK', 'ANGKATAN_LULUS', 'STATUS_AKTIVITAS', 'LEMBAGA_KAMPUS_KANTOR', 'JURUSAN_POSISI', 'ALAMAT_SEKARANG', 'NO_WA', 'EMAIL', 'CATATAN'],
+            'DB_Legalisir_Alumni': ['ID_PERMOHONAN', 'ID_ALUMNI', 'NAMA_ALUMNI', 'JUMLAH_LEMBAR', 'STATUS_PERMOHONAN', 'TANGGAL_PENGAJUAN', 'TANGGAL_SELESAI', 'NOMOR_RESI', 'CATATAN'],
+            'DB_Riwayat_Mutasi': ['ID_MUTASI', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'TIPE_MUTASI', 'DARI', 'MENJADI', 'ALASAN', 'PETUGAS_EKSEKUTOR'],
+            'DB_Jadwal': ['ID_JADWAL', 'TIPE', 'NAMA_KEGIATAN', 'KATEGORI', 'HARI', 'TANGGAL', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'LOKASI', 'PJ', 'DESKRIPSI']
+        },
+
+        /**
+         * Menyelaraskan skema pada satu spreadsheet tenant secara aman.
+         * Menambahkan sheet yang belum ada & menyisipkan kolom yang kurang pada baris header.
+         */
+        syncTenantSpreadsheet: function (spreadsheetOrId) {
+            var ss = typeof spreadsheetOrId === 'string' ? SpreadsheetApp.openById(spreadsheetOrId) : spreadsheetOrId;
+            if (!ss) throw new Error("Spreadsheet tidak ditemukan.");
+
+            var changes = {
+                sheetsCreated: [],
+                columnsAdded: []
+            };
+
+            var tables = SchemaMigrationService.CANONICAL_TABLES;
+            for (var sheetName in tables) {
+                if (!tables.hasOwnProperty(sheetName)) continue;
+                var canonicalHeaders = tables[sheetName];
+                var sheet = ss.getSheetByName(sheetName);
+
+                if (!sheet) {
+                    sheet = ss.insertSheet(sheetName);
+                    sheet.getRange(1, 1, 1, canonicalHeaders.length).setValues([canonicalHeaders]);
+                    sheet.getRange(1, 1, 1, canonicalHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    sheet.setFrozenRows(1);
+                    changes.sheetsCreated.push(sheetName);
+                } else {
+                    var lastCol = sheet.getLastColumn();
+                    if (lastCol === 0) {
+                        sheet.getRange(1, 1, 1, canonicalHeaders.length).setValues([canonicalHeaders]);
+                        sheet.getRange(1, 1, 1, canonicalHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                        sheet.setFrozenRows(1);
+                        changes.columnsAdded.push(sheetName + ' (All Headers Initialized)');
+                    } else {
+                        var existingHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) {
+                            return String(h || '').trim();
+                        });
+                        var existingHeadersUpper = existingHeaders.map(function (h) {
+                            return h.toUpperCase();
+                        });
+
+                        var missingHeaders = [];
+                        for (var c = 0; c < canonicalHeaders.length; c++) {
+                            var canonicalCol = canonicalHeaders[c];
+                            if (existingHeadersUpper.indexOf(canonicalCol.toUpperCase()) === -1) {
+                                missingHeaders.push(canonicalCol);
+                            }
+                        }
+
+                        if (missingHeaders.length > 0) {
+                            var startInsertCol = lastCol + 1;
+                            sheet.getRange(1, startInsertCol, 1, missingHeaders.length).setValues([missingHeaders]);
+                            sheet.getRange(1, startInsertCol, 1, missingHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                            changes.columnsAdded.push(sheetName + ' (+' + missingHeaders.join(', ') + ')');
+                        }
+                    }
+                }
+            }
+
+            return {
+                success: true,
+                spreadsheetId: ss.getId(),
+                spreadsheetName: ss.getName(),
+                changes: changes
+            };
+        },
+
+        /**
+         * Sinkronisasi skema untuk tenant sesi aktif
+         */
+        syncCurrentTenant: function (sessionToken) {
+            try {
+                var ctx = sessionToken ? TenantResolver.resolve({ sessionToken: sessionToken }) : null;
+                var ssId = ctx ? ctx.spreadsheetId : null;
+                if (!ssId) {
+                    var defaultCfg = MasterTenantsConfig.getTenantConfig('default');
+                    ssId = defaultCfg ? defaultCfg.spreadsheetId : null;
+                }
+                if (!ssId) throw new Error("Tenant spreadsheet tidak dapat di-resolve.");
+                return SchemaMigrationService.syncTenantSpreadsheet(ssId);
+            } catch (err) {
+                return { success: false, message: err.toString() };
+            }
+        },
+
+        /**
+         * Sinkronisasi skema ke SELURUH tenant aktif di MASTER_TENANTS
+         */
+        syncAllTenants: function () {
+            try {
+                var masterSs = MasterTenantsConfig.getMasterSpreadsheet();
+                var tenantSheet = masterSs.getSheetByName('MASTER_TENANTS');
+                if (!tenantSheet) throw new Error("Sheet MASTER_TENANTS tidak ditemukan.");
+
+                var values = tenantSheet.getDataRange().getValues();
+                var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                var idCol = headers.indexOf('TENANT_ID');
+                var ssCol = headers.indexOf('SPREADSHEET_ID');
+                var statusCol = headers.indexOf('STATUS');
+
+                var results = [];
+                for (var r = 1; r < values.length; r++) {
+                    var tId = String(values[r][idCol] || '').trim();
+                    var ssId = String(values[r][ssCol] || '').trim();
+                    var status = String(values[r][statusCol] || '').trim().toUpperCase();
+
+                    if (!tId || !ssId || status !== 'ACTIVE') continue;
+
+                    try {
+                        var syncRes = SchemaMigrationService.syncTenantSpreadsheet(ssId);
+                        results.push({
+                            tenantId: tId,
+                            success: true,
+                            changes: syncRes.changes
+                        });
+                    } catch (eSync) {
+                        results.push({
+                            tenantId: tId,
+                            success: false,
+                            error: eSync.message
+                        });
+                    }
+                }
+
+                return {
+                    success: true,
+                    totalTenantsSynced: results.length,
+                    details: results,
+                    timestamp: new Date().toISOString()
+                };
+            } catch (err) {
+                return { success: false, message: err.toString() };
+            }
+        }
+    };
+
     return {
         TenantContext: TenantContext,
         MasterTenantsConfig: MasterTenantsConfig,
         TenantResolver: TenantResolver,
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
+        SchemaMigrationService: SchemaMigrationService,
         getTenantFotoFolder: function(ctx) { return MasterTenantsConfig.getTenantFotoFolder(ctx); },
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
         setupMasterTenantDatabase: setupMasterTenantDatabase,
@@ -1797,7 +1968,6 @@ function setupMasterTenantDatabase() {
             ['DEFAULT_PLAN_NEW_TENANT', 'PRO', 'Paket default saat pesantren mendaftar mandiri'],
             ['DEFAULT_STORAGE_LIMIT_GB', '15', 'Kapasitas awal Google Drive per tenant'],
             ['SUPPORT_HOTLINE_WA', '6281122334455', 'Nomor resmi Customer Support KHODIM.COM'],
-            ['FIREBASE_PROJECT_ID', 'khodim-id-db', 'Project ID Firestore Multi-Tenant Database'],
             ['PLATFORM_DOMAIN', 'khodim.com', 'Domain utama platform']
         ];
         configSheet.getRange(2, 1, masterConfigs.length, 3).setValues(masterConfigs);

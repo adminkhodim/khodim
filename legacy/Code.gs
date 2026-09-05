@@ -7361,108 +7361,23 @@ function fixMasterTenantsSheetLayout() {
 
 /**
  * =========================================================================
- * KHODIM HYBRID MIGRATION ENGINE: EXPORT SPREADSHEET KE FIREBASE
+ * KHODIM MULTI-TENANT SCHEMA MIGRATION & SELF-HEALING ENGINE
  * =========================================================================
- * Mengekstrak seluruh tabel database tenant aktif dalam bentuk JSON terstruktur
- * untuk disuntikkan ke Firebase Firestore.
+ * Memastikan skema seluruh tabel/kolom kanonikal pada Spreadsheet Tenant
+ * selalu tersinkronisasi tanpa perlu intervensi manual.
  */
-function exportSpreadsheetDataForMigration(sessionToken) {
-  try {
-    var ss = getTenantContextSpreadsheet();
-    if (!ss) {
-      return { success: false, message: "Spreadsheet database tenant tidak ditemukan." };
-    }
-
-    // List of standard sheets to migrate
-    var sheetNames = [
-      'DB_Data_Pesantren',
-      'DB_USERS',
-      'DB_ROLES',
-      'Data_Santri',
-      'DB_Tahfidz',
-      'DB_Tahfidz_Halaqah',
-      'DB_Tahfidz_Target',
-      'DB_Gedung',
-      'DB_Kamar',
-      'DB_Pegawai',
-      'Absensi',
-      'DB_PSB_Gelombang',
-      'DB_PSB_Pendaftar',
-      'DB_Izin_Santri',
-      'DB_Pelanggaran_Santri',
-      'DB_Kesehatan_Santri',
-      'Master_Peraturan',
-      'Master_Absensi',
-      'Master_Ambang_SP',
-      'DB_Alumni',
-      'DB_Legalisir_Alumni',
-      'DB_Riwayat_Mutasi',
-      'DB_Jadwal'
-    ];
-
-    var exportedTables = {};
-    var totalRowsCount = 0;
-
-    sheetNames.forEach(function(sName) {
-      var sheet = ss.getSheetByName(sName);
-      if (sheet) {
-        var data = sheet.getDataRange().getValues();
-        if (data && data.length > 1) {
-          var headers = data[0].map(function(h) {
-            return String(h || '').trim();
-          });
-          
-          var rows = [];
-          for (var i = 1; i < data.length; i++) {
-            var row = data[i];
-            // Skip completely empty row
-            var isEmpty = row.every(function(cell) {
-              return cell === '' || cell === null || cell === undefined;
-            });
-            if (isEmpty) continue;
-
-            var obj = {};
-            for (var c = 0; c < headers.length; c++) {
-              var key = headers[c] || ('col_' + c);
-              var val = row[c];
-              if (val instanceof Date) {
-                obj[key] = Utilities.formatDate(val, Session.getScriptTimeZone() || 'Asia/Jakarta', "yyyy-MM-dd'T'HH:mm:ss'Z'");
-              } else {
-                obj[key] = (val === null || val === undefined) ? '' : val;
-              }
-            }
-            rows.push(obj);
-          }
-          exportedTables[sName] = rows;
-          totalRowsCount += rows.length;
-        } else {
-          exportedTables[sName] = [];
-        }
-      }
-    });
-
-    var tenantId = 'default';
-    try {
-      if (typeof KhodimTenant !== 'undefined' && KhodimTenant.TenantContext && KhodimTenant.TenantContext.getCurrentTenantId) {
-        tenantId = KhodimTenant.TenantContext.getCurrentTenantId() || 'default';
-      }
-    } catch (e) {
-      tenantId = 'default';
-    }
-
-    return {
-      success: true,
-      tenantId: tenantId,
-      spreadsheetId: ss.getId(),
-      spreadsheetName: ss.getName(),
-      totalTables: Object.keys(exportedTables).length,
-      totalRows: totalRowsCount,
-      timestamp: new Date().toISOString(),
-      tables: exportedTables
-    };
-  } catch (err) {
-    return { success: false, message: "Gagal ekspor data: " + err.toString() };
+function syncCurrentTenantSchema(sessionToken) {
+  if (typeof KhodimTenant !== 'undefined' && KhodimTenant.SchemaMigrationService) {
+    return KhodimTenant.SchemaMigrationService.syncCurrentTenant(sessionToken);
   }
+  throw new Error("KhodimTenant.SchemaMigrationService is not available.");
+}
+
+function syncAllTenantsSchema() {
+  if (typeof KhodimTenant !== 'undefined' && KhodimTenant.SchemaMigrationService) {
+    return KhodimTenant.SchemaMigrationService.syncAllTenants();
+  }
+  throw new Error("KhodimTenant.SchemaMigrationService is not available.");
 }
 
 /**
