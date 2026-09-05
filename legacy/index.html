@@ -23142,29 +23142,52 @@
             const form = event.target;
             const isEdit = !!form.id.value;
 
+            const base64Input = document.getElementById('hidden-foto-pegawai-base64');
+            const existingFotoInput = document.getElementById('hidden-foto-pegawai-existing');
+            const fotoBase64Val = base64Input ? base64Input.value : '';
+            const existingFotoVal = existingFotoInput ? existingFotoInput.value : '';
+
             const pegawaiData = {
                 id: form.id.value,
                 ID_PEGAWAI: form.id.value,
                 nip: form.nip.value.trim(),
+                NIP: form.nip.value.trim(),
                 namaLengkap: form.namaLengkap.value.trim(),
+                NAMA_LENGKAP: form.namaLengkap.value.trim(),
                 gelarDepan: form.gelarDepan.value.trim(),
+                GELAR_DEPAN: form.gelarDepan.value.trim(),
                 gelarBelakang: form.gelarBelakang.value.trim(),
+                GELAR_BELAKANG: form.gelarBelakang.value.trim(),
                 jenisKelamin: form.jenisKelamin.value,
+                JENIS_KELAMIN: form.jenisKelamin.value,
                 unitKerja: form.unitKerja.value,
+                UNIT_KERJA: form.unitKerja.value,
                 jabatan: form.jabatan.value.trim(),
+                JABATAN: form.jabatan.value.trim(),
                 statusKepegawaian: form.statusKepegawaian.value,
+                STATUS_KEPEGAWAIAN: form.statusKepegawaian.value,
                 pendidikanTerakhir: form.pendidikanTerakhir.value,
+                PENDIDIKAN_TERAKHIR: form.pendidikanTerakhir.value,
                 statusAktif: form.statusAktif.value,
+                STATUS_AKTIF: form.statusAktif.value,
                 tanggalMasuk: form.tanggalMasuk.value,
+                TANGGAL_MASUK: form.tanggalMasuk.value,
                 estimasiGaji: parseFloat(form.estimasiGaji.value) || 0,
+                ESTIMASI_GAJI: parseFloat(form.estimasiGaji.value) || 0,
                 kehadiranPct: 100,
+                KEHADIRAN_PCT: 100,
                 noHp: form.noHp.value.trim(),
                 noHpWa: form.noHp.value.trim(),
+                NO_HP_WA: form.noHp.value.trim(),
                 email: form.email.value.trim(),
+                EMAIL: form.email.value.trim(),
                 alamat: form.alamat.value.trim(),
+                ALAMAT: form.alamat.value.trim(),
                 catatan: form.catatan.value.trim(),
-                fotoBase64: form.fotoBase64 ? form.fotoBase64.value : '',
-                foto: form.existingFoto ? form.existingFoto.value : ''
+                CATATAN: form.catatan.value.trim(),
+                fotoBase64: fotoBase64Val,
+                foto: existingFotoVal,
+                FOTO: existingFotoVal
             };
 
             const submitBtn = document.getElementById('btn-submit-pegawai');
@@ -23180,7 +23203,7 @@
                     submitBtn.disabled = false;
                 }
 
-                const finalFoto = uploadedFotoUrl || (pegawaiData.fotoBase64 ? pegawaiData.fotoBase64 : pegawaiData.foto) || '';
+                const finalFoto = uploadedFotoUrl || existingFotoVal || fotoBase64Val || '';
 
                 if (isEdit) {
                     const idx = allPegawaiList.findIndex(item => String(item.ID_PEGAWAI).trim() === String(pegawaiData.id).trim());
@@ -23242,7 +23265,10 @@
                 const runner = google.script.run
                     .withSuccessHandler(function (res) {
                         if (res && res.success) {
-                            handleSuccess(res.data ? res.data.id : null, res.data ? res.data.fotoUrl : null);
+                            const resData = res.data || {};
+                            const resId = resData.id || resData.ID_PEGAWAI || null;
+                            const resFoto = resData.fotoUrl || resData.FOTO || (typeof res.fotoUrl !== 'undefined' ? res.fotoUrl : null);
+                            handleSuccess(resId, resFoto);
                         } else {
                             if (submitBtn) {
                                 submitBtn.innerHTML = origHtml;

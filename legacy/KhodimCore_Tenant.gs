@@ -421,11 +421,23 @@ var KhodimTenant = (function () {
                         return DriveApp.getFolderById(cfg.fotoFolderId);
                     } catch (e2) {}
                 }
+            } else {
+                if (tenantContext && tenantContext.pegawaiFotoFolderId) {
+                    try {
+                        return DriveApp.getFolderById(tenantContext.pegawaiFotoFolderId);
+                    } catch (e1p) {}
+                }
+                if (cfg && cfg.pegawaiFotoFolderId) {
+                    try {
+                        return DriveApp.getFolderById(cfg.pegawaiFotoFolderId);
+                    } catch (e2p) {}
+                }
             }
 
             // 2. Ambil dari root driveFolderId tenant, cari atau buat subfolder targetFolderName
             var rootDriveId = (cfg && cfg.driveFolderId) || (tenantContext && tenantContext.driveFolderId);
-            if (!rootDriveId && tenantId === 'default') {
+            if (!rootDriveId) {
+                // Fallback ke master folder Khodim.com
                 rootDriveId = '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q';
             }
 
@@ -453,20 +465,18 @@ var KhodimTenant = (function () {
                 } catch (e3) {}
             }
 
-            // 3. Fallback jika default tenant
-            if (tenantId === 'default') {
-                if (isPegawai) {
-                    try {
-                        var mainRoot = DriveApp.getFolderById('13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q');
-                        var pegIter = mainRoot.getFoldersByName('Foto Profil Pegawai');
-                        if (pegIter.hasNext()) return pegIter.next();
-                        var newPegFolder = mainRoot.createFolder('Foto Profil Pegawai');
-                        try {
-                            newPegFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-                        } catch (eSh) {}
-                        return newPegFolder;
-                    } catch (ePegDef) {}
-                } else {
+            // 3. Fallback jika masih belum didapat
+            try {
+                var mainRoot = DriveApp.getFolderById('13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q');
+                var fIter = mainRoot.getFoldersByName(targetFolderName);
+                if (fIter.hasNext()) return fIter.next();
+                var fallbackSub = mainRoot.createFolder(targetFolderName);
+                try {
+                    fallbackSub.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+                } catch (eSh) {}
+                return fallbackSub;
+            } catch (eLast) {
+                if (!isPegawai) {
                     try {
                         return DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
                     } catch (eDef) {}

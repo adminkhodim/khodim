@@ -4374,8 +4374,9 @@ function addPegawai(pegawai) {
     
     // Handle upload foto jika ada base64
     let fotoUrl = pegawai.foto || pegawai.FOTO || '';
-    if (pegawai.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(idRecord, pegawai.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
+    const rawBase64 = pegawai.fotoBase64 || pegawai['fotoBase64'] || '';
+    if (rawBase64) {
+      const uploadRes = uploadFotoToDriveInternal(idRecord, rawBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
       if (uploadRes && uploadRes.success) {
         fotoUrl = uploadRes.url;
       }
@@ -4439,8 +4440,9 @@ function updatePegawai(pegawai) {
     
     // Handle upload foto baru jika ada
     let fotoUrl = pegawai.foto || pegawai.FOTO || (data[rowIndex - 1][18] || '');
-    if (pegawai.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(targetId || 'Pegawai', pegawai.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
+    const rawBase64 = pegawai.fotoBase64 || pegawai['fotoBase64'] || '';
+    if (rawBase64) {
+      const uploadRes = uploadFotoToDriveInternal(targetId || 'Pegawai', rawBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null, 'pegawai');
       if (uploadRes && uploadRes.success) {
         fotoUrl = uploadRes.url;
       }
