@@ -233,11 +233,16 @@ var KhodimSecurity = (function () {
                 var headers = data[0].map(function (h) { return String(h).trim().toUpperCase(); });
                 var idCol = headers.indexOf('USER_ID');
                 if (idCol < 0) idCol = headers.indexOf('ID');
+                var namaCol = headers.indexOf('NAMA_LENGKAP');
+                if (namaCol < 0) namaCol = headers.indexOf('NAMA_PENGGUNA');
+                if (namaCol < 0) namaCol = headers.indexOf('NAMA');
                 var userCol = headers.indexOf('USERNAME');
+                if (userCol < 0) userCol = namaCol;
                 var emailCol = headers.indexOf('EMAIL');
                 var statusCol = headers.indexOf('STATUS');
                 if (statusCol < 0) statusCol = headers.indexOf('STATUS_AKUN');
                 var roleCol = headers.indexOf('ROLE');
+                var jabatanCol = headers.indexOf('JABATAN');
 
                 var matchedRow = null;
                 for (var i = 1; i < data.length; i++) {
@@ -269,9 +274,27 @@ var KhodimSecurity = (function () {
                     throw errDisabled;
                 }
 
+                var namaLengkap = namaCol >= 0 ? String(matchedRow[namaCol] || '').trim() : '';
+                var rowJabatan = jabatanCol >= 0 ? String(matchedRow[jabatanCol] || '').trim() : '';
+                var rowEmail = emailCol >= 0 ? String(matchedRow[emailCol] || '').trim() : '';
+                
+                // Ekstraksi NIS Santri jika role atau ID adalah Wali Santri
+                var nisSantri = '';
+                var rawId = idCol >= 0 ? String(matchedRow[idCol] || '') : String(userId);
+                if (rawId.indexOf('USR-WALI-') === 0) {
+                    nisSantri = rawId.replace('USR-WALI-', '').trim();
+                } else if (rowEmail.indexOf('wali.') === 0) {
+                    var eParts = rowEmail.split('@')[0].split('.');
+                    if (eParts.length > 1) nisSantri = eParts[1].replace(/[^0-9]/g, '').trim();
+                }
+
                 return {
                     userId: userId,
-                    username: (userCol >= 0 ? matchedRow[userCol] : userId) || userId,
+                    username: namaLengkap || (userCol >= 0 ? matchedRow[userCol] : userId) || userId,
+                    namaLengkap: namaLengkap || userId,
+                    email: rowEmail,
+                    jabatan: rowJabatan,
+                    nisSantri: nisSantri,
                     role: freshRole || claimedRole,
                     status: 'ACTIVE',
                     isFresh: true

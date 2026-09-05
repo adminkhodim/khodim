@@ -15457,15 +15457,34 @@
                     if (str) session = JSON.parse(str);
                 } catch (e) { }
 
-                const targetNis = santriId || this.currentActiveNis || (session ? (session.nis_santri || session.nisSantri || session.nis || session.username) : '');
+                let targetNis = santriId || this.currentActiveNis || (session ? (session.nis_santri || session.nisSantri || session.nis) : '');
+                
+                // Jika belum ditemukan, coba ekstrak dari user_id atau username/email
+                if (!targetNis && session) {
+                    const uid = String(session.user_id || session.userId || session.id || '');
+                    if (uid.indexOf('USR-WALI-') === 0) {
+                        targetNis = uid.replace('USR-WALI-', '').trim();
+                    } else {
+                        const email = String(session.email || session.username || '');
+                        if (email.indexOf('wali.') === 0) {
+                            const p = email.split('@')[0].split('.');
+                            if (p.length > 1) targetNis = p[1].replace(/[^0-9]/g, '').trim();
+                        }
+                    }
+                    if (!targetNis && session.jabatan && session.jabatan.indexOf('(') >= 0) {
+                        const inside = session.jabatan.substring(session.jabatan.indexOf('(') + 1, session.jabatan.lastIndexOf(')'));
+                        const parts = inside.split('-');
+                        if (parts.length > 1) targetNis = parts[1].replace(/[^0-9]/g, '').trim();
+                    }
+                }
 
                 if (targetNis) {
                     const cleanTarget = String(targetNis).trim();
                     const cleanNum = cleanTarget.replace(/[^0-9]/g, '');
                     const found = sourceList.find(s => {
-                        const id = String(s.ID_SANTRI || s.id || '').trim();
-                        const nis = String(s.NIS || s.nis || '').trim();
-                        const noWa = String(s.NOMOR_WA_WALI || s.NO_HP_WALI || s.NO_WA || '').replace(/[^0-9]/g, '');
+                        const id = String(s['ID_SANTRI'] || s.ID_SANTRI || s.id || '').trim();
+                        const nis = String(s['NIS'] || s.NIS || s.nis || '').trim();
+                        const noWa = String(s['Nomor WA Wali'] || s.NOMOR_WA_WALI || s.NO_HP_WALI || s.NO_WA || '').replace(/[^0-9]/g, '');
                         return (id && id === cleanTarget) || 
                                (nis && (nis === cleanTarget || (cleanNum && nis === cleanNum))) ||
                                (cleanNum && noWa && (noWa === cleanNum || noWa.endsWith(cleanNum) || cleanNum.endsWith(noWa)));
@@ -15480,12 +15499,28 @@
             getStudentIdentity: function (santriId) {
                 const s = this.getActiveSantri(santriId);
                 if (!s) {
+                    // Coba baca fallback nama santri dari session jika akun wali
+                    let session = null;
+                    try {
+                        const str = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                        if (str) session = JSON.parse(str);
+                    } catch (e) { }
+
+                    let fallbackNamaSantri = (session && session.nama_santri) ? session.nama_santri : 'Santri';
+                    let fallbackNis = (session && session.nis_santri) ? session.nis_santri : '-';
+                    if (fallbackNamaSantri === 'Santri' && session && session.jabatan && session.jabatan.indexOf('(') >= 0) {
+                        const inside = session.jabatan.substring(session.jabatan.indexOf('(') + 1, session.jabatan.lastIndexOf(')'));
+                        const parts = inside.split('-');
+                        if (parts.length > 0 && parts[0].trim()) fallbackNamaSantri = parts[0].trim();
+                        if (parts.length > 1 && fallbackNis === '-') fallbackNis = parts[1].replace(/[^0-9]/g, '').trim();
+                    }
+
                     return {
-                        id: '',
-                        name: 'Santri',
-                        initials: 'S',
+                        id: fallbackNis,
+                        name: fallbackNamaSantri,
+                        initials: this.extractInitials(fallbackNamaSantri),
                         foto: '',
-                        nis: '-',
+                        nis: fallbackNis !== '-' ? `NIS ${fallbackNis}` : 'NIS -',
                         classDorm: '- • -',
                         statusLabel: 'Aktif',
                         isActive: true,
@@ -15493,17 +15528,17 @@
                     };
                 }
 
-                const name = s.NAMA_LENGKAP || s.namaLengkap || s.nama || s.NAMA || 'Santri';
+                const name = s['Nama Lengkap'] || s.NAMA_LENGKAP || s.namaLengkap || s.nama || s.Nama || s['Nama'] || 'Santri';
                 const initials = this.extractInitials(name);
-                const nis = s.NIS || s.nis || s.id || '-';
-                const kelas = s.KELAS || s.kelas || '-';
-                const asrama = s.KAMAR || s.kamar || s.ASRAMA || s.asrama || s.gedung || '-';
-                const statusRaw = String(s.STATUS_AKTIF || s.statusAktif || s.status || s.STATUS || 'AKTIF').toUpperCase();
+                const nis = s['NIS'] || s.NIS || s.nis || s.id || '-';
+                const kelas = s['Tingkatan Formal'] || s['Kelas'] || s.KELAS || s.kelas || s['Tingkatan Diniyah'] || '-';
+                const asrama = s['Asrama/Kamar'] || s['Kamar'] || s['Asrama'] || s.KAMAR || s.kamar || s.ASRAMA || s.asrama || s.gedung || '-';
+                const statusRaw = String(s['Status'] || s.STATUS_AKTIF || s.statusAktif || s.status || s.STATUS || 'AKTIF').toUpperCase();
                 const isActive = statusRaw === 'AKTIF' || statusRaw === 'ACTIVE';
-                const fotoUrl = s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || '';
+                const fotoUrl = s['Foto Profil'] || s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || s['Foto'] || '';
 
                 return {
-                    id: s.ID_SANTRI || s.id || nis,
+                    id: s['ID_SANTRI'] || s.ID_SANTRI || s.id || nis,
                     name: name,
                     initials: initials,
                     foto: fotoUrl,
@@ -15518,7 +15553,7 @@
             // 2. Today's Summary View-Model
             getTodaySummary: function (santriId) {
                 const s = this.getActiveSantri(santriId);
-                const nis = s ? String(s.NIS || s.nis || '').trim() : '';
+                const nis = s ? String(s['NIS'] || s.NIS || s.nis || '').trim() : '';
 
                 // A. Tahfiz Metric
                 let tahfizScore = 0;
@@ -15571,7 +15606,7 @@
             // 3. Information Carousel View-Model
             getCarouselItems: function (santriId) {
                 const s = this.getActiveSantri(santriId);
-                const nis = s ? String(s.NIS || s.nis || '').trim() : '';
+                const nis = s ? String(s['NIS'] || s.NIS || s.nis || '').trim() : '';
 
                 // Item 1: Tagihan
                 let unpaidTagihanCount = 0;
@@ -15678,22 +15713,35 @@
 
                 let rawName = session ? (session.nama_lengkap || session.nama_wali || session.nama_pengguna || session.username || '') : '';
                 
-                // Jika rawName adalah ID seperti USR-WALI-... atau USR-..., cari nama asli dari Data Santri
+                // Jika rawName adalah ID seperti USR-WALI-... atau USR-..., atau email, cari nama asli dari Data Santri
                 const activeSantri = this.getActiveSantri();
-                if ((!rawName || rawName.startsWith('USR-') || rawName.startsWith('wali.')) && activeSantri) {
-                    const namaWaliFromSantri = activeSantri.NAMA_WALI || activeSantri.namaWali || activeSantri.WALI || activeSantri.wali || '';
+                if ((!rawName || rawName.startsWith('USR-') || rawName.startsWith('wali.') || rawName.indexOf('@') >= 0 || rawName === 'Wali Santri') && activeSantri) {
+                    const namaWaliFromSantri = activeSantri['Nama Wali'] || activeSantri.NAMA_WALI || activeSantri.namaWali || activeSantri.WALI || activeSantri.wali || '';
                     if (namaWaliFromSantri) {
                         rawName = namaWaliFromSantri;
                     } else {
-                        const namaSantri = activeSantri.NAMA_LENGKAP || activeSantri.namaLengkap || activeSantri.nama || '';
+                        const namaSantri = activeSantri['Nama Lengkap'] || activeSantri.NAMA_LENGKAP || activeSantri.namaLengkap || activeSantri.nama || '';
                         rawName = namaSantri ? `Wali dari ${namaSantri}` : 'Wali Santri';
+                    }
+                }
+
+                // Bersihkan jika masih tersisa prefix USR-WALI-
+                if (rawName.startsWith('USR-WALI-')) {
+                    const nisId = rawName.replace('USR-WALI-', '').trim();
+                    if (activeSantri) {
+                        const sName = activeSantri['Nama Lengkap'] || activeSantri.nama || '';
+                        rawName = sName ? `Wali dari ${sName}` : `Wali Santri (${nisId})`;
+                    } else {
+                        rawName = `Wali Santri (${nisId})`;
                     }
                 }
 
                 if (!rawName) rawName = 'Wali Santri';
 
                 let formattedName = rawName;
-                if (!formattedName.startsWith('Bpk') && !formattedName.startsWith('Ibu') && !formattedName.startsWith('Ustadz') && !formattedName.startsWith('Wali')) {
+                const honorifics = ['Bpk', 'Ibu', 'Ustadz', 'Ustadzah', 'Kyai', 'Habib', 'H.', 'Hj.', 'Drs.', 'Ir.', 'Dr.', 'Wali'];
+                const hasHonorific = honorifics.some(h => formattedName.startsWith(h));
+                if (!hasHonorific) {
                     formattedName = `Bpk/Ibu ${formattedName}`;
                 }
 
@@ -17572,6 +17620,20 @@
                             callAppsScriptJSONP('getDashboardData', [], populateDashboard, err => console.warn("Dashboard warning:", err));
                         }
 
+                        // Khusus Role WALI_SANTRI: Sinkronkan NIS aktif dan muat data santri
+                        if (res.role === 'WALI_SANTRI' || res.is_wali || (res.user_id && String(res.user_id).indexOf('USR-WALI-') === 0)) {
+                            const targetNis = res.nis_santri || res.nisSantri;
+                            if (targetNis && window.KhodimMetrics) {
+                                window.KhodimMetrics.currentActiveNis = String(targetNis);
+                            }
+                            if (typeof loadDataSantri === 'function') {
+                                loadDataSantri();
+                            }
+                            if (window.KhodimMobileUI) {
+                                window.KhodimMobileUI.renderAll();
+                            }
+                        }
+
                         dismissSplashScreen('dashboard');
                     } else {
                         // Sesi tidak valid, bersihkan dan tampilkan login
@@ -17715,10 +17777,13 @@
                     console.log("[LOGIN] redirect/show-dashboard executed for user=" + userName);
 
                     // Khusus Akun Wali Santri: Tautkan santri aktif ke KhodimMetrics & KhodimMobileUI
-                    if (userObj.role === 'WALI_SANTRI' || res.is_wali) {
+                    if (userObj.role === 'WALI_SANTRI' || res.is_wali || (userObj.user_id && String(userObj.user_id).indexOf('USR-WALI-') === 0)) {
                         const targetNis = res.nis_santri || (userObj.nisSantri || userObj.nis_santri);
                         if (targetNis && window.KhodimMetrics) {
                             window.KhodimMetrics.currentActiveNis = String(targetNis);
+                        }
+                        if (typeof loadDataSantri === 'function') {
+                            loadDataSantri();
                         }
                         if (window.KhodimMobileUI) {
                             window.KhodimMobileUI.renderAll();

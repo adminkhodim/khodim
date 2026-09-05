@@ -918,13 +918,18 @@ function checkUserSession(tokenOrEmail) {
       var tenantContext = KhodimTenant.TenantResolver.resolve({ sessionToken: rawInput }, null);
       var freshUser = KhodimSecurity.AuthFreshnessGuard.verifyUserFreshness(tenantContext, decoded.userId, decoded.role);
 
+      var isWali = (freshUser.role === 'WALI_SANTRI' || String(freshUser.userId).indexOf('USR-WALI-') === 0);
       return {
         is_logged_in: true,
         sessionToken: rawInput,
         has_lembaga: true,
         user_id: freshUser.userId,
-        nama_pengguna: freshUser.username,
+        nama_pengguna: freshUser.namaLengkap || freshUser.username,
+        nama_lengkap: freshUser.namaLengkap || freshUser.username,
         role: freshUser.role,
+        is_wali: isWali,
+        nis_santri: freshUser.nisSantri || (decoded && decoded.nisSantri) || '',
+        jabatan: freshUser.jabatan || '',
         id_lembaga: tenantContext.tenantId,
         nama_lembaga: tenantContext.tenantName,
         status: freshUser.status
@@ -976,9 +981,20 @@ function checkUserSession(tokenOrEmail) {
         var userId = userIdCol !== -1 ? String(row[userIdCol] || '').trim() : ('USR-' + i);
         var noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
 
+        var isWali = (role === 'WALI_SANTRI' || userId.indexOf('USR-WALI-') === 0);
+        var linkedNis = '';
+        if (isWali) {
+          if (userId.indexOf('USR-WALI-') === 0) {
+            linkedNis = userId.replace('USR-WALI-', '').trim();
+          } else if (dbEmail.indexOf('wali.') === 0) {
+            var eParts = dbEmail.split('@')[0].split('.');
+            if (eParts.length > 1) linkedNis = eParts[1].replace(/[^0-9]/g, '').trim();
+          }
+        }
+
         // Buat Session Token terenkripsi MAC
         var token = KhodimSecurity.SessionTokenService.createSessionToken(
-          { id: userId, userId: userId, username: dbEmail, role: role },
+          { id: userId, userId: userId, username: dbEmail, role: role, nisSantri: linkedNis },
           lembagaId,
           24 * 3600
         );
@@ -989,10 +1005,13 @@ function checkUserSession(tokenOrEmail) {
           has_lembaga: Boolean(namaLembaga || lembagaId),
           user_id: userId,
           nama_pengguna: namaLengkap,
+          nama_lengkap: namaLengkap,
           jabatan: jabatan || role || 'Pengurus',
           email: dbEmail,
           no_wa: noWa,
           role: role,
+          is_wali: isWali,
+          nis_santri: linkedNis,
           id_lembaga: lembagaId,
           nama_lembaga: namaLembaga,
           subdomain: subdomain
