@@ -11898,8 +11898,9 @@
                             <div
                                 class="p-5 border-b border-outline-variant/50 bg-surface-bright flex items-center justify-between">
                                 <h3 class="font-display text-lg font-semibold text-primary">Detail Pengajuan</h3>
-                                <button
-                                    class="p-1.5 hover:bg-surface-container-low rounded-lg transition-colors text-on-surface-variant">
+                                <button type="button"
+                                    onclick="this.closest('.shrink-0').classList.add('hidden')"
+                                    class="p-1.5 hover:bg-surface-container-low hover:text-error rounded-lg transition-colors text-on-surface-variant">
                                     <span class="material-symbols-outlined text-[20px]">close</span>
                                 </button>
                             </div>
@@ -14137,12 +14138,12 @@
     <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
     <aside id="santri-detail-panel"
         class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
-        onclick="this.classList.add('hidden')">
+        onclick="closeSantriDetail()">
         <div class="w-full max-w-[500px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl p-6 md:p-8 flex flex-col shadow-2xl max-h-[95vh] overflow-y-auto custom-scrollbar relative animate-scale-up"
             onclick="event.stopPropagation()">
             <!-- Close action -->
             <div class="absolute top-4 right-4 z-10">
-                <button onclick="document.getElementById('santri-detail-panel').classList.add('hidden')"
+                <button type="button" onclick="closeSantriDetail()"
                     class="p-2 text-on-surface-variant hover:bg-surface-container-low hover:text-error rounded-full transition-colors shadow-sm bg-surface-container-lowest/80 backdrop-blur border border-outline-variant/40">
                     <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
@@ -19854,6 +19855,14 @@
             }
         }
 
+        function closeSantriDetail() {
+            const detailPanel = document.getElementById('santri-detail-panel');
+            if (detailPanel) {
+                detailPanel.classList.add('hidden');
+                detailPanel.style.display = 'none';
+            }
+        }
+
         function syncDetailSantriStats(nis, namaSantri) {
             const santriNisStr = String(nis).trim();
             const elStatPlg = document.getElementById('detail-stat-pelanggaran');
@@ -24150,20 +24159,26 @@
             const template = [
                 {
                     'NIS': '2026001',
-                    'NAMA_LENGKAP': 'Ahmad Fauzan Pratama',
-                    'NIK': '3301234567890001',
-                    'TEMPAT_LAHIR': 'Semarang',
-                    'TANGGAL_LAHIR': '2008-05-14',
-                    'JENIS_KELAMIN': 'Laki-laki',
-                    'ALAMAT': 'Jl. Pemuda No. 45, RT 02/03',
-                    'KOTA_KABUPATEN': 'Semarang',
-                    'PROVINSI': 'Jawa Tengah',
-                    'NAMA_AYAH': 'Bambang Sutrisno',
-                    'NAMA_IBU': 'Siti Rohmah',
-                    'NO_HP_WALI': '081234567890',
-                    'KAMAR': 'Kamar Abu Bakar 01',
-                    'KELAS_FORMAL': 'Kelas 10-A',
-                    'STATUS_SANTRI': 'Aktif'
+                    'NIK': '3578010101080001',
+                    'Nama Lengkap': 'Muhammad Rayhan Al-Fatih',
+                    'Jenis(L/P)': 'L',
+                    'Foto Profil': 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80',
+                    'Kategori': 'Tahfidz Intensif',
+                    'Asrama/Kamar': 'Gedung Abu Bakar - Kamar 101',
+                    'Tingkatan Al-Qur\'an': 'Juz 15',
+                    'Tingkatan Diniyah': 'Wustho 2',
+                    'Tingkatan Formal': 'Madrasah Aliyah',
+                    'Tahun Masuk': '2024',
+                    'Tempat Lahir': 'Surabaya',
+                    'Tanggal Lahir': '2008-04-12',
+                    'Jalan RT/RW': 'Jl. Ahmad Yani No. 15 RT 02/03',
+                    'Desa/Kelurahan': 'Gayungan',
+                    'Kecamatan': 'Gayungan',
+                    'Kab/Kota': 'Kota Surabaya',
+                    'Provinsi': 'Jawa Timur',
+                    'Nama Wali': 'H. Bambang Sulistyo',
+                    'Nomor WA Wali': '081234567801',
+                    'Status': 'Aktif'
                 }
             ];
             downloadExcelFile(template, 'Template Santri', 'Template_Import_Santri.xlsx');
@@ -31590,16 +31605,18 @@
                 const data = [
                     [
                         'NIS',
+                        'NIK',
                         'Nama Lengkap',
                         'Jenis(L/P)',
-                        'Tempat Lahir',
-                        'Tanggal Lahir',
+                        'Foto Profil',
                         'Kategori',
-                        'Tahun Masuk',
                         'Asrama/Kamar',
                         'Tingkatan Al-Qur\'an',
                         'Tingkatan Diniyah',
                         'Tingkatan Formal',
+                        'Tahun Masuk',
+                        'Tempat Lahir',
+                        'Tanggal Lahir',
                         'Jalan RT/RW',
                         'Desa/Kelurahan',
                         'Kecamatan',
@@ -31611,44 +31628,71 @@
                     ],
                     [
                         '2026001',
-                        'Ahmad Fauzi',
+                        '3578010101080001',
+                        'Muhammad Rayhan Al-Fatih',
                         'L',
-                        'Sleman',
-                        '2010-05-14',
-                        'Tahfidz Anak',
-                        '2026',
-                        'Al Firdaus - A-001',
-                        'Yanbua 1-5',
-                        'TA',
-                        'MI 4',
-                        'Jl. Kaliurang KM 10',
-                        'Sardonoharjo',
-                        'Ngaglik',
-                        'Kab. Sleman',
-                        'D.I. Yogyakarta',
-                        'H. Abdullah',
-                        '081234567890',
+                        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80',
+                        'Tahfidz Intensif',
+                        'Gedung Abu Bakar - Kamar 101',
+                        'Juz 15',
+                        'Wustho 2',
+                        'Madrasah Aliyah',
+                        '2024',
+                        'Surabaya',
+                        '2008-04-12',
+                        'Jl. Ahmad Yani No. 15 RT 02/03',
+                        'Gayungan',
+                        'Gayungan',
+                        'Kota Surabaya',
+                        'Jawa Timur',
+                        'H. Bambang Sulistyo',
+                        '081234567801',
                         'Aktif'
                     ],
                     [
                         '2026002',
-                        'Fatimah Azzahra',
+                        '3573020202090002',
+                        'Fathimah Azzahra',
                         'P',
-                        'Yogyakarta',
-                        '2011-08-20',
-                        'Tahfidz Anak',
-                        '2026',
-                        'Khadijah - B-002',
-                        'Juz 1-5',
-                        'Ula 1',
-                        'MI 5',
-                        'Jl. Palagan KM 8',
-                        'Sariharjo',
-                        'Ngaglik',
-                        'Kab. Sleman',
-                        'D.I. Yogyakarta',
-                        'dr. Hendra Setiawan',
-                        '081298765432',
+                        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
+                        'Reguler Diniyah',
+                        'Gedung Khadijah - Kamar 201',
+                        'Juz 8',
+                        'Ula 3',
+                        'Madrasah Tsanawiyah',
+                        '2025',
+                        'Malang',
+                        '2009-08-25',
+                        'Jl. Ijen No. 44 RT 01/05',
+                        'Oro-oro Dowo',
+                        'Klojen',
+                        'Kota Malang',
+                        'Jawa Timur',
+                        'Drs. H. Mulyadi',
+                        '081234567802',
+                        'Aktif'
+                    ],
+                    [
+                        '2026003',
+                        '3515030303070003',
+                        'Ahmad Zaki Mubarak',
+                        'L',
+                        '',
+                        'Tahfidz Intensif',
+                        'Gedung Abu Bakar - Kamar 102',
+                        'Juz 22',
+                        'Wustho 3',
+                        'Madrasah Aliyah',
+                        '2023',
+                        'Sidoarjo',
+                        '2007-11-03',
+                        'Jl. Pahlawan No. 8 RT 04/02',
+                        'Sidokumpul',
+                        'Sidoarjo',
+                        'Kab. Sidoarjo',
+                        'Jawa Timur',
+                        'Ir. H. Gunawan',
+                        '081234567803',
                         'Aktif'
                     ]
                 ];
@@ -31660,19 +31704,21 @@
                     // Set lebar kolom yang rapi & presisi
                     ws['!cols'] = [
                         { wch: 12 }, // NIS
-                        { wch: 26 }, // Nama Lengkap
-                        { wch: 12 }, // Jenis(L/P)
-                        { wch: 16 }, // Tempat Lahir
-                        { wch: 16 }, // Tanggal Lahir
+                        { wch: 20 }, // NIK
+                        { wch: 28 }, // Nama Lengkap
+                        { wch: 10 }, // Jenis(L/P)
+                        { wch: 20 }, // Foto Profil
                         { wch: 18 }, // Kategori
-                        { wch: 14 }, // Tahun Masuk
-                        { wch: 22 }, // Asrama/Kamar
+                        { wch: 28 }, // Asrama/Kamar
                         { wch: 20 }, // Tingkatan Al-Qur'an
                         { wch: 18 }, // Tingkatan Diniyah
-                        { wch: 18 }, // Tingkatan Formal
-                        { wch: 25 }, // Jalan RT/RW
+                        { wch: 20 }, // Tingkatan Formal
+                        { wch: 14 }, // Tahun Masuk
+                        { wch: 16 }, // Tempat Lahir
+                        { wch: 14 }, // Tanggal Lahir
+                        { wch: 30 }, // Jalan RT/RW
                         { wch: 18 }, // Desa/Kelurahan
-                        { wch: 16 }, // Kecamatan
+                        { wch: 18 }, // Kecamatan
                         { wch: 18 }, // Kab/Kota
                         { wch: 18 }, // Provinsi
                         { wch: 24 }, // Nama Wali
@@ -32515,8 +32561,25 @@
         }
 
         function closePermissionModal() {
-            const modal = document.getElementById('modal-konfigurasi-izin');
-            if (modal) modal.classList.add('hidden');
+            const modal1 = document.getElementById('modal-konfigurasi-izin');
+            if (modal1) {
+                modal1.classList.add('hidden');
+                modal1.style.display = 'none';
+            }
+            const modal2 = document.getElementById('permission-modal');
+            if (modal2) {
+                const panel = document.getElementById('permission-modal-panel');
+                if (panel) {
+                    panel.classList.remove('scale-100', 'opacity-100');
+                    panel.classList.add('scale-95', 'opacity-0');
+                }
+                setTimeout(() => {
+                    modal2.classList.add('hidden');
+                    modal2.classList.remove('flex');
+                    modal2.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }, 200);
+            }
         }
 
         function toggleAllPermissions(checked) {
@@ -33347,7 +33410,13 @@
 
         function closeModal(modalId) {
             const el = document.getElementById(modalId);
-            if (el) el.classList.add('hidden');
+            if (el) {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+            if (modalId === 'santri-detail-panel') {
+                closeSantriDetail();
+            }
         }
 
         function submitTenantStatusChange() {
