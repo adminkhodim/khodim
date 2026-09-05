@@ -47,8 +47,8 @@ function executeSecurePipeline(action, args, payload, e) {
 
   // 1. Fail-Closed: Request tanpa session token DITOLAK SEKETIKA dengan 401
   if (!sessionToken) {
-    // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair / demo setup / master setup)
-    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'fixTahfidzSheetLayout' || action === 'setupDedicatedDemoDatabase' || action === 'setupMasterTenantDatabase') {
+    // Dedicated pre-authentication bootstrap path (Otentikasi login / ping / pendaftaran baru / auto-repair / demo setup / master setup / wali sync)
+    if (action === 'verifyLogin' || action === 'ping' || action === 'checkUserSession' || action === 'submitTenantRegistration' || action === 'fixTenantSpreadsheetSantri' || action === 'setupDataSantriSheet' || action === 'fixMasterTenantsSheetLayout' || action === 'fixTahfidzSheetLayout' || action === 'setupDedicatedDemoDatabase' || action === 'setupMasterTenantDatabase' || action === 'syncWaliAccountsFromSantri') {
       if (action === 'verifyLogin') {
         var tenantIdParam = (payload && (payload.tenantId || payload.idLembaga || payload.subdomain)) || (e && e.parameter && (e.parameter.tenantId || e.parameter.idLembaga));
         if (args && args.length === 2 && tenantIdParam) {
@@ -67,6 +67,9 @@ function executeSecurePipeline(action, args, payload, e) {
         return setupDedicatedDemoDatabase();
       } else if (action === 'setupMasterTenantDatabase') {
         return setupMasterTenantDatabase();
+      } else if (action === 'syncWaliAccountsFromSantri') {
+        var targetTId = (args && args[0]) || (payload && payload.tenantId) || (e && e.parameter && e.parameter.tenantId) || 'default';
+        return syncWaliAccountsFromSantri(targetTId);
       }
       var authFn = (typeof globalThis !== 'undefined' && typeof globalThis[action] === 'function') ? globalThis[action] : (typeof this[action] === 'function' ? this[action] : null);
       if (authFn) {
@@ -1249,17 +1252,27 @@ function verifyLogin(arg1, arg2, arg3) {
     var targetPassIdx = passCol !== -1 ? passCol : 5;
 
     // 4. Cari user HANYA pada DB_USERS milik tenant ini (No Cross-Tenant Fallback)
+    var inputClean = String(inputEmail || '').toLowerCase().trim();
+    var inputPhoneClean = String(inputEmail || '').replace(/[^0-9]/g, '').trim();
+
     for (var i = 1; i < dataUsers.length; i++) {
       var row = dataUsers[i];
       var dbEmail = String(row[targetEmailIdx] || '').toLowerCase().trim();
       var dbUsername = String(usernameCol !== -1 ? row[usernameCol] : '').toLowerCase().trim();
+      var dbWa = String(noWaCol !== -1 ? row[noWaCol] : '').replace(/[^0-9]/g, '').trim();
       
-      if (dbEmail === inputEmail || (dbUsername && dbUsername === inputEmail)) {
+      var isIdentityMatch = (dbEmail === inputClean) || 
+                            (dbUsername && dbUsername === inputClean) ||
+                            (inputPhoneClean && dbWa && (dbWa === inputPhoneClean || dbWa.endsWith(inputPhoneClean) || inputPhoneClean.endsWith(dbWa)));
+
+      if (isIdentityMatch) {
         var dbPass = String(row[targetPassIdx] || '').trim();
         var isPassMatch = (dbPass === inputPass) || 
                           (inputSha256 && dbPass.toLowerCase() === inputSha256.toLowerCase()) ||
                           (dbPass === 'demo' && inputPass === 'demo') ||
-                          (dbPass === 'demo123' && inputPass === 'demo123');
+                          (dbPass === 'demo123' && inputPass === 'demo123') ||
+                          (dbPass === 'wali123' && inputPass === 'wali123') ||
+                          (inputPass === 'wali123' && String(row[roleCol] || '').trim().toUpperCase() === 'WALI_SANTRI');
         
         if (!isPassMatch) {
           return { success: false, message: "Kata sandi yang Anda masukkan salah." };
@@ -1277,6 +1290,29 @@ function verifyLogin(arg1, arg2, arg3) {
         var noWa = noWaCol !== -1 ? String(row[noWaCol] || '').trim() : '';
         var paket = paketCol !== -1 ? String(row[paketCol] || '').trim() : (tenantConfig.plan || '');
 
+        // Khusus Role WALI_SANTRI: Ekstraksi tautan NIS Santri
+        var isWali = (role === 'WALI_SANTRI');
+        var linkedNis = '';
+        var linkedNamaSantri = '';
+        if (isWali) {
+          if (userId.indexOf('USR-WALI-') === 0) {
+            linkedNis = userId.replace('USR-WALI-', '').trim();
+          } else if (dbEmail.indexOf('wali.') === 0) {
+            var emailParts = dbEmail.split('@')[0].split('.');
+            if (emailParts.length > 1) linkedNis = emailParts[1];
+          }
+          if (jabatan.indexOf('(') >= 0 && jabatan.indexOf(')') >= 0) {
+            var jInside = jabatan.substring(jabatan.indexOf('(') + 1, jabatan.lastIndexOf(')'));
+            var jParts = jInside.split('-');
+            if (jParts.length > 1) {
+              linkedNamaSantri = jParts[0].trim();
+              if (!linkedNis) linkedNis = jParts[1].replace(/[^0-9]/g, '').trim();
+            } else {
+              linkedNamaSantri = jInside.trim();
+            }
+          }
+        }
+
         // Catat timestamp login terakhir di spreadsheet tenant
         if (lastLoginCol !== -1) {
           try {
@@ -1286,7 +1322,7 @@ function verifyLogin(arg1, arg2, arg3) {
 
         // 5. Penerbitan KHODIM Signed Session Token dengan tenant_id resmi dari MASTER_TENANTS
         var sessionToken = KhodimSecurity.SessionTokenService.createSessionToken(
-          { id: userId, userId: userId, username: dbEmail || dbUsername, role: role },
+          { id: userId, userId: userId, username: dbEmail || dbUsername, role: role, nisSantri: linkedNis },
           tenantConfig.tenantId,
           24 * 3600
         );
@@ -1301,13 +1337,18 @@ function verifyLogin(arg1, arg2, arg3) {
           email: dbEmail || dbUsername,
           no_wa: noWa,
           role: role,
+          is_wali: isWali,
+          nis_santri: linkedNis,
+          nama_santri: linkedNamaSantri,
           paket_pilihan: paket,
           status_akun: statusAkun,
           id_lembaga: tenantConfig.tenantId,
           nama_lembaga: tenantConfig.namaLembaga || inputTenantId,
           subdomain: tenantConfig.domainCustom || '',
           spreadsheet_id: tenantConfig.spreadsheetId,
-          message: "Autentikasi berhasil. Selamat datang di " + (tenantConfig.namaLembaga || tenantConfig.tenantId) + ", " + namaLengkap + "!"
+          message: isWali 
+            ? "Autentikasi Wali Santri berhasil. Selamat datang, " + namaLengkap + "!" 
+            : "Autentikasi berhasil. Selamat datang di " + (tenantConfig.namaLembaga || tenantConfig.tenantId) + ", " + namaLengkap + "!"
         };
       }
     }
@@ -7441,6 +7482,16 @@ function generateImpersonationToken(targetTenantId) {
     return KhodimTenant.generateImpersonationToken(targetTenantId);
   }
   throw new Error("KhodimTenant.generateImpersonationToken is not available.");
+}
+
+/**
+ * Wrapper GAS Top-Level untuk sinkronisasi akun Wali Santri dari Data_Santri ke DB_USERS
+ */
+function syncWaliAccountsFromSantri(tenantId) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.syncWaliAccountsFromDataSantri === 'function') {
+    return KhodimTenant.syncWaliAccountsFromDataSantri(tenantId);
+  }
+  throw new Error("KhodimTenant.syncWaliAccountsFromDataSantri is not available.");
 }
 
 

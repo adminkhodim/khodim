@@ -1409,6 +1409,183 @@ var KhodimTenant = (function () {
             } catch (err) {
                 return { success: false, message: err.toString() };
             }
+        },
+
+        /**
+         * Sinkronisasi Akun Pengguna Wali Santri dari Sheet Data_Santri ke Sheet DB_USERS
+         * @param {string} targetTenantId (opsional, default: tenant konteks atau 'default')
+         * @returns {Object} Hasil sinkronisasi dan daftar akun yang dibuat/diperbarui
+         */
+        syncWaliAccountsFromDataSantri: function (targetTenantId) {
+            try {
+                var cleanId = String(targetTenantId || 'default').trim().toLowerCase();
+                var ss = null;
+                var namaLembaga = 'Pondok Pesantren';
+
+                if (cleanId === 'default' || cleanId === 'master') {
+                    ss = MasterTenantsConfig.getMasterSpreadsheet();
+                    namaLembaga = 'Pondok Pesantren Demo Utama';
+                } else {
+                    var tenantConfig = MasterTenantsConfig.getTenantConfig(cleanId);
+                    if (!tenantConfig || !tenantConfig.spreadsheetId) {
+                        return { success: false, message: "Konfigurasi tenant '" + cleanId + "' tidak ditemukan." };
+                    }
+                    ss = SpreadsheetApp.openById(tenantConfig.spreadsheetId);
+                    namaLembaga = tenantConfig.namaLembaga || cleanId;
+                }
+
+                if (!ss) {
+                    return { success: false, message: "Tidak dapat membuka spreadsheet untuk tenant: " + cleanId };
+                }
+
+                var santriSheet = ss.getSheetByName('Data_Santri');
+                if (!santriSheet) {
+                    return { success: false, message: "Sheet 'Data_Santri' tidak ditemukan pada database " + cleanId };
+                }
+
+                var userSheet = ss.getSheetByName('DB_USERS');
+                if (!userSheet) {
+                    userSheet = ss.insertSheet('DB_USERS');
+                }
+
+                var userHeaders = [
+                    'USER_ID', 'NAMA_LENGKAP', 'JABATAN', 'EMAIL', 'NO_WA',
+                    'PASSWORD', 'ROLE', 'PAKET_PILIHAN', 'STATUS_AKUN',
+                    'LEMBAGA_ID', 'NAMA_LEMBAGA', 'SUBDOMAIN_SLUG',
+                    'ALAMAT_PONDOK', 'KOTA_KABUPATEN', 'ESTIMASI_SANTRI'
+                ];
+
+                var userRange = userSheet.getDataRange();
+                var userValues = userRange.getValues();
+                var userH = (userValues.length > 0 && userValues[0]) ? userValues[0].map(function(h){ return String(h).trim().toUpperCase(); }) : [];
+
+                if (userValues.length === 0 || userH.length === 0 || !userH[0]) {
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setValues([userHeaders]);
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    userSheet.setFrozenRows(1);
+                    userValues = [userHeaders];
+                    userH = userHeaders;
+                }
+
+                // Helper cari index kolom
+                var getColIdx = function(aliases) {
+                    for (var a = 0; a < aliases.length; a++) {
+                        var idx = userH.indexOf(aliases[a]);
+                        if (idx >= 0) return idx;
+                    }
+                    return -1;
+                };
+
+                var uIdCol = getColIdx(['USER_ID', 'ID_PENGGUNA', 'ID']);
+                var uNamaCol = getColIdx(['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+                var uJabatanCol = getColIdx(['JABATAN', 'TITLE']);
+                var uEmailCol = getColIdx(['EMAIL']);
+                var uWaCol = getColIdx(['NO_WA', 'NO_HP', 'NOMOR_WA']);
+                var uPassCol = getColIdx(['PASSWORD', 'KATA_SANDI', 'PASSWORD_HASH']);
+                var uRoleCol = getColIdx(['ROLE']);
+                var uPaketCol = getColIdx(['PAKET_PILIHAN', 'PAKET']);
+                var uStatusCol = getColIdx(['STATUS_AKUN', 'STATUS']);
+                var uLembagaIdCol = getColIdx(['LEMBAGA_ID', 'TENANT_ID']);
+                var uNamaLembagaCol = getColIdx(['NAMA_LEMBAGA', 'LEMBAGA']);
+                var uSlugCol = getColIdx(['SUBDOMAIN_SLUG', 'SLUG']);
+
+                // Bersihkan baris USR-WALI yang sebelumnya salah kolom jika ada
+                if (userValues.length > 1 && uIdCol >= 0) {
+                    for (var delIdx = userValues.length - 1; delIdx >= 1; delIdx--) {
+                        var rowId = String(userValues[delIdx][uIdCol] || '');
+                        if (rowId.indexOf('USR-WALI-') === 0) {
+                            userSheet.deleteRow(delIdx + 1);
+                        }
+                    }
+                    // Refresh data user setelah pembersihan
+                    userValues = userSheet.getDataRange().getValues();
+                }
+
+                var santriValues = santriSheet.getDataRange().getValues();
+                if (santriValues.length <= 1) {
+                    return { success: false, message: "Data_Santri masih kosong. Tambahkan data santri terlebih dahulu." };
+                }
+
+                var santriH = santriValues[0].map(function(h){ return String(h).trim().toUpperCase(); });
+                var sNisCol = santriH.indexOf('NIS');
+                var sNamaCol = santriH.indexOf('NAMA LENGKAP') >= 0 ? santriH.indexOf('NAMA LENGKAP') : santriH.indexOf('NAMA_LENGKAP');
+                var sWaliCol = santriH.indexOf('NAMA WALI') >= 0 ? santriH.indexOf('NAMA WALI') : santriH.indexOf('NAMA_WALI');
+                var sWaWaliCol = santriH.indexOf('NOMOR WA WALI') >= 0 ? santriH.indexOf('NOMOR WA WALI') : (santriH.indexOf('NO_HP_WALI') >= 0 ? santriH.indexOf('NO_HP_WALI') : santriH.indexOf('NO WA WALI'));
+                var sStatusCol = santriH.indexOf('STATUS') >= 0 ? santriH.indexOf('STATUS') : santriH.indexOf('STATUS_SANTRI');
+
+                var createdAccounts = [];
+                var rowsToAppend = [];
+                var defaultPassword = 'wali123';
+
+                for (var i = 1; i < santriValues.length; i++) {
+                    var sRow = santriValues[i];
+                    var nis = String(sNisCol >= 0 ? sRow[sNisCol] : '').trim();
+                    if (!nis) continue;
+
+                    var namaSantri = String(sNamaCol >= 0 ? sRow[sNamaCol] : '').trim();
+                    var namaWali = String(sWaliCol >= 0 ? sRow[sWaliCol] : '').trim();
+                    var waWali = String(sWaWaliCol >= 0 ? sRow[sWaWaliCol] : '').replace(/[^0-9]/g, '').trim();
+
+                    if (!namaWali && !waWali) {
+                        namaWali = 'Wali dari ' + (namaSantri || ('NIS ' + nis));
+                    }
+
+                    var cleanWa = waWali || ('0812' + (nis.length < 8 ? (nis + '0000').slice(0, 8) : nis.slice(-8)));
+                    var emailWali = 'wali.' + nis.toLowerCase() + '@khodim.com';
+                    var userIdWali = 'USR-WALI-' + nis;
+                    var jabatanStr = 'Wali Santri (' + (namaSantri || ('NIS ' + nis)) + ')';
+
+                    // Bangun baris baru secara dinamis sesuai panjang kolom userH
+                    var newRow = new Array(userH.length);
+                    for (var c = 0; c < userH.length; c++) {
+                        newRow[c] = '';
+                    }
+
+                    if (uIdCol >= 0) newRow[uIdCol] = userIdWali;
+                    if (uNamaCol >= 0) newRow[uNamaCol] = namaWali;
+                    if (uJabatanCol >= 0) newRow[uJabatanCol] = jabatanStr;
+                    if (uEmailCol >= 0) newRow[uEmailCol] = emailWali;
+                    if (uWaCol >= 0) newRow[uWaCol] = cleanWa;
+                    if (uPassCol >= 0) newRow[uPassCol] = defaultPassword;
+                    if (uRoleCol >= 0) newRow[uRoleCol] = 'WALI_SANTRI';
+                    if (uPaketCol >= 0) newRow[uPaketCol] = 'Coba Demo';
+                    if (uStatusCol >= 0) newRow[uStatusCol] = 'ACTIVE';
+                    if (uLembagaIdCol >= 0) newRow[uLembagaIdCol] = cleanId;
+                    if (uNamaLembagaCol >= 0) newRow[uNamaLembagaCol] = namaLembaga;
+                    if (uSlugCol >= 0) newRow[uSlugCol] = cleanId;
+
+                    rowsToAppend.push(newRow);
+                    createdAccounts.push({
+                        nis: nis,
+                        namaSantri: namaSantri,
+                        namaWali: namaWali,
+                        userId: userIdWali,
+                        email: emailWali,
+                        username: cleanWa || ('wali.' + nis.toLowerCase()),
+                        noWa: cleanWa,
+                        password: defaultPassword,
+                        role: 'WALI_SANTRI',
+                        jabatan: jabatanStr,
+                        status: 'ACTIVE',
+                        action: 'CREATED'
+                    });
+                }
+
+                if (rowsToAppend.length > 0) {
+                    userSheet.getRange(userSheet.getLastRow() + 1, 1, rowsToAppend.length, userH.length).setValues(rowsToAppend);
+                }
+
+                return {
+                    success: true,
+                    message: "Berhasil menyinkronkan " + createdAccounts.length + " akun Wali Santri ke sheet DB_USERS!",
+                    tenantId: cleanId,
+                    totalAccounts: createdAccounts.length,
+                    accounts: createdAccounts
+                };
+            } catch (err) {
+                Logger.log("[syncWaliAccountsFromDataSantri ERROR]: " + err.toString());
+                return { success: false, message: err.toString() };
+            }
         }
     };
 
@@ -1419,6 +1596,7 @@ var KhodimTenant = (function () {
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
         SchemaMigrationService: SchemaMigrationService,
+        syncWaliAccountsFromDataSantri: function(targetTenantId) { return SchemaMigrationService.syncWaliAccountsFromDataSantri(targetTenantId); },
         getTenantFotoFolder: function(ctx, category) { return MasterTenantsConfig.getTenantFotoFolder(ctx, category); },
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
         setupMasterTenantDatabase: setupMasterTenantDatabase,
@@ -1509,7 +1687,18 @@ function setupDedicatedDemoDatabase() {
             ['USR-DEMO-002', 'Ustadz H. Ahmad Fauzi, Lc.', 'kesantrian@khodim.com', 'kesantrian', hashPass('demo123'), 'ADMIN_KESANTRIAN', 'Kepala Bidang Kesantrian', '081234567891', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
             ['USR-DEMO-003', 'Ustadzah Siti Maryam, S.E.', 'bendahara@khodim.com', 'bendahara', hashPass('demo123'), 'BENDAHARA', 'Bendahara Utama & Keuangan', '081234567892', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
             ['USR-DEMO-004', 'Ustadz M. Ridwan, Al-Hafizh', 'tahfidz@khodim.com', 'asatidz_tahfidz', hashPass('demo123'), 'GURU_TAHFIDZ', 'Koordinator Asatidz Tahfidz', '081234567893', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
-            ['USR-DEMO-005', 'KH. Abdullah Syukri', 'pengasuh@khodim.com', 'pengasuh', hashPass('demo123'), 'PENGASUH', 'Majelis Pengasuh Pesantren', '081234567894', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, '']
+            ['USR-DEMO-005', 'KH. Abdullah Syukri', 'pengasuh@khodim.com', 'pengasuh', hashPass('demo123'), 'PENGASUH', 'Majelis Pengasuh Pesantren', '081234567894', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            // Wali Santri Demo Accounts (Digenerasi dari demoSantri)
+            ['USR-WALI-2026001', 'H. Bambang Sulistyo', 'wali.2026001@khodim.com', '081234567801', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Muhammad Rayhan Al-Fatih - 2026001)', '081234567801', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026002', 'Drs. H. Mulyadi', 'wali.2026002@khodim.com', '081234567802', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Fathimah Azzahra - 2026002)', '081234567802', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026003', 'Ir. H. Gunawan', 'wali.2026003@khodim.com', '081234567803', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Ahmad Zaki Mubarak - 2026003)', '081234567803', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026004', 'H. Abdul Rasyid', 'wali.2026004@khodim.com', '081234567804', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Aisyah Nur Ramadhani - 2026004)', '081234567804', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026005', 'Drs. H. Syarifuddin', 'wali.2026005@khodim.com', '081234567805', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Bilal Ibnu Rabah - 2026005)', '081234567805', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026006', 'H. Mansyur Hidayat', 'wali.2026006@khodim.com', '081234567806', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Khadijah Al-Kubro - 2026006)', '081234567806', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026007', 'Habib Husein Assegaf', 'wali.2026007@khodim.com', '081234567807', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Umar Farouq Al-Habsyi - 2026007)', '081234567807', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026008', 'H. Subagio', 'wali.2026008@khodim.com', '081234567808', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Zainab Binti Ali - 2026008)', '081234567808', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026009', 'H. Slamet Riyadi', 'wali.2026009@khodim.com', '081234567809', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Ali Zainal Abidin - 2026009)', '081234567809', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, ''],
+            ['USR-WALI-2026010', 'H. Munawir', 'wali.2026010@khodim.com', '081234567810', hashPass('wali123'), 'WALI_SANTRI', 'Wali Santri (Maryam Qonitah - 2026010)', '081234567810', 'ACTIVE', 'ACTIVE', tenantId, namaLembaga, '']
         ];
         userSheet.getRange(2, 1, demoUsers.length, userHeaders.length).setValues(demoUsers);
 
@@ -2050,6 +2239,14 @@ function setupMasterTenantDatabase() {
         var props = PropertiesService.getScriptProperties();
         if (props) {
             props.setProperty('MASTER_REGISTRY_SPREADSHEET_ID', masterSsId);
+        }
+
+        // Sinkronkan akun Wali Santri dari Data_Santri jika ada
+        var waliSyncResult = null;
+        try {
+            waliSyncResult = KhodimTenant.syncWaliAccountsFromDataSantri('default');
+        } catch (eWaliSync) {
+            Logger.log("Wali auto-sync note: " + eWaliSync);
         }
 
         var result = {

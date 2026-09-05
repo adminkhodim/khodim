@@ -358,8 +358,10 @@ var KhodimSecurity = (function () {
             ],
             'WALI_SANTRI': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
-                'getSantriDetail', 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
-                'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData', 'getIzinSantriList', 'getTagihanSantri'
+                'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
+                'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData', 'getIzinSantriList', 'getTagihanSantri', 'getTransaksiList', 'getKeuanganData',
+                'getPelanggaranSantri', 'getPelanggaranData', 'getJadwalData', 'getPegawaiData', 'getPegawaiList', 'getPublicNotif', 'getPengumumanData'
             ]
         },
 
