@@ -1451,4 +1451,102 @@ function runProvisioningRollbackTest() {
     return results;
 }
 
+/**
+ * Test Suite Khusus untuk Validasi Multi-Tenant Repositories Modul Inti (Fase 3):
+ * 1. TahfidzRepository (getTahfidzRecords, saveTahfidzRecord)
+ * 2. PegawaiRepository (getPegawaiList, savePegawai)
+ * 3. AbsensiRepository (getAbsensiData, saveBulkAbsensi, savePelanggaran)
+ * 4. KeuanganRepository (getTransaksiList, saveTransaksi, bayarTagihan)
+ * 5. PerizinanRepository (getIzinList, saveIzin, updateStatusIzin, saveKesehatan)
+ */
+function runCoreModulesRepositoryTestSuite() {
+    var results = {
+        totalTests: 0,
+        passed: 0,
+        failed: 0,
+        details: []
+    };
+
+    function assert(testName, condition, message) {
+        results.totalTests++;
+        if (condition) {
+            results.passed++;
+            results.details.push({ test: testName, status: 'PASSED', message: message || 'OK' });
+            Logger.log("[PASSED] " + testName + " -> " + (message || 'OK'));
+        } else {
+            results.failed++;
+            results.details.push({ test: testName, status: 'FAILED', message: message || 'Assertion failed' });
+            Logger.log("[FAILED] " + testName + " -> " + (message || 'Assertion failed'));
+        }
+    }
+
+    Logger.log("=== MEMULAI CORE MODULES MULTI-TENANT TEST SUITE (FASE 3) ===");
+
+    var masterSs = KhodimTenant.MasterTenantsConfig.getMasterSpreadsheet();
+    var realSpreadsheetId = masterSs ? masterSs.getId() : 'default_test_ss';
+
+    var mockContextAlpha = {
+        tenantId: 'tenant_alpha_core',
+        tenantName: 'Pesantren Alpha',
+        spreadsheetId: realSpreadsheetId,
+        userId: 'USR-ALPHA',
+        username: 'admin_alpha',
+        role: 'SUPERADMIN'
+    };
+
+    // 1. Test Tahfidz Repository
+    try {
+        var tfzRepo = new KhodimRepository.TahfidzRepository();
+        assert("Test TahfidzRepo Instantiation", typeof tfzRepo.getTahfidzRecords === 'function', "TahfidzRepository methods exist");
+    } catch (eTfz) {
+        assert("Test TahfidzRepo Instantiation", false, eTfz.message);
+    }
+
+    // 2. Test Pegawai Repository
+    try {
+        var pegRepo = new KhodimRepository.PegawaiRepository();
+        assert("Test PegawaiRepo Instantiation", typeof pegRepo.getPegawaiList === 'function', "PegawaiRepository methods exist");
+    } catch (ePeg) {
+        assert("Test PegawaiRepo Instantiation", false, ePeg.message);
+    }
+
+    // 3. Test Absensi Repository
+    try {
+        var absRepo = new KhodimRepository.AbsensiRepository();
+        assert("Test AbsensiRepo Instantiation", typeof absRepo.getAbsensiData === 'function' && typeof absRepo.saveBulkAbsensi === 'function', "AbsensiRepository methods exist");
+    } catch (eAbs) {
+        assert("Test AbsensiRepo Instantiation", false, eAbs.message);
+    }
+
+    // 4. Test Keuangan Repository
+    try {
+        var keuRepo = new KhodimRepository.KeuanganRepository();
+        assert("Test KeuanganRepo Instantiation", typeof keuRepo.getTransaksiList === 'function' && typeof keuRepo.saveTransaksi === 'function', "KeuanganRepository methods exist");
+    } catch (eKeu) {
+        assert("Test KeuanganRepo Instantiation", false, eKeu.message);
+    }
+
+    // 5. Test Perizinan Repository
+    try {
+        var izinRepo = new KhodimRepository.PerizinanRepository();
+        assert("Test PerizinanRepo Instantiation", typeof izinRepo.getIzinList === 'function' && typeof izinRepo.saveIzin === 'function', "PerizinanRepository methods exist");
+    } catch (eIzn) {
+        assert("Test PerizinanRepo Instantiation", false, eIzn.message);
+    }
+
+    // 6. Test RBAC Permissions for Core Actions
+    try {
+        var ustadzCanTahfidz = KhodimSecurity.RBACGuard.checkPermission('USTADZ', 'saveTahfidzRecord');
+        var ustadzCannotKeuangan = !KhodimSecurity.RBACGuard.checkPermission('USTADZ', 'saveTransaksiKeuangan');
+        var bendaharaCanKeuangan = KhodimSecurity.RBACGuard.checkPermission('ADMIN_KEUANGAN', 'saveTransaksiKeuangan');
+
+        assert("Test RBAC Guard Core Matrix", ustadzCanTahfidz && ustadzCannotKeuangan && bendaharaCanKeuangan, "RBAC Guard correctly enforces core permissions");
+    } catch (eRbac) {
+        assert("Test RBAC Guard Core Matrix", false, eRbac.message);
+    }
+
+    Logger.log("=== SELESAI CORE MODULES TEST SUITE (Passed: " + results.passed + "/" + results.totalTests + ") ===");
+    return results;
+}
+
 

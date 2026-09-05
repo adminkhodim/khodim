@@ -305,39 +305,55 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'importJadwalBulk') {
     return importBulkJadwal(args && args[0]);
 
-  // 5. Absensi Santri
+  // 5. Absensi Santri & Kegiatan
   } else if (action === 'getAbsensiData') {
-    return getAbsensiData();
+    var absRepo = new KhodimRepository.AbsensiRepository();
+    var absFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    return { success: true, data: absRepo.getAbsensiData(tenantContext, absFilter) };
   } else if (action === 'saveBulkAbsensi') {
-    return saveBulkAbsensi(args && args[0]);
+    var absRepoBulk = new KhodimRepository.AbsensiRepository();
+    var absList = (args && args[0]) ? args[0] : [];
+    return { success: true, message: 'Absensi massal berhasil disimpan.', result: absRepoBulk.saveBulkAbsensi(tenantContext, absList) };
   } else if (action === 'deleteAbsensi') {
     return deleteAbsensi(args && args[0]);
 
-  // 6. Kesehatan Santri
+  // 6. Kesehatan Santri & Poskestren
   } else if (action === 'getKesehatanStats') {
     return getKesehatanStats();
-  } else if (action === 'getKesehatanData') {
-    return getKesehatanData();
-  } else if (action === 'savePemeriksaanKesehatan') {
-    return savePemeriksaanKesehatan(args && args[0]);
+  } else if (action === 'getKesehatanData' || action === 'getKesehatanList') {
+    var medRepo = new KhodimRepository.PerizinanRepository();
+    var medFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    return { success: true, data: medRepo.getKesehatanList(tenantContext, medFilter) };
+  } else if (action === 'savePemeriksaanKesehatan' || action === 'saveRekamMedis') {
+    var medRepoSave = new KhodimRepository.PerizinanRepository();
+    var medData = (args && args[0]) ? args[0] : {};
+    return { success: true, message: 'Rekam medis poskestren berhasil disimpan.', data: medRepoSave.saveKesehatan(tenantContext, medData) };
   } else if (action === 'updateTindakanKesehatan') {
     return updateTindakanKesehatan(args && args[0], args && args[1]);
   } else if (action === 'deletePemeriksaanKesehatan') {
     return deletePemeriksaanKesehatan(args && args[0]);
 
-  // 7. Izin Keluar & Perpulangan
+  // 7. Izin Keluar & Perpulangan Santri
   } else if (action === 'getIzinKeluarStats') {
     return getIzinKeluarStats();
   } else if (action === 'getIzinKeluarData' || action === 'getIzinSantriList') {
-    return getIzinKeluarData();
-  } else if (action === 'saveIzinKeluar' || action === 'submitIzinSantri') {
-    return saveIzinKeluar(args && args[0]);
-  } else if (action === 'approveIzinPengurus') {
-    return approveIzinPengurus(args && args[0], args && args[1], args && args[2]);
-  } else if (action === 'approveIzinPengasuh' || action === 'approveIzinSantri') {
-    return approveIzinPengasuh(args && args[0], args && args[1], args && args[2]);
+    var izinRepo = new KhodimRepository.PerizinanRepository();
+    var izinFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    return { success: true, data: izinRepo.getIzinList(tenantContext, izinFilter) };
+  } else if (action === 'saveIzinKeluar' || action === 'saveIzinSantri' || action === 'submitIzinSantri') {
+    var izinRepoSave = new KhodimRepository.PerizinanRepository();
+    var izinData = (args && args[0]) ? args[0] : {};
+    return { success: true, message: 'Pengajuan izin berhasil dicatat.', data: izinRepoSave.saveIzin(tenantContext, izinData) };
+  } else if (action === 'approveIzinPengurus' || action === 'approveIzinPengasuh' || action === 'approveIzinSantri') {
+    var izinRepoAppr = new KhodimRepository.PerizinanRepository();
+    var izId = (args && args[0]) ? args[0] : '';
+    var catatan = (args && args[1]) ? args[1] : '';
+    return { success: true, message: 'Izin berhasil disetujui.', data: izinRepoAppr.updateStatusIzin(tenantContext, izId, 'Disetujui', catatan, freshUser.username) };
   } else if (action === 'rejectIzin' || action === 'rejectIzinSantri') {
-    return rejectIzin(args && args[0], args && args[1], args && args[2], args && args[3]);
+    var izinRepoRej = new KhodimRepository.PerizinanRepository();
+    var izIdRej = (args && args[0]) ? args[0] : '';
+    var catatanRej = (args && args[1]) ? args[1] : '';
+    return { success: true, message: 'Izin ditolak.', data: izinRepoRej.updateStatusIzin(tenantContext, izIdRej, 'Ditolak', catatanRej, freshUser.username) };
   } else if (action === 'checkoutIzin') {
     return checkoutIzin(args && args[0], args && args[1]);
   } else if (action === 'checkinIzin') {
@@ -348,12 +364,16 @@ function executeSecurePipeline(action, args, payload, e) {
   // 8. Pelanggaran & Kedisiplinan
   } else if (action === 'getPelanggaranStats') {
     return getPelanggaranStats();
-  } else if (action === 'getPelanggaranData' || action === 'getPelanggaranSantri') {
-    return getPelanggaranData();
+  } else if (action === 'getPelanggaranData' || action === 'getPelanggaranSantri' || action === 'getPelanggaranList') {
+    var absRepoPel = new KhodimRepository.AbsensiRepository();
+    var pelFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    return { success: true, data: absRepoPel.getPelanggaranList(tenantContext, pelFilter) };
   } else if (action === 'getSantriPoinSummary') {
     return getSantriPoinSummary(args && args[0]);
   } else if (action === 'savePelanggaran' || action === 'savePelanggaranSantri') {
-    return savePelanggaran(args && args[0]);
+    var absRepoPelSave = new KhodimRepository.AbsensiRepository();
+    var pelData = (args && args[0]) ? args[0] : {};
+    return { success: true, message: 'Catatan kedisiplinan berhasil disimpan.', data: absRepoPelSave.savePelanggaran(tenantContext, pelData) };
   } else if (action === 'updateStatusPelanggaran') {
     return updateStatusPelanggaran(args && args[0], args && args[1], args && args[2]);
   } else if (action === 'deletePelanggaran') {
@@ -368,7 +388,7 @@ function executeSecurePipeline(action, args, payload, e) {
     return saveMasterPeraturan(args && args[0]);
   } else if (action === 'deleteMasterPeraturan') {
     return deleteMasterPeraturan(args && args[0]);
-  } else if (action === 'getMasterAbsensiData') {
+  } else if (action === 'getMasterAbsensiData' || action === 'getMasterAbsensi') {
     return getMasterAbsensiData();
   } else if (action === 'saveMasterAbsensi') {
     return saveMasterAbsensi(args && args[0]);
@@ -378,14 +398,26 @@ function executeSecurePipeline(action, args, payload, e) {
     return importBulkUUD(args && args[0]);
 
   // 10. Kepegawaian (Data Ustadz & Pegawai)
-  } else if (action === 'getPegawaiData' || action === 'getPegawaiFullData') {
-    return getPegawaiFullData();
+  } else if (action === 'getPegawaiData' || action === 'getPegawaiFullData' || action === 'getPegawaiList') {
+    var pegRepo = new KhodimRepository.PegawaiRepository();
+    var pegFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    var pegList = pegRepo.getPegawaiList(tenantContext, pegFilter);
+    return { success: true, data: pegList, pegawai: pegList };
   } else if (action === 'savePegawai' || action === 'addPegawai') {
-    return addPegawai(args && args[0]);
+    var pegRepoSave = new KhodimRepository.PegawaiRepository();
+    var pegData = (args && args[0]) ? args[0] : {};
+    var savedPeg = pegRepoSave.savePegawai(tenantContext, pegData);
+    return { success: true, message: 'Data pegawai berhasil disimpan.', data: savedPeg };
   } else if (action === 'updatePegawai') {
-    return updatePegawai(args && args[0]);
+    var pegRepoUpd = new KhodimRepository.PegawaiRepository();
+    var pegDataUpd = (args && args[0]) ? args[0] : {};
+    var updPeg = pegRepoUpd.savePegawai(tenantContext, pegDataUpd);
+    return { success: true, message: 'Data pegawai berhasil diperbarui.', data: updPeg };
   } else if (action === 'deletePegawai') {
-    return deletePegawai(args && args[0]);
+    var pegRepoDel = new KhodimRepository.PegawaiRepository();
+    var delNip = (args && args[0]) ? args[0] : '';
+    var delRes = pegRepoDel.deletePegawai(tenantContext, delNip);
+    return { success: true, message: 'Pegawai berhasil dihapus.', deleted: delRes };
   } else if (action === 'importPegawaiBulk') {
     return importBulkPegawai(args && args[0]);
   } else if (action === 'uploadFotoPegawaiDirect') {
@@ -416,17 +448,24 @@ function executeSecurePipeline(action, args, payload, e) {
   // =========================================================================
   // --- AKADEMIK / TAHFIDZ MODULE ACTIONS ROUTING ---
   // =========================================================================
-  // 13. Tahfidz & Halaqah
-  } else if (action === 'getTahfidzFullData') {
-    return getTahfidzFullData();
-  } else if (action === 'getTahfidzData' || action === 'getTahfidzRecords') {
-    return getTahfidzData();
-  } else if (action === 'getTahfidzFullSettings') {
-    return getTahfidzFullSettings();
-  } else if (action === 'getTahfidzSettings') {
-    return getTahfidzSettings();
+  // 14. Tahfidz & Halaqah
+  } else if (action === 'getTahfidzFullData' || action === 'getTahfidzData' || action === 'getTahfidzRecords') {
+    var tfzRepo = new KhodimRepository.TahfidzRepository();
+    var tfzFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    var tfzRecords = tfzRepo.getTahfidzRecords(tenantContext, tfzFilter);
+    return { success: true, data: tfzRecords, records: tfzRecords };
+  } else if (action === 'getTahfidzFullSettings' || action === 'getTahfidzSettings') {
+    var tfzRepoSet = new KhodimRepository.TahfidzRepository();
+    return { success: true, halaqah: tfzRepoSet.getHalaqahList(tenantContext) };
   } else if (action === 'saveTahfidzSettings') {
     return saveTahfidzSettings(args && args[0]);
+  } else if (action === 'getHalaqahList') {
+    var tfzRepoHlq = new KhodimRepository.TahfidzRepository();
+    return { success: true, data: tfzRepoHlq.getHalaqahList(tenantContext) };
+  } else if (action === 'saveHalaqah') {
+    var tfzRepoHlqSave = new KhodimRepository.TahfidzRepository();
+    var hlqData = (args && args[0]) ? args[0] : {};
+    return { success: true, message: 'Halaqah berhasil disimpan.', data: tfzRepoHlqSave.saveHalaqah(tenantContext, hlqData) };
   } else if (action === 'assignSantriToHalaqah') {
     return assignSantriToHalaqah(args && args[0], args && args[1]);
   } else if (action === 'setSantriTahfidzTarget') {
@@ -434,9 +473,41 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'getSantriTahfidzTargets') {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
-    return addTahfidzRecord(args && args[0]);
+    var tfzRepoSave = new KhodimRepository.TahfidzRepository();
+    var tfzData = (args && args[0]) ? args[0] : {};
+    var savedTfz = tfzRepoSave.saveTahfidzRecord(tenantContext, tfzData);
+    return { success: true, message: 'Data tahfidz berhasil disimpan.', data: savedTfz };
+  } else if (action === 'deleteTahfidzRecord') {
+    var tfzRepoDel = new KhodimRepository.TahfidzRepository();
+    var delTfzId = (args && args[0]) ? args[0] : '';
+    return { success: true, message: 'Data tahfidz berhasil dihapus.', deleted: tfzRepoDel.deleteTahfidzRecord(tenantContext, delTfzId) };
   } else if (action === 'fixTahfidzSheetLayout' || action === 'repairTahfidzSheet') {
     return fixTahfidzSheetLayout();
+
+  // =========================================================================
+  // --- KEUANGAN & KAS TRANSAKSI MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  // 15. Keuangan & Kas
+  } else if (action === 'getKeuanganData' || action === 'getTransaksiList' || action === 'getTransaksiKeuangan') {
+    var keuRepo = new KhodimRepository.KeuanganRepository();
+    var keuFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    var trxList = keuRepo.getTransaksiList(tenantContext, keuFilter);
+    return { success: true, data: trxList, transaksi: trxList };
+  } else if (action === 'saveTransaksiKeuangan' || action === 'saveTransaksi' || action === 'addTransaksi') {
+    var keuRepoSave = new KhodimRepository.KeuanganRepository();
+    var trxData = (args && args[0]) ? args[0] : {};
+    var savedTrx = keuRepoSave.saveTransaksi(tenantContext, trxData);
+    return { success: true, message: 'Transaksi berhasil disimpan.', data: savedTrx };
+  } else if (action === 'getTagihanList' || action === 'getTagihanSantri') {
+    var keuRepoTag = new KhodimRepository.KeuanganRepository();
+    var tagFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
+    var tagList = keuRepoTag.getTagihanSantri(tenantContext, tagFilter);
+    return { success: true, data: tagList, tagihan: tagList };
+  } else if (action === 'bayarTagihanSantri' || action === 'bayarTagihan') {
+    var keuRepoBayar = new KhodimRepository.KeuanganRepository();
+    var bayarData = (args && args[0]) ? args[0] : {};
+    var bayarRes = keuRepoBayar.bayarTagihan(tenantContext, bayarData);
+    return { success: true, message: 'Pembayaran tagihan berhasil dicatat.', data: bayarRes };
 
   // =========================================================================
   // --- PENGATURAN & DATA PESANTREN MODULE ACTIONS ROUTING ---

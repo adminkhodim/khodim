@@ -327,36 +327,39 @@ var KhodimSecurity = (function () {
                 'getPegawaiData', 'getPegawaiFullData', 'savePegawai', 'addPegawai', 'updatePegawai', 'deletePegawai', 'importPegawaiBulk', 'uploadFotoPegawaiDirect',
                 // Alumni
                 'getAlumniData', 'addAlumni', 'simpanAlumni', 'updateAlumni', 'deleteAlumni', 'syncAlumniFromDataSantri',
-                // Laporan Kesantrian
-                'getLaporanKesantrianData',
+                // Keuangan & Kas
+                'getKeuanganData', 'getTransaksiList', 'getTransaksiKeuangan', 'saveTransaksiKeuangan', 'saveTransaksi', 'addTransaksi', 'getTagihanList', 'getTagihanSantri', 'bayarTagihanSantri', 'bayarTagihan',
                 // Settings & Profil Lembaga
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 // Tahfidz & Halaqah
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord'
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord',
-                'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getIzinKeluarData'
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord',
+                'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getPelanggaranSantri', 'getPelanggaranList', 'savePelanggaran', 'savePelanggaranSantri', 'getIzinKeluarData', 'getIzinSantriList'
             ],
             'ADMIN_KEUANGAN': [
-                'checkUserSession', 'verifyLogin', 'getDashboardData',
-                'getSantriList', 'getDataSantri', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'
+                'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
+                'getSantriList', 'getDataSantri', 'getSantriDetail',
+                'getKeuanganData', 'getTransaksiList', 'getTransaksiKeuangan', 'saveTransaksiKeuangan', 'saveTransaksi', 'addTransaksi', 'getTagihanList', 'getTagihanSantri', 'bayarTagihanSantri', 'bayarTagihan'
             ],
             'PIMPINAN': [
-                'checkUserSession', 'verifyLogin', 'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets', 'getHalaqahList',
                 'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
-                'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getKeuanganData', 'getRolesList',
-                'getLaporanKesantrianData', 'getMutasiData', 'getPSBStats', 'getPSBFullData', 'getKamarStats', 'getAlumniData', 'getUUDPesantrenFull'
+                'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getPelanggaranList',
+                'getKeuanganData', 'getTransaksiList', 'getTransaksiKeuangan', 'getTagihanList', 'getTagihanSantri',
+                'getPegawaiData', 'getPegawaiFullData', 'getPegawaiList',
+                'getRolesList', 'getLaporanKesantrianData', 'getMutasiData', 'getPSBStats', 'getPSBFullData', 'getKamarStats', 'getAlumniData', 'getUUDPesantrenFull'
             ],
             'WALI_SANTRI': [
-                'checkUserSession', 'verifyLogin', 'getDashboardData',
+                'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriDetail', 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
-                'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData'
+                'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData', 'getIzinSantriList', 'getTagihanSantri'
             ]
         },
 

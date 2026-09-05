@@ -794,10 +794,448 @@ var KhodimRepository = (function () {
         };
     };
 
+    /**
+     * 5. TahfidzRepository (Manajemen Tahfidz, Mutaba'ah & Halaqah)
+     * Mengelola tabel: DB_Tahfidz dan DB_Tahfidz_Halaqah
+     */
+    function TahfidzRepository() {
+        BaseRepository.call(this, 'DB_Tahfidz', 'ID');
+    }
+    TahfidzRepository.prototype = Object.create(BaseRepository.prototype);
+    TahfidzRepository.prototype.constructor = TahfidzRepository;
+
+    TahfidzRepository.prototype.getTahfidzRecords = function (tenantContext, filterOptions) {
+        var filter = filterOptions || {};
+        var nisFilter = filter.nis ? String(filter.nis).trim() : '';
+        var halaqahFilter = filter.halaqah ? String(filter.halaqah).trim().toLowerCase() : '';
+        var search = filter.search ? String(filter.search).trim().toLowerCase() : '';
+
+        return this.findAll(tenantContext, function (row) {
+            if (nisFilter) {
+                var rowNis = String(row['NIS'] || row['nis'] || '').trim();
+                if (rowNis !== nisFilter) return false;
+            }
+            if (halaqahFilter) {
+                var rowHalaqah = String(row['Halaqah'] || row['HALAQAH'] || row['Nama Halaqah'] || '').trim().toLowerCase();
+                if (rowHalaqah !== halaqahFilter) return false;
+            }
+            if (search) {
+                var nama = String(row['Nama Santri'] || row['Nama Lengkap'] || row['NAMA'] || '').toLowerCase();
+                var surat = String(row['Surat'] || row['SURAT'] || '').toLowerCase();
+                var juz = String(row['Juz'] || row['JUZ'] || '').toLowerCase();
+                var match = (nama.indexOf(search) >= 0) || (surat.indexOf(search) >= 0) || (juz.indexOf(search) >= 0);
+                if (!match) return false;
+            }
+            return true;
+        });
+    };
+
+    TahfidzRepository.prototype.saveTahfidzRecord = function (tenantContext, recordData) {
+        if (!recordData) throw new Error("VALIDATION_ERROR: Data tahfidz is required.");
+        var id = recordData.ID || recordData.id || ('TFZ-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
+        var nis = String(recordData.NIS || recordData.nis || '').trim();
+        var nama = recordData['Nama Santri'] || recordData.namaSantri || recordData['Nama Lengkap'] || '';
+        
+        var record = {
+            'ID': id,
+            'Tanggal': recordData.Tanggal || recordData.tanggal || new Date().toISOString().split('T')[0],
+            'NIS': nis,
+            'Nama Santri': nama,
+            'Halaqah': recordData.Halaqah || recordData.halaqah || 'Umum',
+            'Ustadz Pembimbing': recordData['Ustadz Pembimbing'] || recordData.ustadz || tenantContext.username || '',
+            'Jenis Setoran': recordData['Jenis Setoran'] || recordData.jenisSetoran || 'Ziyadah',
+            'Juz': recordData.Juz || recordData.juz || '1',
+            'Surat': recordData.Surat || recordData.surat || '',
+            'Ayat Awal': recordData['Ayat Awal'] || recordData.ayatAwal || '1',
+            'Ayat Akhir': recordData['Ayat Akhir'] || recordData.ayatAkhir || '',
+            'Nilai/Kelancaran': recordData['Nilai/Kelancaran'] || recordData.nilai || 'A (Sangat Lancar)',
+            'Catatan': recordData.Catatan || recordData.catatan || ''
+        };
+
+        var existing = this.findById(tenantContext, id);
+        if (existing) {
+            return this.update(tenantContext, id, record);
+        } else {
+            return this.create(tenantContext, record);
+        }
+    };
+
+    TahfidzRepository.prototype.deleteTahfidzRecord = function (tenantContext, id) {
+        if (!id) throw new Error("VALIDATION_ERROR: ID record tahfidz is required.");
+        return this.delete(tenantContext, id);
+    };
+
+    TahfidzRepository.prototype.getHalaqahList = function (tenantContext) {
+        var adapter = this.getAdapter(tenantContext);
+        return adapter.findAll('DB_Tahfidz_Halaqah');
+    };
+
+    TahfidzRepository.prototype.saveHalaqah = function (tenantContext, halaqahData) {
+        if (!halaqahData || !halaqahData.namaHalaqah) {
+            throw new Error("VALIDATION_ERROR: Nama halaqah is required.");
+        }
+        var adapter = this.getAdapter(tenantContext);
+        var id = halaqahData.ID || halaqahData.id || ('HLQ-' + Date.now());
+        var record = {
+            'ID': id,
+            'Nama Halaqah': halaqahData.namaHalaqah || halaqahData['Nama Halaqah'],
+            'Ustadz Pembimbing': halaqahData.ustadz || halaqahData['Ustadz Pembimbing'] || '',
+            'Kategori': halaqahData.kategori || halaqahData['Kategori'] || 'Tahfidz',
+            'Kapasitas': halaqahData.kapasitas || halaqahData['Kapasitas'] || '15',
+            'Keterangan': halaqahData.keterangan || halaqahData['Keterangan'] || ''
+        };
+        var existing = adapter.findById('DB_Tahfidz_Halaqah', 'ID', id);
+        if (existing) {
+            return adapter.update('DB_Tahfidz_Halaqah', 'ID', id, record);
+        } else {
+            return adapter.insert('DB_Tahfidz_Halaqah', record);
+        }
+    };
+
+    /**
+     * 6. PegawaiRepository (Manajemen Kepegawaian & Ustadz)
+     * Mengelola tabel: DB_Pegawai
+     */
+    function PegawaiRepository() {
+        BaseRepository.call(this, 'DB_Pegawai', 'NIP');
+    }
+    PegawaiRepository.prototype = Object.create(BaseRepository.prototype);
+    PegawaiRepository.prototype.constructor = PegawaiRepository;
+
+    PegawaiRepository.prototype.getPegawaiList = function (tenantContext, filterOptions) {
+        var filter = filterOptions || {};
+        var statusFilter = filter.status ? String(filter.status).trim().toLowerCase() : '';
+        var search = filter.search ? String(filter.search).trim().toLowerCase() : '';
+
+        return this.findAll(tenantContext, function (row) {
+            if (statusFilter && statusFilter !== 'semua') {
+                var rowStatus = String(row['Status'] || row['STATUS'] || 'Aktif').trim().toLowerCase();
+                if (rowStatus !== statusFilter) return false;
+            }
+            if (search) {
+                var nama = String(row['Nama Lengkap'] || row['NAMA'] || '').toLowerCase();
+                var nip = String(row['NIP'] || row['nip'] || '').toLowerCase();
+                var jabatan = String(row['Jabatan'] || row['JABATAN'] || '').toLowerCase();
+                var match = (nama.indexOf(search) >= 0) || (nip.indexOf(search) >= 0) || (jabatan.indexOf(search) >= 0);
+                if (!match) return false;
+            }
+            return true;
+        });
+    };
+
+    PegawaiRepository.prototype.savePegawai = function (tenantContext, pegawaiData) {
+        if (!pegawaiData || !pegawaiData['Nama Lengkap']) {
+            throw new Error("VALIDATION_ERROR: Nama lengkap pegawai is required.");
+        }
+        var nip = String(pegawaiData.NIP || pegawaiData.nip || ('PEG-' + Date.now())).trim();
+        var record = {
+            'NIP': nip,
+            'Nama Lengkap': pegawaiData['Nama Lengkap'] || pegawaiData.namaLengkap,
+            'Jenis Kelamin': pegawaiData['Jenis Kelamin'] || pegawaiData.jenisKelamin || 'L',
+            'Jabatan': pegawaiData['Jabatan'] || pegawaiData.jabatan || 'Ustadz Pengajar',
+            'Kategori': pegawaiData['Kategori'] || pegawaiData.kategori || 'Pengajar',
+            'No HP / WA': pegawaiData['No HP / WA'] || pegawaiData.noWa || pegawaiData.noHp || '',
+            'Email': pegawaiData['Email'] || pegawaiData.email || '',
+            'Alamat': pegawaiData['Alamat'] || pegawaiData.alamat || '',
+            'Status': pegawaiData['Status'] || pegawaiData.status || 'Aktif'
+        };
+
+        var existing = this.findById(tenantContext, nip);
+        if (existing) {
+            return this.update(tenantContext, nip, record);
+        } else {
+            return this.create(tenantContext, record);
+        }
+    };
+
+    PegawaiRepository.prototype.deletePegawai = function (tenantContext, nip) {
+        if (!nip) throw new Error("VALIDATION_ERROR: NIP pegawai is required.");
+        return this.delete(tenantContext, nip);
+    };
+
+    /**
+     * 7. AbsensiRepository (Absensi Kegiatan & Pelanggaran Kedisiplinan)
+     * Mengelola tabel: Absensi & Pelanggaran_Santri
+     */
+    function AbsensiRepository() {
+        BaseRepository.call(this, 'Absensi', 'ID');
+    }
+    AbsensiRepository.prototype = Object.create(BaseRepository.prototype);
+    AbsensiRepository.prototype.constructor = AbsensiRepository;
+
+    AbsensiRepository.prototype.getAbsensiData = function (tenantContext, filterOptions) {
+        var filter = filterOptions || {};
+        var tanggal = filter.tanggal ? String(filter.tanggal).trim() : '';
+        var sesi = filter.sesi ? String(filter.sesi).trim().toLowerCase() : '';
+
+        return this.findAll(tenantContext, function (row) {
+            if (tanggal) {
+                var rowTgl = String(row['Tanggal'] || row['TANGGAL'] || '').trim();
+                if (rowTgl.indexOf(tanggal) < 0) return false;
+            }
+            if (sesi) {
+                var rowSesi = String(row['Sesi'] || row['Kegiatan'] || '').trim().toLowerCase();
+                if (rowSesi !== sesi) return false;
+            }
+            return true;
+        });
+    };
+
+    AbsensiRepository.prototype.saveBulkAbsensi = function (tenantContext, absensiList) {
+        if (!absensiList || !Array.isArray(absensiList) || absensiList.length === 0) {
+            throw new Error("VALIDATION_ERROR: Data absensi array is required.");
+        }
+        var mappedRows = absensiList.map(function (item) {
+            return {
+                'ID': item.ID || item.id || ('ABS-' + Date.now() + '-' + Math.floor(Math.random() * 10000)),
+                'Tanggal': item.Tanggal || item.tanggal || new Date().toISOString().split('T')[0],
+                'Sesi': item.Sesi || item.sesi || item.Kegiatan || 'Shalat Berjamaah',
+                'NIS': item.NIS || item.nis || '',
+                'Nama Santri': item['Nama Santri'] || item.namaSantri || '',
+                'Status Kehadiran': item['Status Kehadiran'] || item.status || 'Hadir',
+                'Keterangan': item.Keterangan || item.keterangan || '',
+                'Petugas': item.Petugas || item.petugas || tenantContext.username || ''
+            };
+        });
+
+        return this.batchInsert(tenantContext, mappedRows);
+    };
+
+    AbsensiRepository.prototype.getPelanggaranList = function (tenantContext, filterOptions) {
+        var adapter = this.getAdapter(tenantContext);
+        var filter = filterOptions || {};
+        var nisFilter = filter.nis ? String(filter.nis).trim() : '';
+
+        return adapter.findAll('Pelanggaran_Santri', function (row) {
+            if (nisFilter) {
+                var rowNis = String(row['NIS'] || row['nis'] || '').trim();
+                if (rowNis !== nisFilter) return false;
+            }
+            return true;
+        });
+    };
+
+    AbsensiRepository.prototype.savePelanggaran = function (tenantContext, pelanggaranData) {
+        if (!pelanggaranData || !pelanggaranData.NIS) {
+            throw new Error("VALIDATION_ERROR: NIS santri is required.");
+        }
+        var adapter = this.getAdapter(tenantContext);
+        var id = pelanggaranData.ID || pelanggaranData.id || ('PLG-' + Date.now());
+        var record = {
+            'ID': id,
+            'Tanggal': pelanggaranData.Tanggal || pelanggaranData.tanggal || new Date().toISOString().split('T')[0],
+            'NIS': pelanggaranData.NIS || pelanggaranData.nis,
+            'Nama Santri': pelanggaranData['Nama Santri'] || pelanggaranData.namaSantri || '',
+            'Jenis Pelanggaran': pelanggaranData['Jenis Pelanggaran'] || pelanggaranData.jenisPelanggaran || 'Ringan',
+            'Pasal / Aturan': pelanggaranData['Pasal / Aturan'] || pelanggaranData.pasal || '',
+            'Poin': pelanggaranData.Poin || pelanggaranData.poin || '5',
+            'Tindakan / Sanksi': pelanggaranData['Tindakan / Sanksi'] || pelanggaranData.sanksi || '',
+            'Status': pelanggaranData.Status || pelanggaranData.status || 'Aktif',
+            'Pencatat': pelanggaranData.Pencatat || pelanggaranData.pencatat || tenantContext.username || ''
+        };
+
+        var existing = adapter.findById('Pelanggaran_Santri', 'ID', id);
+        if (existing) {
+            return adapter.update('Pelanggaran_Santri', 'ID', id, record);
+        } else {
+            return adapter.insert('Pelanggaran_Santri', record);
+        }
+    };
+
+    /**
+     * 8. KeuanganRepository (Kas, Pemasukan/Pengeluaran & SPP Santri)
+     * Mengelola tabel: DB_Transaksi_Kas & DB_Tagihan_Santri
+     */
+    function KeuanganRepository() {
+        BaseRepository.call(this, 'DB_Transaksi_Kas', 'ID');
+    }
+    KeuanganRepository.prototype = Object.create(BaseRepository.prototype);
+    KeuanganRepository.prototype.constructor = KeuanganRepository;
+
+    KeuanganRepository.prototype.getTransaksiList = function (tenantContext, filterOptions) {
+        var filter = filterOptions || {};
+        var jenis = filter.jenis ? String(filter.jenis).trim().toLowerCase() : '';
+        var search = filter.search ? String(filter.search).trim().toLowerCase() : '';
+
+        return this.findAll(tenantContext, function (row) {
+            if (jenis && jenis !== 'semua') {
+                var rowJenis = String(row['Jenis'] || row['JENIS'] || '').trim().toLowerCase();
+                if (rowJenis !== jenis) return false;
+            }
+            if (search) {
+                var deskripsi = String(row['Deskripsi'] || row['Keterangan'] || '').toLowerCase();
+                var kategori = String(row['Kategori'] || '').toLowerCase();
+                var match = (deskripsi.indexOf(search) >= 0) || (kategori.indexOf(search) >= 0);
+                if (!match) return false;
+            }
+            return true;
+        });
+    };
+
+    KeuanganRepository.prototype.saveTransaksi = function (tenantContext, transaksiData) {
+        if (!transaksiData || !transaksiData.nominal) {
+            throw new Error("VALIDATION_ERROR: Nominal transaksi is required.");
+        }
+        var id = transaksiData.ID || transaksiData.id || ('TRX-' + Date.now());
+        var record = {
+            'ID': id,
+            'Tanggal': transaksiData.Tanggal || transaksiData.tanggal || new Date().toISOString().split('T')[0],
+            'Jenis': transaksiData.Jenis || transaksiData.jenis || 'Pemasukan',
+            'Kategori': transaksiData.Kategori || transaksiData.kategori || 'Operasional',
+            'Deskripsi': transaksiData.Deskripsi || transaksiData.deskripsi || transaksiData.keterangan || '',
+            'Nominal': Number(transaksiData.Nominal || transaksiData.nominal || 0),
+            'Metode Pembayaran': transaksiData['Metode Pembayaran'] || transaksiData.metode || 'Tunai',
+            'Petugas': transaksiData.Petugas || transaksiData.petugas || tenantContext.username || ''
+        };
+
+        var existing = this.findById(tenantContext, id);
+        if (existing) {
+            return this.update(tenantContext, id, record);
+        } else {
+            return this.create(tenantContext, record);
+        }
+    };
+
+    KeuanganRepository.prototype.getTagihanSantri = function (tenantContext, filterOptions) {
+        var adapter = this.getAdapter(tenantContext);
+        var filter = filterOptions || {};
+        var nisFilter = filter.nis ? String(filter.nis).trim() : '';
+
+        return adapter.findAll('DB_Tagihan_Santri', function (row) {
+            if (nisFilter) {
+                var rowNis = String(row['NIS'] || row['nis'] || '').trim();
+                if (rowNis !== nisFilter) return false;
+            }
+            return true;
+        });
+    };
+
+    KeuanganRepository.prototype.bayarTagihan = function (tenantContext, bayarData) {
+        if (!bayarData || !bayarData.idTagihan) {
+            throw new Error("VALIDATION_ERROR: idTagihan is required.");
+        }
+        var adapter = this.getAdapter(tenantContext);
+        var id = String(bayarData.idTagihan).trim();
+        var updateObj = {
+            'Status': 'Lunas',
+            'Tanggal Pembayaran': new Date().toISOString().split('T')[0],
+            'Metode Pembayaran': bayarData.metode || 'Tunai',
+            'Petugas Penerima': tenantContext.username || 'Kasir'
+        };
+        return adapter.update('DB_Tagihan_Santri', 'ID', id, updateObj);
+    };
+
+    /**
+     * 9. PerizinanRepository (Izin Keluar/Pulang Santri & Poskestren)
+     * Mengelola tabel: DB_Izin_Santri & DB_Kesehatan
+     */
+    function PerizinanRepository() {
+        BaseRepository.call(this, 'DB_Izin_Santri', 'ID');
+    }
+    PerizinanRepository.prototype = Object.create(BaseRepository.prototype);
+    PerizinanRepository.prototype.constructor = PerizinanRepository;
+
+    PerizinanRepository.prototype.getIzinList = function (tenantContext, filterOptions) {
+        var filter = filterOptions || {};
+        var statusFilter = filter.status ? String(filter.status).trim().toLowerCase() : '';
+        var nisFilter = filter.nis ? String(filter.nis).trim() : '';
+
+        return this.findAll(tenantContext, function (row) {
+            if (statusFilter && statusFilter !== 'semua') {
+                var rowStatus = String(row['Status'] || row['STATUS'] || '').trim().toLowerCase();
+                if (rowStatus !== statusFilter) return false;
+            }
+            if (nisFilter) {
+                var rowNis = String(row['NIS'] || row['nis'] || '').trim();
+                if (rowNis !== nisFilter) return false;
+            }
+            return true;
+        });
+    };
+
+    PerizinanRepository.prototype.saveIzin = function (tenantContext, izinData) {
+        if (!izinData || !izinData.NIS) {
+            throw new Error("VALIDATION_ERROR: NIS santri is required.");
+        }
+        var id = izinData.ID || izinData.id || ('IZN-' + Date.now());
+        var record = {
+            'ID': id,
+            'Tanggal Pengajuan': izinData['Tanggal Pengajuan'] || izinData.tanggal || new Date().toISOString().split('T')[0],
+            'NIS': izinData.NIS || izinData.nis,
+            'Nama Santri': izinData['Nama Santri'] || izinData.namaSantri || '',
+            'Keperluan': izinData.Keperluan || izinData.keperluan || '',
+            'Tanggal Keluar': izinData['Tanggal Keluar'] || izinData.tglKeluar || '',
+            'Rencana Kembali': izinData['Rencana Kembali'] || izinData.tglKembali || '',
+            'Status': izinData.Status || izinData.status || 'Menunggu Persetujuan',
+            'Penjemput': izinData.Penjemput || izinData.penjemput || '',
+            'Catatan': izinData.Catatan || izinData.catatan || ''
+        };
+
+        var existing = this.findById(tenantContext, id);
+        if (existing) {
+            return this.update(tenantContext, id, record);
+        } else {
+            return this.create(tenantContext, record);
+        }
+    };
+
+    PerizinanRepository.prototype.updateStatusIzin = function (tenantContext, izinId, status, catatan, approver) {
+        if (!izinId) throw new Error("VALIDATION_ERROR: izinId is required.");
+        var updateObj = {
+            'Status': status || 'Disetujui',
+            'Disetujui Oleh': approver || tenantContext.username || 'Pengasuh',
+            'Catatan Otorisasi': catatan || '',
+            'Tanggal Otorisasi': new Date().toISOString().split('T')[0]
+        };
+        return this.update(tenantContext, izinId, updateObj);
+    };
+
+    PerizinanRepository.prototype.getKesehatanList = function (tenantContext, filterOptions) {
+        var adapter = this.getAdapter(tenantContext);
+        var filter = filterOptions || {};
+        var nisFilter = filter.nis ? String(filter.nis).trim() : '';
+
+        return adapter.findAll('DB_Kesehatan', function (row) {
+            if (nisFilter) {
+                var rowNis = String(row['NIS'] || row['nis'] || '').trim();
+                if (rowNis !== nisFilter) return false;
+            }
+            return true;
+        });
+    };
+
+    PerizinanRepository.prototype.saveKesehatan = function (tenantContext, data) {
+        if (!data || !data.NIS) throw new Error("VALIDATION_ERROR: NIS is required.");
+        var adapter = this.getAdapter(tenantContext);
+        var id = data.ID || data.id || ('MED-' + Date.now());
+        var record = {
+            'ID': id,
+            'Tanggal': data.Tanggal || data.tanggal || new Date().toISOString().split('T')[0],
+            'NIS': data.NIS || data.nis,
+            'Nama Santri': data['Nama Santri'] || data.namaSantri || '',
+            'Keluhan': data.Keluhan || data.keluhan || '',
+            'Diagnosa': data.Diagnosa || data.diagnosa || '',
+            'Tindakan / Obat': data['Tindakan / Obat'] || data.tindakan || '',
+            'Status': data.Status || data.status || 'Rawat Jalan',
+            'Petugas': data.Petugas || data.petugas || tenantContext.username || ''
+        };
+        var existing = adapter.findById('DB_Kesehatan', 'ID', id);
+        if (existing) {
+            return adapter.update('DB_Kesehatan', 'ID', id, record);
+        } else {
+            return adapter.insert('DB_Kesehatan', record);
+        }
+    };
+
     return {
         BaseRepository: BaseRepository,
         SantriRepository: SantriRepository,
         UserRepository: UserRepository,
-        RoleRepository: RoleRepository
+        RoleRepository: RoleRepository,
+        TahfidzRepository: TahfidzRepository,
+        PegawaiRepository: PegawaiRepository,
+        AbsensiRepository: AbsensiRepository,
+        KeuanganRepository: KeuanganRepository,
+        PerizinanRepository: PerizinanRepository
     };
 })();
