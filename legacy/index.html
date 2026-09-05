@@ -1019,24 +1019,24 @@
                 <!-- Hero Greeting & Institution -->
                 <div class="mt-4 px-1" data-purpose="guardian-greeting">
                     <p id="mobile-hero-greeting-text" class="text-xs text-teal-100 font-normal">Assalamu'alaikum, selamat pagi</p>
-                    <h1 id="mobile-hero-guardian-name" class="text-xl font-bold tracking-tight text-white mt-0.5">Wali Santri</h1>
-                    <div id="mobile-hero-institution-badge" class="inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-medium text-teal-50 border border-white/10 mt-2">
-                        <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <h1 id="mobile-hero-guardian-name" class="text-[15px] font-bold tracking-tight text-white mt-0.5 truncate">Wali Santri</h1>
+                    <div id="mobile-hero-institution-badge" class="inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-medium text-teal-50 border border-white/10 mt-1.5">
+                        <svg class="w-3.5 h-3.5 text-teal-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M19 21V9l-7-5-7 5v12m4-12v12m6-12v12M9 13h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
                         </svg>
-                        <span id="mobile-hero-institution-name">Pesantren Modern</span>
+                        <span id="mobile-hero-institution-name" class="truncate">Pesantren Modern</span>
                     </div>
                 </div>
             </header>
 
             <!-- 2. Main Content Area -->
-            <main class="flex-1 px-4 -mt-10 pb-28 relative z-10 space-y-3.5">
+            <main class="flex-1 px-4 -mt-10 pb-28 relative z-10 space-y-3">
                 <!-- A. Student Identity Card -->
                 <div id="mobile-student-card" class="rounded-2xl p-3.5 bg-gradient-to-r from-[#0C585C] via-[#0F6F74] to-[#128287] shadow-lg text-white relative overflow-hidden cursor-pointer active:scale-[0.99] transition" onclick="KhodimMobileUI.openStudentSwitcher()" data-purpose="student-identity">
                     <div class="flex items-center justify-between">
                         <!-- Left: Avatar + Details -->
                         <div class="flex items-center space-x-3 min-w-0">
-                            <div id="mobile-student-avatar" class="w-12 h-12 rounded-full bg-white/95 border-2 border-teal-200/50 flex items-center justify-center text-teal-900 font-bold text-sm shadow-inner shrink-0">
+                            <div id="mobile-student-avatar" class="w-12 h-12 rounded-full bg-white/95 border-2 border-teal-200/50 flex items-center justify-center text-teal-900 font-bold text-sm shadow-inner shrink-0 overflow-hidden">
                                 S
                             </div>
                             <div class="space-y-0.5 min-w-0">
@@ -1068,114 +1068,107 @@
                     </div>
                 </div>
 
-                <!-- B. Today's Summary Card -->
-                <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100" data-purpose="daily-summary">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-bold text-slate-800 text-[13px] tracking-tight">Ringkasan hari ini</h3>
-                        <button type="button" aria-label="Sinkronisasi Data" onclick="KhodimMobileUI.handleSync()" class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-medium transition border border-teal-100 active:scale-95">
-                            <svg class="w-3 h-3 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                            </svg>
-                            <span>Sync</span>
-                        </button>
-                    </div>
-                    <!-- 4 Column Metrics Grid -->
-                    <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
-                        <!-- Tahfiz Metric -->
-                        <div class="px-1 flex flex-col items-center">
-                            <div class="w-9 h-9 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-1.5">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                </svg>
+                <!-- B. Combined KPI & Services Slider (Horizontal 2-Slide Carousel) -->
+                <section class="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden" data-purpose="metrics-info-slider">
+                    <!-- Swipeable Slider Track -->
+                    <div id="mobile-combined-slider" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth" style="scrollbar-width: none; -ms-overflow-style: none;" onscroll="KhodimMobileUI.handleSliderScroll(this)">
+                        <!-- Slide 1: 4 Metrik Ringkasan KPI -->
+                        <div class="w-full shrink-0 snap-center p-3.5">
+                            <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
+                                <!-- Tahfiz Metric -->
+                                <div class="px-1 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[10.5px] text-slate-500 font-medium">Tahfiz</span>
+                                    <span id="mobile-summary-tahfiz-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
+                                </div>
+                                <!-- Poin Metric -->
+                                <div class="px-1 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[10.5px] text-slate-500 font-medium">Poin</span>
+                                    <span id="mobile-summary-poin-val" class="text-[13px] font-bold text-slate-800 tracking-tight">100</span>
+                                </div>
+                                <!-- Hadir Metric -->
+                                <div class="px-1 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-500 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[10.5px] text-slate-500 font-medium">Hadir</span>
+                                    <span id="mobile-summary-hadir-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
+                                </div>
+                                <!-- Kantin Metric -->
+                                <div class="px-1 flex flex-col items-center">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[10.5px] text-slate-500 font-medium">Kantin</span>
+                                    <span id="mobile-summary-kantin-val" class="text-[12px] font-bold text-slate-800 tracking-tight">Rp 0</span>
+                                </div>
                             </div>
-                            <span class="text-[10.5px] text-slate-500 font-medium">Tahfiz</span>
-                            <span id="mobile-summary-tahfiz-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
                         </div>
-                        <!-- Poin Metric -->
-                        <div class="px-1 flex flex-col items-center">
-                            <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-1.5">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                </svg>
-                            </div>
-                            <span class="text-[10.5px] text-slate-500 font-medium">Poin</span>
-                            <span id="mobile-summary-poin-val" class="text-[13px] font-bold text-slate-800 tracking-tight">100</span>
-                        </div>
-                        <!-- Hadir Metric -->
-                        <div class="px-1 flex flex-col items-center">
-                            <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-500 mb-1.5">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                </svg>
-                            </div>
-                            <span class="text-[10.5px] text-slate-500 font-medium">Hadir</span>
-                            <span id="mobile-summary-hadir-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
-                        </div>
-                        <!-- Kantin Metric -->
-                        <div class="px-1 flex flex-col items-center">
-                            <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                </svg>
-                            </div>
-                            <span class="text-[10.5px] text-slate-500 font-medium">Kantin</span>
-                            <span id="mobile-summary-kantin-val" class="text-[12px] font-bold text-slate-800 tracking-tight">Rp 0</span>
-                        </div>
-                    </div>
-                </section>
 
-                <!-- C. Information Carousel Card -->
-                <section class="space-y-2" data-purpose="status-carousel">
-                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
-                        <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
-                            <!-- Item 1: Tagihan -->
-                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tagihan-santri')">
-                                <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-rose-500 mb-1.5">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                    </svg>
+                        <!-- Slide 2: 4 Menu Info & Aktivitas -->
+                        <div class="w-full shrink-0 snap-center p-3.5">
+                            <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
+                                <!-- Item 1: Tagihan -->
+                                <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tagihan-santri')">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-rose-500 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span id="mobile-carousel-tagihan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Tagihan</span>
+                                    <span id="mobile-carousel-tagihan-sub" class="text-[9px] text-rose-500 font-medium leading-tight truncate w-full">Lunas (Bulan Ini)</span>
                                 </div>
-                                <span id="mobile-carousel-tagihan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Tagihan</span>
-                                <span id="mobile-carousel-tagihan-sub" class="text-[9px] text-rose-500 font-medium leading-tight truncate w-full">Lunas (Bulan Ini)</span>
-                            </div>
-                            <!-- Item 2: Izin -->
-                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('izin-keluar')">
-                                <div class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500 mb-1.5">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                    </svg>
+                                <!-- Item 2: Izin -->
+                                <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('izin-keluar')">
+                                    <div class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span id="mobile-carousel-izin-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Izin</span>
+                                    <span id="mobile-carousel-izin-sub" class="text-[9.5px] text-sky-500 font-medium leading-tight truncate w-full">Tidak ada izin</span>
                                 </div>
-                                <span id="mobile-carousel-izin-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Izin</span>
-                                <span id="mobile-carousel-izin-sub" class="text-[9.5px] text-sky-500 font-medium leading-tight truncate w-full">Tidak ada izin</span>
-                            </div>
-                            <!-- Item 3: Hafalan -->
-                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tahfidz')">
-                                <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-1.5">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                    </svg>
+                                <!-- Item 3: Hafalan -->
+                                <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tahfidz')">
+                                    <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span id="mobile-carousel-hafalan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Hafalan</span>
+                                    <span id="mobile-carousel-hafalan-sub" class="text-[9.5px] text-teal-600 font-medium leading-tight truncate w-full">Belum Ada Setoran</span>
                                 </div>
-                                <span id="mobile-carousel-hafalan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Hafalan</span>
-                                <span id="mobile-carousel-hafalan-sub" class="text-[9.5px] text-teal-600 font-medium leading-tight truncate w-full">Belum Ada Setoran</span>
-                            </div>
-                            <!-- Item 4: Pengumuman -->
-                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('pengumuman')">
-                                <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-                                    </svg>
+                                <!-- Item 4: Pengumuman -->
+                                <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('pengumuman')">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                        </svg>
+                                    </div>
+                                    <span id="mobile-carousel-pengumuman-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Pengumuman</span>
+                                    <span id="mobile-carousel-pengumuman-sub" class="text-[9px] text-amber-600 font-medium leading-tight truncate w-full">Belum ada warta</span>
                                 </div>
-                                <span id="mobile-carousel-pengumuman-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Pengumuman</span>
-                                <span id="mobile-carousel-pengumuman-sub" class="text-[9px] text-amber-600 font-medium leading-tight truncate w-full">Belum ada warta</span>
                             </div>
                         </div>
                     </div>
-                    <!-- Carousel Pagination Dots -->
-                    <div class="flex justify-center items-center space-x-1.5 pt-0.5">
-                        <span class="w-2.5 h-1.5 rounded-full bg-teal-700 transition-all"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+
+                    <!-- 2 Slider Pagination Dots -->
+                    <div class="flex justify-center items-center space-x-1.5 pb-2">
+                        <button type="button" id="slider-dot-0" aria-label="Slide Metrik" onclick="KhodimMobileUI.goToSlide(0)" class="w-3.5 h-1.5 rounded-full bg-teal-600 transition-all cursor-pointer"></button>
+                        <button type="button" id="slider-dot-1" aria-label="Slide Informasi" onclick="KhodimMobileUI.goToSlide(1)" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all cursor-pointer"></button>
                     </div>
                 </section>
 
@@ -15451,15 +15444,31 @@
             },
 
             // Active student resolver
+            currentActiveNis: null,
+
             getActiveSantri: function (santriId) {
                 const sourceList = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0)
                     ? globalDataSantri
                     : ((typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList)) ? allTahfidzSantriList : []);
 
-                if (santriId) {
+                let session = null;
+                try {
+                    const str = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                    if (str) session = JSON.parse(str);
+                } catch (e) { }
+
+                const targetNis = santriId || this.currentActiveNis || (session ? (session.nis_santri || session.nisSantri || session.nis || session.username) : '');
+
+                if (targetNis) {
+                    const cleanTarget = String(targetNis).trim();
+                    const cleanNum = cleanTarget.replace(/[^0-9]/g, '');
                     const found = sourceList.find(s => {
-                        const id = s.ID_SANTRI || s.id || s.NIS || s.nis || '';
-                        return String(id).trim() === String(santriId).trim();
+                        const id = String(s.ID_SANTRI || s.id || '').trim();
+                        const nis = String(s.NIS || s.nis || '').trim();
+                        const noWa = String(s.NOMOR_WA_WALI || s.NO_HP_WALI || s.NO_WA || '').replace(/[^0-9]/g, '');
+                        return (id && id === cleanTarget) || 
+                               (nis && (nis === cleanTarget || (cleanNum && nis === cleanNum))) ||
+                               (cleanNum && noWa && (noWa === cleanNum || noWa.endsWith(cleanNum) || cleanNum.endsWith(noWa)));
                     });
                     if (found) return found;
                 }
@@ -15475,6 +15484,7 @@
                         id: '',
                         name: 'Santri',
                         initials: 'S',
+                        foto: '',
                         nis: '-',
                         classDorm: '- • -',
                         statusLabel: 'Aktif',
@@ -15483,18 +15493,20 @@
                     };
                 }
 
-                const name = s.NAMA_LENGKAP || s.namaLengkap || s.nama || 'Santri';
+                const name = s.NAMA_LENGKAP || s.namaLengkap || s.nama || s.NAMA || 'Santri';
                 const initials = this.extractInitials(name);
-                const nis = s.NIS || s.nis || '-';
+                const nis = s.NIS || s.nis || s.id || '-';
                 const kelas = s.KELAS || s.kelas || '-';
                 const asrama = s.KAMAR || s.kamar || s.ASRAMA || s.asrama || s.gedung || '-';
-                const statusRaw = String(s.STATUS_AKTIF || s.statusAktif || s.status || 'AKTIF').toUpperCase();
-                const isActive = statusRaw === 'AKTIF';
+                const statusRaw = String(s.STATUS_AKTIF || s.statusAktif || s.status || s.STATUS || 'AKTIF').toUpperCase();
+                const isActive = statusRaw === 'AKTIF' || statusRaw === 'ACTIVE';
+                const fotoUrl = s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || '';
 
                 return {
                     id: s.ID_SANTRI || s.id || nis,
                     name: name,
                     initials: initials,
+                    foto: fotoUrl,
                     nis: `NIS ${nis}`,
                     classDorm: `Kelas ${kelas} • Asrama ${asrama}`,
                     statusLabel: isActive ? 'Aktif' : 'Non-Aktif',
@@ -15664,12 +15676,32 @@
                     if (str) session = JSON.parse(str);
                 } catch (e) { }
 
-                const guardianName = session ? (session.nama_lengkap || session.nama_pengguna || session.username || 'Wali Santri') : 'Wali Santri';
+                let rawName = session ? (session.nama_lengkap || session.nama_wali || session.nama_pengguna || session.username || '') : '';
+                
+                // Jika rawName adalah ID seperti USR-WALI-... atau USR-..., cari nama asli dari Data Santri
+                const activeSantri = this.getActiveSantri();
+                if ((!rawName || rawName.startsWith('USR-') || rawName.startsWith('wali.')) && activeSantri) {
+                    const namaWaliFromSantri = activeSantri.NAMA_WALI || activeSantri.namaWali || activeSantri.WALI || activeSantri.wali || '';
+                    if (namaWaliFromSantri) {
+                        rawName = namaWaliFromSantri;
+                    } else {
+                        const namaSantri = activeSantri.NAMA_LENGKAP || activeSantri.namaLengkap || activeSantri.nama || '';
+                        rawName = namaSantri ? `Wali dari ${namaSantri}` : 'Wali Santri';
+                    }
+                }
+
+                if (!rawName) rawName = 'Wali Santri';
+
+                let formattedName = rawName;
+                if (!formattedName.startsWith('Bpk') && !formattedName.startsWith('Ibu') && !formattedName.startsWith('Ustadz') && !formattedName.startsWith('Wali')) {
+                    formattedName = `Bpk/Ibu ${formattedName}`;
+                }
+
                 const institutionName = session ? (session.nama_lembaga || session.tenant_name || 'Pesantren') : 'Pesantren Modern';
 
                 return {
                     greeting: this.getTimeBasedGreeting(),
-                    guardianName: guardianName.startsWith('Bpk') || guardianName.startsWith('Ibu') || guardianName.startsWith('Ustadz') ? guardianName : `Bpk. ${guardianName}`,
+                    guardianName: formattedName,
                     institutionName: institutionName
                 };
             }
@@ -15723,11 +15755,50 @@
                 const nisEl = document.getElementById('mobile-student-nis');
                 const statusTextEl = document.getElementById('mobile-student-status-text');
 
-                if (avatarEl) avatarEl.textContent = student.initials || 'S';
+                if (avatarEl) {
+                    if (student.foto) {
+                        avatarEl.innerHTML = `<img src="${student.foto}" alt="${student.name}" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='${student.initials || 'S'}'">`;
+                    } else {
+                        avatarEl.textContent = student.initials || 'S';
+                    }
+                }
                 if (nameEl) nameEl.textContent = student.name || 'Santri';
                 if (classDormEl) classDormEl.textContent = student.classDorm || '- • -';
                 if (nisEl) nisEl.textContent = student.nis || 'NIS -';
                 if (statusTextEl) statusTextEl.textContent = student.statusLabel || 'Aktif';
+            },
+
+            goToSlide: function (index) {
+                const slider = document.getElementById('mobile-combined-slider');
+                if (!slider) return;
+                const slideWidth = slider.clientWidth;
+                slider.scrollTo({
+                    left: index * slideWidth,
+                    behavior: 'smooth'
+                });
+                this.updateSliderDots(index);
+            },
+
+            handleSliderScroll: function (el) {
+                if (!el) return;
+                const slideWidth = el.clientWidth;
+                if (slideWidth <= 0) return;
+                const currentIdx = Math.round(el.scrollLeft / slideWidth);
+                this.updateSliderDots(currentIdx);
+            },
+
+            updateSliderDots: function (activeIdx) {
+                const dot0 = document.getElementById('slider-dot-0');
+                const dot1 = document.getElementById('slider-dot-1');
+                if (dot0 && dot1) {
+                    if (activeIdx === 0) {
+                        dot0.className = 'w-3.5 h-1.5 rounded-full bg-teal-600 transition-all cursor-pointer';
+                        dot1.className = 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all cursor-pointer';
+                    } else {
+                        dot0.className = 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all cursor-pointer';
+                        dot1.className = 'w-3.5 h-1.5 rounded-full bg-teal-600 transition-all cursor-pointer';
+                    }
+                }
             },
 
             renderTodaySummary: function (santriId) {
