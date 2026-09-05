@@ -139,12 +139,27 @@ var KhodimRepository = (function () {
             throw new Error("DUPLICATE_NIS_ERROR: Santri with NIS '" + nis + "' already exists in this tenant database.");
         }
 
+        // Upload foto profil jika dikirim fotoBase64
+        var fotoUrl = santriDto['Foto Profil'] || santriDto.fotoUrl || santriDto.foto || '';
+        if (santriDto.fotoBase64) {
+            try {
+                if (typeof uploadFotoToDriveInternal === 'function') {
+                    var uploadRes = uploadFotoToDriveInternal(nis, santriDto.fotoBase64, tenantContext);
+                    if (uploadRes && uploadRes.success && uploadRes.url) {
+                        fotoUrl = uploadRes.url;
+                    }
+                }
+            } catch (eUpload) {
+                Logger.log("[WARN SantriRepository.createSantri upload]: " + eUpload.toString());
+            }
+        }
+
         // Sanitasi default values
         var record = {
             'NIS': nis,
             'Nama Lengkap': String(santriDto['Nama Lengkap']).trim(),
             'Jenis(L/P)': santriDto['Jenis(L/P)'] || santriDto['Jenis Kelamin'] || 'L',
-            'Foto Profil': santriDto['Foto Profil'] || santriDto.fotoUrl || santriDto.foto || '',
+            'Foto Profil': fotoUrl,
             'Kategori': santriDto['Kategori'] || 'Tahfidz Anak',
             'Asrama/Kamar': santriDto['Asrama/Kamar'] || '',
             'Tingkatan Al-Qur\'an': santriDto['Tingkatan Al-Qur\'an'] || santriDto['Tingkatan Al-Quran'] || '',
@@ -174,7 +189,27 @@ var KhodimRepository = (function () {
             throw new Error("VALIDATION_ERROR: Target NIS is required for update.");
         }
 
-        return this.update(tenantContext, nis, santriDto);
+        var updatePayload = {};
+        for (var k in santriDto) {
+            if (santriDto.hasOwnProperty(k) && k !== 'fotoBase64') {
+                updatePayload[k] = santriDto[k];
+            }
+        }
+
+        if (santriDto.fotoBase64) {
+            try {
+                if (typeof uploadFotoToDriveInternal === 'function') {
+                    var uploadRes = uploadFotoToDriveInternal(nis, santriDto.fotoBase64, tenantContext);
+                    if (uploadRes && uploadRes.success && uploadRes.url) {
+                        updatePayload['Foto Profil'] = uploadRes.url;
+                    }
+                }
+            } catch (eUpload) {
+                Logger.log("[WARN SantriRepository.updateSantri upload]: " + eUpload.toString());
+            }
+        }
+
+        return this.update(tenantContext, nis, updatePayload);
     };
 
     /**

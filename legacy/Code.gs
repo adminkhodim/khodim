@@ -1523,36 +1523,44 @@ function getDataSantri() {
 /**
  * TAHAP 5: Menambahkan data Santri baru ke Tab Data_Santri
  */
-function uploadFotoToDriveInternal(nis, base64Data) {
+function uploadFotoToDriveInternal(nis, base64Data, tenantContext) {
   try {
-    let folderId = null;
-    if (typeof __currentTenantContext !== 'undefined' && __currentTenantContext && __currentTenantContext.driveFolderId) {
-      folderId = __currentTenantContext.driveFolderId;
+    let ctx = tenantContext;
+    if (!ctx && typeof __currentTenantContext !== 'undefined') {
+      ctx = __currentTenantContext;
     }
     
-    // Check if tenant ID is asnawiyyah or spreadsheet matches Asnawiyyah
-    if (!folderId && typeof __currentTenantContext !== 'undefined' && __currentTenantContext && (__currentTenantContext.tenantId === 'asnawiyyah' || __currentTenantContext.spreadsheetId === '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE')) {
-      folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
+    let folder = null;
+    if (typeof KhodimTenant !== 'undefined' && KhodimTenant.getTenantFotoFolder) {
+      folder = KhodimTenant.getTenantFotoFolder(ctx);
     }
     
-    if (!folderId) {
-      folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
-    }
-    
-    let folder;
-    try {
-      folder = DriveApp.getFolderById(folderId);
-    } catch (eFolder) {
+    if (!folder) {
+      let folderId = ctx ? (ctx.fotoFolderId || ctx.driveFolderId) : null;
+      if (!folderId && ctx && (ctx.tenantId === 'asnawiyyah' || ctx.spreadsheetId === '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE')) {
+        folderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
+      }
+      if (!folderId && (!ctx || ctx.tenantId === 'default')) {
+        folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+      }
+      if (!folderId) {
+        folderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+      }
+      
       try {
-        folder = DriveApp.getFolderById('18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY');
-      } catch (eFolder2) {
-        folder = DriveApp.getRootFolder();
+        folder = DriveApp.getFolderById(folderId);
+      } catch (eFolder) {
+        try {
+          folder = DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
+        } catch (eFolder2) {
+          folder = DriveApp.getRootFolder();
+        }
       }
     }
     
     let contentType = 'image/jpeg';
     let rawBase64 = base64Data;
-    if (base64Data.includes(',')) {
+    if (base64Data && base64Data.includes(',')) {
       contentType = base64Data.split(';')[0].split(':')[1] || 'image/jpeg';
       rawBase64 = base64Data.split(',')[1];
     }
@@ -1592,7 +1600,7 @@ function addDataSantri(santriData) {
     
     // Handle Upload Foto jika ada base64
     if (santriData.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(santriData['NIS'], santriData.fotoBase64);
+      const uploadRes = uploadFotoToDriveInternal(santriData['NIS'], santriData.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null);
       if (uploadRes.success) {
         santriData['Foto Profil'] = uploadRes.url;
       }
@@ -1638,7 +1646,7 @@ function updateDataSantri(santriData) {
     
     // Upload foto jika ada file fotoBase64 baru
     if (santriData.fotoBase64) {
-      const uploadRes = uploadFotoToDriveInternal(nis, santriData.fotoBase64);
+      const uploadRes = uploadFotoToDriveInternal(nis, santriData.fotoBase64, typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null);
       if (uploadRes.success) {
         santriData['Foto Profil'] = uploadRes.url;
       }
@@ -1728,7 +1736,8 @@ function updateDataSantri(santriData) {
 
 function uploadFotoSantriDirect(nis, base64Data) {
   try {
-    const uploadRes = uploadFotoToDriveInternal(nis, base64Data);
+    const ctx = typeof __currentTenantContext !== 'undefined' ? __currentTenantContext : null;
+    const uploadRes = uploadFotoToDriveInternal(nis, base64Data, ctx);
     if (!uploadRes.success) {
       return { success: false, message: uploadRes.message };
     }

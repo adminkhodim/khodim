@@ -16,6 +16,9 @@ var KhodimTenant = (function () {
     /**
      * Objek Immutable TenantContext
      */
+    /**
+     * Objek Immutable TenantContext
+     */
     function TenantContext(params) {
         if (!params || !params.tenantId || !params.spreadsheetId) {
             throw new Error("TENANT_CONTEXT_ERROR: tenantId and spreadsheetId are required.");
@@ -25,6 +28,7 @@ var KhodimTenant = (function () {
         this.tenantName = String(params.tenantName || params.namaLembaga || this.tenantId);
         this.spreadsheetId = String(params.spreadsheetId).trim();
         this.driveFolderId = String(params.driveFolderId || '');
+        this.fotoFolderId = String(params.fotoFolderId || '');
         this.userId = String(params.userId || '');
         this.username = String(params.username || '');
         this.role = String(params.role || 'GUEST').toUpperCase();
@@ -50,6 +54,7 @@ var KhodimTenant = (function () {
             'NAMA_LEMBAGA',
             'SPREADSHEET_ID',
             'DRIVE_FOLDER_ID',
+            'FOTO_FOLDER_ID',
             'DOMAIN_CUSTOM',
             'PLAN',
             'STATUS',
@@ -114,46 +119,87 @@ var KhodimTenant = (function () {
                     'default',
                     'Pondok Pesantren Demo Utama',
                     defaultSpreadsheetId,
-                    '',
+                    '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q',
+                    '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR',
                     'app.khodim.com',
                     'ENTERPRISE',
                     'ACTIVE',
                     'admin@khodim.id',
-                    '1.0.0',
+                    '1.3.0',
                     new Date().toISOString(),
                     JSON.stringify({ maxSantri: 1000, features: ['all'] })
                 ]);
             } else {
-                // Auto-healer: Cek jika header baris ke-1 belum memiliki SCHEMA_VERSION
+                // Auto-healer: Cek jika header baris ke-1 belum memiliki FOTO_FOLDER_ID atau SCHEMA_VERSION
                 var currentHeaders = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
-                if (currentHeaders.indexOf('SCHEMA_VERSION') === -1 || currentHeaders.length < this.HEADERS.length || currentHeaders[8] !== 'SCHEMA_VERSION') {
+                var needsMigration = currentHeaders.indexOf('FOTO_FOLDER_ID') === -1 || 
+                                     currentHeaders.indexOf('SCHEMA_VERSION') === -1 || 
+                                     currentHeaders.length < this.HEADERS.length ||
+                                     currentHeaders[4] !== 'FOTO_FOLDER_ID';
+
+                if (needsMigration) {
                     var remappedRows = [this.HEADERS];
+                    var hasFotoCol = currentHeaders.indexOf('FOTO_FOLDER_ID') !== -1;
+
                     for (var r = 1; r < values.length; r++) {
                         var oldRow = values[r];
-                        var tenantId = oldRow[0] || '';
+                        var tenantId = String(oldRow[0] || '').trim().toLowerCase();
                         if (!tenantId) continue;
 
                         var namaLembaga = oldRow[1] || tenantId;
                         var spreadsheetId = oldRow[2] || '';
                         var driveFolderId = oldRow[3] || '';
-                        var domainCustom = oldRow[4] || '';
-                        var plan = oldRow[5] || 'PRO';
-                        var status = oldRow[6] || 'ACTIVE';
-                        var adminEmail = oldRow[7] || '';
-
-                        var schemaVersion = '1.0.0';
+                        var fotoFolderId = '';
+                        var domainCustom = '';
+                        var plan = 'PRO';
+                        var status = 'ACTIVE';
+                        var adminEmail = '';
+                        var schemaVersion = '1.3.0';
                         var createdAt = new Date().toISOString();
                         var configJson = '{}';
 
-                        // Cek apakah baris ini adalah baris dengan SCHEMA_VERSION di col I
-                        if (String(oldRow[8]).startsWith('1.') || String(oldRow[8]) === '1.0.0') {
-                            schemaVersion = oldRow[8];
-                            createdAt = oldRow[9] || createdAt;
-                            configJson = oldRow[10] || oldRow[9] || '{}';
+                        if (hasFotoCol) {
+                            var fIdx = currentHeaders.indexOf('FOTO_FOLDER_ID');
+                            var domIdx = currentHeaders.indexOf('DOMAIN_CUSTOM');
+                            var pIdx = currentHeaders.indexOf('PLAN');
+                            var stIdx = currentHeaders.indexOf('STATUS');
+                            var emIdx = currentHeaders.indexOf('ADMIN_EMAIL');
+                            var scIdx = currentHeaders.indexOf('SCHEMA_VERSION');
+                            var crIdx = currentHeaders.indexOf('CREATED_AT');
+                            var cfgIdx = currentHeaders.indexOf('CONFIG_JSON');
+
+                            fotoFolderId = fIdx >= 0 ? oldRow[fIdx] : '';
+                            domainCustom = domIdx >= 0 ? oldRow[domIdx] : '';
+                            plan = pIdx >= 0 ? oldRow[pIdx] : 'PRO';
+                            status = stIdx >= 0 ? oldRow[stIdx] : 'ACTIVE';
+                            adminEmail = emIdx >= 0 ? oldRow[emIdx] : '';
+                            schemaVersion = scIdx >= 0 ? oldRow[scIdx] : '1.3.0';
+                            createdAt = crIdx >= 0 ? oldRow[crIdx] : createdAt;
+                            configJson = cfgIdx >= 0 ? oldRow[cfgIdx] : '{}';
                         } else {
-                            // oldRow[8] adalah createdAt (format lama 10 kolom)
-                            createdAt = oldRow[8] || createdAt;
-                            configJson = oldRow[9] || '{}';
+                            // Format lama 11 kolom tanpa FOTO_FOLDER_ID
+                            // [0:TENANT_ID, 1:NAMA_LEMBAGA, 2:SPREADSHEET_ID, 3:DRIVE_FOLDER_ID, 4:DOMAIN_CUSTOM, 5:PLAN, 6:STATUS, 7:ADMIN_EMAIL, 8:SCHEMA_VERSION, 9:CREATED_AT, 10:CONFIG_JSON]
+                            domainCustom = oldRow[4] || '';
+                            plan = oldRow[5] || 'PRO';
+                            status = oldRow[6] || 'ACTIVE';
+                            adminEmail = oldRow[7] || '';
+                            if (String(oldRow[8]).startsWith('1.') || String(oldRow[8]) === '1.0.0' || String(oldRow[8]) === '1.3.0') {
+                                schemaVersion = oldRow[8];
+                                createdAt = oldRow[9] || createdAt;
+                                configJson = oldRow[10] || oldRow[9] || '{}';
+                            } else {
+                                createdAt = oldRow[8] || createdAt;
+                                configJson = oldRow[9] || '{}';
+                            }
+                        }
+
+                        // Auto-healer khusus tenant default & asnawiyyah
+                        if (tenantId === 'default') {
+                            if (!driveFolderId) driveFolderId = '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q';
+                            if (!fotoFolderId) fotoFolderId = '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR';
+                        } else if (tenantId === 'asnawiyyah') {
+                            if (!driveFolderId) driveFolderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
+                            if (!fotoFolderId) fotoFolderId = '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY';
                         }
 
                         remappedRows.push([
@@ -161,7 +207,8 @@ var KhodimTenant = (function () {
                             namaLembaga,
                             spreadsheetId,
                             driveFolderId,
-                            domainCustom,
+                            fotoFolderId,
+                            this.formatTenantDomain(tenantId, domainCustom),
                             plan,
                             status,
                             adminEmail,
@@ -211,6 +258,7 @@ var KhodimTenant = (function () {
             var namaCol = headers.indexOf('NAMA_LEMBAGA');
             var ssIdCol = headers.indexOf('SPREADSHEET_ID');
             var driveCol = headers.indexOf('DRIVE_FOLDER_ID');
+            var fotoCol = headers.indexOf('FOTO_FOLDER_ID');
             var domainCol = headers.indexOf('DOMAIN_CUSTOM');
             var planCol = headers.indexOf('PLAN');
             var statusCol = headers.indexOf('STATUS');
@@ -230,12 +278,13 @@ var KhodimTenant = (function () {
                         tenantId: rowTenantId,
                         namaLembaga: row[namaCol] || rowTenantId,
                         spreadsheetId: (row[ssIdCol] || (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE' : '')),
-                        driveFolderId: (row[driveCol] || (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY' : '')),
+                        driveFolderId: (row[driveCol] || (rowTenantId === 'default' ? '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q' : (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY' : ''))),
+                        fotoFolderId: (fotoCol >= 0 && row[fotoCol] ? row[fotoCol] : (rowTenantId === 'default' ? '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR' : (rowTenantId === 'asnawiyyah' || cleanId === 'asnawiyyah' ? '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY' : ''))),
                         domainCustom: this.formatTenantDomain(rowTenantId, rowDomain),
                         plan: row[planCol] || 'PRO',
                         status: String(row[statusCol] || 'ACTIVE').toUpperCase(),
                         adminEmail: row[emailCol] || '',
-                        schemaVersion: (schemaCol >= 0 && row[schemaCol]) ? String(row[schemaCol]) : '1.0.0',
+                        schemaVersion: (schemaCol >= 0 && row[schemaCol]) ? String(row[schemaCol]) : '1.3.0',
                         config: {}
                     };
 
@@ -288,12 +337,13 @@ var KhodimTenant = (function () {
                 cleanId,
                 tenantData.namaLembaga || cleanId,
                 tenantData.spreadsheetId || '',
-                tenantData.driveFolderId || '',
+                tenantData.driveFolderId || (cleanId === 'default' ? '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q' : ''),
+                tenantData.fotoFolderId || (cleanId === 'default' ? '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR' : ''),
                 computedDomain,
                 tenantData.plan || 'PRO',
                 String(tenantData.status || 'ACTIVE').toUpperCase(),
                 tenantData.adminEmail || '',
-                tenantData.schemaVersion || '1.0.0',
+                tenantData.schemaVersion || '1.3.0',
                 tenantData.createdAt || new Date().toISOString(),
                 JSON.stringify(tenantData.config || {})
             ];
@@ -310,6 +360,88 @@ var KhodimTenant = (function () {
             } catch (eRem) {}
 
             return this.getTenantConfig(cleanId);
+        },
+
+        /**
+         * Update fotoFolderId tenant di MASTER_TENANTS
+         */
+        updateTenantFotoFolderId: function (tenantId, fotoFolderId) {
+            if (!tenantId || !fotoFolderId) return false;
+            var cleanId = String(tenantId).trim().toLowerCase();
+            var sheet = this.ensureMasterTenantsSheet();
+            if (!sheet) return false;
+
+            var values = sheet.getDataRange().getValues();
+            if (values.length <= 1) return false;
+
+            var headers = values[0].map(function (h) { return String(h).trim().toUpperCase(); });
+            var tenantIdCol = headers.indexOf('TENANT_ID');
+            var fotoCol = headers.indexOf('FOTO_FOLDER_ID');
+            if (tenantIdCol < 0 || fotoCol < 0) return false;
+
+            for (var i = 1; i < values.length; i++) {
+                if (String(values[i][tenantIdCol] || '').trim().toLowerCase() === cleanId) {
+                    sheet.getRange(i + 1, fotoCol + 1).setValue(fotoFolderId);
+                    try {
+                        CacheService.getScriptCache().remove('khodim:t:master_registry:' + cleanId);
+                    } catch (eRem) {}
+                    return true;
+                }
+            }
+            return false;
+        },
+
+        /**
+         * Mengambil atau membuat subfolder "Foto Profil Santri" untuk tenant
+         */
+        getTenantFotoFolder: function (tenantContext) {
+            if (!tenantContext) return null;
+            var tenantId = String(tenantContext.tenantId || 'default').trim().toLowerCase();
+
+            // 1. Coba dari tenantContext.fotoFolderId
+            if (tenantContext.fotoFolderId) {
+                try {
+                    return DriveApp.getFolderById(tenantContext.fotoFolderId);
+                } catch (e1) {}
+            }
+
+            // 2. Cek Master Registry
+            var cfg = this.getTenantConfig(tenantId);
+            if (cfg && cfg.fotoFolderId) {
+                try {
+                    return DriveApp.getFolderById(cfg.fotoFolderId);
+                } catch (e2) {}
+            }
+
+            // 3. Fallback: Ambil dari root driveFolderId tenant, cari atau buat subfolder "Foto Profil Santri"
+            var rootDriveId = (cfg && cfg.driveFolderId) || tenantContext.driveFolderId;
+            if (rootDriveId) {
+                try {
+                    var rootFolder = DriveApp.getFolderById(rootDriveId);
+                    var subIter = rootFolder.getFoldersByName('Foto Profil Santri');
+                    var subFolder = null;
+                    if (subIter.hasNext()) {
+                        subFolder = subIter.next();
+                    } else {
+                        subFolder = rootFolder.createFolder('Foto Profil Santri');
+                    }
+                    if (subFolder) {
+                        try {
+                            this.updateTenantFotoFolderId(tenantId, subFolder.getId());
+                        } catch (eUpd) {}
+                        return subFolder;
+                    }
+                } catch (e3) {}
+            }
+
+            // 4. Default hardcoded fallback
+            if (tenantId === 'default') {
+                try {
+                    return DriveApp.getFolderById('1hmYZafYjvZUbZGaC-281A96rlLdO5nTR');
+                } catch (eDef) {}
+            }
+
+            return null;
         },
 
         /**
@@ -426,6 +558,7 @@ var KhodimTenant = (function () {
                 tenantName: tenantConfig.namaLembaga,
                 spreadsheetId: tenantConfig.spreadsheetId,
                 driveFolderId: tenantConfig.driveFolderId,
+                fotoFolderId: tenantConfig.fotoFolderId,
                 userId: decodedSession.userId,
                 username: decodedSession.username,
                 role: decodedSession.role,
@@ -775,11 +908,10 @@ var KhodimTenant = (function () {
             var hasLock = false;
             try {
                 hasLock = lock.tryLock(30000); // 30 detik
-            } catch (eLock) {}
-
-            var journal = {
+            } catch (eLock) {}            var journal = {
                 tenantId: null,
                 tenantFolderId: null,
+                fotoFolderId: null,
                 spreadsheetId: null,
                 registryCreated: false
             };
@@ -812,6 +944,8 @@ var KhodimTenant = (function () {
                                     tenantId: existingCfg.tenantId,
                                     namaLembaga: existingCfg.namaLembaga,
                                     spreadsheetId: existingCfg.spreadsheetId,
+                                    driveFolderId: existingCfg.driveFolderId,
+                                    fotoFolderId: existingCfg.fotoFolderId,
                                     status: existingCfg.status,
                                     message: "Tenant already provisioned (Idempotent response)."
                                 };
@@ -827,6 +961,7 @@ var KhodimTenant = (function () {
                     namaLembaga: namaLembaga,
                     spreadsheetId: '',
                     driveFolderId: '',
+                    fotoFolderId: '',
                     domainCustom: domainCustom,
                     plan: registrationPayload.plan || 'PRO',
                     status: 'PROVISIONING',
@@ -843,10 +978,13 @@ var KhodimTenant = (function () {
                 });
                 journal.registryCreated = true;
 
-                // 4. Resolusi Root Folder Drive & Pembuatan Folder Tenant
+                // 4. Resolusi Root Folder Drive & Pembuatan Folder Tenant & Subfolder Foto Profil Santri
                 var rootDrive = this.resolveTenantsRootFolder();
                 var tenantFolder = rootDrive.tenantsFolder.createFolder(generatedTenantId);
                 journal.tenantFolderId = tenantFolder.getId();
+
+                var fotoFolder = tenantFolder.createFolder('Foto Profil Santri');
+                journal.fotoFolderId = fotoFolder.getId();
 
                 // 5. Pembuatan Spreadsheet Database Fisik Baru
                 var ssTitle = "KHODIM Database — " + namaLembaga;
@@ -871,6 +1009,7 @@ var KhodimTenant = (function () {
                     namaLembaga: namaLembaga,
                     spreadsheetId: journal.spreadsheetId,
                     driveFolderId: journal.tenantFolderId,
+                    fotoFolderId: journal.fotoFolderId,
                     domainCustom: domainCustom,
                     plan: registrationPayload.plan || 'PRO',
                     status: 'ACTIVE',
@@ -893,6 +1032,7 @@ var KhodimTenant = (function () {
                     namaLembaga: namaLembaga,
                     spreadsheetId: journal.spreadsheetId,
                     driveFolderId: journal.tenantFolderId,
+                    fotoFolderId: journal.fotoFolderId,
                     domainCustom: domainCustom,
                     adminEmail: adminEmail,
                     adminUserId: initResult.adminUserId,
@@ -911,6 +1051,12 @@ var KhodimTenant = (function () {
                     } catch (eTrashSs) {
                         Logger.log("ROLLBACK_WARN: Failed to trash spreadsheet " + journal.spreadsheetId + ": " + eTrashSs.message);
                     }
+                }
+
+                if (journal.fotoFolderId) {
+                    try {
+                        DriveApp.getFolderById(journal.fotoFolderId).setTrashed(true);
+                    } catch (eTrashFoto) {}
                 }
 
                 if (journal.tenantFolderId) {
@@ -949,63 +1095,31 @@ var KhodimTenant = (function () {
             var province = String(params.province || params.provinsi || '').trim();
             var requestedId = String(params.tenantId || params.kode_pesantren || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
 
-            if (!namaLembaga) throw new Error("VALIDATION_ERROR: Nama lembaga wajib diisi.");
-            if (!adminEmail || !adminEmail.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-                throw new Error("VALIDATION_ERROR: Email admin tidak valid.");
-            }
-            if (!password || password.length < 6) {
-                throw new Error("VALIDATION_ERROR: Kata sandi minimal 6 karakter.");
+            if (!namaLembaga || !adminEmail) {
+                return { success: false, message: "Nama lembaga dan email administrator wajib diisi." };
             }
 
-            var slug = requestedId || namaLembaga.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-            if (!slug) slug = 'pesantren_' + Math.floor(1000 + Math.random() * 9000);
-            var candidateTenantId = slug;
+            var rootDrive = this.resolveTenantsRootFolder();
+            var generatedTenantId = requestedId || this.generateTenantId({ namaLembaga: namaLembaga });
+            var domainCustom = MasterTenantsConfig.formatTenantDomain(generatedTenantId, params.subdomain);
 
-            var existing = MasterTenantsConfig.getTenantConfig(candidateTenantId);
-            if (existing && existing.status === 'ACTIVE') {
-                throw new Error("VALIDATION_ERROR: Kode Pesantren '" + candidateTenantId + "' sudah terdaftar. Silakan gunakan kode lain.");
-            }
-
-            // OPSI A: Auto-Activate Trial Mode (Langsung Aktif)
-            var isAutoActivate = params.autoActivate !== false;
-            if (isAutoActivate) {
-                var provResult = this.provisionTenant({
-                    tenantId: candidateTenantId,
-                    namaLembaga: namaLembaga,
-                    adminEmail: adminEmail,
-                    adminName: adminName,
-                    adminPassword: password,
-                    adminPhone: adminPhone,
-                    plan: params.plan || 'TRIAL_14_DAYS',
-                    city: city,
-                    province: province
-                });
-
-                return {
-                    success: true,
-                    status: 'ACTIVE',
-                    tenantId: candidateTenantId,
-                    namaLembaga: namaLembaga,
-                    domainCustom: provResult.domainCustom || MasterTenantsConfig.formatTenantDomain(candidateTenantId),
-                    adminEmail: adminEmail,
-                    spreadsheetId: provResult.spreadsheetId,
-                    message: "Pendaftaran Pondok Pesantren '" + namaLembaga + "' berhasil! Mode Uji Coba Gratis 14 Hari telah aktif. Anda dapat langsung masuk dengan Kode Pesantren: " + candidateTenantId
-                };
-            }
-
-            // Mode Pending Approval (Fallback)
-            var computedDomain = MasterTenantsConfig.formatTenantDomain(candidateTenantId);
-            MasterTenantsConfig.registerOrUpdateTenant({
-                tenantId: candidateTenantId,
+            // Daftarkan dengan status PENDING_APPROVAL
+            var registered = MasterTenantsConfig.registerOrUpdateTenant({
+                tenantId: generatedTenantId,
                 namaLembaga: namaLembaga,
-                domainCustom: computedDomain,
-                adminEmail: adminEmail,
+                spreadsheetId: '',
+                driveFolderId: '',
+                fotoFolderId: '',
+                domainCustom: domainCustom,
                 plan: params.plan || 'PRO',
                 status: 'PENDING_APPROVAL',
+                adminEmail: adminEmail,
+                schemaVersion: this.SCHEMA_VERSION,
+                createdAt: new Date().toISOString(),
                 config: {
                     adminName: adminName,
                     adminPhone: adminPhone,
-                    password: password,
+                    passwordHash: KhodimSecurity.SessionTokenService.hashPassword(password || '123456'),
                     city: city,
                     province: province,
                     submittedAt: new Date().toISOString()
@@ -1015,34 +1129,44 @@ var KhodimTenant = (function () {
             return {
                 success: true,
                 status: 'PENDING_APPROVAL',
-                tenantId: candidateTenantId,
+                tenantId: generatedTenantId,
                 namaLembaga: namaLembaga,
-                message: "Pendaftaran lembaga '" + namaLembaga + "' berhasil dikirim. Admin Platform KHODIM.id akan meninjau dan mengonfirmasi akun Anda."
+                domainCustom: domainCustom,
+                message: "Pendaftaran lembaga '" + namaLembaga + "' berhasil dikirim. Menunggu persetujuan Super Admin."
             };
         },
 
         /**
-         * Approve Pendaftaran Lembaga oleh SUPERADMIN Platform
+         * Super Admin Onboarding Approval & Automatic Provisioning Pipeline
          */
         approveTenantRegistration: function (tenantId) {
-            if (!tenantId) throw new Error("APPROVE_ERROR: tenantId is required.");
+            if (!tenantId) throw new Error("tenantId is required.");
             var cleanId = String(tenantId).trim().toLowerCase();
-            var config = MasterTenantsConfig.getTenantConfig(cleanId);
-            if (!config) throw new Error("APPROVE_ERROR: Data pendaftaran tenant '" + cleanId + "' tidak ditemukan.");
-            if (config.status === 'ACTIVE') {
-                return { success: true, status: 'ACTIVE', message: "Tenant '" + cleanId + "' sudah aktif." };
+
+            var tenantCfg = MasterTenantsConfig.getTenantConfig(cleanId);
+            if (!tenantCfg) throw new Error("Tenant '" + cleanId + "' tidak ditemukan.");
+            if (tenantCfg.status !== 'PENDING_APPROVAL') {
+                return { success: false, message: "Tenant status is '" + tenantCfg.status + "', expected PENDING_APPROVAL." };
             }
 
-            var extra = config.config || {};
+            var cfg = tenantCfg.config || {};
             var provResult = this.provisionTenant({
                 tenantId: cleanId,
-                namaLembaga: config.namaLembaga,
-                adminEmail: config.adminEmail,
-                adminName: extra.adminName || config.namaLembaga,
-                adminPassword: extra.password || 'PasswordKuat123!',
-                city: extra.city || '',
-                province: extra.province || '',
-                plan: config.plan || 'PRO'
+                institution: {
+                    name: tenantCfg.namaLembaga,
+                    city: cfg.city || '',
+                    province: cfg.province || '',
+                    address: cfg.address || '',
+                    phone: cfg.adminPhone || ''
+                },
+                account: {
+                    name: cfg.adminName || ('Admin ' + tenantCfg.namaLembaga),
+                    email: tenantCfg.adminEmail,
+                    phone: cfg.adminPhone || '',
+                    password: cfg.passwordHash || '123456'
+                },
+                plan: tenantCfg.plan,
+                domainCustom: tenantCfg.domainCustom
             });
 
             return provResult;
@@ -1073,6 +1197,7 @@ var KhodimTenant = (function () {
         TenantResolver: TenantResolver,
         ITenantProvisioner: TenantProvisioningService, // Backward-compatibility alias
         TenantProvisioningService: TenantProvisioningService,
+        getTenantFotoFolder: function(ctx) { return MasterTenantsConfig.getTenantFotoFolder(ctx); },
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
         setupMasterTenantDatabase: setupMasterTenantDatabase,
         getMasterControlPlaneData: getMasterControlPlaneData,
@@ -1097,12 +1222,16 @@ function setupDedicatedDemoDatabase() {
         var adminEmail = 'demo@khodim.com';
         var domainCustom = 'demo.khodim.com';
 
-        // 1. Folder Drive Tenant Demo
+        // 1. Folder Drive Tenant Demo & Subfolder Foto Profil Santri
         var rootDrive = KhodimTenant.TenantProvisioningService.resolveTenantsRootFolder();
         var folderName = 'demo';
         var folders = rootDrive.tenantsFolder.getFoldersByName(folderName);
         var demoFolder = folders.hasNext() ? folders.next() : rootDrive.tenantsFolder.createFolder(folderName);
         var demoFolderId = demoFolder.getId();
+
+        var demoFotoFolders = demoFolder.getFoldersByName('Foto Profil Santri');
+        var demoFotoFolder = demoFotoFolders.hasNext() ? demoFotoFolders.next() : demoFolder.createFolder('Foto Profil Santri');
+        var demoFotoFolderId = demoFotoFolder.getId();
 
         // 2. Buat Spreadsheet Baru
         var ssTitle = "KHODIM Database — " + namaLembaga;
@@ -1442,6 +1571,7 @@ function setupDedicatedDemoDatabase() {
             namaLembaga: namaLembaga,
             spreadsheetId: newSsId,
             driveFolderId: demoFolderId,
+            fotoFolderId: demoFotoFolderId,
             domainCustom: domainCustom,
             plan: 'ENTERPRISE',
             status: 'ACTIVE',
@@ -1465,6 +1595,7 @@ function setupDedicatedDemoDatabase() {
             namaLembaga: namaLembaga,
             spreadsheetId: newSsId,
             driveFolderId: demoFolderId,
+            fotoFolderId: demoFotoFolderId,
             domainCustom: domainCustom,
             plan: 'ENTERPRISE',
             status: 'ACTIVE',
@@ -1482,6 +1613,7 @@ function setupDedicatedDemoDatabase() {
             spreadsheetId: newSsId,
             spreadsheetUrl: newSs.getUrl(),
             driveFolderId: demoFolderId,
+            fotoFolderId: demoFotoFolderId,
             adminEmail: adminEmail,
             loginCredentials: [
                 { role: 'SUPERADMIN', username: 'demo', email: 'demo@khodim.com', password: 'demo' },
@@ -1543,20 +1675,20 @@ function setupMasterTenantDatabase() {
         };
 
         // -------------------------------------------------------------
-        // 1. MASTER_TENANTS (11 Kolom Standar Kanonikal)
+        // 1. MASTER_TENANTS (12 Kolom Standar Kanonikal)
         // -------------------------------------------------------------
         var tenantsSheet = masterSs.getSheetByName('MASTER_TENANTS') || masterSs.insertSheet('MASTER_TENANTS');
         var tenantHeaders = [
-            'TENANT_ID', 'NAMA_LEMBAGA', 'SPREADSHEET_ID', 'DRIVE_FOLDER_ID',
+            'TENANT_ID', 'NAMA_LEMBAGA', 'SPREADSHEET_ID', 'DRIVE_FOLDER_ID', 'FOTO_FOLDER_ID',
             'DOMAIN_CUSTOM', 'PLAN', 'STATUS', 'ADMIN_EMAIL',
             'SCHEMA_VERSION', 'CREATED_AT', 'CONFIG_JSON'
         ];
         headerStyle(tenantsSheet, tenantHeaders);
 
         var initialTenants = [
-            ['default', 'Pondok Pesantren Demo Utama', masterSsId, '', 'app.khodim.com', 'ENTERPRISE', 'ACTIVE', 'admin@khodim.id', '1.3.0', new Date().toISOString(), JSON.stringify({ maxSantri: 1000, features: ['all'] })],
-            ['asnawiyyah', 'Pondok Pesantren As-Sanawiyyah', '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE', '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', 'asnawiyyah.khodim.com', 'ENTERPRISE', 'ACTIVE', 'asnawiyyah@pesantren.id', '1.3.0', '2026-08-01T00:00:00.000Z', JSON.stringify({ maxSantri: 2000, features: ['all'] })],
-            ['demo', 'Pondok Pesantren Khodim Demo', '', '', 'demo.khodim.com', 'ENTERPRISE', 'ACTIVE', 'demo@khodim.com', '1.3.0', new Date().toISOString(), JSON.stringify({ isDemoAccount: true, maxSantri: 500 })]
+            ['default', 'Pondok Pesantren Demo Utama', masterSsId, '13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q', '1hmYZafYjvZUbZGaC-281A96rlLdO5nTR', 'app.khodim.com', 'ENTERPRISE', 'ACTIVE', 'admin@khodim.id', '1.3.0', new Date().toISOString(), JSON.stringify({ maxSantri: 1000, features: ['all'] })],
+            ['asnawiyyah', 'Pondok Pesantren As-Sanawiyyah', '1s_SVlbGwOAD0pC3BNad_1HZgIDekpDsoufSrcD93RUE', '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', '18bHiIDNCg3b04v7fQ7-ulvCSLCued4UY', 'asnawiyyah.khodim.com', 'ENTERPRISE', 'ACTIVE', 'asnawiyyah@pesantren.id', '1.3.0', '2026-08-01T00:00:00.000Z', JSON.stringify({ maxSantri: 2000, features: ['all'] })],
+            ['demo', 'Pondok Pesantren Khodim Demo', '', '', '', 'demo.khodim.com', 'ENTERPRISE', 'ACTIVE', 'demo@khodim.com', '1.3.0', new Date().toISOString(), JSON.stringify({ isDemoAccount: true, maxSantri: 500 })]
         ];
         tenantsSheet.getRange(2, 1, initialTenants.length, tenantHeaders.length).setValues(initialTenants);
 
@@ -2007,5 +2139,33 @@ function generateImpersonationToken(targetTenantId) {
         return { success: false, message: err.toString() };
     }
 }
+
+function fixMasterTenantsFotoFolderColumn() {
+    try {
+        Logger.log("=== MENJALANKAN AUTO-HEALER TAB MASTER_TENANTS UNTUK KOLOM FOTO_FOLDER_ID ===");
+        var sheet = KhodimTenant.MasterTenantsConfig.ensureMasterTenantsSheet();
+        if (!sheet) {
+            throw new Error("Gagal mengakses atau memuat tab MASTER_TENANTS.");
+        }
+        
+        // Bersihkan cache registry
+        try {
+            CacheService.getScriptCache().removeAll(['khodim:t:master_registry:default', 'khodim:t:master_registry:asnawiyyah', 'khodim:t:master_registry:demo']);
+        } catch (eCache) {}
+
+        var configDefault = KhodimTenant.MasterTenantsConfig.getTenantConfig('default');
+        Logger.log("Config Default Terkini: " + JSON.stringify(configDefault));
+
+        return {
+            success: true,
+            message: "Tab MASTER_TENANTS berhasil diperbarui dengan kolom FOTO_FOLDER_ID dan data default terkonfigurasi.",
+            tenantDefault: configDefault
+        };
+    } catch (err) {
+        Logger.log("[ERROR fixMasterTenantsFotoFolderColumn]: " + err.toString());
+        return { success: false, message: err.toString() };
+    }
+}
+
 
 
