@@ -29,6 +29,14 @@
             theme: {
                 extend: {
                     colors: {
+                        khodim: {
+                            teal: '#0E5B5B',
+                            primary: '#0B666A',
+                            lightTeal: '#147A7F',
+                            mint: '#E6F4F1',
+                            accent: '#35A29F',
+                            gold: '#C59A45'
+                        },
                         "surface": "#f5fbf5",
                         "surface-dim": "#d5dcd6",
                         "surface-bright": "#f5fbf5",
@@ -68,7 +76,10 @@
                     },
                     boxShadow: {
                         "soft": "0px 2px 8px rgba(0, 0, 0, 0.04)",
-                        "glass": "0 8px 32px 0 rgba(0, 105, 72, 0.15)"
+                        "glass": "0 8px 32px 0 rgba(0, 105, 72, 0.15)",
+                        "card": "0 8px 24px -4px rgba(15, 76, 76, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04)",
+                        "nav": "0 -4px 25px rgba(0, 0, 0, 0.06)",
+                        "fab": "0 10px 20px rgba(14, 91, 91, 0.35)"
                     }
                 }
             }
@@ -76,6 +87,30 @@
     </script>
 
     <style>
+        /* Subtle silhouette domes overlay in mobile hero */
+        .bg-mosque-silhouette {
+            background-image: radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
+            position: relative;
+        }
+        .bg-mosque-silhouette::after {
+            content: "";
+            position: absolute;
+            right: -20px;
+            bottom: 10px;
+            width: 240px;
+            height: 190px;
+            background-repeat: no-repeat;
+            background-position: bottom right;
+            background-size: contain;
+            opacity: 0.14;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 200' fill='%23ffffff'%3E%3Cpath d='M195,110 C195,65 160,25 150,10 C140,25 105,65 105,110 L105,200 L195,200 Z'/%3E%3Cpath d='M240,140 C240,105 215,75 205,65 C195,75 170,105 170,140 L170,200 L240,200 Z'/%3E%3Cpath d='M85,130 C85,100 65,75 55,65 C45,75 25,100 25,130 L25,200 L85,200 Z'/%3E%3Crect x='147' y='0' width='6' height='15' rx='3'/%3E%3Ccircle cx='150' cy='2' r='4'/%3E%3Crect x='202' y='55' width='5' height='12' rx='2.5'/%3E%3C/svg%3E");
+        }
+        .text-xxs {
+            font-size: 0.65rem;
+            line-height: 0.85rem;
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -950,8 +985,292 @@
         </div>
     </aside>
 
+    <!-- ========================================================================= -->
+    <!-- KHODIM MOBILE PRESENTATION LAYER (STAGE 2B) - GOLDEN SCREEN v1.0 BASELINE -->
+    <!-- ========================================================================= -->
+    <div id="khodim-mobile-shell" class="block lg:hidden min-h-screen bg-[#F8FAFC] text-slate-800 antialiased relative">
+        <div class="w-full max-w-[420px] mx-auto min-h-screen relative flex flex-col overflow-x-hidden">
+            <!-- 1. Hero Header Section -->
+            <header class="bg-gradient-to-b from-[#08484B] via-[#0E5B5B] to-[#136E73] text-white pt-4 pb-16 px-4 bg-mosque-silhouette relative z-0">
+                <!-- Action & Search Row -->
+                <div class="flex items-center gap-2" data-purpose="search-and-actions">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.65 5.65a7.5 7.5 0 0010.7 10.7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                            </svg>
+                        </div>
+                        <input id="mobile-search-input" class="w-full pl-9 pr-3 py-2 bg-white text-xs text-slate-700 placeholder-slate-400 rounded-full border-0 focus:ring-2 focus:ring-teal-300 shadow-sm transition-all outline-none" placeholder="Cari layanan, tagihan, izin..." type="text" oninput="KhodimMobileUI.handleSearch(this.value)"/>
+                    </div>
+                    <!-- Notification Bell -->
+                    <button type="button" aria-label="Notifikasi" onclick="showToast('Belum ada pemberitahuan baru', true)" class="relative w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-700 hover:bg-slate-50 active:scale-95 transition shrink-0">
+                        <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                        </svg>
+                        <span id="mobile-notif-badge" class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full border border-white"></span>
+                    </button>
+                    <!-- Brand/Profile Logo Pill -->
+                    <button type="button" aria-label="Profil Brand KHODIM" onclick="KhodimMobileUI.openProfileSheet()" class="w-9 h-9 rounded-full bg-white flex flex-col items-center justify-center p-0.5 shadow-sm overflow-hidden active:scale-95 transition shrink-0">
+                        <img id="mobile-brand-logo-img" alt="Khodim" class="w-5 h-5 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi96MpDh5pwSN6y_qv9r2_U5gSBe53mP_ZgkN3jpR8hu8d4nmlkWcbX7y80fXF4RNqJ5ddWIDipwh5v6u3_mXfkyO8Pghrz6vkyWeU5WS_2s1Wd5Vl9zq6yzNh26X7xnjQ8skjpec-k6_nXyJg5dihDW7xCrmo8_D_tJQPbdERiH_aWTRrr2tMw0q3uO37PMqUOpQ3DNUyVtwSTJpo-vakGHJq3hZBMDnRBGImgpPj4gecMXlFjiEwpD9KFCK3okLhYQ0"/>
+                        <span class="text-[7px] text-[#0A5559] font-bold -mt-0.5 leading-none">Khodim</span>
+                    </button>
+                </div>
+
+                <!-- Hero Greeting & Institution -->
+                <div class="mt-4 px-1" data-purpose="guardian-greeting">
+                    <p id="mobile-hero-greeting-text" class="text-xs text-teal-100 font-normal">Assalamu'alaikum, selamat pagi</p>
+                    <h1 id="mobile-hero-guardian-name" class="text-xl font-bold tracking-tight text-white mt-0.5">Wali Santri</h1>
+                    <div id="mobile-hero-institution-badge" class="inline-flex items-center gap-1.5 bg-black/20 backdrop-blur-sm px-2.5 py-1 rounded-full text-[11px] font-medium text-teal-50 border border-white/10 mt-2">
+                        <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 21V9l-7-5-7 5v12m4-12v12m6-12v12M9 13h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                        </svg>
+                        <span id="mobile-hero-institution-name">Pesantren Modern</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. Main Content Area -->
+            <main class="flex-1 px-4 -mt-10 pb-28 relative z-10 space-y-3.5">
+                <!-- A. Student Identity Card -->
+                <div id="mobile-student-card" class="rounded-2xl p-3.5 bg-gradient-to-r from-[#0C585C] via-[#0F6F74] to-[#128287] shadow-lg text-white relative overflow-hidden cursor-pointer active:scale-[0.99] transition" onclick="KhodimMobileUI.openStudentSwitcher()" data-purpose="student-identity">
+                    <div class="flex items-center justify-between">
+                        <!-- Left: Avatar + Details -->
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <div id="mobile-student-avatar" class="w-12 h-12 rounded-full bg-white/95 border-2 border-teal-200/50 flex items-center justify-center text-teal-900 font-bold text-sm shadow-inner shrink-0">
+                                S
+                            </div>
+                            <div class="space-y-0.5 min-w-0">
+                                <h2 id="mobile-student-name" class="font-bold text-sm text-white tracking-wide truncate">Santri</h2>
+                                <div class="flex items-center text-[10.5px] text-teal-100/90 font-medium truncate">
+                                    <svg class="w-3 h-3 mr-1 inline opacity-85 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                                    </svg>
+                                    <span id="mobile-student-class-dorm" class="truncate">- • -</span>
+                                </div>
+                                <div class="flex items-center text-[10px] text-teal-200 truncate">
+                                    <svg class="w-2.5 h-2.5 mr-1 inline opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                                    </svg>
+                                    <span id="mobile-student-nis" class="truncate">NIS -</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Right: Active Status Badge & Chevron -->
+                        <div class="flex items-center space-x-2 pl-2 shrink-0">
+                            <span id="mobile-student-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/15 text-white backdrop-blur-xs border border-white/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                                <span id="mobile-student-status-text">Aktif</span>
+                            </span>
+                            <svg class="w-4 h-4 text-teal-100/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. Today's Summary Card -->
+                <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100" data-purpose="daily-summary">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 text-[13px] tracking-tight">Ringkasan hari ini</h3>
+                        <button type="button" aria-label="Sinkronisasi Data" onclick="KhodimMobileUI.handleSync()" class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 text-[11px] font-medium transition border border-teal-100 active:scale-95">
+                            <svg class="w-3 h-3 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                            </svg>
+                            <span>Sync</span>
+                        </button>
+                    </div>
+                    <!-- 4 Column Metrics Grid -->
+                    <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
+                        <!-- Tahfiz Metric -->
+                        <div class="px-1 flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 mb-1.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                </svg>
+                            </div>
+                            <span class="text-[10.5px] text-slate-500 font-medium">Tahfiz</span>
+                            <span id="mobile-summary-tahfiz-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
+                        </div>
+                        <!-- Poin Metric -->
+                        <div class="px-1 flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-1.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                </svg>
+                            </div>
+                            <span class="text-[10.5px] text-slate-500 font-medium">Poin</span>
+                            <span id="mobile-summary-poin-val" class="text-[13px] font-bold text-slate-800 tracking-tight">100</span>
+                        </div>
+                        <!-- Hadir Metric -->
+                        <div class="px-1 flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-500 mb-1.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                </svg>
+                            </div>
+                            <span class="text-[10.5px] text-slate-500 font-medium">Hadir</span>
+                            <span id="mobile-summary-hadir-val" class="text-[13px] font-bold text-slate-800 tracking-tight">0%</span>
+                        </div>
+                        <!-- Kantin Metric -->
+                        <div class="px-1 flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                </svg>
+                            </div>
+                            <span class="text-[10.5px] text-slate-500 font-medium">Kantin</span>
+                            <span id="mobile-summary-kantin-val" class="text-[12px] font-bold text-slate-800 tracking-tight">Rp 0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- C. Information Carousel Card -->
+                <section class="space-y-2" data-purpose="status-carousel">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+                        <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
+                            <!-- Item 1: Tagihan -->
+                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tagihan-santri')">
+                                <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center text-rose-500 mb-1.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                    </svg>
+                                </div>
+                                <span id="mobile-carousel-tagihan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Tagihan</span>
+                                <span id="mobile-carousel-tagihan-sub" class="text-[9px] text-rose-500 font-medium leading-tight truncate w-full">Lunas (Bulan Ini)</span>
+                            </div>
+                            <!-- Item 2: Izin -->
+                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('izin-keluar')">
+                                <div class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500 mb-1.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                    </svg>
+                                </div>
+                                <span id="mobile-carousel-izin-title" class="text-[11px] font-bold text-slate-800 truncate w-full">0 Izin</span>
+                                <span id="mobile-carousel-izin-sub" class="text-[9.5px] text-sky-500 font-medium leading-tight truncate w-full">Tidak ada izin</span>
+                            </div>
+                            <!-- Item 3: Hafalan -->
+                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('tahfidz')">
+                                <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-teal-600 mb-1.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                    </svg>
+                                </div>
+                                <span id="mobile-carousel-hafalan-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Hafalan</span>
+                                <span id="mobile-carousel-hafalan-sub" class="text-[9.5px] text-teal-600 font-medium leading-tight truncate w-full">Belum Ada Setoran</span>
+                            </div>
+                            <!-- Item 4: Pengumuman -->
+                            <div class="px-1 flex flex-col items-center cursor-pointer active:scale-95 transition" onclick="clickMenu('pengumuman')">
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 mb-1.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+                                    </svg>
+                                </div>
+                                <span id="mobile-carousel-pengumuman-title" class="text-[11px] font-bold text-slate-800 truncate w-full">Pengumuman</span>
+                                <span id="mobile-carousel-pengumuman-sub" class="text-[9px] text-amber-600 font-medium leading-tight truncate w-full">Belum ada warta</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Carousel Pagination Dots -->
+                    <div class="flex justify-center items-center space-x-1.5 pt-0.5">
+                        <span class="w-2.5 h-1.5 rounded-full bg-teal-700 transition-all"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                    </div>
+                </section>
+
+                <!-- D. Main Services 2x4 Grid -->
+                <section class="pt-1" data-purpose="main-services">
+                    <div class="flex items-center justify-between mb-3 px-0.5">
+                        <h3 class="font-bold text-slate-800 text-[13px] tracking-tight">Layanan utama</h3>
+                        <button type="button" onclick="KhodimMobileUI.openAllServicesSheet()" class="text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full text-[11px] font-semibold flex items-center hover:text-teal-800 active:scale-95 transition">
+                            Semua
+                            <svg class="w-3.5 h-3.5 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- 8 Services Grid (4 x 2) -->
+                    <div id="mobile-services-container" class="grid grid-cols-4 gap-y-3.5 gap-x-2 text-center">
+                        <!-- Dynamically rendered by KhodimMobileUI.renderServicesGrid() -->
+                    </div>
+                </section>
+            </main>
+
+            <!-- 3. Floating Bottom Navigation Dock -->
+            <nav class="fixed sm:absolute bottom-3 inset-x-3 max-w-[394px] mx-auto z-30" data-purpose="floating-nav">
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl px-3 py-2 shadow-nav border border-slate-200/70 flex items-center justify-between relative">
+                    <!-- Nav Item 1: Home (Active) -->
+                    <button type="button" onclick="KhodimMobileUI.switchTab('home')" class="flex-1 flex flex-col items-center text-teal-700 pt-1">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                        </svg>
+                        <span class="text-[10px] font-bold mt-0.5">Home</span>
+                        <span class="w-1 h-1 rounded-full bg-teal-700 mt-0.5"></span>
+                    </button>
+                    <!-- Nav Item 2: Aktivitas -->
+                    <button type="button" onclick="KhodimMobileUI.switchTab('aktivitas')" class="flex-1 flex flex-col items-center text-slate-400 hover:text-slate-600 pt-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium mt-0.5">Aktivitas</span>
+                        <span class="w-1 h-1 mt-0.5 opacity-0">•</span>
+                    </button>
+                    <!-- Nav Item 3: Center Elevated QR Santri FAB -->
+                    <div class="flex-1 flex flex-col items-center -mt-6">
+                        <button type="button" aria-label="QR Santri" onclick="KhodimMobileUI.openQRSantri()" class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#095759] to-[#0CB9C1] text-white flex items-center justify-center shadow-fab ring-4 ring-white active:scale-95 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                            </svg>
+                        </button>
+                        <span class="text-[9.5px] font-bold text-slate-700 mt-1 whitespace-nowrap">QR Santri</span>
+                    </div>
+                    <!-- Nav Item 4: Pesan -->
+                    <button type="button" onclick="KhodimMobileUI.switchTab('pesan')" class="flex-1 flex flex-col items-center text-slate-400 hover:text-slate-600 pt-1 relative">
+                        <div class="relative">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                            </svg>
+                            <span class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-rose-500 border border-white"></span>
+                        </div>
+                        <span class="text-[10px] font-medium mt-0.5">Pesan</span>
+                        <span class="w-1 h-1 mt-0.5 opacity-0">•</span>
+                    </button>
+                    <!-- Nav Item 5: Profil -->
+                    <button type="button" onclick="KhodimMobileUI.switchTab('profil')" class="flex-1 flex flex-col items-center text-slate-400 hover:text-slate-600 pt-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium mt-0.5">Profil</span>
+                        <span class="w-1 h-1 mt-0.5 opacity-0">•</span>
+                    </button>
+                </div>
+                <!-- iOS Home Indicator Pill -->
+                <div class="w-32 h-1 bg-slate-400/60 rounded-full mx-auto mt-2"></div>
+            </nav>
+
+            <!-- 4. Lightweight Multi-Child Switcher Bottom Sheet -->
+            <div id="mobile-student-switcher-sheet" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex flex-col justify-end hidden transition-opacity duration-300" onclick="if(event.target===this) KhodimMobileUI.closeStudentSwitcher()">
+                <div class="bg-white rounded-t-3xl p-5 max-w-[420px] w-full mx-auto shadow-2xl space-y-4 transform transition-transform duration-300">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="material-symbols-outlined text-teal-700">group</span>
+                            <h3 class="font-bold text-slate-800 text-sm">Pilih Santri</h3>
+                        </div>
+                        <button type="button" onclick="KhodimMobileUI.closeStudentSwitcher()" class="text-slate-400 hover:text-slate-600 p-1">
+                            <span class="material-symbols-outlined text-lg">close</span>
+                        </button>
+                    </div>
+                    <div id="mobile-student-switcher-list" class="space-y-2 max-h-60 overflow-y-auto">
+                        <!-- Populated dynamically by KhodimMobileUI -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content Wrapper -->
-    <main class="flex-1 flex flex-col min-w-0 lg:ml-sidebar transition-all-ease h-screen bg-background relative">
+    <main id="desktop-main-content" class="hidden lg:flex flex-1 flex-col min-w-0 lg:ml-sidebar transition-all-ease h-screen bg-background relative">
 
         <!-- Impersonation Active Banner -->
         <div id="khodim-impersonation-banner" style="display: none;" class="bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-900 px-4 py-2.5 flex items-center justify-between shadow-md z-40 sticky top-0 font-medium text-xs md:text-sm border-b border-amber-600/30">
@@ -15048,6 +15367,10 @@
                 if (typeof checkAndRenderImpersonationBanner === 'function') {
                     checkAndRenderImpersonationBanner();
                 }
+
+                if (window.KhodimMobileUI) {
+                    window.KhodimMobileUI.renderAll();
+                }
             } catch (e) {
                 console.warn("Brand sync error:", e);
             }
@@ -15089,6 +15412,519 @@
             const errorBox = document.getElementById('login-error-box');
             if (errorBox) {
                 errorBox.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // KHODIM SHARED VIEW-MODEL LAYER (KhodimMetrics) - STAGE 2A
+        // Pure DOM-Independent Data Transformation for Multi-Surface Presentation
+        // =========================================================================
+        window.KhodimMetrics = {
+            // Utility formatters (pure functions)
+            formatShortRupiah: function (amount) {
+                const num = Number(amount) || 0;
+                if (num >= 1000000) {
+                    const jt = (num / 1000000).toFixed(1).replace(/\.0$/, '');
+                    return `Rp ${jt}jt`;
+                }
+                if (num >= 1000) {
+                    const rb = (num / 1000).toFixed(0);
+                    return `Rp ${rb}k`;
+                }
+                return `Rp ${num}`;
+            },
+
+            extractInitials: function (fullName) {
+                if (!fullName || typeof fullName !== 'string') return 'S';
+                const parts = fullName.trim().split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return 'S';
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            },
+
+            getTimeBasedGreeting: function () {
+                const hours = new Date().getHours();
+                if (hours < 11) return "Assalamu'alaikum, selamat pagi";
+                if (hours < 15) return "Assalamu'alaikum, selamat siang";
+                if (hours < 18) return "Assalamu'alaikum, selamat sore";
+                return "Assalamu'alaikum, selamat malam";
+            },
+
+            // Active student resolver
+            getActiveSantri: function (santriId) {
+                const sourceList = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0)
+                    ? globalDataSantri
+                    : ((typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList)) ? allTahfidzSantriList : []);
+
+                if (santriId) {
+                    const found = sourceList.find(s => {
+                        const id = s.ID_SANTRI || s.id || s.NIS || s.nis || '';
+                        return String(id).trim() === String(santriId).trim();
+                    });
+                    if (found) return found;
+                }
+
+                return sourceList.length > 0 ? sourceList[0] : null;
+            },
+
+            // 1. Student Identity View-Model
+            getStudentIdentity: function (santriId) {
+                const s = this.getActiveSantri(santriId);
+                if (!s) {
+                    return {
+                        id: '',
+                        name: 'Santri',
+                        initials: 'S',
+                        nis: '-',
+                        classDorm: '- • -',
+                        statusLabel: 'Aktif',
+                        isActive: true,
+                        hasData: false
+                    };
+                }
+
+                const name = s.NAMA_LENGKAP || s.namaLengkap || s.nama || 'Santri';
+                const initials = this.extractInitials(name);
+                const nis = s.NIS || s.nis || '-';
+                const kelas = s.KELAS || s.kelas || '-';
+                const asrama = s.KAMAR || s.kamar || s.ASRAMA || s.asrama || s.gedung || '-';
+                const statusRaw = String(s.STATUS_AKTIF || s.statusAktif || s.status || 'AKTIF').toUpperCase();
+                const isActive = statusRaw === 'AKTIF';
+
+                return {
+                    id: s.ID_SANTRI || s.id || nis,
+                    name: name,
+                    initials: initials,
+                    nis: `NIS ${nis}`,
+                    classDorm: `Kelas ${kelas} • Asrama ${asrama}`,
+                    statusLabel: isActive ? 'Aktif' : 'Non-Aktif',
+                    isActive: isActive,
+                    hasData: true
+                };
+            },
+
+            // 2. Today's Summary View-Model
+            getTodaySummary: function (santriId) {
+                const s = this.getActiveSantri(santriId);
+                const nis = s ? String(s.NIS || s.nis || '').trim() : '';
+
+                // A. Tahfiz Metric
+                let tahfizScore = 0;
+                if (typeof allTahfidzRecords !== 'undefined' && Array.isArray(allTahfidzRecords) && nis) {
+                    const records = allTahfidzRecords.filter(r => String(r.NIS || '').trim() === nis);
+                    if (records.length > 0) {
+                        const last = records[records.length - 1];
+                        tahfizScore = Math.min(100, Math.max(0, parseInt(last.Pencapaian || last.Progres || last.Nilai, 10) || 0));
+                    }
+                } else if (s && (typeof s.persentase !== 'undefined' || typeof s.progres !== 'undefined')) {
+                    tahfizScore = parseInt(s.persentase || s.progres, 10) || 0;
+                }
+
+                // B. Poin Disiplin Metric
+                let poinScore = 100;
+                if (typeof globalPelanggaranData !== 'undefined' && Array.isArray(globalPelanggaranData) && nis) {
+                    const pelanggaran = globalPelanggaranData.filter(p => String(p.NIS || p.nis || '').trim() === nis);
+                    const totalMinus = pelanggaran.reduce((acc, curr) => acc + (parseInt(curr.Poin || curr.poin || curr.Bobot || 0, 10) || 0), 0);
+                    poinScore = Math.max(0, 100 - totalMinus);
+                }
+
+                // C. Kehadiran Metric
+                let hadirScore = 0;
+                if (typeof globalAbsensi !== 'undefined' && Array.isArray(globalAbsensi) && nis) {
+                    const todayLogs = globalAbsensi.filter(a => String(a.NIS || a.nis || '').trim() === nis);
+                    if (todayLogs.length > 0) {
+                        const hadirCount = todayLogs.filter(a => String(a.Status || '').toUpperCase() === 'HADIR').length;
+                        hadirScore = Math.round((hadirCount / todayLogs.length) * 100);
+                    } else {
+                        hadirScore = 100;
+                    }
+                } else {
+                    hadirScore = s ? 100 : 0;
+                }
+
+                // D. Kantin / Uang Saku Metric
+                let saldoKantin = 0;
+                if (s && (typeof s.SALDO_UANG_SAKU !== 'undefined' || typeof s.saldo !== 'undefined' || typeof s.saldoKantin !== 'undefined')) {
+                    saldoKantin = parseFloat(s.SALDO_UANG_SAKU || s.saldo || s.saldoKantin) || 0;
+                }
+
+                return {
+                    tahfiz: { label: 'Tahfiz', value: `${tahfizScore}%`, rawValue: tahfizScore, colorTheme: 'cyan' },
+                    poin: { label: 'Poin', value: `${poinScore}`, rawValue: poinScore, colorTheme: 'emerald' },
+                    hadir: { label: 'Hadir', value: `${hadirScore}%`, rawValue: hadirScore, colorTheme: 'indigo' },
+                    kantin: { label: 'Kantin', value: this.formatShortRupiah(saldoKantin), rawAmount: saldoKantin, colorTheme: 'amber' }
+                };
+            },
+
+            // 3. Information Carousel View-Model
+            getCarouselItems: function (santriId) {
+                const s = this.getActiveSantri(santriId);
+                const nis = s ? String(s.NIS || s.nis || '').trim() : '';
+
+                // Item 1: Tagihan
+                let unpaidTagihanCount = 0;
+                let tagihanSubtitle = 'Lunas (Bulan Ini)';
+                if (typeof allTagihanList !== 'undefined' && Array.isArray(allTagihanList) && nis) {
+                    const santriTagihan = allTagihanList.filter(t => String(t.NIS || t.nis || '').trim() === nis);
+                    const unpaid = santriTagihan.filter(t => String(t.STATUS || t.status || '').toUpperCase() !== 'LUNAS');
+                    unpaidTagihanCount = unpaid.length;
+                    if (unpaidTagihanCount > 0) {
+                        tagihanSubtitle = 'Belum Lunas';
+                    }
+                }
+                const tagihanItem = {
+                    id: 'tagihan',
+                    title: unpaidTagihanCount > 0 ? `${unpaidTagihanCount} Tagihan` : '0 Tagihan',
+                    subtitle: tagihanSubtitle,
+                    colorTheme: 'rose',
+                    count: unpaidTagihanCount,
+                    status: unpaidTagihanCount > 0 ? 'UNPAID' : 'LUNAS'
+                };
+
+                // Item 2: Izin
+                let activeIzinCount = 0;
+                let izinSubtitle = 'Tidak ada izin';
+                if (typeof globalIzinData !== 'undefined' && Array.isArray(globalIzinData) && nis) {
+                    const santriIzin = globalIzinData.filter(i => String(i.NIS || i.nis || '').trim() === nis);
+                    if (santriIzin.length > 0) {
+                        const latest = santriIzin[santriIzin.length - 1];
+                        const status = String(latest.Status || latest.status || '').toUpperCase();
+                        activeIzinCount = 1;
+                        if (status.includes('SETUJU') || status.includes('APPROVED')) {
+                            izinSubtitle = 'Disetujui';
+                        } else if (status.includes('TOLAK') || status.includes('REJECTED')) {
+                            izinSubtitle = 'Ditolak';
+                        } else {
+                            izinSubtitle = 'Menunggu';
+                        }
+                    }
+                }
+                const izinItem = {
+                    id: 'izin',
+                    title: activeIzinCount > 0 ? `${activeIzinCount} Izin` : '0 Izin',
+                    subtitle: izinSubtitle,
+                    colorTheme: 'sky',
+                    count: activeIzinCount,
+                    status: izinSubtitle
+                };
+
+                // Item 3: Hafalan
+                let currentHafalanSurah = '-';
+                if (typeof allTahfidzRecords !== 'undefined' && Array.isArray(allTahfidzRecords) && nis) {
+                    const records = allTahfidzRecords.filter(r => String(r.NIS || '').trim() === nis);
+                    if (records.length > 0) {
+                        const last = records[records.length - 1];
+                        currentHafalanSurah = last.Surah || last.surah || last.Maqra || '-';
+                    }
+                }
+                const hafalanItem = {
+                    id: 'hafalan',
+                    title: 'Hafalan',
+                    subtitle: currentHafalanSurah !== '-' ? `Surah ${currentHafalanSurah}` : 'Belum Ada Setoran',
+                    colorTheme: 'teal',
+                    currentSurah: currentHafalanSurah
+                };
+
+                // Item 4: Pengumuman
+                let latestAnnouncementTitle = 'Belum ada warta baru';
+                if (typeof allPengumumanList !== 'undefined' && Array.isArray(allPengumumanList) && allPengumumanList.length > 0) {
+                    const latest = allPengumumanList[allPengumumanList.length - 1];
+                    latestAnnouncementTitle = latest.Judul || latest.judul || latest.title || latestAnnouncementTitle;
+                }
+                const pengumumanItem = {
+                    id: 'pengumuman',
+                    title: 'Pengumuman',
+                    subtitle: latestAnnouncementTitle,
+                    colorTheme: 'amber',
+                    headline: latestAnnouncementTitle
+                };
+
+                return [tagihanItem, izinItem, hafalanItem, pengumumanItem];
+            },
+
+            // 4. Main Services View-Model
+            getMainServices: function () {
+                return [
+                    { id: 'akademik', label: 'Akademik', colorTheme: 'cyan', menuTarget: 'akademik', badge: null },
+                    { id: 'tahfiz', label: 'Tahfiz', colorTheme: 'emerald', menuTarget: 'tahfidz', badge: null },
+                    { id: 'diniyah', label: 'Diniyah', colorTheme: 'teal', menuTarget: 'diniyah', badge: null },
+                    { id: 'asrama', label: 'Asrama', colorTheme: 'sky', menuTarget: 'kamar-asrama', badge: 'Soon' },
+                    { id: 'presensi', label: 'Presensi', colorTheme: 'emerald', menuTarget: 'absensi-santri', badge: null },
+                    { id: 'perizinan', label: 'Perizinan', colorTheme: 'sky', menuTarget: 'izin-keluar', badge: null },
+                    { id: 'keuangan', label: 'Keuangan', colorTheme: 'amber', menuTarget: 'tagihan-santri', badge: null },
+                    { id: 'lainnya', label: 'Lainnya', colorTheme: 'slate', menuTarget: 'submenu-grid', badge: null }
+                ];
+            },
+
+            // 5. Greeting & Context View-Model
+            getGreetingContext: function () {
+                let session = null;
+                try {
+                    const str = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                    if (str) session = JSON.parse(str);
+                } catch (e) { }
+
+                const guardianName = session ? (session.nama_lengkap || session.nama_pengguna || session.username || 'Wali Santri') : 'Wali Santri';
+                const institutionName = session ? (session.nama_lembaga || session.tenant_name || 'Pesantren') : 'Pesantren Modern';
+
+                return {
+                    greeting: this.getTimeBasedGreeting(),
+                    guardianName: guardianName.startsWith('Bpk') || guardianName.startsWith('Ibu') || guardianName.startsWith('Ustadz') ? guardianName : `Bpk. ${guardianName}`,
+                    institutionName: institutionName
+                };
+            }
+        };
+
+        // =========================================================================
+        // KHODIM MOBILE PRESENTATION LAYER CONTROLLER (KhodimMobileUI) - STAGE 2B
+        // Visual Presentation & Reactive Hydration Hook
+        // =========================================================================
+        window.KhodimMobileUI = {
+            selectedSantriId: null,
+
+            init: function () {
+                this.renderAll();
+            },
+
+            renderAll: function (santriId) {
+                if (santriId) {
+                    this.selectedSantriId = santriId;
+                }
+                const activeId = this.selectedSantriId;
+                this.renderHeroGreeting();
+                this.renderStudentCard(activeId);
+                this.renderTodaySummary(activeId);
+                this.renderInfoCarousel(activeId);
+                this.renderServicesGrid();
+            },
+
+            renderHeroGreeting: function () {
+                if (!window.KhodimMetrics) return;
+                const ctx = window.KhodimMetrics.getGreetingContext();
+                const greetingEl = document.getElementById('mobile-hero-greeting-text');
+                const guardianEl = document.getElementById('mobile-hero-guardian-name');
+                const instEl = document.getElementById('mobile-hero-institution-name');
+
+                if (greetingEl) greetingEl.textContent = ctx.greeting;
+                if (guardianEl) guardianEl.textContent = ctx.guardianName;
+                if (instEl) instEl.textContent = ctx.institutionName;
+            },
+
+            renderStudentCard: function (santriId) {
+                if (!window.KhodimMetrics) return;
+                const student = window.KhodimMetrics.getStudentIdentity(santriId);
+                if (student && student.id && !this.selectedSantriId) {
+                    this.selectedSantriId = student.id;
+                }
+
+                const avatarEl = document.getElementById('mobile-student-avatar');
+                const nameEl = document.getElementById('mobile-student-name');
+                const classDormEl = document.getElementById('mobile-student-class-dorm');
+                const nisEl = document.getElementById('mobile-student-nis');
+                const statusTextEl = document.getElementById('mobile-student-status-text');
+
+                if (avatarEl) avatarEl.textContent = student.initials || 'S';
+                if (nameEl) nameEl.textContent = student.name || 'Santri';
+                if (classDormEl) classDormEl.textContent = student.classDorm || '- • -';
+                if (nisEl) nisEl.textContent = student.nis || 'NIS -';
+                if (statusTextEl) statusTextEl.textContent = student.statusLabel || 'Aktif';
+            },
+
+            renderTodaySummary: function (santriId) {
+                if (!window.KhodimMetrics) return;
+                const summary = window.KhodimMetrics.getTodaySummary(santriId);
+
+                const tahfizEl = document.getElementById('mobile-summary-tahfiz-val');
+                const poinEl = document.getElementById('mobile-summary-poin-val');
+                const hadirEl = document.getElementById('mobile-summary-hadir-val');
+                const kantinEl = document.getElementById('mobile-summary-kantin-val');
+
+                if (tahfizEl && summary.tahfiz) tahfizEl.textContent = summary.tahfiz.value;
+                if (poinEl && summary.poin) poinEl.textContent = summary.poin.value;
+                if (hadirEl && summary.hadir) hadirEl.textContent = summary.hadir.value;
+                if (kantinEl && summary.kantin) kantinEl.textContent = summary.kantin.value;
+            },
+
+            renderInfoCarousel: function (santriId) {
+                if (!window.KhodimMetrics) return;
+                const items = window.KhodimMetrics.getCarouselItems(santriId);
+                if (!items || items.length < 4) return;
+
+                // 1. Tagihan
+                const tagihanTitleEl = document.getElementById('mobile-carousel-tagihan-title');
+                const tagihanSubEl = document.getElementById('mobile-carousel-tagihan-sub');
+                if (tagihanTitleEl) tagihanTitleEl.textContent = items[0].title;
+                if (tagihanSubEl) tagihanSubEl.textContent = items[0].subtitle;
+
+                // 2. Izin
+                const izinTitleEl = document.getElementById('mobile-carousel-izin-title');
+                const izinSubEl = document.getElementById('mobile-carousel-izin-sub');
+                if (izinTitleEl) izinTitleEl.textContent = items[1].title;
+                if (izinSubEl) izinSubEl.textContent = items[1].subtitle;
+
+                // 3. Hafalan
+                const hafalanTitleEl = document.getElementById('mobile-carousel-hafalan-title');
+                const hafalanSubEl = document.getElementById('mobile-carousel-hafalan-sub');
+                if (hafalanTitleEl) hafalanTitleEl.textContent = items[2].title;
+                if (hafalanSubEl) hafalanSubEl.textContent = items[2].subtitle;
+
+                // 4. Pengumuman
+                const pengumumanTitleEl = document.getElementById('mobile-carousel-pengumuman-title');
+                const pengumumanSubEl = document.getElementById('mobile-carousel-pengumuman-sub');
+                if (pengumumanTitleEl) pengumumanTitleEl.textContent = items[3].title;
+                if (pengumumanSubEl) pengumumanSubEl.textContent = items[3].subtitle;
+            },
+
+            renderServicesGrid: function () {
+                if (!window.KhodimMetrics) return;
+                const container = document.getElementById('mobile-services-container');
+                if (!container) return;
+
+                const services = window.KhodimMetrics.getMainServices();
+                const icons = {
+                    akademik: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path><path d="M12 14v6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    tahfiz: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    diniyah: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V9l-7-5-7 5v12m4-12v12m6-12v12M9 13h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    asrama: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    presensi: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    perizinan: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    keuangan: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>',
+                    lainnya: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></svg>'
+                };
+
+                const colors = {
+                    cyan: 'bg-cyan-50 text-cyan-600',
+                    emerald: 'bg-emerald-50 text-emerald-600',
+                    teal: 'bg-teal-50 text-teal-600',
+                    sky: 'bg-sky-50 text-sky-600',
+                    amber: 'bg-amber-50 text-amber-500',
+                    slate: 'bg-slate-100 text-slate-600'
+                };
+
+                container.innerHTML = services.map(s => {
+                    const iconSvg = icons[s.id] || icons.lainnya;
+                    const colorClass = colors[s.colorTheme] || colors.slate;
+                    const badgeHtml = s.badge ? `<span class="absolute -top-1 -right-2 bg-amber-400 text-white text-[8px] font-bold px-1.5 py-0.2 rounded-full shadow-xs">${s.badge}</span>` : '';
+                    return `
+                        <div class="flex flex-col items-center">
+                            <div class="relative">
+                                <button type="button" aria-label="${s.label}" onclick="clickMenu('${s.menuTarget}')" class="w-13 h-13 p-3 rounded-2xl ${colorClass} flex items-center justify-center shadow-xs active:scale-95 transition">
+                                    ${iconSvg}
+                                </button>
+                                ${badgeHtml}
+                            </div>
+                            <span class="text-[11px] font-medium text-slate-700 mt-1.5">${s.label}</span>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            openStudentSwitcher: function () {
+                const sheet = document.getElementById('mobile-student-switcher-sheet');
+                const listEl = document.getElementById('mobile-student-switcher-list');
+                if (!sheet || !listEl) return;
+
+                const sourceList = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0)
+                    ? globalDataSantri
+                    : ((typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList)) ? allTahfidzSantriList : []);
+
+                if (sourceList.length <= 1) {
+                    showToast('Hanya ada 1 santri terdaftar pada akun ini', true);
+                    return;
+                }
+
+                listEl.innerHTML = sourceList.map(s => {
+                    const id = s.ID_SANTRI || s.id || s.NIS || s.nis || '';
+                    const name = s.NAMA_LENGKAP || s.namaLengkap || s.nama || 'Santri';
+                    const kelas = s.KELAS || s.kelas || '-';
+                    const isSelected = String(id).trim() === String(this.selectedSantriId).trim();
+                    const checkmark = isSelected ? '<span class="material-symbols-outlined text-teal-600 text-sm">check_circle</span>' : '';
+                    return `
+                        <div onclick="KhodimMobileUI.selectStudent('${id}')" class="flex items-center justify-between p-3 rounded-xl border ${isSelected ? 'border-teal-500 bg-teal-50/50' : 'border-slate-100 hover:bg-slate-50'} cursor-pointer active:scale-98 transition">
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-800">${name}</h4>
+                                <p class="text-[10px] text-slate-500">Kelas ${kelas} • ID: ${id}</p>
+                            </div>
+                            ${checkmark}
+                        </div>
+                    `;
+                }).join('');
+
+                sheet.classList.remove('hidden');
+            },
+
+            closeStudentSwitcher: function () {
+                const sheet = document.getElementById('mobile-student-switcher-sheet');
+                if (sheet) sheet.classList.add('hidden');
+            },
+
+            selectStudent: function (santriId) {
+                this.selectedSantriId = santriId;
+                this.closeStudentSwitcher();
+                this.renderAll(santriId);
+                showToast('Santri aktif berhasil dialihkan', true);
+            },
+
+            handleSync: function () {
+                showToast('Menyinkronkan data...', true);
+                if (typeof syncDataNow === 'function') {
+                    syncDataNow();
+                } else if (typeof fetchSantriData === 'function') {
+                    fetchSantriData();
+                }
+                setTimeout(() => {
+                    this.renderAll();
+                    showToast('Data berhasil diperbarui', true);
+                }, 800);
+            },
+
+            handleSearch: function (query) {
+                // Client-side search hook
+            },
+
+            switchTab: function (tab) {
+                if (tab === 'home') {
+                    this.renderAll();
+                } else if (tab === 'aktivitas') {
+                    if (typeof clickMenu === 'function') clickMenu('absensi-santri');
+                } else if (tab === 'pesan') {
+                    if (typeof clickMenu === 'function') clickMenu('pengumuman');
+                } else if (tab === 'profil') {
+                    if (typeof clickMenu === 'function') clickMenu('pengaturan');
+                }
+            },
+
+            openQRSantri: function () {
+                if (typeof clickMenu === 'function') {
+                    clickMenu('absensi-santri');
+                } else {
+                    showToast('Membuka modul QR Santri...', true);
+                }
+            },
+
+            openAllServicesSheet: function () {
+                if (typeof clickMenu === 'function') {
+                    clickMenu('submenu-grid');
+                } else {
+                    showToast('Menampilkan seluruh layanan...', true);
+                }
+            },
+
+            openProfileSheet: function () {
+                if (typeof clickMenu === 'function') {
+                    clickMenu('pengaturan');
+                }
+            }
+        };
+
+        // Auto-initialize mobile presentation if ready
+        if (typeof document !== 'undefined') {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (window.KhodimMobileUI) window.KhodimMobileUI.init();
+                });
+            } else {
+                if (window.KhodimMobileUI) window.KhodimMobileUI.init();
             }
         }
 
