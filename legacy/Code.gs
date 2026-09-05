@@ -1352,61 +1352,72 @@ function deleteUser(userId, sessionToken) {
 }
 
 /**
- * Helper untuk memastikan 20 Header Standar Data_Santri terpasang dengan benar di baris 1
- * dan otomatis menyelaraskan struktur kolom jika terdeteksi template lama (Kolom D belum Foto Profil).
+ * Helper untuk memastikan 21 Header Standar Data_Santri terpasang dengan benar di baris 1
+ * (termasuk kolom NIK tepat setelah NIS, dan Foto Profil di kolom E)
+ * dan otomatis menyelaraskan struktur kolom jika terdeteksi template lama atau belum ada NIK.
  */
 function ensureSantriHeaders_(sheet) {
   const standardHeaders = [
-    'NIS', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
+    'NIS', 'NIK', 'Nama Lengkap', 'Jenis(L/P)', 'Foto Profil', 'Kategori', 'Asrama/Kamar', 
     'Tingkatan Al-Qur\'an', 'Tingkatan Diniyah', 'Tingkatan Formal', 'Tahun Masuk', 'Tempat Lahir', 
     'Tanggal Lahir', 'Jalan RT/RW', 'Desa/Kelurahan', 'Kecamatan', 'Kab/Kota', 'Provinsi', 'Nama Wali', 'Nomor WA Wali', 'Status'
   ];
   if (!sheet) return standardHeaders;
 
   const lastCol = sheet.getLastColumn();
-  const currentHeaders = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0] : [];
+  const currentHeaders = lastCol > 0 ? sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) { return String(h || '').trim(); }) : [];
 
-  // Jika kolom D bukan 'Foto Profil' atau urutan belum selaras
-  if (currentHeaders.length < standardHeaders.length || currentHeaders[3] !== 'Foto Profil' || currentHeaders[4] !== 'Kategori') {
+  // Periksa apakah headers sudah persis sama dengan standardHeaders
+  let isMatched = currentHeaders.length === standardHeaders.length;
+  if (isMatched) {
+    for (let i = 0; i < standardHeaders.length; i++) {
+      if (currentHeaders[i] !== standardHeaders[i]) {
+        isMatched = false;
+        break;
+      }
+    }
+  }
+
+  // Jika belum selaras (misal belum ada NIK, kolom bergeser, dll.)
+  if (!isMatched) {
     const lastRow = sheet.getLastRow();
-    // Jika sheet memiliki data baris dan terdeteksi template lama ('Tempat Lahir' di col D)
-    if (lastRow > 1 && currentHeaders[3] === 'Tempat Lahir') {
+    if (lastRow > 1 && lastCol > 0) {
       const allData = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+      const oldHeaders = allData[0].map(function(h) { return String(h || '').trim(); });
       const remappedRows = [standardHeaders];
-      
+
       for (let r = 1; r < allData.length; r++) {
         const oldRow = allData[r];
-        // Old layout: [NIS(0), Nama(1), Jenis(2), TempatLahir(3), TanggalLahir(4), Kategori(5), TahunMasuk(6), Asrama(7), TQ(8), TD(9), TF(10), Jalan(11), Desa(12), Kec(13), Kab(14), Prov(15), Wali(16), WA(17), Status(18)]
-        const newRow = [
-          oldRow[0] || '', // NIS
-          oldRow[1] || '', // Nama Lengkap
-          oldRow[2] || '', // Jenis(L/P)
-          '',              // Foto Profil (D)
-          oldRow[5] || '', // Kategori
-          oldRow[7] || '', // Asrama/Kamar
-          oldRow[8] || '', // Tingkatan Al-Qur'an
-          oldRow[9] || '', // Tingkatan Diniyah
-          oldRow[10] || '', // Tingkatan Formal
-          oldRow[6] || '', // Tahun Masuk
-          oldRow[3] || '', // Tempat Lahir
-          oldRow[4] || '', // Tanggal Lahir
-          oldRow[11] || '', // Jalan RT/RW
-          oldRow[12] || '', // Desa/Kelurahan
-          oldRow[13] || '', // Kecamatan
-          oldRow[14] || '', // Kab/Kota
-          oldRow[15] || '', // Provinsi
-          oldRow[16] || '', // Nama Wali
-          oldRow[17] || '', // Nomor WA Wali
-          oldRow[18] || 'Aktif' // Status
-        ];
+        const rowMap = {};
+        for (let c = 0; c < oldHeaders.length; c++) {
+          if (oldHeaders[c]) rowMap[oldHeaders[c]] = oldRow[c];
+        }
+
+        const newRow = standardHeaders.map(function(colName) {
+          if (rowMap[colName] !== undefined && rowMap[colName] !== null) {
+            return rowMap[colName];
+          }
+          // Toleransi alias lama
+          if (colName === 'NIK') {
+            return rowMap['NIK'] || rowMap['No NIK'] || rowMap['Nomor Induk Kependudukan'] || '';
+          }
+          if (colName === 'Foto Profil') {
+            return rowMap['Foto Profil'] || rowMap['Foto'] || '';
+          }
+          if (colName === 'Status') {
+            return rowMap['Status'] || 'Aktif';
+          }
+          return '';
+        });
         remappedRows.push(newRow);
       }
-      
+
+      sheet.clearContents();
       sheet.getRange(1, 1, remappedRows.length, standardHeaders.length).setValues(remappedRows);
     } else {
       sheet.getRange(1, 1, 1, standardHeaders.length).setValues([standardHeaders]);
     }
-    
+
     sheet.getRange(1, 1, 1, standardHeaders.length)
          .setFontWeight('bold')
          .setBackground('#e9efe9')
@@ -1682,6 +1693,9 @@ function updateDataSantri(santriData) {
     // Map of normalized key aliases for tolerant matching
     const aliasLookup = function(headerName) {
       const clean = String(headerName || '').trim().toLowerCase();
+      if (clean === 'nik' || clean === 'no nik' || clean === 'nomor induk kependudukan') {
+        return santriData['NIK'] !== undefined ? santriData['NIK'] : (santriData['nik'] !== undefined ? santriData['nik'] : santriData['No NIK']);
+      }
       if (clean === 'asrama/kamar' || clean === 'asrama' || clean === 'kamar' || clean === 'kamar/asrama' || clean === 'id_kamar') {
         return santriData['Asrama/Kamar'] !== undefined ? santriData['Asrama/Kamar'] : (santriData['Asrama'] !== undefined ? santriData['Asrama'] : santriData['Kamar']);
       }

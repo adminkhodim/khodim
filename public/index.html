@@ -1471,12 +1471,13 @@
                                     class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 text-[20px]">search</span>
                                 <input id="filter-search-santri" oninput="applySantriFilter()"
                                     class="w-full bg-surface-container-lowest hover:bg-surface-container-low focus:bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2.5 pl-11 pr-4 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all outline-none shadow-sm"
-                                    placeholder="Cari nama, NIS, atau asrama..." type="text">
+                                    placeholder="Cari nama, NIS, NIK, atau asrama..." type="text">
                             </div>
                             <div class="flex gap-3 w-full sm:w-auto">
                                 <select id="filter-kolom-santri" onchange="populateSubFilter()"
                                     class="bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/60 rounded-xl py-2.5 px-4 text-[13px] font-medium text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all appearance-none min-w-[150px] outline-none shadow-sm cursor-pointer">
                                     <option value="">Pilih Nama Kolom</option>
+                                    <option value="NIK">NIK</option>
                                     <option value="Kategori">Kategori</option>
                                     <option value="Asrama/Kamar">Asrama/Kamar</option>
                                     <option value="Tingkatan Al-Qur'an">Tgkt Al-Qur'an</option>
@@ -1520,6 +1521,9 @@
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold sticky left-[68px] bg-surface-container-lowest z-20">
                                                 NIS</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                NIK</th>
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
                                                 Nama Lengkap</th>
@@ -1689,6 +1693,12 @@
                                                     class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                                             </div>
                                             <div>
+                                                <label
+                                                    class="block text-[12px] font-semibold text-on-surface-variant mb-1">NIK (Nomor Induk Kependudukan)</label>
+                                                <input type="text" name="NIK" placeholder="Contoh: 3201xxxxxxxxxxxx"
+                                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-[13px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                                            </div>
+                                            <div class="md:col-span-2">
                                                 <label
                                                     class="block text-[12px] font-semibold text-on-surface-variant mb-1">Nama
                                                     Lengkap <span class="text-error">*</span></label>
@@ -19429,6 +19439,7 @@
                 const matchSearch = !searchVal ||
                     (santri['Nama Lengkap'] && santri['Nama Lengkap'].toLowerCase().includes(searchVal)) ||
                     (santri['NIS'] && String(santri['NIS']).toLowerCase().includes(searchVal)) ||
+                    (santri['NIK'] && String(santri['NIK']).toLowerCase().includes(searchVal)) ||
                     (santri['Asrama/Kamar'] && santri['Asrama/Kamar'].toLowerCase().includes(searchVal));
 
                 let matchKolom = true;
@@ -19446,7 +19457,7 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="23" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
                 updatePaginationUI(0, 0);
             } else {
                 let html = '';
@@ -19476,6 +19487,7 @@
                     <tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="showSantriDetail('${santri['NIS']}')">
                         <td class="py-3.5 px-5 sticky left-0 bg-surface-container-lowest group-hover:bg-surface-container-low z-10"><input class="rounded border-outline-variant/60 text-primary focus:ring-primary cursor-pointer w-4 h-4" type="checkbox"></td>
                         <td class="py-3.5 px-5 sticky left-[68px] bg-surface-container-lowest group-hover:bg-surface-container-low z-10 text-on-surface-variant text-[13px] font-medium">${santri['NIS'] || '-'}</td>
+                        <td class="py-3.5 px-5 text-on-surface-variant text-[13px] font-mono">${santri['NIK'] || '-'}</td>
                         <td class="py-3.5 px-5 font-semibold text-on-surface group-hover:text-primary transition-colors">${santri['Nama Lengkap'] || '-'}</td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri['Jenis(L/P)'] || '-'}</td>
                         <td class="py-3.5 px-5">${profileHtml}</td>
@@ -19705,7 +19717,7 @@
 
             const namaSantri = santri['Nama Lengkap'] || santri['Nama'] || '-';
             document.getElementById('detail-nama').textContent = namaSantri;
-            document.getElementById('detail-nis').textContent = 'NIS: ' + (santri['NIS'] || '-');
+            document.getElementById('detail-nis').textContent = 'NIS: ' + (santri['NIS'] || '-') + (santri['NIK'] ? ' • NIK: ' + santri['NIK'] : '');
 
             // Inisial
             let inisial = '';

@@ -157,6 +157,7 @@ var KhodimRepository = (function () {
         // Sanitasi default values
         var record = {
             'NIS': nis,
+            'NIK': santriDto['NIK'] || santriDto['nik'] || '',
             'Nama Lengkap': String(santriDto['Nama Lengkap']).trim(),
             'Jenis(L/P)': santriDto['Jenis(L/P)'] || santriDto['Jenis Kelamin'] || 'L',
             'Foto Profil': fotoUrl,
