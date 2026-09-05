@@ -1549,4 +1549,63 @@ function runCoreModulesRepositoryTestSuite() {
     return results;
 }
 
+/**
+ * Test Otomatisasi Folder "Foto Profil Pegawai" dan Upload Foto Pegawai
+ * Jalankan fungsi ini langsung dari Google Apps Script Editor untuk menguji:
+ * 1. KhodimTenant.getTenantFotoFolder(null, 'pegawai') membuat/mengambil folder di dalam Khodim.com (13aB6bcifdQiec5304Rd5dOGaKYJHHM1Q)
+ * 2. uploadFotoToDriveInternal() berhasil mengupload foto dummy pegawai & mengembalikan thumbnail URL
+ */
+function testPegawaiFotoFolderAndUpload() {
+    Logger.log("=== MEMULAI TEST AUTO-FOLDER & UPLOAD FOTO PEGAWAI ===");
+    var results = {
+        folderTest: null,
+        uploadTest: null
+    };
+
+    try {
+        // 1. Uji Resolusi Folder Foto Profil Pegawai
+        var folder = KhodimTenant.getTenantFotoFolder(null, 'pegawai');
+        if (!folder) {
+            throw new Error("Folder Pegawai tidak berhasil ditemukan atau dibuat.");
+        }
+        var folderId = folder.getId();
+        var folderName = folder.getName();
+        Logger.log("[PASSED] Folder Foto Pegawai ditemukan: " + folderName + " (ID: " + folderId + ")");
+        results.folderTest = {
+            status: "SUCCESS",
+            folderName: folderName,
+            folderId: folderId
+        };
+
+        // 2. Uji Upload Dummy Foto Pegawai (1x1 pixel PNG)
+        var dummyBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        var uploadRes = uploadFotoToDriveInternal("TEST-PGW-001", dummyBase64, null, 'pegawai');
+        
+        if (uploadRes && uploadRes.success) {
+            Logger.log("[PASSED] Upload Foto Pegawai berhasil. URL: " + uploadRes.url + " | File ID: " + uploadRes.fileId);
+            results.uploadTest = {
+                status: "SUCCESS",
+                url: uploadRes.url,
+                fileId: uploadRes.fileId
+            };
+            
+            // Clean up: Hapus file dummy tes agar tidak mengotori Drive
+            try {
+                DriveApp.getFileById(uploadRes.fileId).setTrashed(true);
+                Logger.log("[CLEANUP] File dummy tes telah dibersihkan.");
+            } catch (eClean) {
+                Logger.log("[WARN] Gagal membersihkan file dummy: " + eClean.message);
+            }
+        } else {
+            throw new Error("Upload gagal: " + (uploadRes ? uploadRes.message : "Unknown error"));
+        }
+
+        Logger.log("=== SEMUA PENGUJIAN FOTO PEGAWAI BERHASIL (100% OK) ===");
+        return { success: true, results: results };
+    } catch (e) {
+        Logger.log("[FAILED] Error saat pengujian: " + e.toString());
+        return { success: false, error: e.toString() };
+    }
+}
+
 
