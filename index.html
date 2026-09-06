@@ -9108,10 +9108,17 @@
                                 </select>
 
                                 <!-- Tombol Kelola Halaqah & Plotting Santri -->
-                                <button onclick="openTahfidzSettingsModal()" title="Kelola Master Halaqah & Plotting Santri"
+                                <button onclick="openTahfidzSettingsModal('halaqah')" title="Kelola Master Halaqah & Plotting Santri"
                                     class="px-3 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
                                     <span class="material-symbols-outlined text-[17px]">groups</span>
                                     <span class="hidden md:inline">Kelola Halaqah & Plotting</span>
+                                </button>
+
+                                <!-- Tombol Kelola Jadwal & Sesi Waktu Tahfidz -->
+                                <button onclick="openTahfidzSettingsModal('sesi')" title="Kelola Jadwal & Sesi Waktu Tahfidz"
+                                    class="px-3 py-2 bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 text-secondary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
+                                    <span class="material-symbols-outlined text-[17px]">schedule</span>
+                                    <span class="hidden md:inline">Jadwal & Sesi</span>
                                 </button>
 
                                 <!-- Export & Print Actions -->
@@ -14239,19 +14246,23 @@
                 </button>
             </div>
 
-            <!-- Tab Buttons (3 Tabs) -->
-            <div class="px-6 pt-3 border-b border-outline-variant/40 flex flex-wrap gap-4 bg-surface">
+            <!-- Tab Buttons (4 Tabs) -->
+            <div class="px-6 pt-3 border-b border-outline-variant/40 flex flex-wrap gap-3 bg-surface">
                 <button type="button" id="tab-settings-halaqah" onclick="switchTahfidzSettingsTab('halaqah')"
                     class="pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px]">domain</span> 1. Kelompok Halaqah (Kategori)
+                    <span class="material-symbols-outlined text-[16px]">domain</span> 1. Kelompok Halaqah
                 </button>
                 <button type="button" id="tab-settings-plotting" onclick="switchTahfidzSettingsTab('plotting')"
                     class="pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px]">person_add</span> 2. Plotting Santri ke Muhafiz
+                    <span class="material-symbols-outlined text-[16px]">person_add</span> 2. Plotting Santri
                 </button>
                 <button type="button" id="tab-settings-matriks" onclick="switchTahfidzSettingsTab('matriks')"
                     class="pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px]">analytics</span> 3. Matriks Beban Muhafiz
+                    <span class="material-symbols-outlined text-[16px]">analytics</span> 3. Matriks Beban
+                </button>
+                <button type="button" id="tab-settings-sesi" onclick="switchTahfidzSettingsTab('sesi')"
+                    class="pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">schedule</span> 4. Jadwal & Sesi Waktu
                 </button>
             </div>
 
@@ -14380,6 +14391,112 @@
                                 <!-- Dynamic Matriks Rows -->
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Jadwal & Sesi Waktu Tahfidz Custom per Tenant -->
+                <div id="settings-panel-sesi" class="hidden space-y-5">
+                    <!-- Form Tambah / Edit Sesi Waktu -->
+                    <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant/40 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[16px]">more_time</span>
+                                </div>
+                                <h4 id="tahfidz-sesi-form-title" class="text-xs font-bold text-on-surface uppercase tracking-wider">Tambah Jadwal Sesi Baru</h4>
+                            </div>
+                            <button type="button" id="btn-cancel-edit-sesi" onclick="cancelEditTahfidzSesi()" class="hidden text-[11px] font-bold text-error hover:underline flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">cancel</span> Batal Edit
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="tahfidz-sesi-id">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Nama Sesi <span class="text-error">*</span></label>
+                                <input type="text" id="tahfidz-sesi-nama" placeholder="Misal: Pagi (Ba'da Subuh)"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Jenis Sesi Bimbingan</label>
+                                <select id="tahfidz-sesi-jenis"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="Ziyadah">Ziyadah (Setoran Hafalan Baru)</option>
+                                    <option value="Muroja'ah">Muroja'ah (Pengulangan Hafalan)</option>
+                                    <option value="Campuran">Campuran (Ziyadah & Muroja'ah)</option>
+                                    <option value="Tahsin">Tahsin / Bin-Nadhor</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Status Operasional</label>
+                                <select id="tahfidz-sesi-status"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="Aktif">Aktif Digunakan</option>
+                                    <option value="Nonaktif">Nonaktif (Arsip)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Rentang Jam Sesi</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="time" id="tahfidz-sesi-jam-mulai" value="05:15"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                    <span class="text-xs text-on-surface-variant font-bold">s/d</span>
+                                    <input type="time" id="tahfidz-sesi-jam-selesai" value="06:30"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Hari Berlakunya Sesi</label>
+                                <div class="flex flex-wrap items-center gap-1.5 pt-0.5" id="container-form-sesi-hari">
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Senin" checked> Sen
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Selasa" checked> Sel
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Rabu" checked> Rab
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Kamis" checked> Kam
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Jumat"> Jum
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Sabtu" checked> Sab
+                                    </label>
+                                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[10.5px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                        <input type="checkbox" class="rounded text-primary focus:ring-primary w-3.5 h-3.5" value="Minggu" checked> Min
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
+                            <button type="button" onclick="saveTahfidzSesiItem()" id="btn-submit-sesi-item"
+                                class="px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-xs transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[16px]">add_circle</span> Simpan Sesi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Sesi Waktu Terdaftar -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px] text-primary">view_timeline</span>
+                                Daftar Jadwal Sesi Waktu Aktif Tenant
+                            </h4>
+                            <span id="badge-total-sesi-count" class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">3 Sesi Terkonfigurasi</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="tahfidz-sesi-cards-container">
+                            <!-- Dynamic Sesi Cards rendered by JS -->
+                        </div>
                     </div>
                 </div>
 
@@ -22583,11 +22700,18 @@
         // ================= MANAJEMEN HALAQAH & PLOTTING SANTRI =================
         let currentPlottingHalaqahId = '';
         let selectedSantriForPlotting = new Set();
+        let allTahfidzSesiList = [
+            { id: 'SESI-01', nama: "Pagi (Ba'da Subuh)", jenis: 'Ziyadah', jamMulai: '05:15', jamSelesai: '06:30', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 1 },
+            { id: 'SESI-02', nama: "Sore (Ba'da Ashar)", jenis: "Muroja'ah", jamMulai: '16:00', jamSelesai: '17:15', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 2 },
+            { id: 'SESI-03', nama: "Malam (Ba'da Maghrib)", jenis: "Muroja'ah", jamMulai: '18:30', jamSelesai: '19:30', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 3 }
+        ];
+        let editingTahfidzSesiId = null;
 
-        function openTahfidzSettingsModal() {
+        function openTahfidzSettingsModal(initialTab) {
             tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
             renderTahfidzSettingsLists();
-            switchTahfidzSettingsTab('halaqah');
+            renderTahfidzSesiList();
+            switchTahfidzSettingsTab(initialTab || 'halaqah');
             document.getElementById('tahfidz-settings-modal').classList.remove('hidden');
 
             const handleSettingsLoaded = function (res) {
@@ -22600,10 +22724,15 @@
                         }
                         processAndRenderTahfidzData();
                     }
+                    if (res.data.sesiList && Array.isArray(res.data.sesiList) && res.data.sesiList.length > 0) {
+                        allTahfidzSesiList = res.data.sesiList;
+                        renderTahfidzSesiList();
+                        populateTahfidzSesiDropdown();
+                    }
                 }
             };
 
-            // Refresh data halaqah & muhafiz terbaru dari DB_Tahfidz_Halaqah
+            // Refresh data halaqah & muhafiz & sesi terbaru dari DB_Tahfidz_Halaqah & DB_Tahfidz_Sesi
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(handleSettingsLoaded).getTahfidzFullSettings();
             } else if (typeof callAppsScriptJSONP === 'function') {
@@ -22618,16 +22747,18 @@
             const btnHalaqah = document.getElementById('tab-settings-halaqah');
             const btnPlotting = document.getElementById('tab-settings-plotting');
             const btnMatriks = document.getElementById('tab-settings-matriks');
+            const btnSesi = document.getElementById('tab-settings-sesi');
             
             const panelHalaqah = document.getElementById('settings-panel-halaqah');
             const panelPlotting = document.getElementById('settings-panel-plotting');
             const panelMatriks = document.getElementById('settings-panel-matriks');
+            const panelSesi = document.getElementById('settings-panel-sesi');
 
             // Reset tab styles
-            [btnHalaqah, btnPlotting, btnMatriks].forEach(btn => {
+            [btnHalaqah, btnPlotting, btnMatriks, btnSesi].forEach(btn => {
                 if (btn) btn.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-on-surface-variant border-b-2 border-transparent hover:text-on-surface transition-all flex items-center gap-1.5';
             });
-            [panelHalaqah, panelPlotting, panelMatriks].forEach(p => {
+            [panelHalaqah, panelPlotting, panelMatriks, panelSesi].forEach(p => {
                 if (p) p.classList.add('hidden');
             });
 
@@ -22647,6 +22778,10 @@
                 if (btnMatriks) btnMatriks.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5';
                 if (panelMatriks) panelMatriks.classList.remove('hidden');
                 renderMatriksBebanMuhafiz();
+            } else if (tab === 'sesi') {
+                if (btnSesi) btnSesi.className = 'pb-3 text-xs font-bold uppercase tracking-wider text-primary border-b-2 border-primary transition-all flex items-center gap-1.5';
+                if (panelSesi) panelSesi.classList.remove('hidden');
+                renderTahfidzSesiList();
             }
         }
 
@@ -23135,21 +23270,31 @@
                 btn.disabled = true;
             }
 
-            function handleSettingsSaved(savedList) {
+            function handleSettingsSaved(savedData) {
                 if (btn) {
                     btn.innerHTML = orig;
                     btn.disabled = false;
                 }
-                if (savedList && Array.isArray(savedList) && savedList.length > 0) {
-                    tahfidzCustomHalaqahList = normalizeHalaqahList(savedList);
+                if (savedData) {
+                    if (savedData.halaqahList && Array.isArray(savedData.halaqahList) && savedData.halaqahList.length > 0) {
+                        tahfidzCustomHalaqahList = normalizeHalaqahList(savedData.halaqahList);
+                    }
+                    if (savedData.sesiList && Array.isArray(savedData.sesiList) && savedData.sesiList.length > 0) {
+                        allTahfidzSesiList = savedData.sesiList;
+                        renderTahfidzSesiList();
+                        populateTahfidzSesiDropdown();
+                    }
                 }
                 populateTahfidzFilterDropdowns();
                 processAndRenderTahfidzData();
-                showToast("Struktur halaqah & alokasi santri berhasil disimpan!", false);
+                showToast("Pengaturan Halaqah & Sesi Tahfidz berhasil disimpan!", false);
                 document.getElementById('tahfidz-settings-modal').classList.add('hidden');
             }
 
-            const payload = { halaqahList: tahfidzCustomHalaqahList };
+            const payload = { 
+                halaqahList: tahfidzCustomHalaqahList,
+                sesiList: allTahfidzSesiList
+            };
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (res) {
@@ -23176,7 +23321,240 @@
             }
         }
 
-        // ================= TARGET CAPAIAN SANTRI =================
+        // ================= MANAJEMEN JADWAL & SESI WAKTU =================
+        function renderTahfidzSesiList() {
+            const container = document.getElementById('tahfidz-sesi-cards-container');
+            const badgeCount = document.getElementById('badge-total-sesi-count');
+            if (!container) return;
+
+            if (badgeCount) {
+                const activeCount = allTahfidzSesiList.filter(s => s.status === 'Aktif').length;
+                badgeCount.textContent = `${activeCount} Sesi Aktif (${allTahfidzSesiList.length} Total)`;
+            }
+
+            container.innerHTML = '';
+            if (!allTahfidzSesiList || allTahfidzSesiList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full p-6 text-center text-xs text-on-surface-variant/60 bg-surface rounded-2xl border border-dashed border-outline-variant/60">
+                        Belum ada jadwal sesi tahfidz. Silakan tambahkan sesi baru di formulir atas.
+                    </div>
+                `;
+                return;
+            }
+
+            allTahfidzSesiList.forEach((sesi, idx) => {
+                const card = document.createElement('div');
+                const isAktif = sesi.status === 'Aktif';
+                const statusBadge = isAktif
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#adedd3]/50 text-[#006948] border border-[#85f8c4]">Aktif</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-container-high text-on-surface-variant border border-outline-variant">Nonaktif</span>';
+
+                let jenisIcon = 'menu_book';
+                let jenisBg = 'bg-primary/10 text-primary';
+                if (sesi.jenis === "Muroja'ah") {
+                    jenisIcon = 'history_edu';
+                    jenisBg = 'bg-[#ffe088]/40 text-[#6d4c00]';
+                } else if (sesi.jenis === 'Tahsin') {
+                    jenisIcon = 'record_voice_over';
+                    jenisBg = 'bg-secondary/10 text-secondary';
+                }
+
+                const hariArr = (sesi.hariAktif || '').split(',').map(h => h.trim()).filter(Boolean);
+                const hariBadges = hariArr.length > 0 
+                    ? hariArr.map(h => `<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-[10px] font-semibold text-on-surface-variant border border-outline-variant/40">${h.substring(0,3)}</span>`).join(' ')
+                    : '<span class="text-[10px] text-on-surface-variant italic">Setiap Hari</span>';
+
+                card.className = `p-3.5 bg-surface rounded-2xl border ${isAktif ? 'border-outline-variant/60 hover:border-primary/40' : 'border-outline-variant/30 opacity-70'} shadow-2xs transition-all space-y-2.5`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl ${jenisBg} flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[18px]">${jenisIcon}</span>
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-on-surface">${sesi.nama}</h5>
+                                <div class="flex items-center gap-1.5 text-[10.5px] text-on-surface-variant font-medium">
+                                    <span class="material-symbols-outlined text-[13px] text-primary">schedule</span>
+                                    <span>${sesi.jamMulai || '--:--'} - ${sesi.jamSelesai || '--:--'} WIB</span>
+                                    <span class="text-outline-variant">•</span>
+                                    <span class="font-bold">${sesi.jenis}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            ${statusBadge}
+                            <button type="button" onclick="editTahfidzSesi('${sesi.id}')" title="Edit Sesi"
+                                class="p-1 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">edit</span>
+                            </button>
+                            <button type="button" onclick="deleteTahfidzSesiItem('${sesi.id}')" title="Hapus Sesi"
+                                class="p-1 text-on-surface-variant hover:text-error hover:bg-error-container/20 rounded-lg transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-outline-variant/20">
+                        <span class="text-[10px] font-bold text-on-surface-variant mr-1">Hari:</span>
+                        ${hariBadges}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function saveTahfidzSesiItem() {
+            const idInput = document.getElementById('tahfidz-sesi-id');
+            const namaInput = document.getElementById('tahfidz-sesi-nama');
+            const jenisInput = document.getElementById('tahfidz-sesi-jenis');
+            const statusInput = document.getElementById('tahfidz-sesi-status');
+            const mulaiInput = document.getElementById('tahfidz-sesi-jam-mulai');
+            const selesaiInput = document.getElementById('tahfidz-sesi-jam-selesai');
+            
+            const nama = (namaInput ? namaInput.value : '').trim();
+            if (!nama) {
+                showToast("Nama sesi tidak boleh kosong!", true);
+                if (namaInput) namaInput.focus();
+                return;
+            }
+
+            // Ambil checkbox hari
+            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]:checked');
+            const selectedHari = Array.from(hariBoxes).map(b => b.value).join(',');
+
+            const id = idInput && idInput.value ? idInput.value : `SESI-${Date.now().toString(36).toUpperCase()}`;
+            const jenis = jenisInput ? jenisInput.value : 'Ziyadah';
+            const status = statusInput ? statusInput.value : 'Aktif';
+            const jamMulai = mulaiInput ? mulaiInput.value : '05:15';
+            const jamSelesai = selesaiInput ? selesaiInput.value : '06:30';
+
+            const existingIdx = allTahfidzSesiList.findIndex(s => s.id === id);
+            const sesiObj = {
+                id: id,
+                nama: nama,
+                jenis: jenis,
+                status: status,
+                jamMulai: jamMulai,
+                jamSelesai: jamSelesai,
+                hariAktif: selectedHari || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu',
+                urutan: existingIdx >= 0 ? allTahfidzSesiList[existingIdx].urutan : (allTahfidzSesiList.length + 1)
+            };
+
+            if (existingIdx >= 0) {
+                allTahfidzSesiList[existingIdx] = sesiObj;
+                showToast(`Sesi "${nama}" berhasil diperbarui!`, false);
+            } else {
+                allTahfidzSesiList.push(sesiObj);
+                showToast(`Sesi baru "${nama}" berhasil ditambahkan!`, false);
+            }
+
+            cancelEditTahfidzSesi();
+            renderTahfidzSesiList();
+            populateTahfidzSesiDropdown();
+        }
+
+        function editTahfidzSesi(id) {
+            const sesi = allTahfidzSesiList.find(s => s.id === id);
+            if (!sesi) return;
+
+            editingTahfidzSesiId = id;
+            const titleEl = document.getElementById('tahfidz-sesi-form-title');
+            const btnCancel = document.getElementById('btn-cancel-edit-sesi');
+            const btnSubmit = document.getElementById('btn-submit-sesi-item');
+
+            if (titleEl) titleEl.textContent = `Edit Sesi: ${sesi.nama}`;
+            if (btnCancel) btnCancel.classList.remove('hidden');
+            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Perubahan Sesi';
+
+            const idInput = document.getElementById('tahfidz-sesi-id');
+            const namaInput = document.getElementById('tahfidz-sesi-nama');
+            const jenisInput = document.getElementById('tahfidz-sesi-jenis');
+            const statusInput = document.getElementById('tahfidz-sesi-status');
+            const mulaiInput = document.getElementById('tahfidz-sesi-jam-mulai');
+            const selesaiInput = document.getElementById('tahfidz-sesi-jam-selesai');
+
+            if (idInput) idInput.value = sesi.id;
+            if (namaInput) namaInput.value = sesi.nama;
+            if (jenisInput) jenisInput.value = sesi.jenis;
+            if (statusInput) statusInput.value = sesi.status;
+            if (mulaiInput) mulaiInput.value = sesi.jamMulai || '05:15';
+            if (selesaiInput) selesaiInput.value = sesi.jamSelesai || '06:30';
+
+            const hariArr = (sesi.hariAktif || '').split(',').map(h => h.trim());
+            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]');
+            hariBoxes.forEach(box => {
+                box.checked = hariArr.includes(box.value);
+            });
+        }
+
+        function cancelEditTahfidzSesi() {
+            editingTahfidzSesiId = null;
+            const titleEl = document.getElementById('tahfidz-sesi-form-title');
+            const btnCancel = document.getElementById('btn-cancel-edit-sesi');
+            const btnSubmit = document.getElementById('btn-submit-sesi-item');
+
+            if (titleEl) titleEl.textContent = 'Tambah Jadwal Sesi Baru';
+            if (btnCancel) btnCancel.classList.add('hidden');
+            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">add_circle</span> Simpan Sesi';
+
+            const idInput = document.getElementById('tahfidz-sesi-id');
+            const namaInput = document.getElementById('tahfidz-sesi-nama');
+            if (idInput) idInput.value = '';
+            if (namaInput) namaInput.value = '';
+
+            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]');
+            hariBoxes.forEach(box => {
+                box.checked = box.value !== 'Jumat';
+            });
+        }
+
+        function deleteTahfidzSesiItem(id) {
+            const idx = allTahfidzSesiList.findIndex(s => s.id === id);
+            if (idx === -1) return;
+            const nama = allTahfidzSesiList[idx].nama;
+            if (confirm(`Apakah Anda yakin ingin menghapus jadwal sesi "${nama}"?`)) {
+                allTahfidzSesiList.splice(idx, 1);
+                if (editingTahfidzSesiId === id) {
+                    cancelEditTahfidzSesi();
+                }
+                renderTahfidzSesiList();
+                populateTahfidzSesiDropdown();
+                showToast(`Sesi "${nama}" berhasil dihapus.`, false);
+            }
+        }
+
+        function populateTahfidzSesiDropdown() {
+            const selectSesi = document.getElementById('tahfidz-select-sesi');
+            if (!selectSesi) return;
+
+            const currentVal = selectSesi.value;
+            selectSesi.innerHTML = '<option value="">-- Pilih Sesi Tahfidz --</option>';
+
+            const activeSesi = allTahfidzSesiList.filter(s => s.status === 'Aktif');
+            if (activeSesi.length === 0) {
+                // Default fallback options
+                ['Pagi (Ba\'da Subuh)', 'Sore (Ba\'da Ashar)', 'Malam (Ba\'da Maghrib)'].forEach(sName => {
+                    const opt = document.createElement('option');
+                    opt.value = sName;
+                    opt.textContent = sName;
+                    selectSesi.appendChild(opt);
+                });
+            } else {
+                activeSesi.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.nama;
+                    const jamStr = s.jamMulai ? ` (${s.jamMulai}-${s.jamSelesai})` : '';
+                    opt.textContent = `${s.nama}${jamStr} [${s.jenis}]`;
+                    selectSesi.appendChild(opt);
+                });
+            }
+
+            if (currentVal) {
+                selectSesi.value = currentVal;
+            } else if (selectSesi.options.length > 1) {
+                selectSesi.selectedIndex = 1;
+            }
+        }
+
         // ================= TARGET CAPAIAN SANTRI (3 INDIKATOR) =================
         function setFieldPreset(fieldId, val) {
             const el = document.getElementById(fieldId);
@@ -23386,6 +23764,7 @@
             if (halaqahForm) halaqahForm.value = '';
 
             populateTahfidzSantriDropdown(allTahfidzSantriList);
+            populateTahfidzSesiDropdown();
 
             // Selalu pastikan dropdown muhafiz terisi dari master Ustadz DB_Pegawai
             const mSelect = document.getElementById('tahfidz-select-muhafiz');
@@ -23990,16 +24369,17 @@
                 return;
             }
 
+            const halamanVal = (form.ayatHalaman && form.ayatHalaman.value) ? form.ayatHalaman.value : 'Halaman 1';
             const record = {
                 nis: form.nis.value,
                 namaSantri: selectedOpt.dataset.nama || selectedOpt.text.split(' - ')[0] || '',
                 kelas: selectedOpt.dataset.kelas || '',
                 halaqah: (form.halaqah && form.halaqah.value) ? form.halaqah.value : (selectedOpt.dataset.halaqah || 'Halaqah Utama'),
                 tanggal: form.tanggal ? form.tanggal.value : new Date().toISOString().split('T')[0],
-                waktuSesi: form.waktuSesi ? form.waktuSesi.value : 'Pagi (Subuh)',
+                waktuSesi: form.waktuSesi ? form.waktuSesi.value : 'Pagi (Ba\'da Subuh)',
                 juz: form.juz.value,
-                surah: (form.surah && form.surah.value) ? form.surah.value : '',
-                ayatHalaman: form.ayatHalaman ? form.ayatHalaman.value : 'Halaman 1',
+                surah: '',
+                ayatHalaman: halamanVal,
                 tipeSetoran: form.querySelector('input[name="tipeSetoran"]:checked')?.value || 'Ziyadah',
                 statusKelancaran: form.statusKelancaran.value,
                 nilaiTajwid: form.nilaiTajwid ? form.nilaiTajwid.value : 'A',

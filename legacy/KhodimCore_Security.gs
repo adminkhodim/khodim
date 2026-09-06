@@ -355,12 +355,12 @@ var KhodimSecurity = (function () {
                 // Settings & Profil Lembaga
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 // Tahfidz & Halaqah
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord'
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getPelanggaranSantri', 'getPelanggaranList', 'savePelanggaran', 'savePelanggaranSantri', 'getIzinKeluarData', 'getIzinSantriList'
             ],
             'ADMIN_KEUANGAN': [
@@ -372,7 +372,7 @@ var KhodimSecurity = (function () {
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets', 'getHalaqahList',
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets', 'getHalaqahList', 'getTahfidzSesiList',
                 'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
                 'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getPelanggaranList',
                 'getKeuanganData', 'getTransaksiList', 'getTransaksiKeuangan', 'getTagihanList', 'getTagihanSantri',

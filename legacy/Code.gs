@@ -462,6 +462,14 @@ function executeSecurePipeline(action, args, payload, e) {
     return getTahfidzFullSettings();
   } else if (action === 'saveTahfidzSettings') {
     return saveTahfidzSettings(args && args[0]);
+  } else if (action === 'getTahfidzSesiList') {
+    return getTahfidzSesiList();
+  } else if (action === 'saveTahfidzSesi') {
+    return saveTahfidzSesi(args && args[0]);
+  } else if (action === 'addOrUpdateTahfidzSesi') {
+    return addOrUpdateTahfidzSesi(args && args[0]);
+  } else if (action === 'deleteTahfidzSesi') {
+    return deleteTahfidzSesi(args && args[0]);
   } else if (action === 'getHalaqahList') {
     var tfzRepoHlq = new KhodimRepository.TahfidzRepository();
     return { success: true, data: tfzRepoHlq.getHalaqahList(tenantContext) };
@@ -3603,7 +3611,7 @@ function getTahfidzData() {
 }
 
 /**
- * Menyiapkan sheet DB_Tahfidz_Halaqah, DB_Tahfidz_Settings & DB_Tahfidz_Target
+ * Menyiapkan sheet DB_Tahfidz_Halaqah, DB_Tahfidz_Settings, DB_Tahfidz_Target & DB_Tahfidz_Sesi
  */
 function setupTahfidzSettingsSheet() {
   try {
@@ -3633,6 +3641,9 @@ function setupTahfidzSettingsSheet() {
       sheetTarget.getRange(1, 1, 1, 4).setValues([['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET']]);
       sheetTarget.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
     }
+
+    // 3. Sheet Sesi Waktu Tahfidz
+    setupTahfidzSesiSheet(ss);
     
     return { success: true };
   } catch (error) {
@@ -3641,7 +3652,33 @@ function setupTahfidzSettingsSheet() {
 }
 
 /**
- * Mengambil konfigurasi lengkap halaqah, kategori, muhafiz dari DB_Pegawai & santri mapping
+ * Menyiapkan sheet DB_Tahfidz_Sesi dengan default 3 sesi harian
+ */
+function setupTahfidzSesiSheet(ss) {
+  try {
+    if (!ss) ss = getTenantContextSpreadsheet();
+    let sheetSesi = ss.getSheetByName('DB_Tahfidz_Sesi');
+    if (!sheetSesi) {
+      sheetSesi = ss.insertSheet('DB_Tahfidz_Sesi');
+      const headers = ['ID_SESI', 'NAMA_SESI', 'JENIS_SESI', 'JAM_MULAI', 'JAM_SELESAI', 'HARI_AKTIF', 'STATUS_AKTIF', 'URUTAN'];
+      sheetSesi.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheetSesi.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+
+      const defaultSesi = [
+        ['SESI-01', 'Pagi (Ba\'da Subuh)', 'Ziyadah', '05:15', '06:30', 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', 'Aktif', 1],
+        ['SESI-02', 'Sore (Ba\'da Ashar)', 'Muroja\'ah', '16:00', '17:15', 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', 'Aktif', 2],
+        ['SESI-03', 'Malam (Ba\'da Maghrib)', 'Muroja\'ah', '18:30', '19:30', 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', 'Aktif', 3]
+      ];
+      sheetSesi.getRange(2, 1, defaultSesi.length, headers.length).setValues(defaultSesi);
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Mengambil konfigurasi lengkap halaqah, sesi waktu, kategori, muhafiz dari DB_Pegawai & santri mapping
  */
 function getTahfidzFullSettings() {
   try {
@@ -3726,17 +3763,173 @@ function getTahfidzFullSettings() {
     } catch (pErr) {
       console.warn("Could not query DB_Pegawai: " + pErr);
     }
+
+    // Ambil daftar sesi waktu dari DB_Tahfidz_Sesi
+    const sesiRes = getTahfidzSesiList();
+    const sesiList = (sesiRes && sesiRes.success && Array.isArray(sesiRes.data)) ? sesiRes.data : [];
     
     return {
       success: true,
       data: {
         halaqahList: halaqahList,
         ustadzList: ustadzList,
+        sesiList: sesiList,
         categories: ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor']
       }
     };
   } catch (error) {
     return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil seluruh sesi waktu tahfidz dari sheet DB_Tahfidz_Sesi
+ */
+function getTahfidzSesiList() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+
+    let sheetSesi = ss.getSheetByName('DB_Tahfidz_Sesi');
+    if (!sheetSesi) {
+      setupTahfidzSesiSheet(ss);
+      sheetSesi = ss.getSheetByName('DB_Tahfidz_Sesi');
+    }
+
+    const data = sheetSesi ? sheetSesi.getDataRange().getValues() : [];
+    const sesiList = [];
+
+    if (data.length > 1) {
+      const headerRow = data[0].map(h => String(h || '').trim().toUpperCase());
+      const idIdx = headerRow.indexOf('ID_SESI');
+      const namaIdx = headerRow.indexOf('NAMA_SESI');
+      const jenisIdx = headerRow.indexOf('JENIS_SESI');
+      const mulaiIdx = headerRow.indexOf('JAM_MULAI');
+      const selesaiIdx = headerRow.indexOf('JAM_SELESAI');
+      const hariIdx = headerRow.indexOf('HARI_AKTIF');
+      const statusIdx = headerRow.indexOf('STATUS_AKTIF');
+      const urutanIdx = headerRow.indexOf('URUTAN');
+
+      for (var i = 1; i < data.length; i++) {
+        const id = String(idIdx !== -1 ? data[i][idIdx] : (data[i][0] || '')).trim();
+        const nama = String(namaIdx !== -1 ? data[i][namaIdx] : (data[i][1] || '')).trim();
+        if (!nama) continue;
+
+        const jenis = String(jenisIdx !== -1 ? data[i][jenisIdx] : (data[i][2] || 'Ziyadah')).trim() || 'Ziyadah';
+        const mulai = String(mulaiIdx !== -1 ? data[i][mulaiIdx] : (data[i][3] || '05:00')).trim();
+        const selesai = String(selesaiIdx !== -1 ? data[i][selesaiIdx] : (data[i][4] || '06:00')).trim();
+        const hari = String(hariIdx !== -1 ? data[i][hariIdx] : (data[i][5] || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu')).trim();
+        const status = String(statusIdx !== -1 ? data[i][statusIdx] : (data[i][6] || 'Aktif')).trim() || 'Aktif';
+        const urutan = parseInt(urutanIdx !== -1 ? data[i][urutanIdx] : data[i][7]) || i;
+
+        sesiList.push({
+          id: id || `SESI-${String(i).padStart(2, '0')}`,
+          nama: nama,
+          jenis: jenis,
+          jamMulai: mulai,
+          jamSelesai: selesai,
+          hariAktif: hari,
+          status: status,
+          urutan: urutan
+        });
+      }
+    }
+
+    // Urutkan berdasarkan kolom urutan
+    sesiList.sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+
+    return { success: true, data: sesiList };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan seluruh daftar sesi waktu ke DB_Tahfidz_Sesi
+ */
+function saveTahfidzSesi(sesiList) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+
+    let sheetSesi = ss.getSheetByName('DB_Tahfidz_Sesi');
+    if (!sheetSesi) {
+      setupTahfidzSesiSheet(ss);
+      sheetSesi = ss.getSheetByName('DB_Tahfidz_Sesi');
+    }
+
+    const list = Array.isArray(sesiList) ? sesiList : [];
+    sheetSesi.clearContents();
+
+    const headers = ['ID_SESI', 'NAMA_SESI', 'JENIS_SESI', 'JAM_MULAI', 'JAM_SELESAI', 'HARI_AKTIF', 'STATUS_AKTIF', 'URUTAN'];
+    sheetSesi.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetSesi.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
+
+    const rows = [];
+    list.forEach((s, idx) => {
+      const id = s.id || `SESI-${String(idx + 1).padStart(2, '0')}`;
+      const nama = String(s.nama || '').trim();
+      const jenis = String(s.jenis || 'Ziyadah').trim();
+      const mulai = String(s.jamMulai || '').trim();
+      const selesai = String(s.jamSelesai || '').trim();
+      const hari = Array.isArray(s.hariAktif) ? s.hariAktif.join(',') : String(s.hariAktif || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu').trim();
+      const status = String(s.status || 'Aktif').trim();
+      const urutan = s.urutan !== undefined ? s.urutan : (idx + 1);
+
+      if (nama) {
+        rows.push([id, nama, jenis, mulai, selesai, hari, status, urutan]);
+      }
+    });
+
+    if (rows.length > 0) {
+      sheetSesi.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    }
+
+    return { success: true, message: 'Daftar jadwal sesi waktu tahfidz berhasil disimpan.', data: list };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menambahkan atau mengupdate 1 item sesi waktu tahfidz
+ */
+function addOrUpdateTahfidzSesi(sesiItem) {
+  try {
+    if (!sesiItem || !sesiItem.nama) {
+      return { success: false, message: 'Nama sesi wajib diisi.' };
+    }
+    const curRes = getTahfidzSesiList();
+    let list = (curRes && curRes.success && Array.isArray(curRes.data)) ? curRes.data : [];
+
+    const existingIdx = list.findIndex(s => s.id === sesiItem.id);
+    if (existingIdx !== -1) {
+      list[existingIdx] = Object.assign({}, list[existingIdx], sesiItem);
+    } else {
+      sesiItem.id = sesiItem.id || `SESI-${Date.now().toString().slice(-4)}`;
+      sesiItem.urutan = sesiItem.urutan || (list.length + 1);
+      list.push(sesiItem);
+    }
+
+    return saveTahfidzSesi(list);
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menghapus 1 item sesi waktu tahfidz
+ */
+function deleteTahfidzSesi(idSesi) {
+  try {
+    if (!idSesi) return { success: false, message: 'ID Sesi tidak valid.' };
+    const curRes = getTahfidzSesiList();
+    let list = (curRes && curRes.success && Array.isArray(curRes.data)) ? curRes.data : [];
+
+    list = list.filter(s => String(s.id).trim() !== String(idSesi).trim());
+    return saveTahfidzSesi(list);
+  } catch (err) {
+    return { success: false, message: err.toString() };
   }
 }
 
@@ -3753,7 +3946,8 @@ function getTahfidzSettings() {
       data: {
         halaqahList: halaqahNames.length > 0 ? halaqahNames : ['Halaqah A', 'Halaqah B', 'Halaqah C'],
         muhafizList: muhafizNames.length > 0 ? muhafizNames : ['Ustadzah Laila Luthfiana Nurul Islam', 'Ustadzah Naya Aulia', 'Nyai Hj. Nasichatul Fuadah'],
-        structuredList: fullRes.data.halaqahList || []
+        structuredList: fullRes.data.halaqahList || [],
+        sesiList: fullRes.data.sesiList || []
       }
     };
   }
@@ -3809,7 +4003,22 @@ function saveTahfidzSettings(settingsData) {
       sheetHalaqah.getRange(2, 1, rows.length, headers.length).setValues(rows);
     }
     
-    return { success: true, message: 'Struktur kelompok halaqah dan alokasi santri berhasil disimpan.', data: normalizedSavedList };
+    var savedSesiList = null;
+    if (settingsData && settingsData.sesiList && Array.isArray(settingsData.sesiList)) {
+      var sesiRes = saveTahfidzSesi(settingsData.sesiList);
+      if (sesiRes && sesiRes.data) {
+        savedSesiList = sesiRes.data;
+      }
+    }
+    
+    return { 
+      success: true, 
+      message: 'Struktur kelompok halaqah dan jadwal sesi tahfidz berhasil disimpan.', 
+      data: {
+        halaqahList: normalizedSavedList,
+        sesiList: savedSesiList
+      } 
+    };
   } catch (error) {
     return { success: false, message: error.toString() };
   }

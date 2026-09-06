@@ -849,6 +849,9 @@ var KhodimTenant = (function () {
             var targetSheet = newSpreadsheet.getSheetByName('DB_Tahfidz_Target') || newSpreadsheet.insertSheet('DB_Tahfidz_Target');
             headerStyle(targetSheet, ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET']);
 
+            var sesiSheet = newSpreadsheet.getSheetByName('DB_Tahfidz_Sesi') || newSpreadsheet.insertSheet('DB_Tahfidz_Sesi');
+            headerStyle(sesiSheet, ['ID_SESI', 'NAMA_SESI', 'JENIS_SESI', 'JAM_MULAI', 'JAM_SELESAI', 'HARI_AKTIF', 'STATUS_AKTIF', 'URUTAN']);
+
             // 10. DB_Pegawai & DB_Data_Pesantren
             var pegawaiSheet = newSpreadsheet.getSheetByName('DB_Pegawai') || newSpreadsheet.insertSheet('DB_Pegawai');
             headerStyle(pegawaiSheet, [
@@ -1259,6 +1262,7 @@ var KhodimTenant = (function () {
             'DB_Tahfidz': ['ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 'HALAQAH', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 'NILAI_TAJWID', 'MUHAFIZ', 'CATATAN'],
             'DB_Tahfidz_Halaqah': ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI'],
             'DB_Tahfidz_Target': ['NIS', 'NAMA_SANTRI', 'TARGET_CAPAIAN', 'DEADLINE_TARGET'],
+            'DB_Tahfidz_Sesi': ['ID_SESI', 'NAMA_SESI', 'JENIS_SESI', 'JAM_MULAI', 'JAM_SELESAI', 'HARI_AKTIF', 'STATUS_AKTIF', 'URUTAN'],
             'DB_Gedung': ['ID_GEDUNG', 'NAMA_GEDUNG', 'TIPE', 'JUMLAH_LANTAI', 'STATUS'],
             'DB_Kamar': ['ID_KAMAR', 'ID_GEDUNG', 'NAMA_KAMAR', 'LANTAI', 'TIPE_KAMAR', 'KAPASITAS', 'STATUS'],
             'DB_Pegawai': ['ID_PEGAWAI', 'NIP', 'NIK', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'JABATAN', 'STATUS_KEPEGAWAIAN', 'PENDIDIKAN_TERAKHIR', 'NO_HP', 'EMAIL', 'ALAMAT', 'TANGGAL_MASUK', 'STATUS_AKTIF', 'FOTO_PROFIL'],
