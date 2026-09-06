@@ -13978,12 +13978,12 @@
                         </div>
                     </div>
 
-                    <!-- Juz, Surah (Dynamic Dropdown per Juz), Ayat/Halaman -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-                        <div class="sm:col-span-3">
+                    <!-- Juz & Halaman (Pilihan Dropdown 1-20 Halaman per Juz) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Juz <span class="text-error">*</span></label>
-                            <select id="tahfidz-input-juz" name="juz" required onchange="onTahfidzJuzChange()"
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                            <select id="tahfidz-input-juz" name="juz" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
                                 <option value="1">Juz 1</option>
                                 <option value="2">Juz 2</option>
                                 <option value="3">Juz 3</option>
@@ -14016,18 +14016,31 @@
                                 <option value="30">Juz 30</option>
                             </select>
                         </div>
-                        <div class="sm:col-span-5">
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Surah <span class="text-error">*</span></label>
-                            <select id="tahfidz-input-surah" name="surah" required
+                        <div>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Halaman (1-20) <span class="text-error">*</span></label>
+                            <select id="tahfidz-input-halaman" name="ayatHalaman" required
                                 class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="">-- Pilih Surah --</option>
+                                <option value="Halaman 1">Halaman 1</option>
+                                <option value="Halaman 2">Halaman 2</option>
+                                <option value="Halaman 3">Halaman 3</option>
+                                <option value="Halaman 4">Halaman 4</option>
+                                <option value="Halaman 5">Halaman 5</option>
+                                <option value="Halaman 6">Halaman 6</option>
+                                <option value="Halaman 7">Halaman 7</option>
+                                <option value="Halaman 8">Halaman 8</option>
+                                <option value="Halaman 9">Halaman 9</option>
+                                <option value="Halaman 10">Halaman 10</option>
+                                <option value="Halaman 11">Halaman 11</option>
+                                <option value="Halaman 12">Halaman 12</option>
+                                <option value="Halaman 13">Halaman 13</option>
+                                <option value="Halaman 14">Halaman 14</option>
+                                <option value="Halaman 15">Halaman 15</option>
+                                <option value="Halaman 16">Halaman 16</option>
+                                <option value="Halaman 17">Halaman 17</option>
+                                <option value="Halaman 18">Halaman 18</option>
+                                <option value="Halaman 19">Halaman 19</option>
+                                <option value="Halaman 20">Halaman 20</option>
                             </select>
-                        </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Ayat / Halaman <span class="text-error">*</span></label>
-                            <input type="text" id="tahfidz-input-ayat" name="ayatHalaman" required
-                                placeholder="Contoh: Ayat 1-20 / Hal 102"
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
                         </div>
                     </div>
 
@@ -14055,20 +14068,13 @@
                         </div>
                     </div>
 
-                    <!-- Muhafiz & Halaqah -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Muhafiz Penguji <span class="text-error">*</span></label>
-                            <select id="tahfidz-select-muhafiz" name="muhafiz" required
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="">-- Pilih Ustadz Muhafiz --</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Halaqah Tercatat</label>
-                            <input type="text" id="tahfidz-input-halaqah" name="halaqah" placeholder="Misal: Halaqah Al-Fatih"
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none" readonly>
-                        </div>
+                    <!-- Muhafiz Penguji -->
+                    <div>
+                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Muhafiz Penguji <span class="text-error">*</span></label>
+                        <select id="tahfidz-select-muhafiz" name="muhafiz" required
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                            <option value="">-- Pilih Ustadz Muhafiz --</option>
+                        </select>
                     </div>
 
                     <!-- Catatan Tambahan -->
@@ -14480,6 +14486,66 @@
                 <form id="form-edit-tahfidz-target" onsubmit="saveSantriTarget(event)" class="space-y-4">
                     <input type="hidden" id="tahfidz-target-nis" name="nis">
 
+                    <!-- Konfigurasi Sesi Aktif & Nonaktif 7 Hari -->
+                    <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant/60 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                                Konfigurasi Sesi Harian & Libur Santri
+                            </span>
+                            <span id="badge-total-sesi-pekan" class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">12 Sesi Ziyadah/Pekan</span>
+                        </div>
+                        
+                        <!-- 1. Jumlah Sesi Aktif Harian -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">1 Hari Sesi Ziyadah (Baru)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="tahfidz-sesi-ziyadah-hari" value="2" min="1" max="10" step="1" oninput="calculateAutoTargets()"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                                    <span class="text-xs text-on-surface-variant font-medium shrink-0">Sesi/Hari</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">1 Hari Sesi Muroja'ah (Ulang)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="tahfidz-sesi-murojaah-hari" value="2" min="0" max="10" step="1" oninput="calculateAutoTargets()"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                                    <span class="text-xs text-on-surface-variant font-medium shrink-0">Sesi/Hari</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Sesi Nonaktif selama 7 Hari -->
+                        <div class="pt-1 border-t border-outline-variant/40">
+                            <label class="block text-[11px] font-bold text-on-surface-variant mb-1.5">Sesi Nonaktif selama 7 Hari (Senin - Minggu)</label>
+                            <div class="flex flex-wrap items-center gap-1.5" id="container-hari-nonaktif">
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="senin" onchange="calculateAutoTargets()"> Senin
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="selasa" onchange="calculateAutoTargets()"> Selasa
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="rabu" onchange="calculateAutoTargets()"> Rabu
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="kamis" onchange="calculateAutoTargets()"> Kamis
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-error/40 text-[11px] font-semibold bg-error/5 text-error hover:bg-error/10 cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="jumat" checked onchange="calculateAutoTargets()"> Jumat (Libur)
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="sabtu" onchange="calculateAutoTargets()"> Sabtu
+                                </label>
+                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
+                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="minggu" onchange="calculateAutoTargets()"> Minggu
+                                </label>
+                            </div>
+                            <p class="text-[10px] text-on-surface-variant mt-1.5 italic">Rumus: 2 Halaman = 1 Lembar • 0,5 Juz = 10 Halaman (5 Lembar) • 1 Juz = 20 Halaman (10 Lembar)</p>
+                        </div>
+                    </div>
+
                     <!-- 1. Indikator Target Sesi / Halaman -->
                     <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-blue-200/60 space-y-2.5">
                         <div class="flex items-center justify-between">
@@ -14489,16 +14555,16 @@
                             </label>
                             <span class="text-[10px] font-bold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-full">Per Sesi</span>
                         </div>
-                        <input type="text" id="tahfidz-target-sesi" name="targetSesi" required
+                        <input type="text" id="tahfidz-target-sesi" name="targetSesi" required oninput="calculateAutoTargets()"
                             placeholder="Misal: 1 Halaman / Setor"
                             class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
                         
-                        <!-- Quick presets chip -->
+                        <!-- Quick presets chip (4 Opsi: +0.5, +1, +1.5, +2 Halaman) -->
                         <div class="flex flex-wrap gap-1.5 pt-1">
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1/2 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1/2 Halaman</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Halaman</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '2 Halaman / Setor')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 2 Halaman</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-sesi', '1 Lembar (2 Hlm) / Hari')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Lembar/Hari</button>
+                            <button type="button" onclick="setTargetSesiPreset(0.5)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 0,5 Halaman</button>
+                            <button type="button" onclick="setTargetSesiPreset(1.0)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Halaman</button>
+                            <button type="button" onclick="setTargetSesiPreset(1.5)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1,5 Halaman</button>
+                            <button type="button" onclick="setTargetSesiPreset(2.0)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 2 Halaman</button>
                         </div>
                     </div>
 
@@ -14512,16 +14578,9 @@
                             <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full">Per Pekan</span>
                         </div>
                         <input type="text" id="tahfidz-target-mingguan" name="targetMingguan" required
-                            placeholder="Misal: 1 Juz / Pekan"
+                            placeholder="Misal: 12 Halaman (6 Lembar / ~0,6 Juz / Pekan)"
                             class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
-                        
-                        <!-- Quick presets chip -->
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '1/2 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 1/2 Juz</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '1 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 1 Juz/Pekan</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '2 Juz / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 2 Juz</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-mingguan', '5 Halaman / Pekan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 transition-all">+ 5 Halaman</button>
-                        </div>
+                        <p class="text-[10px] text-emerald-700 font-medium">Otomatis menghitung: Target per Sesi &times; Jumlah Sesi Selama 1 Minggu</p>
                     </div>
 
                     <!-- 3. Indikator Target Bulanan -->
@@ -14534,16 +14593,9 @@
                             <span class="text-[10px] font-bold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded-full">Per Bulan</span>
                         </div>
                         <input type="text" id="tahfidz-target-bulanan" name="targetBulanan" required
-                            placeholder="Misal: 2 Juz / Bulan"
+                            placeholder="Misal: 48 Halaman (24 Lembar / 2,4 Juz / Bulan)"
                             class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none">
-                        
-                        <!-- Quick presets chip -->
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '1 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 1 Juz</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '2 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 2 Juz/Bulan</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', '3 Juz / Bulan')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ 3 Juz</button>
-                            <button type="button" onclick="setFieldPreset('tahfidz-target-bulanan', 'Khatam 30 Juz Tahun Ini')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-surface hover:bg-purple-100 text-purple-800 border border-purple-200/60 transition-all">+ Khatam 30 Juz</button>
-                        </div>
+                        <p class="text-[10px] text-purple-700 font-medium">Otomatis menghitung: Target per Sesi &times; Jumlah Sesi Selama 1 Bulan (4 Pekan)</p>
                     </div>
 
                     <button type="submit" id="hidden-submit-target" class="hidden"></button>
@@ -23134,6 +23186,65 @@
             }
         }
 
+        function setTargetSesiPreset(val) {
+            const inputSesi = document.getElementById('tahfidz-target-sesi');
+            if (inputSesi) {
+                inputSesi.value = `${val} Halaman / Setor`;
+            }
+            calculateAutoTargets(val);
+        }
+
+        function calculateAutoTargets(customSesiVal) {
+            let sesiVal = customSesiVal;
+            if (sesiVal === undefined) {
+                const inputSesi = document.getElementById('tahfidz-target-sesi');
+                const raw = inputSesi ? inputSesi.value : '1';
+                const match = raw.match(/([\d\.,]+)/);
+                sesiVal = match ? parseFloat(match[1].replace(',', '.')) : 1.0;
+            }
+            if (isNaN(sesiVal) || sesiVal <= 0) sesiVal = 1.0;
+
+            const ziyadahHari = parseFloat(document.getElementById('tahfidz-sesi-ziyadah-hari')?.value) || 2;
+            const murojaahHari = parseFloat(document.getElementById('tahfidz-sesi-murojaah-hari')?.value) || 2;
+
+            // Hitung hari aktif (7 hari dikurangi hari yang diceklis libur)
+            const checkboxes = document.querySelectorAll('#container-hari-nonaktif input[type="checkbox"]');
+            let hariLiburCount = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) hariLiburCount++;
+            });
+            const hariAktif = Math.max(0, 7 - hariLiburCount);
+            const totalSesiZiyadahPekan = Math.round(hariAktif * ziyadahHari);
+
+            const badgeTotalSesi = document.getElementById('badge-total-sesi-pekan');
+            if (badgeTotalSesi) {
+                badgeTotalSesi.textContent = `${totalSesiZiyadahPekan} Sesi Ziyadah/Pekan (${hariAktif} Hari Aktif)`;
+            }
+
+            // Hitung Target Mingguan & Bulanan Berdasarkan Standar Mushaf:
+            // 2 Halaman = 1 Lembar
+            // 0,5 Juz = 10 Halaman (5 Lembar)
+            // 1 Juz = 20 Halaman (10 Lembar)
+            const hlmPekan = +(totalSesiZiyadahPekan * sesiVal).toFixed(1);
+            const lembarPekan = +(hlmPekan / 2).toFixed(1);
+            const juzPekan = +(hlmPekan / 20).toFixed(2);
+
+            const totalSesiZiyadahBulan = totalSesiZiyadahPekan * 4;
+            const hlmBulan = +(totalSesiZiyadahBulan * sesiVal).toFixed(1);
+            const lembarBulan = +(hlmBulan / 2).toFixed(1);
+            const juzBulan = +(hlmBulan / 20).toFixed(2);
+
+            const inputMingguan = document.getElementById('tahfidz-target-mingguan');
+            if (inputMingguan) {
+                inputMingguan.value = `${hlmPekan} Halaman (${lembarPekan} Lembar / ~${juzPekan} Juz / Pekan)`;
+            }
+
+            const inputBulanan = document.getElementById('tahfidz-target-bulanan');
+            if (inputBulanan) {
+                inputBulanan.value = `${hlmBulan} Halaman (${lembarBulan} Lembar / ~${juzBulan} Juz / Bulan)`;
+            }
+        }
+
         function openEditTargetModal(nis) {
             const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
             if (!santri) return;
@@ -23146,13 +23257,13 @@
 
             const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
             let tSesi = '1 Halaman / Setor';
-            let tMingguan = '1 Juz / Pekan';
-            let tBulanan = '2 Juz / Bulan';
+            let tMingguan = '';
+            let tBulanan = '';
 
             if (typeof rawTarget === 'object' && rawTarget !== null) {
                 tSesi = rawTarget.targetSesi || tSesi;
-                tMingguan = rawTarget.targetMingguan || tMingguan;
-                tBulanan = rawTarget.targetBulanan || tBulanan;
+                tMingguan = rawTarget.targetMingguan || '';
+                tBulanan = rawTarget.targetBulanan || '';
             } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
                 const parts = rawTarget.split('|').map(p => p.trim());
                 if (parts[0]) tSesi = parts[0];
@@ -23165,11 +23276,17 @@
             const inputSesi = document.getElementById('tahfidz-target-sesi');
             if (inputSesi) inputSesi.value = tSesi;
 
-            const inputMingguan = document.getElementById('tahfidz-target-mingguan');
-            if (inputMingguan) inputMingguan.value = tMingguan;
+            calculateAutoTargets();
 
-            const inputBulanan = document.getElementById('tahfidz-target-bulanan');
-            if (inputBulanan) inputBulanan.value = tBulanan;
+            if (tMingguan) {
+                const inputMingguan = document.getElementById('tahfidz-target-mingguan');
+                if (inputMingguan) inputMingguan.value = tMingguan;
+            }
+
+            if (tBulanan) {
+                const inputBulanan = document.getElementById('tahfidz-target-bulanan');
+                if (inputBulanan) inputBulanan.value = tBulanan;
+            }
 
             document.getElementById('tahfidz-target-modal').classList.remove('hidden');
         }
@@ -23193,7 +23310,7 @@
                 return;
             }
 
-            const btn = document.getElementById('btn-save-santri-target');
+            const btn = document.getElementById('btn-save-santri-target') || document.querySelector('#tahfidz-target-modal button[type="submit"]');
             const orig = btn ? btn.innerHTML : 'Simpan 3 Target';
             if (btn) {
                 btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
@@ -23248,6 +23365,16 @@
                     }
                     showToast("Gagal menyimpan target: " + err, true);
                 }).setSantriTahfidzTarget(nis, targetSesi, targetMingguan, targetBulanan, '');
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesi, targetMingguan, targetBulanan, ''], function (res) {
+                    handleTargetSaved();
+                }, function (err) {
+                    if (btn) {
+                        btn.innerHTML = orig;
+                        btn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan target: " + err, true);
+                });
             } else {
                 setTimeout(handleTargetSaved, 300);
             }
@@ -23857,7 +23984,7 @@
             const form = event.target;
 
             const selectSantri = document.getElementById('tahfidz-select-santri');
-            const selectedOpt = selectSantri.options[selectSantri.selectedIndex];
+            const selectedOpt = selectSantri ? selectSantri.options[selectSantri.selectedIndex] : null;
             if (!selectedOpt || !selectedOpt.value) {
                 showToast("Pilih santri terlebih dahulu", true);
                 return;
@@ -23865,22 +23992,22 @@
 
             const record = {
                 nis: form.nis.value,
-                namaSantri: selectedOpt.dataset.nama,
+                namaSantri: selectedOpt.dataset.nama || selectedOpt.text.split(' - ')[0] || '',
                 kelas: selectedOpt.dataset.kelas || '',
-                halaqah: form.halaqah ? form.halaqah.value : (selectedOpt.dataset.halaqah || 'Halaqah Utama'),
+                halaqah: (form.halaqah && form.halaqah.value) ? form.halaqah.value : (selectedOpt.dataset.halaqah || 'Halaqah Utama'),
                 tanggal: form.tanggal ? form.tanggal.value : new Date().toISOString().split('T')[0],
                 waktuSesi: form.waktuSesi ? form.waktuSesi.value : 'Pagi (Subuh)',
                 juz: form.juz.value,
-                surah: form.surah.value,
-                ayatHalaman: form.ayatHalaman.value,
-                tipeSetoran: form.querySelector('input[name="tipeSetoran"]:checked').value,
+                surah: (form.surah && form.surah.value) ? form.surah.value : '',
+                ayatHalaman: form.ayatHalaman ? form.ayatHalaman.value : 'Halaman 1',
+                tipeSetoran: form.querySelector('input[name="tipeSetoran"]:checked')?.value || 'Ziyadah',
                 statusKelancaran: form.statusKelancaran.value,
                 nilaiTajwid: form.nilaiTajwid ? form.nilaiTajwid.value : 'A',
-                muhafiz: form.muhafiz.value,
+                muhafiz: form.muhafiz ? form.muhafiz.value : '',
                 catatan: form.catatan ? form.catatan.value : ''
             };
 
-            const submitBtn = document.querySelector('#catat-tahfidz-panel button[class*="bg-primary"]');
+            const submitBtn = document.querySelector('#catat-tahfidz-panel button[class*="bg-primary"]') || document.getElementById('hidden-submit-tahfidz');
             const originalText = submitBtn ? submitBtn.innerHTML : 'Simpan Catatan';
             if (submitBtn) {
                 submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Menyimpan...';
@@ -23936,6 +24063,24 @@
                     }
                     showToast("Gagal menyimpan setoran: " + err, true);
                 }).addTahfidzRecord(record);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('addTahfidzRecord', [record], function (response) {
+                    if (response && response.success) {
+                        handleFinishSuccess(response.data ? response.data.id : null);
+                    } else {
+                        if (submitBtn) {
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                        }
+                        showToast("Gagal menyimpan setoran: " + (response ? response.message : 'Unknown error'), true);
+                    }
+                }, function (err) {
+                    if (submitBtn) {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan setoran: " + err, true);
+                });
             } else {
                 // Standalone local preview fallback
                 setTimeout(() => {
