@@ -12455,10 +12455,11 @@
                                 <select id="filter-user-role" onchange="filterUsersTable()"
                                     class="px-3 py-2 border border-outline-variant/60 rounded-lg text-xs font-semibold bg-surface text-on-surface outline-none focus:ring-1 focus:ring-primary">
                                     <option value="ALL">Semua Peran (Role)</option>
-                                    <option value="SUPERADMIN">Super Admin</option>
-                                    <option value="ADMIN_KESANTRIAN">Admin Kesantrian</option>
+                                    <option value="SUPER_ADMIN">Super Admin</option>
+                                    <option value="ADMIN_KESANTRIAN">Admin Unit</option>
+                                    <option value="ADMIN_KEUANGAN">Bendahara</option>
                                     <option value="USTADZ">Ustadz / Pengajar</option>
-                                    <option value="ADMIN_KEUANGAN">Admin Keuangan</option>
+                                    <option value="PIMPINAN">Pimpinan / Pengasuh</option>
                                     <option value="WALI_SANTRI">Wali Santri</option>
                                 </select>
                                 <select id="filter-user-status" onchange="filterUsersTable()"
@@ -15132,10 +15133,11 @@
                             <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Role / Peran <span class="text-error">*</span></label>
                             <select id="input-user-role" name="role" required
                                 class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-semibold">
-                                <option value="ADMIN_KESANTRIAN">Admin Kesantrian</option>
-                                <option value="SUPERADMIN">Super Admin</option>
+                                <option value="ADMIN_KESANTRIAN">Admin Unit</option>
+                                <option value="SUPER_ADMIN">Super Admin</option>
+                                <option value="ADMIN_KEUANGAN">Bendahara</option>
                                 <option value="USTADZ">Ustadz / Pengajar</option>
-                                <option value="ADMIN_KEUANGAN">Admin Keuangan</option>
+                                <option value="PIMPINAN">Pimpinan / Pengasuh</option>
                                 <option value="WALI_SANTRI">Wali Santri</option>
                             </select>
                         </div>
@@ -33327,10 +33329,11 @@
                     : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Nonaktif</span>`;
 
                 let roleBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
-                if (u.role === 'SUPERADMIN') roleBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                if (u.role === 'SUPER_ADMIN' || u.role === 'SUPERADMIN') roleBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
                 else if (u.role === 'ADMIN_KESANTRIAN') roleBadgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
                 else if (u.role === 'ADMIN_KEUANGAN') roleBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
                 else if (u.role === 'USTADZ') roleBadgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+                else if (u.role === 'PIMPINAN') roleBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
                 else if (u.role === 'WALI_SANTRI') roleBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
 
                 const initials = u.namaLengkap.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'U';
@@ -33670,9 +33673,23 @@
             const token = getKhodimSessionToken();
 
             const onRolesSuccess = function (res) {
-                const roles = (res && (res.roles || res.data)) ? (res.roles || res.data) : (Array.isArray(res) ? res : []);
-                if (roles && roles.length > 0) {
-                    window.cachedRolesList = roles;
+                const rawRoles = (res && (res.roles || res.data)) ? (res.roles || res.data) : (Array.isArray(res) ? res : []);
+                const seen = {};
+                const cleanRoles = [];
+                if (Array.isArray(rawRoles) && rawRoles.length > 0) {
+                    rawRoles.forEach(r => {
+                        if (!r) return;
+                        let rid = String(r.roleId || '').trim().toUpperCase();
+                        if (rid === 'SUPERADMIN') rid = 'SUPER_ADMIN';
+                        r.roleId = rid;
+                        if (!seen[rid]) {
+                            seen[rid] = true;
+                            cleanRoles.push(r);
+                        }
+                    });
+                }
+                if (cleanRoles.length > 0) {
+                    window.cachedRolesList = cleanRoles;
                 } else if (!window.cachedRolesList || window.cachedRolesList.length === 0) {
                     window.cachedRolesList = getDefaultRolesFallback();
                 }
@@ -33705,7 +33722,7 @@
         function getDefaultRolesFallback() {
             return [
                 {
-                    roleId: 'SUPERADMIN',
+                    roleId: 'SUPER_ADMIN',
                     roleName: 'Super Admin',
                     badge: 'Akses Penuh',
                     category: 'AKSES_PENUH',

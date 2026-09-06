@@ -545,7 +545,7 @@ var KhodimRepository = (function () {
     RoleRepository.prototype.getDefaultRoles = function () {
         return [
             {
-                roleId: 'SUPERADMIN',
+                roleId: 'SUPER_ADMIN',
                 roleName: 'Super Admin',
                 badge: 'Akses Penuh',
                 category: 'AKSES_PENUH',
@@ -663,6 +663,7 @@ var KhodimRepository = (function () {
                         var row = values[i];
                         var rId = idIdx >= 0 ? String(row[idIdx] || '').trim().toUpperCase() : '';
                         if (!rId) continue;
+                        if (rId === 'SUPERADMIN') rId = 'SUPER_ADMIN';
 
                         var perms = [];
                         if (permIdx >= 0 && row[permIdx]) {
@@ -705,6 +706,7 @@ var KhodimRepository = (function () {
 
         for (var c = 0; c < customRoles.length; c++) {
             var cr = customRoles[c];
+            if (cr.roleId === 'SUPERADMIN') cr.roleId = 'SUPER_ADMIN';
             map[cr.roleId] = cr;
         }
 
