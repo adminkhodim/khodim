@@ -451,14 +451,15 @@ function executeSecurePipeline(action, args, payload, e) {
   // --- AKADEMIK / TAHFIDZ MODULE ACTIONS ROUTING ---
   // =========================================================================
   // 14. Tahfidz & Halaqah
-  } else if (action === 'getTahfidzFullData' || action === 'getTahfidzData' || action === 'getTahfidzRecords') {
+  } else if (action === 'getTahfidzFullData') {
+    return getTahfidzFullData();
+  } else if (action === 'getTahfidzData' || action === 'getTahfidzRecords') {
     var tfzRepo = new KhodimRepository.TahfidzRepository();
     var tfzFilter = (args && args[0] && typeof args[0] === 'object') ? args[0] : {};
     var tfzRecords = tfzRepo.getTahfidzRecords(tenantContext, tfzFilter);
     return { success: true, data: tfzRecords, records: tfzRecords };
   } else if (action === 'getTahfidzFullSettings' || action === 'getTahfidzSettings') {
-    var tfzRepoSet = new KhodimRepository.TahfidzRepository();
-    return { success: true, halaqah: tfzRepoSet.getHalaqahList(tenantContext) };
+    return getTahfidzFullSettings();
   } else if (action === 'saveTahfidzSettings') {
     return saveTahfidzSettings(args && args[0]);
   } else if (action === 'getHalaqahList') {

@@ -21653,7 +21653,7 @@
                 processAndRenderTahfidzData();
             }
 
-            // Panggil endpoint batch getTahfidzFullData() jika GAS aktif
+            // Panggil endpoint batch getTahfidzFullData()
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (response) {
                     if (response && response.success && response.data) {
@@ -21665,6 +21665,17 @@
                     console.warn("GAS getTahfidzFullData failed, using fallback mock: ", err);
                     fallbackTahfidzMockData();
                 }).getTahfidzFullData();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getTahfidzFullData', [], function (response) {
+                    if (response && response.success && response.data) {
+                        applyTahfidzPayload(response.data);
+                    } else {
+                        fallbackTahfidzMockData();
+                    }
+                }, function (err) {
+                    console.warn("JSONP getTahfidzFullData failed, using fallback mock: ", err);
+                    fallbackTahfidzMockData();
+                });
             } else {
                 fallbackTahfidzMockData();
             }
@@ -22527,20 +22538,26 @@
             switchTahfidzSettingsTab('halaqah');
             document.getElementById('tahfidz-settings-modal').classList.remove('hidden');
 
-            // Refresh data halaqah & muhafiz terbaru dari DB_Tahfidz_Halaqah jika GAS aktif
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run.withSuccessHandler(function (res) {
-                    if (res && res.success && res.data) {
-                        if (res.data.halaqahList && Array.isArray(res.data.halaqahList) && res.data.halaqahList.length > 0) {
-                            tahfidzCustomHalaqahList = normalizeHalaqahList(res.data.halaqahList);
-                            renderTahfidzSettingsLists();
-                            if (currentPlottingHalaqahId) {
-                                renderHalaqahSantriPlottingView();
-                            }
-                            processAndRenderTahfidzData();
+            const handleSettingsLoaded = function (res) {
+                if (res && res.success && res.data) {
+                    if (res.data.halaqahList && Array.isArray(res.data.halaqahList) && res.data.halaqahList.length > 0) {
+                        tahfidzCustomHalaqahList = normalizeHalaqahList(res.data.halaqahList);
+                        renderTahfidzSettingsLists();
+                        if (currentPlottingHalaqahId) {
+                            renderHalaqahSantriPlottingView();
                         }
+                        processAndRenderTahfidzData();
                     }
-                }).getTahfidzFullSettings();
+                }
+            };
+
+            // Refresh data halaqah & muhafiz terbaru dari DB_Tahfidz_Halaqah
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleSettingsLoaded).getTahfidzFullSettings();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getTahfidzFullSettings', [], handleSettingsLoaded, function (err) {
+                    console.warn("JSONP getTahfidzFullSettings warning:", err);
+                });
             }
         }
 
@@ -23080,6 +23097,8 @@
                 document.getElementById('tahfidz-settings-modal').classList.add('hidden');
             }
 
+            const payload = { halaqahList: tahfidzCustomHalaqahList };
+
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.withSuccessHandler(function (res) {
                     handleSettingsSaved(res && res.data ? res.data : null);
@@ -23089,8 +23108,16 @@
                         btn.disabled = false;
                     }
                     showToast("Gagal menyimpan ke Google Sheets: " + err, true);
-                }).saveTahfidzSettings({
-                    halaqahList: tahfidzCustomHalaqahList
+                }).saveTahfidzSettings(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveTahfidzSettings', [payload], function (res) {
+                    handleSettingsSaved(res && res.data ? res.data : null);
+                }, function (err) {
+                    if (btn) {
+                        btn.innerHTML = orig;
+                        btn.disabled = false;
+                    }
+                    showToast("Gagal menyimpan ke Google Sheets: " + err, true);
                 });
             } else {
                 setTimeout(() => handleSettingsSaved(null), 350);
