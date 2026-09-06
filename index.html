@@ -23310,7 +23310,7 @@
                 callAppsScriptJSONP('saveTahfidzSettings', [payload], function (res) {
                     handleSettingsSaved(res && res.data ? res.data : null);
                 }, function (err) {
-                    if (btn) {
+                if (btn) {
                         btn.innerHTML = orig;
                         btn.disabled = false;
                     }
@@ -23322,6 +23322,21 @@
         }
 
         // ================= MANAJEMEN JADWAL & SESI WAKTU =================
+        function formatTimeHHMM(timeVal) {
+            if (!timeVal) return '--:--';
+            if (typeof timeVal === 'object' && timeVal instanceof Date) {
+                const h = String(timeVal.getHours()).padStart(2, '0');
+                const m = String(timeVal.getMinutes()).padStart(2, '0');
+                return `${h}:${m}`;
+            }
+            const str = String(timeVal).trim();
+            const timeMatch = str.match(/(\d{1,2}):(\d{2})/);
+            if (timeMatch) {
+                return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+            }
+            return str;
+        }
+
         function renderTahfidzSesiList() {
             const container = document.getElementById('tahfidz-sesi-cards-container');
             const badgeCount = document.getElementById('badge-total-sesi-count');
@@ -23364,6 +23379,9 @@
                     ? hariArr.map(h => `<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-[10px] font-semibold text-on-surface-variant border border-outline-variant/40">${h.substring(0,3)}</span>`).join(' ')
                     : '<span class="text-[10px] text-on-surface-variant italic">Setiap Hari</span>';
 
+                const jamMulaiClean = formatTimeHHMM(sesi.jamMulai);
+                const jamSelesaiClean = formatTimeHHMM(sesi.jamSelesai);
+
                 card.className = `p-3.5 bg-surface rounded-2xl border ${isAktif ? 'border-outline-variant/60 hover:border-primary/40' : 'border-outline-variant/30 opacity-70'} shadow-2xs transition-all space-y-2.5`;
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2">
@@ -23375,7 +23393,7 @@
                                 <h5 class="text-xs font-bold text-on-surface">${sesi.nama}</h5>
                                 <div class="flex items-center gap-1.5 text-[10.5px] text-on-surface-variant font-medium">
                                     <span class="material-symbols-outlined text-[13px] text-primary">schedule</span>
-                                    <span>${sesi.jamMulai || '--:--'} - ${sesi.jamSelesai || '--:--'} WIB</span>
+                                    <span>${jamMulaiClean} - ${jamSelesaiClean} WIB</span>
                                     <span class="text-outline-variant">•</span>
                                     <span class="font-bold">${sesi.jenis}</span>
                                 </div>
@@ -23418,36 +23436,32 @@
             }
 
             // Ambil checkbox hari
-            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]:checked');
-            const selectedHari = Array.from(hariBoxes).map(b => b.value).join(',');
+            const checkboxes = document.querySelectorAll('#container-hari-sesi input[type="checkbox"]:checked');
+            const hariArr = Array.from(checkboxes).map(cb => cb.value);
+            const hariAktifStr = hariArr.length > 0 ? hariArr.join(',') : 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu';
 
-            const id = idInput && idInput.value ? idInput.value : `SESI-${Date.now().toString(36).toUpperCase()}`;
-            const jenis = jenisInput ? jenisInput.value : 'Ziyadah';
-            const status = statusInput ? statusInput.value : 'Aktif';
-            const jamMulai = mulaiInput ? mulaiInput.value : '05:15';
-            const jamSelesai = selesaiInput ? selesaiInput.value : '06:30';
-
+            const id = (idInput && idInput.value) ? idInput.value : `SESI-${Date.now()}`;
             const existingIdx = allTahfidzSesiList.findIndex(s => s.id === id);
             const sesiObj = {
                 id: id,
                 nama: nama,
-                jenis: jenis,
-                status: status,
-                jamMulai: jamMulai,
-                jamSelesai: jamSelesai,
-                hariAktif: selectedHari || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu',
+                jenis: jenisInput ? jenisInput.value : 'Ziyadah',
+                status: statusInput ? statusInput.value : 'Aktif',
+                jamMulai: formatTimeHHMM(mulaiInput ? mulaiInput.value : '05:00'),
+                jamSelesai: formatTimeHHMM(selesaiInput ? selesaiInput.value : '06:00'),
+                hariAktif: hariAktifStr,
                 urutan: existingIdx >= 0 ? allTahfidzSesiList[existingIdx].urutan : (allTahfidzSesiList.length + 1)
             };
 
             if (existingIdx >= 0) {
                 allTahfidzSesiList[existingIdx] = sesiObj;
-                showToast(`Sesi "${nama}" berhasil diperbarui!`, false);
+                showToast(`Sesi "${nama}" berhasil diperbarui.`, false);
             } else {
                 allTahfidzSesiList.push(sesiObj);
-                showToast(`Sesi baru "${nama}" berhasil ditambahkan!`, false);
+                showToast(`Sesi "${nama}" berhasil ditambahkan.`, false);
             }
 
-            cancelEditTahfidzSesi();
+            resetTahfidzSesiForm();
             renderTahfidzSesiList();
             populateTahfidzSesiDropdown();
         }
@@ -23456,54 +23470,51 @@
             const sesi = allTahfidzSesiList.find(s => s.id === id);
             if (!sesi) return;
 
-            editingTahfidzSesiId = id;
-            const titleEl = document.getElementById('tahfidz-sesi-form-title');
-            const btnCancel = document.getElementById('btn-cancel-edit-sesi');
-            const btnSubmit = document.getElementById('btn-submit-sesi-item');
-
-            if (titleEl) titleEl.textContent = `Edit Sesi: ${sesi.nama}`;
-            if (btnCancel) btnCancel.classList.remove('hidden');
-            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Perubahan Sesi';
-
             const idInput = document.getElementById('tahfidz-sesi-id');
             const namaInput = document.getElementById('tahfidz-sesi-nama');
             const jenisInput = document.getElementById('tahfidz-sesi-jenis');
             const statusInput = document.getElementById('tahfidz-sesi-status');
             const mulaiInput = document.getElementById('tahfidz-sesi-jam-mulai');
             const selesaiInput = document.getElementById('tahfidz-sesi-jam-selesai');
+            const btnSubmit = document.getElementById('btn-submit-tahfidz-sesi');
 
             if (idInput) idInput.value = sesi.id;
             if (namaInput) namaInput.value = sesi.nama;
             if (jenisInput) jenisInput.value = sesi.jenis;
             if (statusInput) statusInput.value = sesi.status;
-            if (mulaiInput) mulaiInput.value = sesi.jamMulai || '05:15';
-            if (selesaiInput) selesaiInput.value = sesi.jamSelesai || '06:30';
+            if (mulaiInput) mulaiInput.value = formatTimeHHMM(sesi.jamMulai);
+            if (selesaiInput) selesaiInput.value = formatTimeHHMM(sesi.jamSelesai);
+            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Update Sesi';
 
-            const hariArr = (sesi.hariAktif || '').split(',').map(h => h.trim());
-            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]');
-            hariBoxes.forEach(box => {
-                box.checked = hariArr.includes(box.value);
+            const activeDays = (sesi.hariAktif || '').split(',').map(h => h.trim());
+            const checkboxes = document.querySelectorAll('#container-hari-sesi input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.checked = activeDays.includes(cb.value);
             });
+
+            namaInput?.focus();
         }
 
-        function cancelEditTahfidzSesi() {
-            editingTahfidzSesiId = null;
-            const titleEl = document.getElementById('tahfidz-sesi-form-title');
-            const btnCancel = document.getElementById('btn-cancel-edit-sesi');
-            const btnSubmit = document.getElementById('btn-submit-sesi-item');
-
-            if (titleEl) titleEl.textContent = 'Tambah Jadwal Sesi Baru';
-            if (btnCancel) btnCancel.classList.add('hidden');
-            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">add_circle</span> Simpan Sesi';
-
+        function resetTahfidzSesiForm() {
             const idInput = document.getElementById('tahfidz-sesi-id');
             const namaInput = document.getElementById('tahfidz-sesi-nama');
+            const jenisInput = document.getElementById('tahfidz-sesi-jenis');
+            const statusInput = document.getElementById('tahfidz-sesi-status');
+            const mulaiInput = document.getElementById('tahfidz-sesi-jam-mulai');
+            const selesaiInput = document.getElementById('tahfidz-sesi-jam-selesai');
+            const btnSubmit = document.getElementById('btn-submit-tahfidz-sesi');
+
             if (idInput) idInput.value = '';
             if (namaInput) namaInput.value = '';
+            if (jenisInput) jenisInput.value = 'Ziyadah';
+            if (statusInput) statusInput.value = 'Aktif';
+            if (mulaiInput) mulaiInput.value = '05:00';
+            if (selesaiInput) selesaiInput.value = '06:00';
+            if (btnSubmit) btnSubmit.innerHTML = '<span class="material-symbols-outlined text-[16px]">add</span> Tambah Sesi';
 
-            const hariBoxes = document.querySelectorAll('#container-form-sesi-hari input[type="checkbox"]');
-            hariBoxes.forEach(box => {
-                box.checked = box.value !== 'Jumat';
+            const checkboxes = document.querySelectorAll('#container-hari-sesi input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.checked = cb.value !== 'Jumat';
             });
         }
 
@@ -23511,10 +23522,10 @@
             const idx = allTahfidzSesiList.findIndex(s => s.id === id);
             if (idx === -1) return;
             const nama = allTahfidzSesiList[idx].nama;
-            if (confirm(`Apakah Anda yakin ingin menghapus jadwal sesi "${nama}"?`)) {
+            if (confirm(`Apakah Anda yakin ingin menghapus sesi "${nama}"?`)) {
                 allTahfidzSesiList.splice(idx, 1);
-                if (editingTahfidzSesiId === id) {
-                    cancelEditTahfidzSesi();
+                if (document.getElementById('tahfidz-sesi-id')?.value === id) {
+                    resetTahfidzSesiForm();
                 }
                 renderTahfidzSesiList();
                 populateTahfidzSesiDropdown();
@@ -23542,7 +23553,9 @@
                 activeSesi.forEach(s => {
                     const opt = document.createElement('option');
                     opt.value = s.nama;
-                    const jamStr = s.jamMulai ? ` (${s.jamMulai}-${s.jamSelesai})` : '';
+                    const jMulai = formatTimeHHMM(s.jamMulai);
+                    const jSelesai = formatTimeHHMM(s.jamSelesai);
+                    const jamStr = (jMulai !== '--:--' && jSelesai !== '--:--') ? ` (${jMulai} - ${jSelesai} WIB)` : '';
                     opt.textContent = `${s.nama}${jamStr} [${s.jenis}]`;
                     selectSesi.appendChild(opt);
                 });
@@ -23556,6 +23569,74 @@
         }
 
         // ================= TARGET CAPAIAN SANTRI (3 INDIKATOR) =================
+        function deriveSesiSummaryFromSchedule() {
+            const activeSesi = (allTahfidzSesiList || []).filter(s => s.status === 'Aktif');
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+            
+            const dayStats = {};
+            days.forEach(d => {
+                dayStats[d] = { ziyadah: 0, murojaah: 0, total: 0 };
+            });
+
+            if (activeSesi.length === 0) {
+                return {
+                    ziyadahPerHari: 2,
+                    murojaahPerHari: 2,
+                    hariAktifList: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
+                    hariLiburList: ['Jumat'],
+                    totalSesiZiyadahPekan: 12,
+                    activeCount: 0
+                };
+            }
+
+            activeSesi.forEach(sesi => {
+                const jLower = String(sesi.jenis || '').toLowerCase();
+                const isZiyadah = jLower.includes('ziyadah');
+                const isMurojaah = jLower.includes('muroja') || jLower.includes('muraja');
+                let sesiDays = (sesi.hariAktif || '').split(',').map(h => h.trim()).filter(Boolean);
+                if (sesiDays.length === 0) sesiDays = [...days];
+
+                sesiDays.forEach(d => {
+                    const matchedDay = days.find(dayName => dayName.toLowerCase() === d.toLowerCase() || dayName.toLowerCase().startsWith(d.toLowerCase().substring(0, 3)));
+                    if (matchedDay && dayStats[matchedDay]) {
+                        if (isZiyadah) dayStats[matchedDay].ziyadah++;
+                        if (isMurojaah) dayStats[matchedDay].murojaah++;
+                        dayStats[matchedDay].total++;
+                    }
+                });
+            });
+
+            const hariAktifList = [];
+            const hariLiburList = [];
+            let totalZiyadahPekan = 0;
+            let maxZiyadahDaily = 0;
+            let maxMurojaahDaily = 0;
+
+            days.forEach(d => {
+                if (dayStats[d].total > 0) {
+                    hariAktifList.push(d);
+                    totalZiyadahPekan += dayStats[d].ziyadah;
+                    if (dayStats[d].ziyadah > maxZiyadahDaily) maxZiyadahDaily = dayStats[d].ziyadah;
+                    if (dayStats[d].murojaah > maxMurojaahDaily) maxMurojaahDaily = dayStats[d].murojaah;
+                } else {
+                    hariLiburList.push(d);
+                }
+            });
+
+            const activeDaysCount = hariAktifList.length || 1;
+            const ziyadahPerHari = maxZiyadahDaily || Math.round(totalZiyadahPekan / activeDaysCount) || 1;
+            const murojaahPerHari = maxMurojaahDaily || 1;
+
+            return {
+                ziyadahPerHari: ziyadahPerHari,
+                murojaahPerHari: murojaahPerHari,
+                hariAktifList: hariAktifList,
+                hariLiburList: hariLiburList,
+                totalSesiZiyadahPekan: totalZiyadahPekan || (ziyadahPerHari * activeDaysCount),
+                activeCount: activeSesi.length
+            };
+        }
+
         function setFieldPreset(fieldId, val) {
             const el = document.getElementById(fieldId);
             if (el) {
@@ -23633,6 +23714,22 @@
             const subText = document.getElementById('tahfidz-target-santri-sub');
             if (subText) subText.textContent = `${santri.nama} • NIS: ${santri.nis}`;
 
+            // 1. Ambil data sesi otomatis dari jadwal sesi tenant yang aktif
+            const scheduleSummary = deriveSesiSummaryFromSchedule();
+            const elZiyadahHari = document.getElementById('tahfidz-sesi-ziyadah-hari');
+            const elMurojaahHari = document.getElementById('tahfidz-sesi-murojaah-hari');
+            if (elZiyadahHari) elZiyadahHari.value = scheduleSummary.ziyadahPerHari;
+            if (elMurojaahHari) elMurojaahHari.value = scheduleSummary.murojaahPerHari;
+
+            // Sinkronkan checklist hari libur otomatis dari jadwal sesi
+            const checkboxes = document.querySelectorAll('#container-hari-nonaktif input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                const dayVal = cb.value || cb.name || '';
+                const isLibur = scheduleSummary.hariLiburList.some(d => d.toLowerCase() === dayVal.toLowerCase() || dayVal.toLowerCase().includes(d.toLowerCase()));
+                cb.checked = isLibur;
+            });
+
+            // 2. Parse target eksisting santri
             const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
             let tSesi = '1 Halaman / Setor';
             let tMingguan = '';

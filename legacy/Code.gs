@@ -3783,6 +3783,25 @@ function getTahfidzFullSettings() {
 }
 
 /**
+ * Helper untuk memformat objek Date / string jam dari Sheets menjadi format HH:mm bersih
+ */
+function formatTimeToHHMM(val) {
+  if (!val) return '00:00';
+  if (val instanceof Date) {
+    var h = String(val.getHours()).padStart(2, '0');
+    var m = String(val.getMinutes()).padStart(2, '0');
+    return h + ':' + m;
+  }
+  var str = String(val).trim();
+  // Tangani string format panjang: "Sat Dec 30 1899 05:00:00 GMT+0707..."
+  var timeMatch = str.match(/(\d{1,2}):(\d{2})/);
+  if (timeMatch) {
+    return timeMatch[1].padStart(2, '0') + ':' + timeMatch[2];
+  }
+  return str;
+}
+
+/**
  * Mengambil seluruh sesi waktu tahfidz dari sheet DB_Tahfidz_Sesi
  */
 function getTahfidzSesiList() {
@@ -3816,8 +3835,10 @@ function getTahfidzSesiList() {
         if (!nama) continue;
 
         const jenis = String(jenisIdx !== -1 ? data[i][jenisIdx] : (data[i][2] || 'Ziyadah')).trim() || 'Ziyadah';
-        const mulai = String(mulaiIdx !== -1 ? data[i][mulaiIdx] : (data[i][3] || '05:00')).trim();
-        const selesai = String(selesaiIdx !== -1 ? data[i][selesaiIdx] : (data[i][4] || '06:00')).trim();
+        const rawMulai = mulaiIdx !== -1 ? data[i][mulaiIdx] : (data[i][3] || '05:00');
+        const rawSelesai = selesaiIdx !== -1 ? data[i][selesaiIdx] : (data[i][4] || '06:00');
+        const mulai = formatTimeToHHMM(rawMulai);
+        const selesai = formatTimeToHHMM(rawSelesai);
         const hari = String(hariIdx !== -1 ? data[i][hariIdx] : (data[i][5] || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu')).trim();
         const status = String(statusIdx !== -1 ? data[i][statusIdx] : (data[i][6] || 'Aktif')).trim() || 'Aktif';
         const urutan = parseInt(urutanIdx !== -1 ? data[i][urutanIdx] : data[i][7]) || i;
