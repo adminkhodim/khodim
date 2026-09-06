@@ -3827,6 +3827,13 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
     }
     
     const data = sheetHalaqah.getDataRange().getValues();
+    if (data.length < 2) return { success: false, message: 'Data halaqah masih kosong.' };
+
+    const headers = data[0].map(h => String(h || '').trim().toUpperCase());
+    let nisColIdx = headers.indexOf('DAFTAR_NIS_SANTRI');
+    if (nisColIdx === -1) nisColIdx = headers.indexOf('SANTRI_NIS');
+    if (nisColIdx === -1) nisColIdx = 6; // default ke kolom ke-7
+
     let rowIndex = -1;
     for (var i = 1; i < data.length; i++) {
       if (String(data[i][0]).trim() === String(idHalaqah).trim() || String(data[i][1]).trim() === String(idHalaqah).trim()) {
@@ -3837,7 +3844,7 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
     
     const nisStr = Array.isArray(nisList) ? nisList.join(', ') : String(nisList || '');
     if (rowIndex > 0) {
-      sheetHalaqah.getRange(rowIndex, 7).setValue(nisStr);
+      sheetHalaqah.getRange(rowIndex, nisColIdx + 1).setValue(nisStr);
       return { success: true, message: 'Santri binaan berhasil diperbarui.' };
     }
     return { success: false, message: 'Halaqah tidak ditemukan.' };
@@ -4624,6 +4631,28 @@ function updatePegawai(pegawai) {
     ];
     
     sheet.getRange(rowIndex, 1, 1, updatedRow.length).setValues([updatedRow]);
+
+    // Cascade Update: sinkronkan nama muhafiz di DB_Tahfidz_Halaqah jika pegawai ini terdaftar sebagai muhafiz
+    try {
+      const sheetHalaqah = ss.getSheetByName('DB_Tahfidz_Halaqah');
+      if (sheetHalaqah && sheetHalaqah.getLastRow() > 1 && targetId) {
+        const hData = sheetHalaqah.getDataRange().getValues();
+        const hHeaders = hData[0].map(h => String(h || '').trim().toUpperCase());
+        const idMuhafizCol = hHeaders.indexOf('ID_MUHAFIZ');
+        const namaMuhafizCol = hHeaders.indexOf('NAMA_MUHAFIZ');
+        if (idMuhafizCol !== -1 && namaMuhafizCol !== -1) {
+          const newFullNama = [pegawai.gelarDepan, pegawai.namaLengkap || data[rowIndex - 1][2], pegawai.gelarBelakang].filter(Boolean).join(' ').trim();
+          for (let h = 1; h < hData.length; h++) {
+            if (String(hData[h][idMuhafizCol]).trim() === targetId) {
+              sheetHalaqah.getRange(h + 1, namaMuhafizCol + 1).setValue(newFullNama);
+            }
+          }
+        }
+      }
+    } catch (eH) {
+      console.warn("Cascade muhafiz name error: " + eH);
+    }
+
     return { success: true, message: 'Data pegawai berhasil diperbarui.', data: { id: targetId, fotoUrl: fotoUrl } };
   } catch (error) {
     return { success: false, message: error.toString() };
