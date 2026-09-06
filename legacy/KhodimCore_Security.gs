@@ -200,9 +200,9 @@ var KhodimSecurity = (function () {
                 throw errCtx;
             }
 
-            // Superadmin root bypass or specific system worker
+            // Superadmin root bypass for MASTER_USERS platform administrators
             var normClaimedRole = String(claimedRole || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
-            if (normClaimedRole === 'PLATFORMSUPERADMIN' || normClaimedRole === 'SUPERADMIN' || String(userId).indexOf('ROOT') >= 0 || userId === 'superadmin' || userId === 'superadmin@khodim.com') {
+            if (normClaimedRole === 'PLATFORMSUPERADMIN' || normClaimedRole === 'SUPPORTADMIN' || String(userId).indexOf('ROOT') >= 0 || userId === 'superadmin@khodim.com' || userId === 'tech@khodim.com') {
                 return {
                     userId: userId,
                     username: 'Platform Super Admin',

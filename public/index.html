@@ -16597,11 +16597,13 @@
                 if (sessionStr) {
                     const parsed = JSON.parse(sessionStr);
                     if (parsed) {
-                        const role = String(parsed.role || '').toUpperCase();
-                        const username = String(parsed.username || '').toLowerCase();
-                        const email = String(parsed.email || '').toLowerCase();
-                        const tenantId = getAuthenticatedTenantId();
-                        if (role === 'PLATFORM_SUPERADMIN' || role === 'SUPER_ADMIN' || username === 'superadmin' || email === 'superadmin@khodim.com' || (role === 'SUPERADMIN' && (tenantId === 'default' || !tenantId))) {
+                        const role = String(parsed.role || '').toUpperCase().trim();
+                        const userId = String(parsed.userId || parsed.id || '').toUpperCase().trim();
+                        const username = String(parsed.username || '').toLowerCase().trim();
+                        const email = String(parsed.email || '').toLowerCase().trim();
+
+                        // Akses KHODIM HQ eksklusif untuk akun MASTER_USERS (ROOT-xxx, PLATFORM_SUPERADMIN, SUPPORT_ADMIN)
+                        if (role === 'PLATFORM_SUPERADMIN' || role === 'SUPPORT_ADMIN' || userId.startsWith('ROOT-') || email === 'superadmin@khodim.com' || email === 'tech@khodim.com' || email === 'support@khodim.com' || username === 'superadmin') {
                             return true;
                         }
                     }
@@ -17569,6 +17571,11 @@
                 pageActions.innerHTML = ``; // Tidak ada action global, action ada di dalam card masing-masing
 
             } else if (menuId === 'master_control') {
+                if (!isPlatformSuperAdmin()) {
+                    showToast('Akses ditolak: Menu KHODIM HQ khusus untuk Platform Super Administrator.', false);
+                    clickMenu('dashboard');
+                    return;
+                }
                 if (pageHeaderArea) pageHeaderArea.style.display = 'none';
                 if (masterControlPlaneContent) {
                     masterControlPlaneContent.style.display = 'flex';
