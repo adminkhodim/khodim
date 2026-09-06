@@ -21321,10 +21321,12 @@
         }
 
         function savePermissionConfig() {
-            closePermissionModal();
-            setTimeout(() => {
+            if (typeof submitPermissionModal === 'function') {
+                submitPermissionModal();
+            } else {
+                closePermissionModal();
                 showToast('Konfigurasi Hak Akses berhasil diperbarui!', true);
-            }, 300);
+            }
         }
 
         // --- LOGIKA TOGGLE BIAYA BULANAN / TAHUNAN ---

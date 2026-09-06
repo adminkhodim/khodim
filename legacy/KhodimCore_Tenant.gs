@@ -1586,6 +1586,468 @@ var KhodimTenant = (function () {
                 Logger.log("[syncWaliAccountsFromDataSantri ERROR]: " + err.toString());
                 return { success: false, message: err.toString() };
             }
+        },
+
+        /**
+         * Inisialisasi Otomatis Sheet DB_ROLES dengan 6 Role Standar
+         */
+        seedStandardRoles: function (targetTenantId) {
+            try {
+                var cleanId = String(targetTenantId || 'default').trim().toLowerCase();
+                var ss = null;
+                if (cleanId === 'default' || cleanId === 'master') {
+                    ss = MasterTenantsConfig.getMasterSpreadsheet();
+                } else {
+                    var tenantConfig = MasterTenantsConfig.getTenantConfig(cleanId);
+                    if (!tenantConfig || !tenantConfig.spreadsheetId) return { success: false, message: "Tenant config not found." };
+                    ss = SpreadsheetApp.openById(tenantConfig.spreadsheetId);
+                }
+                if (!ss) return { success: false, message: "Spreadsheet not found." };
+
+                var roleSheet = ss.getSheetByName('DB_ROLES') || ss.insertSheet('DB_ROLES');
+                var roleHeaders = ['ROLE_ID', 'ROLE_NAME', 'DESCRIPTION', 'BADGE', 'CATEGORY', 'ICON', 'PERMISSIONS_JSON', 'IS_SYSTEM', 'CREATED_AT'];
+                
+                var rValues = roleSheet.getDataRange().getValues();
+                if (rValues.length === 0 || !rValues[0] || !rValues[0][0]) {
+                    roleSheet.getRange(1, 1, 1, roleHeaders.length).setValues([roleHeaders]);
+                    roleSheet.getRange(1, 1, 1, roleHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    roleSheet.setFrozenRows(1);
+                    rValues = [roleHeaders];
+                }
+
+                var defaultRoles = [
+                    {
+                        roleId: 'SUPER_ADMIN',
+                        roleName: 'Super Admin',
+                        badge: 'Akses Penuh',
+                        category: 'AKSES_PENUH',
+                        description: 'Kendali penuh atas sistem, database, dan pengaturan global Khodim.',
+                        icon: 'shield_person',
+                        permissions: ['*'],
+                        isSystem: true
+                    },
+                    {
+                        roleId: 'ADMIN_KESANTRIAN',
+                        roleName: 'Admin Unit',
+                        badge: 'Operasional',
+                        category: 'OPERASIONAL',
+                        description: 'Mengelola data harian, pendaftaran, dan administrasi umum tanpa akses ke inti sistem.',
+                        icon: 'person_outline',
+                        permissions: (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard) ? KhodimSecurity.RBACGuard.rolePermissions['ADMIN_KESANTRIAN'] : [],
+                        isSystem: true
+                    },
+                    {
+                        roleId: 'ADMIN_KEUANGAN',
+                        roleName: 'Bendahara',
+                        badge: 'Finansial',
+                        category: 'FINANSIAL',
+                        description: 'Fokus pada pengelolaan SPP, donasi, laporan keuangan pesantren, dan pengeluaran.',
+                        icon: 'payments',
+                        permissions: (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard) ? KhodimSecurity.RBACGuard.rolePermissions['ADMIN_KEUANGAN'] : [],
+                        isSystem: true
+                    },
+                    {
+                        roleId: 'USTADZ',
+                        roleName: 'Ustadz / Pengajar',
+                        badge: 'Akademik',
+                        category: 'AKADEMIK',
+                        description: 'Akses input nilai rapor, hafalan tahfidz, sorogan, dan absensi kelas santri.',
+                        icon: 'menu_book',
+                        permissions: (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard) ? KhodimSecurity.RBACGuard.rolePermissions['USTADZ'] : [],
+                        isSystem: true
+                    },
+                    {
+                        roleId: 'PIMPINAN',
+                        roleName: 'Pimpinan / Pengasuh',
+                        badge: 'Eksekutif',
+                        category: 'EKSEKUTIF',
+                        description: 'Akses dasbor eksekutif, laporan global, dan perizinan kepulangan santri.',
+                        icon: 'local_police',
+                        permissions: (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard) ? KhodimSecurity.RBACGuard.rolePermissions['PIMPINAN'] : [],
+                        isSystem: true
+                    },
+                    {
+                        roleId: 'WALI_SANTRI',
+                        roleName: 'Wali Santri',
+                        badge: 'Eksternal',
+                        category: 'EKSTERNAL',
+                        description: 'Akses terbatas aplikasi mobile untuk melihat tagihan, nilai, dan rekam jejak anak.',
+                        icon: 'family_restroom',
+                        permissions: (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard) ? KhodimSecurity.RBACGuard.rolePermissions['WALI_SANTRI'] : [],
+                        isSystem: true
+                    }
+                ];
+
+                var existingRoleIds = {};
+                var roleH = rValues[0].map(function(h){ return String(h).trim().toUpperCase(); });
+                var idCol = roleH.indexOf('ROLE_ID');
+                for (var r = 1; r < rValues.length; r++) {
+                    var rid = String(rValues[r][idCol >= 0 ? idCol : 0] || '').trim().toUpperCase();
+                    if (rid) existingRoleIds[rid] = true;
+                }
+
+                var rolesToAppend = [];
+                var nowIso = new Date().toISOString();
+                for (var d = 0; d < defaultRoles.length; d++) {
+                    var def = defaultRoles[d];
+                    if (!existingRoleIds[def.roleId]) {
+                        rolesToAppend.push([
+                            def.roleId,
+                            def.roleName,
+                            def.description,
+                            def.badge,
+                            def.category,
+                            def.icon,
+                            JSON.stringify(def.permissions || []),
+                            def.isSystem,
+                            nowIso
+                        ]);
+                    }
+                }
+
+                if (rolesToAppend.length > 0) {
+                    roleSheet.getRange(roleSheet.getLastRow() + 1, 1, rolesToAppend.length, roleHeaders.length).setValues(rolesToAppend);
+                }
+
+                return { success: true, message: "Sheet DB_ROLES berhasil diinisialisasi dengan 6 Role Standar.", totalRoles: defaultRoles.length };
+            } catch (err) {
+                Logger.log("[seedStandardRoles error]: " + err);
+                return { success: false, message: err.toString() };
+            }
+        },
+
+        /**
+         * Sinkronisasi Akun Ustadz & Pegawai dari DB_Pegawai ke DB_USERS
+         */
+        syncPegawaiAccountsFromDBPegawai: function (targetTenantId) {
+            try {
+                var cleanId = String(targetTenantId || 'default').trim().toLowerCase();
+                var ss = null;
+                var namaLembaga = 'Pondok Pesantren';
+
+                if (cleanId === 'default' || cleanId === 'master') {
+                    ss = MasterTenantsConfig.getMasterSpreadsheet();
+                    namaLembaga = 'Pondok Pesantren Demo Utama';
+                } else {
+                    var tenantConfig = MasterTenantsConfig.getTenantConfig(cleanId);
+                    if (!tenantConfig || !tenantConfig.spreadsheetId) {
+                        return { success: false, message: "Konfigurasi tenant '" + cleanId + "' tidak ditemukan." };
+                    }
+                    ss = SpreadsheetApp.openById(tenantConfig.spreadsheetId);
+                    namaLembaga = tenantConfig.namaLembaga || cleanId;
+                }
+
+                if (!ss) return { success: false, message: "Spreadsheet tidak ditemukan." };
+
+                var pegawaiSheet = ss.getSheetByName('DB_Pegawai');
+                if (!pegawaiSheet || pegawaiSheet.getLastRow() <= 1) {
+                    return { success: true, message: "DB_Pegawai belum memiliki data atau masih kosong.", accounts: [] };
+                }
+
+                var userSheet = ss.getSheetByName('DB_USERS') || ss.insertSheet('DB_USERS');
+                var userHeaders = [
+                    'USER_ID', 'NAMA_LENGKAP', 'JABATAN', 'EMAIL', 'NO_WA',
+                    'PASSWORD', 'ROLE', 'PAKET_PILIHAN', 'STATUS_AKUN',
+                    'LEMBAGA_ID', 'NAMA_LEMBAGA', 'SUBDOMAIN_SLUG',
+                    'ALAMAT_PONDOK', 'KOTA_KABUPATEN', 'ESTIMASI_SANTRI'
+                ];
+
+                var userRange = userSheet.getDataRange();
+                var userValues = userRange.getValues();
+                var userH = (userValues.length > 0 && userValues[0]) ? userValues[0].map(function(h){ return String(h).trim().toUpperCase(); }) : [];
+
+                if (userValues.length === 0 || userH.length === 0 || !userH[0]) {
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setValues([userHeaders]);
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    userSheet.setFrozenRows(1);
+                    userValues = [userHeaders];
+                    userH = userHeaders;
+                }
+
+                var getColIdx = function(aliases) {
+                    for (var a = 0; a < aliases.length; a++) {
+                        var idx = userH.indexOf(aliases[a]);
+                        if (idx >= 0) return idx;
+                    }
+                    return -1;
+                };
+
+                var uIdCol = getColIdx(['USER_ID', 'ID_PENGGUNA', 'ID']);
+                var uNamaCol = getColIdx(['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+                var uJabatanCol = getColIdx(['JABATAN', 'TITLE']);
+                var uEmailCol = getColIdx(['EMAIL']);
+                var uWaCol = getColIdx(['NO_WA', 'NO_HP', 'NOMOR_WA']);
+                var uPassCol = getColIdx(['PASSWORD', 'KATA_SANDI', 'PASSWORD_HASH']);
+                var uRoleCol = getColIdx(['ROLE']);
+                var uPaketCol = getColIdx(['PAKET_PILIHAN', 'PAKET']);
+                var uStatusCol = getColIdx(['STATUS_AKUN', 'STATUS']);
+                var uLembagaIdCol = getColIdx(['LEMBAGA_ID', 'TENANT_ID']);
+                var uNamaLembagaCol = getColIdx(['NAMA_LEMBAGA', 'LEMBAGA']);
+                var uSlugCol = getColIdx(['SUBDOMAIN_SLUG', 'SLUG']);
+
+                var existingUserIds = {};
+                for (var u = 1; u < userValues.length; u++) {
+                    var uid = String(userValues[u][uIdCol >= 0 ? uIdCol : 0] || '').trim().toUpperCase();
+                    var uEmail = String(userValues[u][uEmailCol >= 0 ? uEmailCol : 3] || '').trim().toLowerCase();
+                    if (uid) existingUserIds[uid] = true;
+                    if (uEmail) existingUserIds[uEmail] = true;
+                }
+
+                var pValues = pegawaiSheet.getDataRange().getValues();
+                var pH = pValues[0].map(function(h){ return String(h).trim().toUpperCase(); });
+                var pIdCol = pH.indexOf('ID_PEGAWAI') >= 0 ? pH.indexOf('ID_PEGAWAI') : (pH.indexOf('ID') >= 0 ? pH.indexOf('ID') : 0);
+                var pNipCol = pH.indexOf('NIP') >= 0 ? pH.indexOf('NIP') : 1;
+                var pNamaCol = pH.indexOf('NAMA_LENGKAP') >= 0 ? pH.indexOf('NAMA_LENGKAP') : (pH.indexOf('NAMA') >= 0 ? pH.indexOf('NAMA') : 2);
+                var pJabatanCol = pH.indexOf('JABATAN') >= 0 ? pH.indexOf('JABATAN') : 7;
+                var pNoHpCol = pH.indexOf('NO_HP') >= 0 ? pH.indexOf('NO_HP') : (pH.indexOf('NO_WA') >= 0 ? pH.indexOf('NO_WA') : 10);
+                var pEmailCol = pH.indexOf('EMAIL') >= 0 ? pH.indexOf('EMAIL') : 11;
+                var pStatusCol = pH.indexOf('STATUS_AKTIF') >= 0 ? pH.indexOf('STATUS_AKTIF') : (pH.indexOf('STATUS') >= 0 ? pH.indexOf('STATUS') : 12);
+
+                var createdPegawaiAccounts = [];
+                var rowsToAppend = [];
+                var defaultPassword = 'khodim123';
+
+                for (var p = 1; p < pValues.length; p++) {
+                    var pRow = pValues[p];
+                    var rawId = String(pRow[pIdCol] || '').trim();
+                    var nip = String(pNipCol >= 0 ? pRow[pNipCol] : '').trim();
+                    var nama = String(pNamaCol >= 0 ? pRow[pNamaCol] : '').trim();
+                    if (!nama && !rawId) continue;
+
+                    var stAktif = String(pStatusCol >= 0 ? pRow[pStatusCol] : 'Aktif').trim().toLowerCase();
+                    if (stAktif === 'nonaktif' || stAktif === 'keluar') continue;
+
+                    var userId = 'USR-PGW-' + (rawId.replace(/^PGW-?/i, '') || nip || p);
+                    var email = String(pEmailCol >= 0 ? pRow[pEmailCol] : '').trim().toLowerCase();
+                    if (!email) {
+                        email = 'ustadz.' + (rawId.toLowerCase().replace(/[^a-z0-9]/g, '') || (nip || p)) + '@khodim.com';
+                    }
+
+                    if (existingUserIds[userId.toUpperCase()] || existingUserIds[email]) {
+                        continue; // Sudah ada
+                    }
+
+                    var jabatan = String(pJabatanCol >= 0 ? pRow[pJabatanCol] : 'Ustadz / Pengajar').trim() || 'Ustadz / Pengajar';
+                    var noWa = String(pNoHpCol >= 0 ? pRow[pNoHpCol] : '').replace(/[^0-9]/g, '').trim() || ('0812' + String(p + 1000).padStart(8, '0'));
+
+                    // Tentukan Role berdasarkan Jabatan
+                    var jabUpper = jabatan.toUpperCase();
+                    var targetRole = 'USTADZ';
+                    if (jabUpper.indexOf('PENGASUH') >= 0 || jabUpper.indexOf('PIMPINAN') >= 0 || jabUpper.indexOf('KYAI') >= 0 || jabUpper.indexOf('NYAI') >= 0) {
+                        targetRole = 'PIMPINAN';
+                    } else if (jabUpper.indexOf('BENDAHARA') >= 0 || jabUpper.indexOf('KEUANGAN') >= 0) {
+                        targetRole = 'ADMIN_KEUANGAN';
+                    } else if (jabUpper.indexOf('ADMIN') >= 0 || jabUpper.indexOf('TATA USAHA') >= 0 || jabUpper.indexOf('OPERASIONAL') >= 0) {
+                        targetRole = 'ADMIN_KESANTRIAN';
+                    }
+
+                    var newRow = new Array(userH.length);
+                    for (var c = 0; c < userH.length; c++) newRow[c] = '';
+
+                    if (uIdCol >= 0) newRow[uIdCol] = userId;
+                    if (uNamaCol >= 0) newRow[uNamaCol] = nama;
+                    if (uJabatanCol >= 0) newRow[uJabatanCol] = jabatan;
+                    if (uEmailCol >= 0) newRow[uEmailCol] = email;
+                    if (uWaCol >= 0) newRow[uWaCol] = noWa;
+                    if (uPassCol >= 0) newRow[uPassCol] = defaultPassword;
+                    if (uRoleCol >= 0) newRow[uRoleCol] = targetRole;
+                    if (uPaketCol >= 0) newRow[uPaketCol] = 'Coba Demo';
+                    if (uStatusCol >= 0) newRow[uStatusCol] = 'ACTIVE';
+                    if (uLembagaIdCol >= 0) newRow[uLembagaIdCol] = cleanId;
+                    if (uNamaLembagaCol >= 0) newRow[uNamaLembagaCol] = namaLembaga;
+                    if (uSlugCol >= 0) newRow[uSlugCol] = cleanId;
+
+                    rowsToAppend.push(newRow);
+                    createdPegawaiAccounts.push({
+                        userId: userId,
+                        namaLengkap: nama,
+                        email: email,
+                        noWa: noWa,
+                        role: targetRole,
+                        jabatan: jabatan,
+                        status: 'ACTIVE'
+                    });
+                }
+
+                if (rowsToAppend.length > 0) {
+                    userSheet.getRange(userSheet.getLastRow() + 1, 1, rowsToAppend.length, userH.length).setValues(rowsToAppend);
+                }
+
+                return {
+                    success: true,
+                    message: "Berhasil menyinkronkan " + createdPegawaiAccounts.length + " akun Asatidz/Pegawai ke DB_USERS!",
+                    totalAccounts: createdPegawaiAccounts.length,
+                    accounts: createdPegawaiAccounts
+                };
+            } catch (err) {
+                Logger.log("[syncPegawaiAccountsFromDBPegawai error]: " + err);
+                return { success: false, message: err.toString() };
+            }
+        },
+
+        /**
+         * Seeding 6 Akun Standar Percontohan & Memastikan Sheet DB_ROLES Aktif
+         */
+        seedStandardBenchmarkUsers: function (targetTenantId) {
+            try {
+                var cleanId = String(targetTenantId || 'default').trim().toLowerCase();
+                var ss = null;
+                var namaLembaga = 'Pondok Pesantren Demo Utama';
+
+                if (cleanId === 'default' || cleanId === 'master') {
+                    ss = MasterTenantsConfig.getMasterSpreadsheet();
+                } else {
+                    var tenantConfig = MasterTenantsConfig.getTenantConfig(cleanId);
+                    if (!tenantConfig || !tenantConfig.spreadsheetId) return { success: false, message: "Tenant not found" };
+                    ss = SpreadsheetApp.openById(tenantConfig.spreadsheetId);
+                    namaLembaga = tenantConfig.namaLembaga || cleanId;
+                }
+
+                if (!ss) return { success: false, message: "Spreadsheet not found" };
+
+                // 1. Pastikan DB_ROLES siap
+                this.seedStandardRoles(cleanId);
+
+                // 2. Pastikan DB_USERS siap
+                var userSheet = ss.getSheetByName('DB_USERS') || ss.insertSheet('DB_USERS');
+                var userHeaders = [
+                    'USER_ID', 'NAMA_LENGKAP', 'JABATAN', 'EMAIL', 'NO_WA',
+                    'PASSWORD', 'ROLE', 'PAKET_PILIHAN', 'STATUS_AKUN',
+                    'LEMBAGA_ID', 'NAMA_LEMBAGA', 'SUBDOMAIN_SLUG',
+                    'ALAMAT_PONDOK', 'KOTA_KABUPATEN', 'ESTIMASI_SANTRI'
+                ];
+
+                var userValues = userSheet.getDataRange().getValues();
+                var userH = (userValues.length > 0 && userValues[0]) ? userValues[0].map(function(h){ return String(h).trim().toUpperCase(); }) : [];
+
+                if (userValues.length === 0 || userH.length === 0 || !userH[0]) {
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setValues([userHeaders]);
+                    userSheet.getRange(1, 1, 1, userHeaders.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    userSheet.setFrozenRows(1);
+                    userValues = [userHeaders];
+                    userH = userHeaders;
+                }
+
+                var getColIdx = function(aliases) {
+                    for (var a = 0; a < aliases.length; a++) {
+                        var idx = userH.indexOf(aliases[a]);
+                        if (idx >= 0) return idx;
+                    }
+                    return -1;
+                };
+
+                var uIdCol = getColIdx(['USER_ID', 'ID_PENGGUNA', 'ID']);
+                var uNamaCol = getColIdx(['NAMA_LENGKAP', 'NAMA_PENGGUNA', 'NAMA']);
+                var uJabatanCol = getColIdx(['JABATAN', 'TITLE']);
+                var uEmailCol = getColIdx(['EMAIL']);
+                var uWaCol = getColIdx(['NO_WA', 'NO_HP', 'NOMOR_WA']);
+                var uPassCol = getColIdx(['PASSWORD', 'KATA_SANDI', 'PASSWORD_HASH']);
+                var uRoleCol = getColIdx(['ROLE']);
+                var uPaketCol = getColIdx(['PAKET_PILIHAN', 'PAKET']);
+                var uStatusCol = getColIdx(['STATUS_AKUN', 'STATUS']);
+                var uLembagaIdCol = getColIdx(['LEMBAGA_ID', 'TENANT_ID']);
+                var uNamaLembagaCol = getColIdx(['NAMA_LEMBAGA', 'LEMBAGA']);
+                var uSlugCol = getColIdx(['SUBDOMAIN_SLUG', 'SLUG']);
+
+                var existingUsers = {};
+                for (var u = 1; u < userValues.length; u++) {
+                    var uid = String(userValues[u][uIdCol >= 0 ? uIdCol : 0] || '').trim().toUpperCase();
+                    var uEmail = String(userValues[u][uEmailCol >= 0 ? uEmailCol : 3] || '').trim().toLowerCase();
+                    if (uid) existingUsers[uid] = true;
+                    if (uEmail) existingUsers[uEmail] = true;
+                }
+
+                var benchmarkUsers = [
+                    {
+                        userId: 'USR-SUPERADMIN-01',
+                        nama: 'Platform Super Admin',
+                        jabatan: 'Super Administrator Platform',
+                        email: 'admin@khodim.com',
+                        noWa: '08110000001',
+                        password: 'admin123',
+                        role: 'SUPER_ADMIN'
+                    },
+                    {
+                        userId: 'USR-ADMINUNIT-01',
+                        nama: 'Ust. H. Fauzi (Admin Kesantrian)',
+                        jabatan: 'Kepala Unit Kesantrian & PSB',
+                        email: 'admin.unit@khodim.com',
+                        noWa: '08110000002',
+                        password: 'admin123',
+                        role: 'ADMIN_KESANTRIAN'
+                    },
+                    {
+                        userId: 'USR-BENDAHARA-01',
+                        nama: 'Hj. Siti Aisyah, S.E.',
+                        jabatan: 'Bendahara Utama Pondok',
+                        email: 'bendahara@khodim.com',
+                        noWa: '08110000003',
+                        password: 'bendahara123',
+                        role: 'ADMIN_KEUANGAN'
+                    },
+                    {
+                        userId: 'USR-PIMPINAN-01',
+                        nama: 'KH. Abdullah Pengasuh',
+                        jabatan: 'Pengasuh & Dewan Masyayikh',
+                        email: 'pengasuh@khodim.com',
+                        noWa: '08110000004',
+                        password: 'pengasuh123',
+                        role: 'PIMPINAN'
+                    },
+                    {
+                        userId: 'USR-USTADZ-01',
+                        nama: 'Ustadz Ahmad Al-Hafidz',
+                        jabatan: 'Ustadz & Muhafiz Al-Qur\'an',
+                        email: 'ustadz@khodim.com',
+                        noWa: '08110000005',
+                        password: 'ustadz123',
+                        role: 'USTADZ'
+                    }
+                ];
+
+                var rowsToAppend = [];
+                for (var b = 0; b < benchmarkUsers.length; b++) {
+                    var bu = benchmarkUsers[b];
+                    if (existingUsers[bu.userId.toUpperCase()] || existingUsers[bu.email.toLowerCase()]) {
+                        continue;
+                    }
+
+                    var newRow = new Array(userH.length);
+                    for (var c = 0; c < userH.length; c++) newRow[c] = '';
+
+                    if (uIdCol >= 0) newRow[uIdCol] = bu.userId;
+                    if (uNamaCol >= 0) newRow[uNamaCol] = bu.nama;
+                    if (uJabatanCol >= 0) newRow[uJabatanCol] = bu.jabatan;
+                    if (uEmailCol >= 0) newRow[uEmailCol] = bu.email;
+                    if (uWaCol >= 0) newRow[uWaCol] = bu.noWa;
+                    if (uPassCol >= 0) newRow[uPassCol] = bu.password;
+                    if (uRoleCol >= 0) newRow[uRoleCol] = bu.role;
+                    if (uPaketCol >= 0) newRow[uPaketCol] = 'Coba Demo';
+                    if (uStatusCol >= 0) newRow[uStatusCol] = 'ACTIVE';
+                    if (uLembagaIdCol >= 0) newRow[uLembagaIdCol] = cleanId;
+                    if (uNamaLembagaCol >= 0) newRow[uNamaLembagaCol] = namaLembaga;
+                    if (uSlugCol >= 0) newRow[uSlugCol] = cleanId;
+
+                    rowsToAppend.push(newRow);
+                }
+
+                if (rowsToAppend.length > 0) {
+                    userSheet.getRange(userSheet.getLastRow() + 1, 1, rowsToAppend.length, userH.length).setValues(rowsToAppend);
+                }
+
+                // 3. Sinkronkan juga ustadz dari DB_Pegawai
+                var pegSync = this.syncPegawaiAccountsFromDBPegawai(cleanId);
+
+                return {
+                    success: true,
+                    message: "Berhasil menyiapkan Sheet DB_ROLES dan seeding akun 6 Role di DB_USERS!",
+                    seededBenchmarkUsers: rowsToAppend.length,
+                    syncedPegawai: pegSync.totalAccounts || 0
+                };
+            } catch (err) {
+                Logger.log("[seedStandardBenchmarkUsers error]: " + err);
+                return { success: false, message: err.toString() };
+            }
         }
     };
 
@@ -1597,6 +2059,9 @@ var KhodimTenant = (function () {
         TenantProvisioningService: TenantProvisioningService,
         SchemaMigrationService: SchemaMigrationService,
         syncWaliAccountsFromDataSantri: function(targetTenantId) { return SchemaMigrationService.syncWaliAccountsFromDataSantri(targetTenantId); },
+        syncPegawaiAccountsFromDBPegawai: function(targetTenantId) { return SchemaMigrationService.syncPegawaiAccountsFromDBPegawai(targetTenantId); },
+        seedStandardRoles: function(targetTenantId) { return SchemaMigrationService.seedStandardRoles(targetTenantId); },
+        seedStandardBenchmarkUsers: function(targetTenantId) { return SchemaMigrationService.seedStandardBenchmarkUsers(targetTenantId); },
         getTenantFotoFolder: function(ctx, category) { return MasterTenantsConfig.getTenantFotoFolder(ctx, category); },
         setupDedicatedDemoDatabase: setupDedicatedDemoDatabase,
         setupMasterTenantDatabase: setupMasterTenantDatabase,

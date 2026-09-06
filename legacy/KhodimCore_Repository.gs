@@ -614,6 +614,38 @@ var KhodimRepository = (function () {
 
         try {
             var sheet = adapter.getSheet('DB_ROLES');
+            if (!sheet || sheet.getLastRow() <= 1) {
+                // Inisialisasi otomatis sheet DB_ROLES jika belum ada atau kosong
+                var ss = adapter.getSpreadsheet();
+                if (ss) {
+                    if (!sheet) sheet = ss.insertSheet('DB_ROLES');
+                    var headers = ['ROLE_ID', 'ROLE_NAME', 'DESCRIPTION', 'BADGE', 'CATEGORY', 'ICON', 'PERMISSIONS_JSON', 'IS_SYSTEM', 'CREATED_AT'];
+                    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+                    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#006948').setFontColor('#ffffff');
+                    sheet.setFrozenRows(1);
+
+                    var rows = [];
+                    var nowIso = new Date().toISOString();
+                    for (var d = 0; d < defaultRoles.length; d++) {
+                        var def = defaultRoles[d];
+                        rows.push([
+                            def.roleId,
+                            def.roleName,
+                            def.description,
+                            def.badge,
+                            def.category,
+                            def.icon,
+                            JSON.stringify(def.permissions || []),
+                            def.isSystem,
+                            nowIso
+                        ]);
+                    }
+                    if (rows.length > 0) {
+                        sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+                    }
+                }
+            }
+
             if (sheet) {
                 var values = sheet.getDataRange().getValues();
                 if (values.length > 1) {
@@ -657,7 +689,9 @@ var KhodimRepository = (function () {
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) {
+            Logger.log("[RoleRepository getRolesList error]: " + e);
+        }
 
         // Merge default roles with custom sheet roles
         var map = {};

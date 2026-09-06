@@ -7635,6 +7635,37 @@ function syncWaliAccountsFromSantri(tenantId) {
   throw new Error("KhodimTenant.syncWaliAccountsFromDataSantri is not available.");
 }
 
+/**
+ * Wrapper GAS Top-Level untuk sinkronisasi akun Ustadz / Pegawai dari DB_Pegawai ke DB_USERS
+ */
+function syncPegawaiAccountsToUsers(tenantId) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.syncPegawaiAccountsFromDBPegawai === 'function') {
+    return KhodimTenant.syncPegawaiAccountsFromDBPegawai(tenantId);
+  }
+  throw new Error("KhodimTenant.syncPegawaiAccountsFromDBPegawai is not available.");
+}
+
+/**
+ * Wrapper GAS Top-Level untuk inisialisasi sheet DB_ROLES dengan 6 Role Standar
+ */
+function seedStandardRoles(tenantId) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.seedStandardRoles === 'function') {
+    return KhodimTenant.seedStandardRoles(tenantId);
+  }
+  throw new Error("KhodimTenant.seedStandardRoles is not available.");
+}
+
+/**
+ * Wrapper GAS Top-Level untuk inisialisasi menyeluruh: DB_ROLES dan 6 Akun Sample di DB_USERS
+ */
+function seedStandardUsersAndRoles(tenantId) {
+  if (typeof KhodimTenant !== 'undefined' && typeof KhodimTenant.seedStandardBenchmarkUsers === 'function') {
+    return KhodimTenant.seedStandardBenchmarkUsers(tenantId);
+  }
+  throw new Error("KhodimTenant.seedStandardBenchmarkUsers is not available.");
+}
+
+
 
 
 
