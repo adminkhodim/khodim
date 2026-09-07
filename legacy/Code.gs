@@ -4701,12 +4701,17 @@ function ensureSoroganSheetsExist(ss) {
 
   // 3. DB_Sorogan_Kelompok
   let sheetKelompok = ss.getSheetByName('DB_Sorogan_Kelompok');
-  const kelompokHeaders = ['ID_KELOMPOK', 'NAMA_KELOMPOK', 'USTADZ_PENGAMPU', 'TARGET_LEVEL', 'KETERANGAN'];
+  const kelompokHeaders = ['ID_KELOMPOK', 'NAMA_KELOMPOK', 'USTADZ_PENGAMPU', 'TARGET_LEVEL', 'KETERANGAN', 'DAFTAR_NIS_SANTRI'];
   if (!sheetKelompok) {
     sheetKelompok = ss.insertSheet('DB_Sorogan_Kelompok');
     sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setValues([kelompokHeaders]);
     sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setFontWeight('bold').setBackground('#f0fdf4');
     sheetKelompok.setFrozenRows(1);
+  } else {
+    // Pastikan kolom ke-6 DAFTAR_NIS_SANTRI terpasang
+    if (sheetKelompok.getLastColumn() < 6) {
+      sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setValues([kelompokHeaders]);
+    }
   }
 
   // 4. DB_Sorogan_Sesi
@@ -4759,11 +4764,11 @@ function getSoroganFullData() {
           records.push(obj);
         }
       }
-    } catch (eS) {
-      console.warn("Read DB_Sorogan error: " + eS);
+    } catch (eSrg) {
+      console.warn("Read DB_Sorogan error: " + eSrg);
     }
 
-    // 2. Data Santri Master
+    // 2. Data Santri Master (Data_Santri)
     let santriList = [];
     try {
       let sheetSantri = ss.getSheetByName('Data_Santri');
@@ -4846,7 +4851,7 @@ function getSoroganRecords(filter) {
 }
 
 /**
- * Menambahkan catatan setoran sorogan baru secara header-aware
+ * Menambahkan catatan setoran sorogan baru ke DB_Sorogan
  */
 function addSoroganRecord(record) {
   try {
@@ -4881,29 +4886,26 @@ function addSoroganRecord(record) {
       'ID_RECORD': idRecord,
       'TANGGAL': dateStr,
       'WAKTU_SESI': record.waktuSesi || record.sesi || 'Pagi (Subuh)',
-      'NIS': record.nis || '',
-      'NAMA_SANTRI': record.namaSantri || '',
-      'KELAS': record.kelas || '',
-      'KELOMPOK': record.kelompok || record.halaqah || 'Kelompok Utama',
+      'NIS': record.nis || record.santriId || '',
+      'NAMA_SANTRI': record.namaSantri || record.santriNama || '',
+      'KELAS': record.kelas || record.santriKelas || '',
+      'KELOMPOK': record.kelompok || record.santriKelompok || '',
       'JUZ': record.juz || 1,
       'SURAH': record.surah || '',
-      'AYAT_HALAMAN': record.ayatHalaman || '',
-      'TIPE_SETORAN': record.tipeSetoran || 'Bin-Nazhar Rutin',
-      'STATUS_KELANCARAN': record.statusKelancaran || 'Lancar (Mumtaz)',
-      'NILAI_TAJWID': record.nilaiTajwid || 'A',
-      'PENGAMPU': record.pengampu || record.muhafiz || record.ustadz || '',
+      'AYAT_HALAMAN': record.ayatHalaman || record.ayat || '',
+      'TIPE_SETORAN': record.tipeSetoran || record.jenis || 'Bin-Nazhar Rutin',
+      'STATUS_KELANCARAN': record.statusKelancaran || record.kelancaran || 'Lancar (Mumtaz)',
+      'NILAI_TAJWID': record.nilaiTajwid || record.nilai || 'A',
+      'PENGAMPU': record.pengampu || record.muhafiz || '',
       'CATATAN': record.catatan || ''
     };
     
-    const currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
-    const rowToAppend = [];
-    for (var col = 0; col < currentHeaders.length; col++) {
-      var hName = currentHeaders[col];
-      rowToAppend.push(recordMap[hName] !== undefined ? recordMap[hName] : '');
-    }
+    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    const newRow = headers.map(h => recordMap[h] !== undefined ? recordMap[h] : '');
     
-    sheet.appendRow(rowToAppend);
-    return { success: true, message: 'Catatan setoran sorogan berhasil disimpan.', data: { id: idRecord } };
+    sheet.appendRow(newRow);
+    
+    return { success: true, message: 'Catatan sorogan berhasil disimpan.', data: { id: idRecord } };
   } catch (error) {
     return { success: false, message: error.toString() };
   }
@@ -4950,34 +4952,48 @@ function getSoroganFullSettings() {
       const data = sheetKelompok.getDataRange().getValues();
       for (var i = 1; i < data.length; i++) {
         if (!data[i][0]) continue;
+        const rawNis = data[i][5] ? String(data[i][5]) : '';
+        const santriNis = rawNis ? rawNis.split(',').map(n => String(n || '').trim()).filter(Boolean) : [];
         kelompokList.push({
-          id: data[i][0],
-          name: data[i][1],
-          ustadz: data[i][2],
-          level: data[i][3],
-          keterangan: data[i][4]
+          id: String(data[i][0] || '').trim(),
+          name: String(data[i][1] || '').trim(),
+          nama: String(data[i][1] || '').trim(),
+          ustadz: String(data[i][2] || '').trim(),
+          pengampu: String(data[i][2] || '').trim(),
+          level: String(data[i][3] || 'Semua Level').trim(),
+          keterangan: String(data[i][4] || '').trim(),
+          santriNis: santriNis
         });
       }
     }
 
-    // 2. Ustadz / Pengampu List (dari DB_Pegawai)
+    // 2. Ustadz / Pengampu List (Murni dari DB_Pegawai)
     let ustadzList = [];
-    const sheetPegawai = ss.getSheetByName('DB_Pegawai');
-    if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
-      const pData = sheetPegawai.getDataRange().getValues();
-      for (var p = 1; p < pData.length; p++) {
-        if (!pData[p][0]) continue;
-        const gelarDepan = pData[p][3] ? (pData[p][3] + ' ') : '';
-        const gelarBelakang = pData[p][4] ? (', ' + pData[p][4]) : '';
-        const namaLengkap = gelarDepan + pData[p][2] + gelarBelakang;
-        ustadzList.push({
-          id: pData[p][0],
-          nama: pData[p][2],
-          namaLengkap: namaLengkap,
-          jabatan: pData[p][7],
-          unitKerja: pData[p][8]
-        });
+    try {
+      const sheetPegawai = ss.getSheetByName('DB_Pegawai');
+      if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
+        const pData = sheetPegawai.getDataRange().getValues();
+        for (var p = 1; p < pData.length; p++) {
+          if (!pData[p][0]) continue;
+          const stAktif = String(pData[p][12] || 'Aktif').toLowerCase();
+          if (stAktif !== 'non-aktif') {
+            const rawNama = String(pData[p][2] || '').trim();
+            const gDepan = pData[p][3] ? (String(pData[p][3]).trim() + ' ') : '';
+            const gBelakang = pData[p][4] ? (', ' + String(pData[p][4]).trim()) : '';
+            const fullNama = `${gDepan}${rawNama}${gBelakang}`.trim();
+            ustadzList.push({
+              id: String(pData[p][0] || '').trim(),
+              nip: String(pData[p][1] || '').trim(),
+              nama: fullNama,
+              namaLengkap: fullNama,
+              jabatan: String(pData[p][7] || 'Pengajar').trim(),
+              unit: String(pData[p][8] || 'Pesantren').trim()
+            });
+          }
+        }
       }
+    } catch (pErr) {
+      console.warn("Could not query DB_Pegawai for Sorogan: " + pErr);
     }
 
     // 3. Sesi List
@@ -4988,11 +5004,11 @@ function getSoroganFullSettings() {
       for (var s = 1; s < sData.length; s++) {
         if (!sData[s][0]) continue;
         sesiList.push({
-          id: sData[s][0],
-          name: sData[s][1],
-          waktuMulai: sData[s][2],
-          waktuSelesai: sData[s][3],
-          keterangan: sData[s][4],
+          id: String(sData[s][0] || '').trim(),
+          name: String(sData[s][1] || '').trim(),
+          waktuMulai: String(sData[s][2] || '05:00').trim(),
+          waktuSelesai: String(sData[s][3] || '06:00').trim(),
+          keterangan: String(sData[s][4] || '').trim(),
           isActive: sData[s][5] !== false && String(sData[s][5]).toLowerCase() !== 'false'
         });
       }
@@ -5008,6 +5024,69 @@ function getSoroganFullSettings() {
     };
   } catch (err) {
     return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan seluruh master pengaturan kelompok dan sesi sorogan (Batch)
+ */
+function saveSoroganSettings(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureSoroganSheetsExist(ss);
+
+    // 1. Simpan Kelompok
+    if (payload && Array.isArray(payload.kelompokList)) {
+      const sheetKelompok = ss.getSheetByName('DB_Sorogan_Kelompok');
+      if (sheetKelompok) {
+        const lastRow = sheetKelompok.getLastRow();
+        if (lastRow > 1) {
+          sheetKelompok.getRange(2, 1, lastRow - 1, sheetKelompok.getLastColumn()).clearContent();
+        }
+        const rows = payload.kelompokList.map((k, idx) => [
+          k.id || ('KLM-' + String(idx + 1).padStart(3, '0')),
+          k.name || k.nama || '',
+          k.ustadz || k.pengampu || '',
+          k.level || 'Semua Level',
+          k.keterangan || '',
+          Array.isArray(k.santriNis) ? k.santriNis.join(',') : (k.santriNis || '')
+        ]);
+        if (rows.length > 0) {
+          sheetKelompok.getRange(2, 1, rows.length, 6).setValues(rows);
+        }
+      }
+    }
+
+    // 2. Simpan Sesi
+    if (payload && Array.isArray(payload.sesiList)) {
+      const sheetSesi = ss.getSheetByName('DB_Sorogan_Sesi');
+      if (sheetSesi) {
+        const lastRowS = sheetSesi.getLastRow();
+        if (lastRowS > 1) {
+          sheetSesi.getRange(2, 1, lastRowS - 1, sheetSesi.getLastColumn()).clearContent();
+        }
+        const sRows = payload.sesiList.map((s, idx) => [
+          s.id || ('SESI-' + String(idx + 1).padStart(2, '0')),
+          s.name || s.nama || '',
+          s.waktuMulai || '05:00',
+          s.waktuSelesai || '06:00',
+          s.keterangan || '',
+          s.isActive !== false ? 'TRUE' : 'FALSE'
+        ]);
+        if (sRows.length > 0) {
+          sheetSesi.getRange(2, 1, sRows.length, 6).setValues(sRows);
+        }
+      }
+    }
+
+    return { 
+      success: true, 
+      message: 'Pengaturan kelompok & sesi sorogan berhasil disimpan.',
+      data: payload 
+    };
+  } catch (e) {
+    return { success: false, message: e.toString() };
   }
 }
 
