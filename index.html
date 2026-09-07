@@ -13980,69 +13980,80 @@
                         </div>
                     </div>
 
-                    <!-- Juz & Halaman (Pilihan Dropdown 1-20 Halaman per Juz) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Juz <span class="text-error">*</span></label>
-                            <select id="tahfidz-input-juz" name="juz" required
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="1">Juz 1</option>
-                                <option value="2">Juz 2</option>
-                                <option value="3">Juz 3</option>
-                                <option value="4">Juz 4</option>
-                                <option value="5">Juz 5</option>
-                                <option value="6">Juz 6</option>
-                                <option value="7">Juz 7</option>
-                                <option value="8">Juz 8</option>
-                                <option value="9">Juz 9</option>
-                                <option value="10">Juz 10</option>
-                                <option value="11">Juz 11</option>
-                                <option value="12">Juz 12</option>
-                                <option value="13">Juz 13</option>
-                                <option value="14">Juz 14</option>
-                                <option value="15">Juz 15</option>
-                                <option value="16">Juz 16</option>
-                                <option value="17">Juz 17</option>
-                                <option value="18">Juz 18</option>
-                                <option value="19">Juz 19</option>
-                                <option value="20">Juz 20</option>
-                                <option value="21">Juz 21</option>
-                                <option value="22">Juz 22</option>
-                                <option value="23">Juz 23</option>
-                                <option value="24">Juz 24</option>
-                                <option value="25">Juz 25</option>
-                                <option value="26">Juz 26</option>
-                                <option value="27">Juz 27</option>
-                                <option value="28">Juz 28</option>
-                                <option value="29">Juz 29</option>
-                                <option value="30">Juz 30</option>
-                            </select>
+                    <!-- Juz & Pilihan Halaman (Matrix Chip 1-20) -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                    <span>Juz <span class="text-error">*</span></span>
+                                </label>
+                                <select id="tahfidz-input-juz" name="juz" required onchange="onTahfidzJuzChange()"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                    <option value="1">Juz 1</option>
+                                    <option value="2">Juz 2</option>
+                                    <option value="3">Juz 3</option>
+                                    <option value="4">Juz 4</option>
+                                    <option value="5">Juz 5</option>
+                                    <option value="6">Juz 6</option>
+                                    <option value="7">Juz 7</option>
+                                    <option value="8">Juz 8</option>
+                                    <option value="9">Juz 9</option>
+                                    <option value="10">Juz 10</option>
+                                    <option value="11">Juz 11</option>
+                                    <option value="12">Juz 12</option>
+                                    <option value="13">Juz 13</option>
+                                    <option value="14">Juz 14</option>
+                                    <option value="15">Juz 15</option>
+                                    <option value="16">Juz 16</option>
+                                    <option value="17">Juz 17</option>
+                                    <option value="18">Juz 18</option>
+                                    <option value="19">Juz 19</option>
+                                    <option value="20">Juz 20</option>
+                                    <option value="21">Juz 21</option>
+                                    <option value="22">Juz 22</option>
+                                    <option value="23">Juz 23</option>
+                                    <option value="24">Juz 24</option>
+                                    <option value="25">Juz 25</option>
+                                    <option value="26">Juz 26</option>
+                                    <option value="27">Juz 27</option>
+                                    <option value="28">Juz 28</option>
+                                    <option value="29">Juz 29</option>
+                                    <option value="30">Juz 30</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                    <span>Ringkasan Halaman <span class="text-error">*</span></span>
+                                    <span id="tahfidz-page-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary">Terpilih: 1 Halaman</span>
+                                </label>
+                                <input type="text" id="tahfidz-input-halaman-display" readonly
+                                    class="w-full bg-surface-container-low/60 border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs font-bold text-primary outline-none cursor-default"
+                                    value="Halaman 1 (1 Halaman)">
+                                <input type="hidden" id="tahfidz-input-halaman" name="ayatHalaman" value="Halaman 1">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Halaman (1-20) <span class="text-error">*</span></label>
-                            <select id="tahfidz-input-halaman" name="ayatHalaman" required
-                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="Halaman 1">Halaman 1</option>
-                                <option value="Halaman 2">Halaman 2</option>
-                                <option value="Halaman 3">Halaman 3</option>
-                                <option value="Halaman 4">Halaman 4</option>
-                                <option value="Halaman 5">Halaman 5</option>
-                                <option value="Halaman 6">Halaman 6</option>
-                                <option value="Halaman 7">Halaman 7</option>
-                                <option value="Halaman 8">Halaman 8</option>
-                                <option value="Halaman 9">Halaman 9</option>
-                                <option value="Halaman 10">Halaman 10</option>
-                                <option value="Halaman 11">Halaman 11</option>
-                                <option value="Halaman 12">Halaman 12</option>
-                                <option value="Halaman 13">Halaman 13</option>
-                                <option value="Halaman 14">Halaman 14</option>
-                                <option value="Halaman 15">Halaman 15</option>
-                                <option value="Halaman 16">Halaman 16</option>
-                                <option value="Halaman 17">Halaman 17</option>
-                                <option value="Halaman 18">Halaman 18</option>
-                                <option value="Halaman 19">Halaman 19</option>
-                                <option value="Halaman 20">Halaman 20</option>
-                            </select>
+
+                        <!-- Matrix Chip Selector 1 - 20 -->
+                        <div class="bg-surface-container-low/40 border border-outline-variant/50 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[15px] text-primary">grid_view</span>
+                                    Pilih Halaman (1 - 20):
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <button type="button" onclick="setTahfidzPagePreset('half_page')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">0,5 Hal</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('single')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Hal</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('lembar_1')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Lembar (2 Hal)</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('lembar_1_5')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1,5 Lembar (3 Hal)</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('lembar_2')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">2 Lembar (4 Hal)</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('lembar_2_5')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">2,5 Lembar (5 Hal)</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('half')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">½ Juz (10 Hal)</button>
+                                    <button type="button" onclick="setTahfidzPagePreset('full')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Juz (20 Hal)</button>
+                                </div>
+                            </div>
+                            <div id="tahfidz-page-matrix-container" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                                <!-- Chips 1 - 20 will be rendered here dynamically -->
+                            </div>
                         </div>
                     </div>
 
@@ -22005,6 +22016,139 @@
             }
         }
 
+        // ================= MATRIX CHIP HALAMAN (1-20) MULTI-SELECT =================
+        let tahfidzSelectedPages = [1];
+        let tahfidzIsHalfPage = false;
+
+        function getTahfidzPagesFormattedString(pages) {
+            if (!pages || pages.length === 0) return 'Halaman 1';
+            const sorted = [...pages].sort((a, b) => a - b);
+
+            if (tahfidzIsHalfPage && sorted.length === 1) {
+                return `Halaman ${sorted[0]} (0,5 Halaman / ½ Hal)`;
+            }
+
+            if (sorted.length === 20) {
+                return 'Halaman 1 - 20 (1 Juz Penuh / 20 Halaman)';
+            }
+            if (sorted.length === 10 && sorted[0] === 1 && sorted[9] === 10) {
+                return 'Halaman 1 - 10 (½ Juz / 10 Halaman)';
+            }
+            if (sorted.length === 1) {
+                return `Halaman ${sorted[0]}`;
+            }
+
+            // Cek apakah membentuk rentang berurutan kontinu (e.g. 1, 2, 3, 4)
+            let isConsecutive = true;
+            for (let i = 1; i < sorted.length; i++) {
+                if (sorted[i] !== sorted[i - 1] + 1) {
+                    isConsecutive = false;
+                    break;
+                }
+            }
+
+            const count = sorted.length;
+            let lembarInfo = '';
+            if (count === 2) lembarInfo = '1 Lembar / ';
+            else if (count === 3) lembarInfo = '1,5 Lembar / ';
+            else if (count === 4) lembarInfo = '2 Lembar / ';
+            else if (count === 5) lembarInfo = '2,5 Lembar / ';
+            else if (count % 2 === 0) lembarInfo = `${count / 2} Lembar / `;
+
+            if (isConsecutive) {
+                return `Halaman ${sorted[0]} - ${sorted[sorted.length - 1]} (${lembarInfo}${count} Halaman)`;
+            } else {
+                return `Halaman ${sorted.join(', ')} (${count} Halaman)`;
+            }
+        }
+
+        function renderTahfidzPageMatrix() {
+            const container = document.getElementById('tahfidz-page-matrix-container');
+            const hiddenInput = document.getElementById('tahfidz-input-halaman');
+            const displayInput = document.getElementById('tahfidz-input-halaman-display');
+            const badge = document.getElementById('tahfidz-page-count-badge');
+
+            if (!container) return;
+
+            const sorted = [...tahfidzSelectedPages].sort((a, b) => a - b);
+            const formattedStr = getTahfidzPagesFormattedString(sorted);
+
+            if (hiddenInput) hiddenInput.value = formattedStr;
+            if (displayInput) displayInput.value = formattedStr;
+            if (badge) {
+                if (tahfidzIsHalfPage && sorted.length === 1) {
+                    badge.textContent = `Terpilih: 0.5 Hal (½ Halaman)`;
+                } else {
+                    const count = sorted.length;
+                    let lembarText = '';
+                    if (count === 2) lembarText = ' (1 Lembar)';
+                    else if (count === 3) lembarText = ' (1.5 Lembar)';
+                    else if (count === 4) lembarText = ' (2 Lembar)';
+                    else if (count === 5) lembarText = ' (2.5 Lembar)';
+                    else if (count === 10) lembarText = ' (½ Juz)';
+                    else if (count === 20) lembarText = ' (1 Juz)';
+                    badge.textContent = `Terpilih: ${count} Halaman${lembarText}`;
+                }
+            }
+
+            let html = '';
+            for (let i = 1; i <= 20; i++) {
+                const isSelected = tahfidzSelectedPages.includes(i);
+                const activeClass = isSelected
+                    ? 'bg-primary text-white font-bold border-primary shadow-sm shadow-primary/30 scale-[1.03] ring-2 ring-primary/20'
+                    : 'bg-surface border-outline-variant/60 text-on-surface-variant font-medium hover:border-primary/60 hover:text-primary';
+
+                html += `
+                    <button type="button" onclick="toggleTahfidzPage(${i})"
+                        class="h-9 rounded-xl border text-xs flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${activeClass}">
+                        ${i}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function toggleTahfidzPage(pageNum) {
+            pageNum = parseInt(pageNum);
+            if (isNaN(pageNum) || pageNum < 1 || pageNum > 20) return;
+
+            tahfidzIsHalfPage = false;
+            const idx = tahfidzSelectedPages.indexOf(pageNum);
+            if (idx !== -1) {
+                if (tahfidzSelectedPages.length > 1) {
+                    tahfidzSelectedPages.splice(idx, 1);
+                }
+            } else {
+                tahfidzSelectedPages.push(pageNum);
+            }
+            renderTahfidzPageMatrix();
+        }
+
+        function setTahfidzPagePreset(type) {
+            tahfidzIsHalfPage = false;
+            if (type === 'half_page' || type === '0.5' || type === '0,5') {
+                tahfidzSelectedPages = [1];
+                tahfidzIsHalfPage = true;
+            } else if (type === 'single' || type === '1') {
+                tahfidzSelectedPages = [1];
+            } else if (type === 'lembar_1' || type === 'lembar' || type === '2') {
+                tahfidzSelectedPages = [1, 2];
+            } else if (type === 'lembar_1_5' || type === '3') {
+                tahfidzSelectedPages = [1, 2, 3];
+            } else if (type === 'lembar_2' || type === '4') {
+                tahfidzSelectedPages = [1, 2, 3, 4];
+            } else if (type === 'lembar_2_5' || type === '5') {
+                tahfidzSelectedPages = [1, 2, 3, 4, 5];
+            } else if (type === 'half' || type === '10') {
+                tahfidzSelectedPages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+            } else if (type === 'full' || type === '20') {
+                tahfidzSelectedPages = Array.from({ length: 20 }, (_, i) => i + 1);
+            } else if (type === 'reset') {
+                tahfidzSelectedPages = [1];
+            }
+            renderTahfidzPageMatrix();
+        }
+
         // ================= DROPDOWN SURAH & FILTER FORM =================
         function onTahfidzJuzChange() {
             const juzSelect = document.getElementById('tahfidz-input-juz');
@@ -24238,6 +24382,7 @@
             }
 
             onTahfidzJuzChange();
+            setTahfidzPagePreset('single');
             document.getElementById('catat-tahfidz-panel').classList.remove('hidden');
         }
 
@@ -24330,29 +24475,44 @@
             if (!ayatHalamanStr) return 1.0;
             const str = String(ayatHalamanStr).trim();
             
-            // Range: Hal 15-18 atau Halaman 15 - 18
+            // 0. Setengah Halaman / 0.5 Hal / ½ Hal
+            if (str.includes('0.5') || str.includes('0,5') || str.includes('½ hal') || str.includes('1/2 hal') || str.includes('setengah hal')) {
+                return 0.5;
+            }
+
+            // 1. Explicit count di dalam kurung: e.g. "(5 Halaman)", "(3 Halaman)", "(1,5 Lembar / 3 Halaman)"
+            const parenHalMatch = str.match(/(?:[\/\(]|^)\s*(\d+(?:[\.,]\d+)?)\s*(?:halaman|hal|hlm)/i);
+            if (parenHalMatch && str.includes('(')) {
+                return parseFloat(parenHalMatch[1].replace(',', '.'));
+            }
+
+            // 2. Juz: 1 Juz = 20 hal, 1/2 Juz = 10 hal, 1/4 Juz = 5 hal
+            const juzMatch = str.match(/(\d+(?:[\.,]\d+)?)\s*juz/i);
+            if (juzMatch) {
+                return parseFloat(juzMatch[1].replace(',', '.')) * 20.0;
+            }
+            if ((str.includes('1/2') || str.includes('½')) && str.toLowerCase().includes('juz')) return 10.0;
+            if ((str.includes('1/4') || str.includes('¼')) && str.toLowerCase().includes('juz')) return 5.0;
+
+            // 3. Lembar: 1 Lembar = 2 Halaman, 1.5 Lembar = 3 Halaman, 2.5 Lembar = 5 Halaman
+            const lembarMatch = str.match(/(\d+(?:[\.,]\d+)?)\s*lembar/i);
+            if (lembarMatch) {
+                return parseFloat(lembarMatch[1].replace(',', '.')) * 2.0;
+            }
+
+            // 4. Range: Hal 15-18 atau Halaman 15 - 18
             const rangeMatch = str.match(/(?:hal|halaman|hlm)?\s*(\d+)\s*[-–—]\s*(\d+)/i);
             if (rangeMatch) {
                 const s = parseInt(rangeMatch[1]);
                 const e = parseInt(rangeMatch[2]);
                 if (e >= s) return (e - s + 1);
             }
-            
-            // Juz: 1 Juz = 20 hal
-            const juzMatch = str.match(/(\d+)\s*juz/i);
-            if (juzMatch) {
-                return parseInt(juzMatch[1]) * 20.0;
+
+            // 5. Halaman eksplisit: 2 Halaman, 5 Hal, dsb
+            const halMatch = str.match(/(\d+(?:[\.,]\d+)?)\s*(?:halaman|hal|hlm)/i);
+            if (halMatch) {
+                return parseFloat(halMatch[1].replace(',', '.'));
             }
-            if (str.includes('1/2') && str.toLowerCase().includes('juz')) return 10.0;
-            if (str.includes('1/4') && str.toLowerCase().includes('juz')) return 5.0;
-
-            // Lembar: 1 Lembar = 2 Halaman
-            const lembarMatch = str.match(/(\d+)\s*lembar/i);
-            if (lembarMatch) return parseInt(lembarMatch[1]) * 2.0;
-
-            // Halaman: 2 Halaman
-            const halMatch = str.match(/(\d+)\s*(?:halaman|hal|hlm)/i);
-            if (halMatch) return parseFloat(halMatch[1]);
 
             return 1.0;
         }
@@ -25225,6 +25385,7 @@
                 showToast("Catatan setoran tahfidz berhasil disimpan!", false);
                 document.getElementById('catat-tahfidz-panel').classList.add('hidden');
                 form.reset();
+                setTahfidzPagePreset('single');
 
                 // Tambahkan ke local state agar langsung ter-update tanpa delay
                 const newRecordObj = {
