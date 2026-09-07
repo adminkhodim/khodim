@@ -480,14 +480,12 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'assignSantriToHalaqah') {
     return assignSantriToHalaqah(args && args[0], args && args[1]);
   } else if (action === 'setSantriTahfidzTarget') {
-    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5], args && args[6], args && args[7], args && args[8]);
+    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5], args && args[6], args && args[7], args && args[8], args && args[9]);
   } else if (action === 'getSantriTahfidzTargets') {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
-    var tfzRepoSave = new KhodimRepository.TahfidzRepository();
     var tfzData = (args && args[0]) ? args[0] : {};
-    var savedTfz = tfzRepoSave.saveTahfidzRecord(tenantContext, tfzData);
-    return { success: true, message: 'Data tahfidz berhasil disimpan.', data: savedTfz };
+    return addTahfidzRecord(tfzData);
   } else if (action === 'deleteTahfidzRecord') {
     var tfzRepoDel = new KhodimRepository.TahfidzRepository();
     var delTfzId = (args && args[0]) ? args[0] : '';
@@ -4098,7 +4096,7 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
 /**
  * Menyimpan atau memperbarui Target Capaian 3 Indikator per santri (Sesi, Mingguan, Bulanan)
  */
-function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBulanan, deadline, targetType, targetMurojaahSesi, targetMurojaahMingguan, targetMurojaahBulanan) {
+function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBulanan, deadline, targetType, targetMurojaahSesi, targetMurojaahMingguan, targetMurojaahBulanan, namaSantri) {
   try {
     const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
@@ -4143,6 +4141,31 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
         colMap[targetHeaders[th2]] = th2 + 1;
       }
     }
+
+    // Auto lookup nama santri dari Data_Santri jika belum ada
+    var finalNamaSantri = String(namaSantri || '').trim();
+    if (!finalNamaSantri) {
+      try {
+        var sheetSantri = ss.getSheetByName('Data_Santri');
+        if (sheetSantri && sheetSantri.getLastRow() > 1) {
+          var sData = sheetSantri.getDataRange().getValues();
+          var sHeaders = sData[0].map(function(head) { return String(head || '').trim().toUpperCase(); });
+          var sNisIdx = sHeaders.indexOf('NIS');
+          var sNamaIdx = sHeaders.indexOf('NAMA_LENGKAP');
+          if (sNamaIdx === -1) sNamaIdx = sHeaders.indexOf('NAMA');
+          if (sNisIdx !== -1 && sNamaIdx !== -1) {
+            for (var si = 1; si < sData.length; si++) {
+              if (String(sData[si][sNisIdx]).trim() === String(nis).trim()) {
+                finalNamaSantri = String(sData[si][sNamaIdx] || '').trim();
+                break;
+              }
+            }
+          }
+        }
+      } catch (eLookup) {
+        console.warn("Lookup santri name error: " + eLookup);
+      }
+    }
     
     // Normalisasi parameter input
     var sesiVal = targetSesiOrText || '';
@@ -4183,6 +4206,7 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
     }
     
     if (rowIndex > 0) {
+      if (finalNamaSantri && colMap['NAMA_SANTRI']) sheet.getRange(rowIndex, colMap['NAMA_SANTRI']).setValue(finalNamaSantri);
       if (colMap['TARGET_SESI']) sheet.getRange(rowIndex, colMap['TARGET_SESI']).setValue(sesiVal);
       if (colMap['TARGET_MINGGUAN']) sheet.getRange(rowIndex, colMap['TARGET_MINGGUAN']).setValue(mingguanVal);
       if (colMap['TARGET_BULANAN']) sheet.getRange(rowIndex, colMap['TARGET_BULANAN']).setValue(bulananVal);
@@ -4196,7 +4220,7 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
     } else {
       var newRow = new Array(targetHeaders.length).fill('');
       newRow[colMap['NIS'] - 1] = nis;
-      newRow[colMap['NAMA_SANTRI'] - 1] = '';
+      newRow[colMap['NAMA_SANTRI'] - 1] = finalNamaSantri;
       newRow[colMap['TARGET_SESI'] - 1] = sesiVal;
       newRow[colMap['TARGET_MINGGUAN'] - 1] = mingguanVal;
       newRow[colMap['TARGET_BULANAN'] - 1] = bulananVal;

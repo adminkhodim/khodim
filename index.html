@@ -23960,7 +23960,9 @@
                 };
                 
                 // Update local santri object
-                const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
+                const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                    || allTahfidzSantriList.find(s => String(s.nis).trim() === String(nis).trim());
+                const namaSantri = santri ? (santri.nama || santri.namaSantri || '') : '';
                 if (santri) {
                     santri.targetCapaian = summary;
                     santri.targetSesi = targetSesiZ;
@@ -23994,9 +23996,9 @@
                         btn.disabled = false;
                     }
                     showToast("Gagal menyimpan target: " + err, true);
-                }).setSantriTahfidzTarget(nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM);
+                }).setSantriTahfidzTarget(nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM, namaSantri);
             } else if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM], function (res) {
+                callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM, namaSantri], function (res) {
                     handleTargetSaved();
                 }, function (err) {
                     if (btn) {
@@ -24621,19 +24623,43 @@
                 return;
             }
 
+            const nisVal = (form.nis ? form.nis.value : (selectSantri ? selectSantri.value : '')).trim();
+            const santriObj = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nisVal).trim())
+                || allTahfidzSantriList.find(s => String(s.nis).trim() === String(nisVal).trim());
+
+            const namaSantri = (selectedOpt && selectedOpt.dataset.nama) 
+                || (santriObj ? santriObj.nama : '') 
+                || (selectedOpt ? selectedOpt.text.split(' - ')[0] : '');
+
+            const kelas = (selectedOpt && selectedOpt.dataset.kelas) 
+                || (santriObj ? (santriObj.tingkatQuran || santriObj.kelas) : '');
+
+            const halaqah = (form.halaqah && form.halaqah.value) 
+                || (selectedOpt && selectedOpt.dataset.halaqah) 
+                || (santriObj ? santriObj.halaqah : 'Halaqah Utama');
+
+            const juzVal = parseInt(form.juz ? form.juz.value : 1) || 1;
+            let surahVal = '';
+            if (typeof JUZ_SURAH_MAP !== 'undefined' && JUZ_SURAH_MAP[juzVal] && JUZ_SURAH_MAP[juzVal].length > 0) {
+                surahVal = JUZ_SURAH_MAP[juzVal][0].replace(/^\d+\.\s*/, '');
+            } else {
+                surahVal = `Juz ${juzVal}`;
+            }
+
             const halamanVal = (form.ayatHalaman && form.ayatHalaman.value) ? form.ayatHalaman.value : 'Halaman 1';
             const record = {
-                nis: form.nis.value,
-                namaSantri: selectedOpt.dataset.nama || selectedOpt.text.split(' - ')[0] || '',
-                kelas: selectedOpt.dataset.kelas || '',
-                halaqah: (form.halaqah && form.halaqah.value) ? form.halaqah.value : (selectedOpt.dataset.halaqah || 'Halaqah Utama'),
+                idRecord: `TF-${Date.now()}`,
                 tanggal: form.tanggal ? form.tanggal.value : new Date().toISOString().split('T')[0],
                 waktuSesi: form.waktuSesi ? form.waktuSesi.value : 'Pagi (Ba\'da Subuh)',
-                juz: form.juz.value,
-                surah: '',
+                nis: nisVal,
+                namaSantri: namaSantri,
+                kelas: kelas,
+                halaqah: halaqah,
+                juz: juzVal,
+                surah: surahVal,
                 ayatHalaman: halamanVal,
                 tipeSetoran: form.querySelector('input[name="tipeSetoran"]:checked')?.value || 'Ziyadah',
-                statusKelancaran: form.statusKelancaran.value,
+                statusKelancaran: form.statusKelancaran ? form.statusKelancaran.value : 'Lancar (Mumtaz)',
                 nilaiTajwid: form.nilaiTajwid ? form.nilaiTajwid.value : 'A',
                 muhafiz: form.muhafiz ? form.muhafiz.value : '',
                 catatan: form.catatan ? form.catatan.value : ''

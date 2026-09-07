@@ -904,24 +904,26 @@ var KhodimRepository = (function () {
 
     TahfidzRepository.prototype.saveTahfidzRecord = function (tenantContext, recordData) {
         if (!recordData) throw new Error("VALIDATION_ERROR: Data tahfidz is required.");
-        var id = recordData.ID || recordData.id || ('TFZ-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
+        var id = recordData.ID_RECORD || recordData.ID || recordData.id || ('TF-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
         var nis = String(recordData.NIS || recordData.nis || '').trim();
-        var nama = recordData['Nama Santri'] || recordData.namaSantri || recordData['Nama Lengkap'] || '';
+        var nama = recordData.NAMA_SANTRI || recordData['Nama Santri'] || recordData.namaSantri || recordData['Nama Lengkap'] || '';
         
         var record = {
-            'ID': id,
-            'Tanggal': recordData.Tanggal || recordData.tanggal || new Date().toISOString().split('T')[0],
+            'ID_RECORD': id,
+            'TANGGAL': recordData.TANGGAL || recordData.Tanggal || recordData.tanggal || new Date().toISOString().split('T')[0],
+            'WAKTU_SESI': recordData.WAKTU_SESI || recordData.waktuSesi || recordData.sesi || 'Pagi (Subuh)',
             'NIS': nis,
-            'Nama Santri': nama,
-            'Halaqah': recordData.Halaqah || recordData.halaqah || 'Umum',
-            'Ustadz Pembimbing': recordData['Ustadz Pembimbing'] || recordData.ustadz || tenantContext.username || '',
-            'Jenis Setoran': recordData['Jenis Setoran'] || recordData.jenisSetoran || 'Ziyadah',
-            'Juz': recordData.Juz || recordData.juz || '1',
-            'Surat': recordData.Surat || recordData.surat || '',
-            'Ayat Awal': recordData['Ayat Awal'] || recordData.ayatAwal || '1',
-            'Ayat Akhir': recordData['Ayat Akhir'] || recordData.ayatAkhir || '',
-            'Nilai/Kelancaran': recordData['Nilai/Kelancaran'] || recordData.nilai || 'A (Sangat Lancar)',
-            'Catatan': recordData.Catatan || recordData.catatan || ''
+            'NAMA_SANTRI': nama,
+            'KELAS': recordData.KELAS || recordData.kelas || '',
+            'HALAQAH': recordData.HALAQAH || recordData.Halaqah || recordData.halaqah || 'Halaqah Utama',
+            'JUZ': recordData.JUZ || recordData.Juz || recordData.juz || '1',
+            'SURAH': recordData.SURAH || recordData.Surat || recordData.surah || '',
+            'AYAT_HALAMAN': recordData.AYAT_HALAMAN || recordData.ayatHalaman || recordData['Ayat/Halaman'] || '',
+            'TIPE_SETORAN': recordData.TIPE_SETORAN || recordData['Jenis Setoran'] || recordData.tipeSetoran || 'Ziyadah',
+            'STATUS_KELANCARAN': recordData.STATUS_KELANCARAN || recordData['Nilai/Kelancaran'] || recordData.statusKelancaran || 'Lancar (Mumtaz)',
+            'NILAI_TAJWID': recordData.NILAI_TAJWID || recordData.nilaiTajwid || 'A',
+            'MUHAFIZ': recordData.MUHAFIZ || recordData['Ustadz Pembimbing'] || recordData.muhafiz || '',
+            'CATATAN': recordData.CATATAN || recordData.Catatan || recordData.catatan || ''
         };
 
         var existing = this.findById(tenantContext, id);
