@@ -21938,6 +21938,73 @@
             return [];
         }
 
+        function getTahfidzMuhafizList() {
+            const muhafizMap = new Map();
+
+            // 1. Ambil nama muhafiz yang terdaftar di DB_Tahfidz_Halaqah (tahfidzCustomHalaqahList)
+            if (Array.isArray(tahfidzCustomHalaqahList)) {
+                tahfidzCustomHalaqahList.forEach(h => {
+                    const rawNama = h && (h.namaMuhafiz || h.muhafiz);
+                    if (rawNama && typeof rawNama === 'string') {
+                        const cleanNama = rawNama.trim();
+                        if (cleanNama && cleanNama !== 'Belum Ditunjuk' && cleanNama !== '-' && !muhafizMap.has(cleanNama)) {
+                            muhafizMap.set(cleanNama, {
+                                id: h.idMuhafiz || '',
+                                nama: cleanNama,
+                                jabatan: `Muhafiz Halaqah ${h.nama || ''}`.trim()
+                            });
+                        }
+                    }
+                });
+            }
+
+            // 2. Tambahkan dari DB_Pegawai (allPegawaiList) jika ada
+            const ustadzList = getUstadzListForTahfidz();
+            ustadzList.forEach(u => {
+                if (u && u.nama && !muhafizMap.has(u.nama)) {
+                    muhafizMap.set(u.nama, {
+                        id: u.id || '',
+                        nama: u.nama,
+                        jabatan: u.jabatan || 'Pengajar'
+                    });
+                }
+            });
+
+            return Array.from(muhafizMap.values());
+        }
+
+        function populateTahfidzMuhafizDropdown() {
+            const muhafizList = getTahfidzMuhafizList();
+
+            // 1. Select Muhafiz di Form Catat Setoran (Modal)
+            const mSelect = document.getElementById('tahfidz-select-muhafiz');
+            if (mSelect) {
+                const cur = mSelect.value;
+                mSelect.innerHTML = '<option value="">-- Pilih Ustadz Muhafiz --</option>';
+                muhafizList.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.nama;
+                    opt.textContent = m.nama;
+                    mSelect.appendChild(opt);
+                });
+                if (cur) mSelect.value = cur;
+            }
+
+            // 2. Filter Muhafiz di Toolbar Tabel
+            const mFilter = document.getElementById('tahfidz-filter-muhafiz');
+            if (mFilter) {
+                const cur = mFilter.value;
+                mFilter.innerHTML = '<option value="">Semua Muhafiz</option>';
+                muhafizList.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.nama;
+                    opt.textContent = m.nama;
+                    mFilter.appendChild(opt);
+                });
+                if (cur) mFilter.value = cur;
+            }
+        }
+
         // ================= DROPDOWN SURAH & FILTER FORM =================
         function onTahfidzJuzChange() {
             const juzSelect = document.getElementById('tahfidz-input-juz');
@@ -21967,7 +22034,14 @@
             if (selectedHalaqah) {
                 filteredList = allTahfidzSantriList.filter(s => {
                     const h = String(s['Halaqah'] || s.halaqah || '').toLowerCase().trim();
-                    return h.includes(selectedHalaqah);
+                    const nis = String(s['NIS'] || s.nis || '').trim();
+                    if (h.includes(selectedHalaqah)) return true;
+                    // Cek jika nis ada di santriNis halaqah
+                    const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === selectedHalaqah);
+                    if (matchedH && Array.isArray(matchedH.santriNis) && matchedH.santriNis.some(n => String(n).trim() === nis)) {
+                        return true;
+                    }
+                    return false;
                 });
             }
 
@@ -21977,9 +22051,9 @@
             if (selectedHalaqah) {
                 const matchedH = tahfidzCustomHalaqahList.find(item => {
                     const hName = typeof item === 'object' ? item.nama : String(item || '');
-                    return hName.toLowerCase().includes(selectedHalaqah);
+                    return hName.toLowerCase() === selectedHalaqah || hName.toLowerCase().includes(selectedHalaqah);
                 });
-                if (matchedH && matchedH.namaMuhafiz) {
+                if (matchedH && matchedH.namaMuhafiz && matchedH.namaMuhafiz !== 'Belum Ditunjuk') {
                     const mSelect = document.getElementById('tahfidz-select-muhafiz');
                     if (mSelect) mSelect.value = matchedH.namaMuhafiz;
                 }
@@ -21994,25 +22068,53 @@
             const selectEl = document.getElementById('tahfidz-select-santri');
             if (!selectEl) return;
 
+            const selectedNis = selectEl.value;
+            if (!selectedNis) return;
+
             const opt = selectEl.options[selectEl.selectedIndex];
-            if (opt && opt.dataset.halaqah) {
-                const halaqahInput = document.getElementById('tahfidz-input-halaqah');
-                if (halaqahInput) halaqahInput.value = opt.dataset.halaqah;
+            const nisStr = String(selectedNis).trim();
 
-                // Sync filter halaqah form
-                const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
-                if (halaqahForm && !halaqahForm.value) {
-                    halaqahForm.value = opt.dataset.halaqah;
-                }
+            // 1. Temukan data santri
+            const santri = (allTahfidzSantriList || []).find(s => String(s.NIS || s.nis || '').trim() === nisStr) ||
+                ((typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) ? globalDataSantri.find(s => String(s.NIS || s.nis || '').trim() === nisStr) : null);
 
-                // Otomatis pilih muhafiz pembina halaqah tersebut
-                const matchedH = tahfidzCustomHalaqahList.find(item => {
-                    const hName = typeof item === 'object' ? item.nama : String(item || '');
-                    return hName.toLowerCase() === opt.dataset.halaqah.toLowerCase();
+            // 2. Temukan halaqah binaan santri
+            let halaqahName = (opt && opt.dataset.halaqah) ? opt.dataset.halaqah : (santri ? (santri['Halaqah'] || santri.halaqah || '') : '');
+            let matchedH = null;
+
+            if (halaqahName && halaqahName !== 'Belum Di-plot' && halaqahName !== 'Halaqah Utama') {
+                matchedH = tahfidzCustomHalaqahList.find(h => {
+                    const hName = typeof h === 'object' ? h.nama : String(h || '');
+                    return hName.toLowerCase() === halaqahName.toLowerCase();
                 });
-                if (matchedH && matchedH.namaMuhafiz) {
-                    const mSelect = document.getElementById('tahfidz-select-muhafiz');
-                    if (mSelect) mSelect.value = matchedH.namaMuhafiz;
+            }
+            if (!matchedH) {
+                matchedH = tahfidzCustomHalaqahList.find(h => h.santriNis && Array.isArray(h.santriNis) && h.santriNis.some(n => String(n).trim() === nisStr));
+            }
+
+            // 3. Set Kategori Form jika ada
+            const katForm = document.getElementById('tahfidz-filter-kategori-form');
+            let targetKategori = matchedH ? (matchedH.kategori || '') : (santri ? (santri['Kategori'] || santri.kategori || '') : '');
+            if (katForm && targetKategori && !katForm.value) {
+                katForm.value = targetKategori;
+            }
+
+            // 4. Sync filter halaqah form & input halaqah
+            const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
+            const halaqahInput = document.getElementById('tahfidz-input-halaqah');
+            if (matchedH) {
+                if (halaqahForm) halaqahForm.value = matchedH.nama;
+                if (halaqahInput) halaqahInput.value = matchedH.nama;
+            } else if (halaqahName) {
+                if (halaqahForm && !halaqahForm.value) halaqahForm.value = halaqahName;
+                if (halaqahInput) halaqahInput.value = halaqahName;
+            }
+
+            // 5. Otomatis pilih MUHAFIZ PENGUJI dari matchedH.namaMuhafiz
+            if (matchedH && matchedH.namaMuhafiz && matchedH.namaMuhafiz !== 'Belum Ditunjuk') {
+                const mSelect = document.getElementById('tahfidz-select-muhafiz');
+                if (mSelect) {
+                    mSelect.value = matchedH.namaMuhafiz;
                 }
             }
         }
@@ -22071,7 +22173,6 @@
         function populateTahfidzFilterDropdowns() {
             tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
             const halaqahList = tahfidzCustomHalaqahList.map(h => h.nama);
-            const muhafizList = [...new Set(tahfidzCustomHalaqahList.map(h => h.namaMuhafiz).filter(Boolean))];
 
             // 0. Ambil daftar Kategori secara dinamis dari DB_Data_Pesantren (REF_KATEGORI) & halaqah list
             let categories = [];
@@ -22163,34 +22264,8 @@
                 hFormFilter.value = cur || '';
             }
 
-            // 3. Filter Muhafiz di Toolbar Tabel
-            const mFilter = document.getElementById('tahfidz-filter-muhafiz');
-            if (mFilter) {
-                const cur = mFilter.value;
-                mFilter.innerHTML = '<option value="">Semua Muhafiz</option>';
-                muhafizList.forEach(m => {
-                    const opt = document.createElement('option');
-                    opt.value = m;
-                    opt.textContent = m;
-                    mFilter.appendChild(opt);
-                });
-                mFilter.value = cur || '';
-            }
-
-            // 4. Select Muhafiz di Form Catat Setoran (Diambil dari Ustadz DB_Pegawai)
-            const mSelect = document.getElementById('tahfidz-select-muhafiz');
-            if (mSelect) {
-                const cur = mSelect.value;
-                mSelect.innerHTML = '';
-                const ustadzList = getUstadzListForTahfidz();
-                ustadzList.forEach(u => {
-                    const opt = document.createElement('option');
-                    opt.value = u.nama;
-                    opt.textContent = `${u.nama} (${u.jabatan})`;
-                    mSelect.appendChild(opt);
-                });
-                if (cur) mSelect.value = cur;
-            }
+            // 3. Populate Muhafiz Dropdowns (Modal & Toolbar) dari DB_Tahfidz_Halaqah
+            populateTahfidzMuhafizDropdown();
         }
 
         function onTahfidzKategoriFilterChange() {
@@ -24075,25 +24150,12 @@
         // ================= RIWAYAT & CETAK KARTU =================
         function openQuickCatatTahfidz(nis) {
             populateTahfidzSesiDropdown();
-
-            // Selalu pastikan dropdown muhafiz terisi dari master Ustadz DB_Pegawai
-            const mSelect = document.getElementById('tahfidz-select-muhafiz');
-            if (mSelect) {
-                const cur = mSelect.value;
-                mSelect.innerHTML = '<option value="">-- Pilih Ustadz Muhafiz --</option>';
-                const ustadzList = getUstadzListForTahfidz();
-                ustadzList.forEach(u => {
-                    const opt = document.createElement('option');
-                    opt.value = u.nama;
-                    opt.textContent = `${u.nama} (${u.jabatan})`;
-                    mSelect.appendChild(opt);
-                });
-                if (cur) mSelect.value = cur;
-            }
+            populateTahfidzMuhafizDropdown();
 
             const katForm = document.getElementById('tahfidz-filter-kategori-form');
             const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
             const selectSantri = document.getElementById('tahfidz-select-santri');
+            const mSelect = document.getElementById('tahfidz-select-muhafiz');
 
             if (nis) {
                 const nisStr = String(nis).trim();
@@ -24151,7 +24213,7 @@
                 }
 
                 // 6. Set Muhafiz pembina halaqah
-                if (matchedH && matchedH.namaMuhafiz && mSelect) {
+                if (matchedH && matchedH.namaMuhafiz && matchedH.namaMuhafiz !== 'Belum Ditunjuk' && mSelect) {
                     mSelect.value = matchedH.namaMuhafiz;
                 }
             } else {
@@ -24166,6 +24228,7 @@
                 }
                 populateTahfidzSantriDropdown(allTahfidzSantriList);
                 if (selectSantri) selectSantri.value = '';
+                if (mSelect) mSelect.value = '';
             }
 
             // Set default date to today
