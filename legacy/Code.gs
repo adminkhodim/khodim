@@ -480,7 +480,7 @@ function executeSecurePipeline(action, args, payload, e) {
   } else if (action === 'assignSantriToHalaqah') {
     return assignSantriToHalaqah(args && args[0], args && args[1]);
   } else if (action === 'setSantriTahfidzTarget') {
-    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5]);
+    return setSantriTahfidzTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5], args && args[6], args && args[7], args && args[8]);
   } else if (action === 'getSantriTahfidzTargets') {
     return getSantriTahfidzTargets();
   } else if (action === 'addTahfidzRecord' || action === 'saveTahfidzRecord') {
@@ -4087,7 +4087,7 @@ function assignSantriToHalaqah(idHalaqah, nisList) {
 /**
  * Menyimpan atau memperbarui Target Capaian 3 Indikator per santri (Sesi, Mingguan, Bulanan)
  */
-function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBulanan, deadline, targetType) {
+function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBulanan, deadline, targetType, targetMurojaahSesi, targetMurojaahMingguan, targetMurojaahBulanan) {
   try {
     const ss = getTenantContextSpreadsheet();
     let sheet = ss.getSheetByName('DB_Tahfidz_Target');
@@ -4096,8 +4096,13 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
       sheet = ss.getSheetByName('DB_Tahfidz_Target');
     }
     
-    // Pastikan header standar 3 indikator
-    const targetHeaders = ['NIS', 'NAMA_SANTRI', 'TARGET_SESI', 'TARGET_MINGGUAN', 'TARGET_BULANAN', 'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'LAST_UPDATED'];
+    // Pastikan header standar 2 kolom Ziyadah & Murojaah
+    const targetHeaders = [
+      'NIS', 'NAMA_SANTRI', 
+      'TARGET_SESI', 'TARGET_MINGGUAN', 'TARGET_BULANAN', 
+      'TARGET_MUROJAAH_SESI', 'TARGET_MUROJAAH_MINGGUAN', 'TARGET_MUROJAAH_BULANAN',
+      'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'LAST_UPDATED'
+    ];
     
     if (sheet.getLastRow() === 0) {
       sheet.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
@@ -4112,12 +4117,19 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
       if (hName) colMap[hName] = h + 1;
     }
     
-    // Auto-repair header jika kolom 3 indikator belum ada
-    if (!colMap['TARGET_SESI'] || !colMap['TARGET_MINGGUAN'] || !colMap['TARGET_BULANAN']) {
+    // Auto-repair header jika kolom belum lengkap
+    var needHeaderUpdate = false;
+    for (var th = 0; th < targetHeaders.length; th++) {
+      if (!colMap[targetHeaders[th]]) {
+        needHeaderUpdate = true;
+        break;
+      }
+    }
+    if (needHeaderUpdate) {
       sheet.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
       sheet.getRange(1, 1, 1, targetHeaders.length).setFontWeight('bold').setBackground('#f0f7f3');
-      for (var th = 0; th < targetHeaders.length; th++) {
-        colMap[targetHeaders[th]] = th + 1;
+      for (var th2 = 0; th2 < targetHeaders.length; th2++) {
+        colMap[targetHeaders[th2]] = th2 + 1;
       }
     }
     
@@ -4125,9 +4137,12 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
     var sesiVal = targetSesiOrText || '';
     var mingguanVal = targetMingguan || '';
     var bulananVal = targetBulanan || '';
+    var mSesiVal = targetMurojaahSesi || '';
+    var mMingguanVal = targetMurojaahMingguan || '';
+    var mBulananVal = targetMurojaahBulanan || '';
     
     // Penanganan backward-compatible jika dipanggil format lama
-    if (!targetMingguan && !targetBulanan && targetType) {
+    if (!targetMingguan && !targetBulanan && targetType && !mSesiVal) {
       if (targetType === 'MINGGUAN') {
         mingguanVal = sesiVal;
         sesiVal = '1 Halaman / Setor';
@@ -4138,10 +4153,13 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
     }
     
     if (!sesiVal) sesiVal = '1 Halaman / Setor';
-    if (!mingguanVal) mingguanVal = '1 Juz / Pekan';
-    if (!bulananVal) bulananVal = '2 Juz / Bulan';
+    if (!mingguanVal) mingguanVal = '12 Halaman / Pekan';
+    if (!bulananVal) bulananVal = '48 Halaman / Bulan';
+    if (!mSesiVal) mSesiVal = '2 Halaman / Setor';
+    if (!mMingguanVal) mMingguanVal = '24 Halaman / Pekan';
+    if (!mBulananVal) mBulananVal = '96 Halaman / Bulan';
     
-    var summaryText = `${sesiVal} | ${mingguanVal} | ${bulananVal}`;
+    var summaryText = `Z: ${sesiVal} | ${mingguanVal} | ${bulananVal} || M: ${mSesiVal} | ${mMingguanVal} | ${mBulananVal}`;
     var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
     
     const data = sheet.getDataRange().getValues();
@@ -4157,9 +4175,12 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
       if (colMap['TARGET_SESI']) sheet.getRange(rowIndex, colMap['TARGET_SESI']).setValue(sesiVal);
       if (colMap['TARGET_MINGGUAN']) sheet.getRange(rowIndex, colMap['TARGET_MINGGUAN']).setValue(mingguanVal);
       if (colMap['TARGET_BULANAN']) sheet.getRange(rowIndex, colMap['TARGET_BULANAN']).setValue(bulananVal);
+      if (colMap['TARGET_MUROJAAH_SESI']) sheet.getRange(rowIndex, colMap['TARGET_MUROJAAH_SESI']).setValue(mSesiVal);
+      if (colMap['TARGET_MUROJAAH_MINGGUAN']) sheet.getRange(rowIndex, colMap['TARGET_MUROJAAH_MINGGUAN']).setValue(mMingguanVal);
+      if (colMap['TARGET_MUROJAAH_BULANAN']) sheet.getRange(rowIndex, colMap['TARGET_MUROJAAH_BULANAN']).setValue(mBulananVal);
       if (colMap['TARGET_CAPAIAN']) sheet.getRange(rowIndex, colMap['TARGET_CAPAIAN']).setValue(summaryText);
       if (deadline !== undefined && colMap['DEADLINE']) sheet.getRange(rowIndex, colMap['DEADLINE']).setValue(deadline || '');
-      if (colMap['TIPE_TARGET']) sheet.getRange(rowIndex, colMap['TIPE_TARGET']).setValue(targetType || '3_INDIKATOR');
+      if (colMap['TIPE_TARGET']) sheet.getRange(rowIndex, colMap['TIPE_TARGET']).setValue(targetType || '2_KOLOM');
       if (colMap['LAST_UPDATED']) sheet.getRange(rowIndex, colMap['LAST_UPDATED']).setValue(nowStr);
     } else {
       var newRow = new Array(targetHeaders.length).fill('');
@@ -4168,21 +4189,27 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
       newRow[colMap['TARGET_SESI'] - 1] = sesiVal;
       newRow[colMap['TARGET_MINGGUAN'] - 1] = mingguanVal;
       newRow[colMap['TARGET_BULANAN'] - 1] = bulananVal;
+      if (colMap['TARGET_MUROJAAH_SESI']) newRow[colMap['TARGET_MUROJAAH_SESI'] - 1] = mSesiVal;
+      if (colMap['TARGET_MUROJAAH_MINGGUAN']) newRow[colMap['TARGET_MUROJAAH_MINGGUAN'] - 1] = mMingguanVal;
+      if (colMap['TARGET_MUROJAAH_BULANAN']) newRow[colMap['TARGET_MUROJAAH_BULANAN'] - 1] = mBulananVal;
       newRow[colMap['TARGET_CAPAIAN'] - 1] = summaryText;
       newRow[colMap['DEADLINE'] - 1] = deadline || '';
-      newRow[colMap['TIPE_TARGET'] - 1] = targetType || '3_INDIKATOR';
+      newRow[colMap['TIPE_TARGET'] - 1] = targetType || '2_KOLOM';
       newRow[colMap['LAST_UPDATED'] - 1] = nowStr;
       sheet.appendRow(newRow);
     }
     
     return { 
       success: true, 
-      message: '3 Indikator target capaian santri berhasil disimpan ke database.',
+      message: 'Target capaian Ziyadah & Muroja\'ah santri berhasil disimpan ke database.',
       data: {
         nis: nis,
         targetSesi: sesiVal,
         targetMingguan: mingguanVal,
         targetBulanan: bulananVal,
+        targetMurojaahSesi: mSesiVal,
+        targetMurojaahMingguan: mMingguanVal,
+        targetMurojaahBulanan: mBulananVal,
         targetText: summaryText
       }
     };
@@ -4192,7 +4219,7 @@ function setSantriTahfidzTarget(nis, targetSesiOrText, targetMingguan, targetBul
 }
 
 /**
- * Mengambil map target capaian seluruh santri (3 Indikator)
+ * Mengambil map target capaian seluruh santri (Ziyadah & Muroja'ah)
  */
 function getSantriTahfidzTargets() {
   try {
@@ -4221,18 +4248,35 @@ function getSantriTahfidzTargets() {
       const targetSesi = colMap['TARGET_SESI'] !== undefined ? String(row[colMap['TARGET_SESI']] || '').trim() : '';
       const targetMingguan = colMap['TARGET_MINGGUAN'] !== undefined ? String(row[colMap['TARGET_MINGGUAN']] || '').trim() : '';
       const targetBulanan = colMap['TARGET_BULANAN'] !== undefined ? String(row[colMap['TARGET_BULANAN']] || '').trim() : '';
+      const targetMurojaahSesi = colMap['TARGET_MUROJAAH_SESI'] !== undefined ? String(row[colMap['TARGET_MUROJAAH_SESI']] || '').trim() : '';
+      const targetMurojaahMingguan = colMap['TARGET_MUROJAAH_MINGGUAN'] !== undefined ? String(row[colMap['TARGET_MUROJAAH_MINGGUAN']] || '').trim() : '';
+      const targetMurojaahBulanan = colMap['TARGET_MUROJAAH_BULANAN'] !== undefined ? String(row[colMap['TARGET_MUROJAAH_BULANAN']] || '').trim() : '';
       const legacyTarget = colMap['TARGET_CAPAIAN'] !== undefined ? String(row[colMap['TARGET_CAPAIAN']] || '').trim() : '';
       const deadline = colMap['DEADLINE'] !== undefined ? String(row[colMap['DEADLINE']] || '').trim() : '';
       const type = colMap['TIPE_TARGET'] !== undefined ? String(row[colMap['TIPE_TARGET']] || '').trim() : '';
       
+      let summary = legacyTarget;
+      if (!summary) {
+        if (targetMurojaahSesi) {
+          summary = `Z: ${targetSesi} | ${targetMingguan} | ${targetBulanan} || M: ${targetMurojaahSesi} | ${targetMurojaahMingguan} | ${targetMurojaahBulanan}`;
+        } else if (targetSesi) {
+          summary = `${targetSesi} | ${targetMingguan} | ${targetBulanan}`;
+        } else {
+          summary = '1 Halaman / Setor';
+        }
+      }
+      
       targets[nis] = {
         nis: nis,
         targetSesi: targetSesi || '1 Halaman / Setor',
-        targetMingguan: targetMingguan || '1 Juz / Pekan',
-        targetBulanan: targetBulanan || '2 Juz / Bulan',
-        targetText: legacyTarget || (targetSesi ? `${targetSesi} | ${targetMingguan} | ${targetBulanan}` : '1 Halaman / Setor'),
+        targetMingguan: targetMingguan || '12 Halaman / Pekan',
+        targetBulanan: targetBulanan || '48 Halaman / Bulan',
+        targetMurojaahSesi: targetMurojaahSesi || '2 Halaman / Setor',
+        targetMurojaahMingguan: targetMurojaahMingguan || '24 Halaman / Pekan',
+        targetMurojaahBulanan: targetMurojaahBulanan || '96 Halaman / Bulan',
+        targetText: summary,
         deadline: deadline,
-        targetType: type || '3_INDIKATOR'
+        targetType: type || '2_KOLOM'
       };
     }
     return { success: true, data: targets };

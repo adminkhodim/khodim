@@ -14579,16 +14579,16 @@
     <!-- Modal Pop-up: Edit Target Capaian Santri (3 Indikator) -->
     <aside id="tahfidz-target-modal"
         class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
-        <div class="w-full max-w-[560px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+        <div class="w-full max-w-[840px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
             
             <!-- Header -->
             <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#fffbf0] text-[#ba8a1a] flex items-center justify-center shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shadow-xs">
                         <span class="material-symbols-outlined text-[24px]">flag</span>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri (3 Indikator)</h3>
+                        <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri (Ziyadah &amp; Muroja'ah)</h3>
                         <p id="tahfidz-target-santri-sub" class="text-xs text-on-surface-variant">Ahmad Fauzi &bull; NIS: 10293</p>
                     </div>
                 </div>
@@ -14598,121 +14598,144 @@
                 </button>
             </div>
 
-            <!-- Form Body: 3 Indikator (Sesi, Mingguan, Bulanan) -->
+            <!-- Form Body: Jadwal Sesi Tenant & 2 Kolom Target (Ziyadah & Muroja'ah) -->
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-4">
                 <form id="form-edit-tahfidz-target" onsubmit="saveSantriTarget(event)" class="space-y-4">
                     <input type="hidden" id="tahfidz-target-nis" name="nis">
 
-                    <!-- Konfigurasi Sesi Aktif & Nonaktif 7 Hari -->
+                    <!-- Panel: JADWAL SESI WAKTU AKTIF TENANT -->
                     <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant/60 space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                                Konfigurasi Sesi Harian & Libur Santri
+                                JADWAL SESI WAKTU AKTIF TENANT
                             </span>
-                            <span id="badge-total-sesi-pekan" class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">12 Sesi Ziyadah/Pekan</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span id="badge-total-sesi-pekan-ziyadah" class="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                                    12 Sesi Ziyadah/Pekan
+                                </span>
+                                <span id="badge-total-sesi-pekan-murojaah" class="text-[10px] font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-300">
+                                    12 Sesi Muroja'ah/Pekan
+                                </span>
+                            </div>
                         </div>
                         
-                        <!-- 1. Jumlah Sesi Aktif Harian -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div>
-                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">1 Hari Sesi Ziyadah (Baru)</label>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" id="tahfidz-sesi-ziyadah-hari" value="2" min="1" max="10" step="1" oninput="calculateAutoTargets()"
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
-                                    <span class="text-xs text-on-surface-variant font-medium shrink-0">Sesi/Hari</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-on-surface-variant mb-1">1 Hari Sesi Muroja'ah (Ulang)</label>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" id="tahfidz-sesi-murojaah-hari" value="2" min="0" max="10" step="1" oninput="calculateAutoTargets()"
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
-                                    <span class="text-xs text-on-surface-variant font-medium shrink-0">Sesi/Hari</span>
-                                </div>
-                            </div>
+                        <!-- Dynamic Active Sessions List Container -->
+                        <div id="modal-target-sesi-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1">
+                            <!-- Populated dynamically via renderModalTargetSesiSchedule() -->
                         </div>
 
-                        <!-- 2. Sesi Nonaktif selama 7 Hari -->
-                        <div class="pt-1 border-t border-outline-variant/40">
-                            <label class="block text-[11px] font-bold text-on-surface-variant mb-1.5">Sesi Nonaktif selama 7 Hari (Senin - Minggu)</label>
-                            <div class="flex flex-wrap items-center gap-1.5" id="container-hari-nonaktif">
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="senin" onchange="calculateAutoTargets()"> Senin
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="selasa" onchange="calculateAutoTargets()"> Selasa
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="rabu" onchange="calculateAutoTargets()"> Rabu
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="kamis" onchange="calculateAutoTargets()"> Kamis
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-error/40 text-[11px] font-semibold bg-error/5 text-error hover:bg-error/10 cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="jumat" checked onchange="calculateAutoTargets()"> Jumat (Libur)
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="sabtu" onchange="calculateAutoTargets()"> Sabtu
-                                </label>
-                                <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/60 text-[11px] font-semibold bg-surface hover:bg-surface-container cursor-pointer select-none">
-                                    <input type="checkbox" class="rounded text-error focus:ring-error w-3.5 h-3.5" value="minggu" onchange="calculateAutoTargets()"> Minggu
-                                </label>
-                            </div>
-                            <p class="text-[10px] text-on-surface-variant mt-1.5 italic">Rumus: 2 Halaman = 1 Lembar • 0,5 Juz = 10 Halaman (5 Lembar) • 1 Juz = 20 Halaman (10 Lembar)</p>
+                        <div class="pt-2 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-on-surface-variant font-medium">
+                            <span><strong class="text-primary">Rumus Otomatis:</strong> Target Mingguan = Target Sesi &times; Jumlah Sesi Aktif Pekan</span>
+                            <span class="italic">Standar Mushaf: 2 Hlm = 1 Lembar &bull; 20 Hlm = 1 Juz (10 Lembar)</span>
                         </div>
                     </div>
 
-                    <!-- 1. Indikator Target Sesi / Halaman -->
-                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-blue-200/60 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold text-blue-900 flex items-center gap-1.5 uppercase tracking-wider">
-                                <span class="material-symbols-outlined text-[16px] text-blue-600">menu_book</span>
-                                1. Target per Sesi / Setor <span class="text-error">*</span>
-                            </label>
-                            <span class="text-[10px] font-bold text-blue-700 bg-blue-100/70 px-2 py-0.5 rounded-full">Per Sesi</span>
-                        </div>
-                        <input type="text" id="tahfidz-target-sesi" name="targetSesi" required oninput="calculateAutoTargets()"
-                            placeholder="Misal: 1 Halaman / Setor"
-                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none">
+                    <!-- 2 Kolom Berdampingan: Ziyadah & Muroja'ah -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         
-                        <!-- Quick presets chip (4 Opsi: +0.5, +1, +1.5, +2 Halaman) -->
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            <button type="button" onclick="setTargetSesiPreset(0.5)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 0,5 Halaman</button>
-                            <button type="button" onclick="setTargetSesiPreset(1.0)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1 Halaman</button>
-                            <button type="button" onclick="setTargetSesiPreset(1.5)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 1,5 Halaman</button>
-                            <button type="button" onclick="setTargetSesiPreset(2.0)" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/60 transition-all">+ 2 Halaman</button>
-                        </div>
-                    </div>
+                        <!-- KOLOM 1: TARGET CAPAIAN ZIYADAH (HAFALAN BARU) -->
+                        <div class="p-4 bg-emerald-50/40 rounded-2xl border border-emerald-200/80 space-y-3.5">
+                            <div class="flex items-center justify-between pb-2 border-b border-emerald-200/60">
+                                <span class="text-xs font-bold text-emerald-950 flex items-center gap-1.5 uppercase tracking-wider">
+                                    <span class="material-symbols-outlined text-[17px] text-emerald-600">add_task</span>
+                                    Target Ziyadah (Hafalan Baru)
+                                </span>
+                                <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Ziyadah</span>
+                            </div>
 
-                    <!-- 2. Indikator Target Mingguan (Pekan) -->
-                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-emerald-200/60 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold text-emerald-900 flex items-center gap-1.5 uppercase tracking-wider">
-                                <span class="material-symbols-outlined text-[16px] text-emerald-600">calendar_view_week</span>
-                                2. Target Mingguan (Pekan Ini) <span class="text-error">*</span>
-                            </label>
-                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full">Per Pekan</span>
-                        </div>
-                        <input type="text" id="tahfidz-target-mingguan" name="targetMingguan" required
-                            placeholder="Misal: 12 Halaman (6 Lembar / ~0,6 Juz / Pekan)"
-                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
-                        <p class="text-[10px] text-emerald-700 font-medium">Otomatis menghitung: Target per Sesi &times; Jumlah Sesi Selama 1 Minggu</p>
-                    </div>
+                            <!-- 1. Target Ziyadah per Sesi -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-emerald-900">
+                                    1. Target Ziyadah per Sesi / Setor <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-sesi-ziyadah" name="targetSesiZiyadah" required oninput="calculateAutoTargetsZiyadah()"
+                                    placeholder="Misal: 1 Halaman / Setor"
+                                    class="w-full bg-surface border border-emerald-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                                
+                                <!-- Presets chips Ziyadah -->
+                                <div class="flex flex-wrap gap-1 pt-1">
+                                    <button type="button" onclick="setTargetSesiPresetZiyadah(0.5)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all">+ 0,5 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetZiyadah(1.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all">+ 1 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetZiyadah(1.5)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all">+ 1,5 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetZiyadah(2.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all">+ 2 Hlm</button>
+                                </div>
+                            </div>
 
-                    <!-- 3. Indikator Target Bulanan -->
-                    <div class="p-4 bg-surface-container-low/70 rounded-2xl border border-purple-200/60 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold text-purple-900 flex items-center gap-1.5 uppercase tracking-wider">
-                                <span class="material-symbols-outlined text-[16px] text-purple-600">calendar_month</span>
-                                3. Target Bulanan <span class="text-error">*</span>
-                            </label>
-                            <span class="text-[10px] font-bold text-purple-700 bg-purple-100/70 px-2 py-0.5 rounded-full">Per Bulan</span>
+                            <!-- 2. Target Ziyadah Mingguan -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-emerald-900">
+                                    2. Target Ziyadah Mingguan (Pekan Ini) <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-mingguan-ziyadah" name="targetMingguanZiyadah" required
+                                    placeholder="Misal: 12 Halaman (6 Lembar / ~0,6 Juz / Pekan)"
+                                    class="w-full bg-surface border border-emerald-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                                <p class="text-[9.5px] text-emerald-700 font-medium">Otomatis: Target Sesi &times; Jumlah Sesi Ziyadah Pekan</p>
+                            </div>
+
+                            <!-- 3. Target Ziyadah Bulanan -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-emerald-900">
+                                    3. Target Ziyadah Bulanan <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-bulanan-ziyadah" name="targetBulananZiyadah" required
+                                    placeholder="Misal: 48 Halaman (24 Lembar / 2,4 Juz / Bulan)"
+                                    class="w-full bg-surface border border-emerald-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                                <p class="text-[9.5px] text-emerald-700 font-medium">Otomatis: Target Sesi &times; Jumlah Sesi Ziyadah Bulan (4 Pekan)</p>
+                            </div>
                         </div>
-                        <input type="text" id="tahfidz-target-bulanan" name="targetBulanan" required
-                            placeholder="Misal: 48 Halaman (24 Lembar / 2,4 Juz / Bulan)"
-                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none">
-                        <p class="text-[10px] text-purple-700 font-medium">Otomatis menghitung: Target per Sesi &times; Jumlah Sesi Selama 1 Bulan (4 Pekan)</p>
+
+                        <!-- KOLOM 2: TARGET CAPAIAN MUROJA'AH (PENGULANGAN) -->
+                        <div class="p-4 bg-amber-50/40 rounded-2xl border border-amber-200/80 space-y-3.5">
+                            <div class="flex items-center justify-between pb-2 border-b border-amber-200/60">
+                                <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5 uppercase tracking-wider">
+                                    <span class="material-symbols-outlined text-[17px] text-amber-600">replay</span>
+                                    Target Muroja'ah (Pengulangan)
+                                </span>
+                                <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Muroja'ah</span>
+                            </div>
+
+                            <!-- 1. Target Muroja'ah per Sesi -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-amber-900">
+                                    1. Target Muroja'ah per Sesi / Setor <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-sesi-murojaah" name="targetSesiMurojaah" required oninput="calculateAutoTargetsMurojaah()"
+                                    placeholder="Misal: 2 Halaman / Setor"
+                                    class="w-full bg-surface border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                                
+                                <!-- Presets chips Muroja'ah -->
+                                <div class="flex flex-wrap gap-1 pt-1">
+                                    <button type="button" onclick="setTargetSesiPresetMurojaah(1.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-amber-100 text-amber-800 border border-amber-200 transition-all">+ 1 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetMurojaah(2.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-amber-100 text-amber-800 border border-amber-200 transition-all">+ 2 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetMurojaah(5.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-amber-100 text-amber-800 border border-amber-200 transition-all">+ 5 Hlm</button>
+                                    <button type="button" onclick="setTargetSesiPresetMurojaah(10.0)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-surface hover:bg-amber-100 text-amber-800 border border-amber-200 transition-all">+ 10 Hlm (0,5 Juz)</button>
+                                </div>
+                            </div>
+
+                            <!-- 2. Target Muroja'ah Mingguan -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-amber-900">
+                                    2. Target Muroja'ah Mingguan (Pekan Ini) <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-mingguan-murojaah" name="targetMingguanMurojaah" required
+                                    placeholder="Misal: 24 Halaman (12 Lembar / ~1,2 Juz / Pekan)"
+                                    class="w-full bg-surface border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                                <p class="text-[9.5px] text-amber-700 font-medium">Otomatis: Target Sesi &times; Jumlah Sesi Muroja'ah Pekan</p>
+                            </div>
+
+                            <!-- 3. Target Muroja'ah Bulanan -->
+                            <div class="space-y-1.5">
+                                <label class="block text-[11px] font-bold text-amber-900">
+                                    3. Target Muroja'ah Bulanan <span class="text-error">*</span>
+                                </label>
+                                <input type="text" id="tahfidz-target-bulanan-murojaah" name="targetBulananMurojaah" required
+                                    placeholder="Misal: 96 Halaman (48 Lembar / ~4,8 Juz / Bulan)"
+                                    class="w-full bg-surface border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold text-on-surface focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none">
+                                <p class="text-[9.5px] text-amber-700 font-medium">Otomatis: Target Sesi &times; Jumlah Sesi Muroja'ah Bulan (4 Pekan)</p>
+                            </div>
+                        </div>
+
                     </div>
 
                     <button type="submit" id="hidden-submit-target" class="hidden"></button>
@@ -14720,7 +14743,7 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl">
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex flex-wrap justify-between items-center gap-3 rounded-b-3xl">
                 <span class="text-[11px] text-on-surface-variant font-medium">Tersimpan ke database <code>DB_Tahfidz_Target</code></span>
                 <div class="flex gap-2">
                     <button type="button" onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
@@ -14729,7 +14752,7 @@
                     </button>
                     <button type="button" onclick="document.getElementById('hidden-submit-target').click()" id="btn-save-santri-target"
                         class="px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
-                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan 3 Target
+                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan Target Santri
                     </button>
                 </div>
             </div>
@@ -22517,23 +22540,45 @@
                     }
                 });
 
-                // Target 3 Indikator (Sesi, Mingguan, Bulanan)
+                // Target 2 Kolom (Ziyadah & Muroja'ah)
                 const rawTarget = tahfidzSantriTargets[s.nis] || s.targetCapaian;
-                let tSesi = '1 Halaman / Setor';
-                let tMingguan = '1 Juz / Pekan';
-                let tBulanan = '2 Juz / Bulan';
+                let tSesiZ = '1 Halaman / Setor';
+                let tMingguanZ = '12 Halaman / Pekan';
+                let tBulananZ = '48 Halaman / Bulan';
+                let tSesiM = '2 Halaman / Setor';
+                let tMingguanM = '24 Halaman / Pekan';
+                let tBulananM = '96 Halaman / Bulan';
 
                 if (typeof rawTarget === 'object' && rawTarget !== null) {
-                    tSesi = rawTarget.targetSesi || tSesi;
-                    tMingguan = rawTarget.targetMingguan || tMingguan;
-                    tBulanan = rawTarget.targetBulanan || tBulanan;
-                } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
-                    const parts = rawTarget.split('|').map(p => p.trim());
-                    if (parts[0]) tSesi = parts[0];
-                    if (parts[1]) tMingguan = parts[1];
-                    if (parts[2]) tBulanan = parts[2];
-                } else if (typeof rawTarget === 'string' && rawTarget) {
-                    tSesi = rawTarget;
+                    tSesiZ = rawTarget.targetSesi || tSesiZ;
+                    tMingguanZ = rawTarget.targetMingguan || tMingguanZ;
+                    tBulananZ = rawTarget.targetBulanan || tBulananZ;
+                    if (rawTarget.targetMurojaahSesi) {
+                        tSesiM = rawTarget.targetMurojaahSesi || tSesiM;
+                        tMingguanM = rawTarget.targetMurojaahMingguan || tMingguanM;
+                        tBulananM = rawTarget.targetMurojaahBulanan || tBulananM;
+                    }
+                } else if (typeof rawTarget === 'string') {
+                    if (rawTarget.includes('||')) {
+                        const parts = rawTarget.split('||').map(p => p.trim());
+                        const zPart = parts[0] || '';
+                        const mPart = parts[1] || '';
+                        const zPieces = (zPart.replace(/^Z:\s*/i, '')).split('|').map(p => p.trim());
+                        if (zPieces[0]) tSesiZ = zPieces[0];
+                        if (zPieces[1]) tMingguanZ = zPieces[1];
+                        if (zPieces[2]) tBulananZ = zPieces[2];
+                        const mPieces = (mPart.replace(/^M:\s*/i, '')).split('|').map(p => p.trim());
+                        if (mPieces[0]) tSesiM = mPieces[0];
+                        if (mPieces[1]) tMingguanM = mPieces[1];
+                        if (mPieces[2]) tBulananM = mPieces[2];
+                    } else if (rawTarget.includes('|')) {
+                        const parts = rawTarget.split('|').map(p => p.trim());
+                        if (parts[0]) tSesiZ = parts[0];
+                        if (parts[1]) tMingguanZ = parts[1];
+                        if (parts[2]) tBulananZ = parts[2];
+                    } else if (rawTarget) {
+                        tSesiZ = rawTarget;
+                    }
                 }
 
                 // Realita Performance Indicator
@@ -22604,25 +22649,36 @@
                         </div>
                     </td>
 
-                    <!-- 2. Target Capaian (3 Indikator) -->
+                    <!-- 2. Target Capaian (Ziyadah & Muroja'ah) -->
                     <td class="px-6 py-3.5">
-                        <div class="flex items-start justify-between gap-2 max-w-[240px]">
-                            <div class="space-y-1 w-full">
-                                <div class="flex items-center justify-between text-[11px] bg-blue-50/80 text-blue-900 px-2 py-0.5 rounded-md border border-blue-200/60 font-semibold">
-                                    <span class="flex items-center gap-1 text-[10px] text-blue-600 font-bold"><span class="material-symbols-outlined text-[13px]">menu_book</span> Sesi</span>
-                                    <span class="font-bold truncate max-w-[125px]">${tSesi}</span>
+                        <div class="flex items-start justify-between gap-2 max-w-[280px]">
+                            <div class="space-y-1.5 w-full">
+                                <!-- Ziyadah Card -->
+                                <div class="p-1.5 rounded-lg bg-emerald-50/90 border border-emerald-200/80 text-emerald-950 text-[10.5px] shadow-2xs">
+                                    <div class="flex items-center justify-between font-bold text-emerald-900 pb-0.5 border-b border-emerald-200/60">
+                                        <span class="flex items-center gap-1 text-[10px] text-emerald-700 font-extrabold"><span class="material-symbols-outlined text-[12px]">add_task</span> Ziyadah</span>
+                                        <span class="font-bold text-emerald-800 text-[10px] truncate max-w-[120px]">${tSesiZ.replace(/ \/ Setor/i, '')}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-0.5 text-[9.5px] text-emerald-700 font-medium gap-1">
+                                        <span class="truncate" title="${tMingguanZ}">Pekan: <strong>${tMingguanZ.split('(')[0].trim()}</strong></span>
+                                        <span class="truncate" title="${tBulananZ}">Bln: <strong>${tBulananZ.split('(')[0].trim()}</strong></span>
+                                    </div>
                                 </div>
-                                <div class="flex items-center justify-between text-[11px] bg-emerald-50/80 text-emerald-900 px-2 py-0.5 rounded-md border border-emerald-200/60 font-semibold">
-                                    <span class="flex items-center gap-1 text-[10px] text-emerald-600 font-bold"><span class="material-symbols-outlined text-[13px]">calendar_view_week</span> Pekan</span>
-                                    <span class="font-bold truncate max-w-[125px]">${tMingguan}</span>
-                                </div>
-                                <div class="flex items-center justify-between text-[11px] bg-purple-50/80 text-purple-900 px-2 py-0.5 rounded-md border border-purple-200/60 font-semibold">
-                                    <span class="flex items-center gap-1 text-[10px] text-purple-600 font-bold"><span class="material-symbols-outlined text-[13px]">calendar_month</span> Bulan</span>
-                                    <span class="font-bold truncate max-w-[125px]">${tBulanan}</span>
+
+                                <!-- Muroja'ah Card -->
+                                <div class="p-1.5 rounded-lg bg-amber-50/90 border border-amber-200/80 text-amber-950 text-[10.5px] shadow-2xs">
+                                    <div class="flex items-center justify-between font-bold text-amber-900 pb-0.5 border-b border-amber-200/60">
+                                        <span class="flex items-center gap-1 text-[10px] text-amber-700 font-extrabold"><span class="material-symbols-outlined text-[12px]">replay</span> Muroja'ah</span>
+                                        <span class="font-bold text-amber-800 text-[10px] truncate max-w-[120px]">${tSesiM.replace(/ \/ Setor/i, '')}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-0.5 text-[9.5px] text-amber-700 font-medium gap-1">
+                                        <span class="truncate" title="${tMingguanM}">Pekan: <strong>${tMingguanM.split('(')[0].trim()}</strong></span>
+                                        <span class="truncate" title="${tBulananM}">Bln: <strong>${tBulananM.split('(')[0].trim()}</strong></span>
+                                    </div>
                                 </div>
                             </div>
-                            <button onclick="openEditTargetModal('${s.nis}')" title="Ubah 3 Target Capaian"
-                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/40 shrink-0">
+                            <button onclick="openEditTargetModal('${s.nis}')" title="Ubah Target Capaian (Ziyadah & Muroja'ah)"
+                                class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors border border-outline-variant/40 shrink-0 mt-0.5">
                                 <span class="material-symbols-outlined text-[15px]">edit</span>
                             </button>
                         </div>
@@ -23568,73 +23624,99 @@
             }
         }
 
-        // ================= TARGET CAPAIAN SANTRI (3 INDIKATOR) =================
+        // ================= TARGET CAPAIAN SANTRI (ZIYADAH & MUROJA'AH) =================
         function deriveSesiSummaryFromSchedule() {
             const activeSesi = (allTahfidzSesiList || []).filter(s => s.status === 'Aktif');
             const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
             
-            const dayStats = {};
-            days.forEach(d => {
-                dayStats[d] = { ziyadah: 0, murojaah: 0, total: 0 };
-            });
-
             if (activeSesi.length === 0) {
                 return {
                     ziyadahPerHari: 2,
                     murojaahPerHari: 2,
-                    hariAktifList: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
-                    hariLiburList: ['Jumat'],
                     totalSesiZiyadahPekan: 12,
+                    totalSesiMurojaahPekan: 12,
+                    activeSesiList: [],
                     activeCount: 0
                 };
             }
 
+            let totalZiyadahPekan = 0;
+            let totalMurojaahPekan = 0;
+
             activeSesi.forEach(sesi => {
                 const jLower = String(sesi.jenis || '').toLowerCase();
-                const isZiyadah = jLower.includes('ziyadah');
-                const isMurojaah = jLower.includes('muroja') || jLower.includes('muraja');
+                const isZiyadah = jLower.includes('ziyadah') || jLower.includes('campuran') || (!jLower.includes('muroja') && !jLower.includes('muraja'));
+                const isMurojaah = jLower.includes('muroja') || jLower.includes('muraja') || jLower.includes('campuran') || (!jLower.includes('ziyadah'));
+                
                 let sesiDays = (sesi.hariAktif || '').split(',').map(h => h.trim()).filter(Boolean);
-                if (sesiDays.length === 0) sesiDays = [...days];
+                if (sesiDays.length === 0 || sesi.hariAktif === 'Semua Hari') sesiDays = [...days];
 
-                sesiDays.forEach(d => {
-                    const matchedDay = days.find(dayName => dayName.toLowerCase() === d.toLowerCase() || dayName.toLowerCase().startsWith(d.toLowerCase().substring(0, 3)));
-                    if (matchedDay && dayStats[matchedDay]) {
-                        if (isZiyadah) dayStats[matchedDay].ziyadah++;
-                        if (isMurojaah) dayStats[matchedDay].murojaah++;
-                        dayStats[matchedDay].total++;
-                    }
-                });
+                const dayCount = sesiDays.length;
+                if (isZiyadah) totalZiyadahPekan += dayCount;
+                if (isMurojaah) totalMurojaahPekan += dayCount;
             });
 
-            const hariAktifList = [];
-            const hariLiburList = [];
-            let totalZiyadahPekan = 0;
-            let maxZiyadahDaily = 0;
-            let maxMurojaahDaily = 0;
-
-            days.forEach(d => {
-                if (dayStats[d].total > 0) {
-                    hariAktifList.push(d);
-                    totalZiyadahPekan += dayStats[d].ziyadah;
-                    if (dayStats[d].ziyadah > maxZiyadahDaily) maxZiyadahDaily = dayStats[d].ziyadah;
-                    if (dayStats[d].murojaah > maxMurojaahDaily) maxMurojaahDaily = dayStats[d].murojaah;
-                } else {
-                    hariLiburList.push(d);
-                }
-            });
-
-            const activeDaysCount = hariAktifList.length || 1;
-            const ziyadahPerHari = maxZiyadahDaily || Math.round(totalZiyadahPekan / activeDaysCount) || 1;
-            const murojaahPerHari = maxMurojaahDaily || 1;
+            if (totalZiyadahPekan === 0) totalZiyadahPekan = 12;
+            if (totalMurojaahPekan === 0) totalMurojaahPekan = 12;
 
             return {
-                ziyadahPerHari: ziyadahPerHari,
-                murojaahPerHari: murojaahPerHari,
-                hariAktifList: hariAktifList,
-                hariLiburList: hariLiburList,
-                totalSesiZiyadahPekan: totalZiyadahPekan || (ziyadahPerHari * activeDaysCount),
+                ziyadahPerHari: Math.round(totalZiyadahPekan / 6) || 2,
+                murojaahPerHari: Math.round(totalMurojaahPekan / 6) || 2,
+                totalSesiZiyadahPekan: totalZiyadahPekan,
+                totalSesiMurojaahPekan: totalMurojaahPekan,
+                activeSesiList: activeSesi,
                 activeCount: activeSesi.length
             };
+        }
+
+        function renderModalTargetSesiSchedule(summary) {
+            const listContainer = document.getElementById('modal-target-sesi-schedule-list');
+            const badgeZiyadah = document.getElementById('badge-total-sesi-pekan-ziyadah');
+            const badgeMurojaah = document.getElementById('badge-total-sesi-pekan-murojaah');
+
+            if (badgeZiyadah) {
+                badgeZiyadah.textContent = `${summary.totalSesiZiyadahPekan} Sesi Ziyadah/Pekan`;
+            }
+            if (badgeMurojaah) {
+                badgeMurojaah.textContent = `${summary.totalSesiMurojaahPekan} Sesi Muroja'ah/Pekan`;
+            }
+
+            if (!listContainer) return;
+            listContainer.innerHTML = '';
+
+            if (!summary.activeSesiList || summary.activeSesiList.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="col-span-full py-2 px-3 text-center text-[11px] text-on-surface-variant/70 bg-surface rounded-xl border border-dashed border-outline-variant/60">
+                        Default 12 Sesi/Pekan (Belum ada jadwal sesi aktif tenant).
+                    </div>
+                `;
+                return;
+            }
+
+            summary.activeSesiList.forEach(s => {
+                const jMulai = formatTimeHHMM(s.jamMulai);
+                const jSelesai = formatTimeHHMM(s.jamSelesai);
+                const jamStr = (jMulai !== '--:--' && jSelesai !== '--:--') ? `${jMulai} - ${jSelesai} WIB` : '';
+                const hariCount = (s.hariAktif || '').split(',').filter(Boolean).length || 7;
+                
+                const isZ = String(s.jenis || '').toLowerCase().includes('ziyadah');
+                const isM = String(s.jenis || '').toLowerCase().includes('muroja') || String(s.jenis || '').toLowerCase().includes('muraja');
+                const badgeColor = isZ ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (isM ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-primary/10 text-primary border-primary/20');
+
+                const item = document.createElement('div');
+                item.className = 'p-2 rounded-xl bg-surface border border-outline-variant/50 flex flex-col gap-0.5 text-xs shadow-2xs';
+                item.innerHTML = `
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="font-bold text-on-surface truncate text-[11px]">${s.nama}</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badgeColor}">${s.jenis}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-on-surface-variant">
+                        <span>${jamStr || 'Waktu Fleksibel'}</span>
+                        <span class="font-semibold text-primary">${hariCount} Hari/Pekan</span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
         }
 
         function setFieldPreset(fieldId, val) {
@@ -23645,60 +23727,91 @@
             }
         }
 
-        function setTargetSesiPreset(val) {
-            const inputSesi = document.getElementById('tahfidz-target-sesi');
+        function setTargetSesiPresetZiyadah(val) {
+            const inputSesi = document.getElementById('tahfidz-target-sesi-ziyadah');
             if (inputSesi) {
                 inputSesi.value = `${val} Halaman / Setor`;
             }
-            calculateAutoTargets(val);
+            calculateAutoTargetsZiyadah(val);
         }
 
-        function calculateAutoTargets(customSesiVal) {
-            let sesiVal = customSesiVal;
+        function setTargetSesiPresetMurojaah(val) {
+            const inputSesi = document.getElementById('tahfidz-target-sesi-murojaah');
+            if (inputSesi) {
+                if (val === 10 || val === 10.0) {
+                    inputSesi.value = `10 Halaman (0,5 Juz) / Setor`;
+                } else {
+                    inputSesi.value = `${val} Halaman / Setor`;
+                }
+            }
+            calculateAutoTargetsMurojaah(val);
+        }
+
+        function calculateAutoTargetsZiyadah(customVal) {
+            let sesiVal = customVal;
             if (sesiVal === undefined) {
-                const inputSesi = document.getElementById('tahfidz-target-sesi');
+                const inputSesi = document.getElementById('tahfidz-target-sesi-ziyadah');
                 const raw = inputSesi ? inputSesi.value : '1';
                 const match = raw.match(/([\d\.,]+)/);
                 sesiVal = match ? parseFloat(match[1].replace(',', '.')) : 1.0;
             }
             if (isNaN(sesiVal) || sesiVal <= 0) sesiVal = 1.0;
 
-            const ziyadahHari = parseFloat(document.getElementById('tahfidz-sesi-ziyadah-hari')?.value) || 2;
-            const murojaahHari = parseFloat(document.getElementById('tahfidz-sesi-murojaah-hari')?.value) || 2;
+            const summary = deriveSesiSummaryFromSchedule();
+            const totalSesiPekan = summary.totalSesiZiyadahPekan || 12;
 
-            // Hitung hari aktif (7 hari dikurangi hari yang diceklis libur)
-            const checkboxes = document.querySelectorAll('#container-hari-nonaktif input[type="checkbox"]');
-            let hariLiburCount = 0;
-            checkboxes.forEach(cb => {
-                if (cb.checked) hariLiburCount++;
-            });
-            const hariAktif = Math.max(0, 7 - hariLiburCount);
-            const totalSesiZiyadahPekan = Math.round(hariAktif * ziyadahHari);
-
-            const badgeTotalSesi = document.getElementById('badge-total-sesi-pekan');
-            if (badgeTotalSesi) {
-                badgeTotalSesi.textContent = `${totalSesiZiyadahPekan} Sesi Ziyadah/Pekan (${hariAktif} Hari Aktif)`;
-            }
-
-            // Hitung Target Mingguan & Bulanan Berdasarkan Standar Mushaf:
-            // 2 Halaman = 1 Lembar
-            // 0,5 Juz = 10 Halaman (5 Lembar)
-            // 1 Juz = 20 Halaman (10 Lembar)
-            const hlmPekan = +(totalSesiZiyadahPekan * sesiVal).toFixed(1);
+            // Target Mingguan = Target Sesi x Jumlah Sesi Aktif Pekan
+            const hlmPekan = +(totalSesiPekan * sesiVal).toFixed(1);
             const lembarPekan = +(hlmPekan / 2).toFixed(1);
             const juzPekan = +(hlmPekan / 20).toFixed(2);
 
-            const totalSesiZiyadahBulan = totalSesiZiyadahPekan * 4;
-            const hlmBulan = +(totalSesiZiyadahBulan * sesiVal).toFixed(1);
+            // Target Bulanan = Target Sesi x (Sesi Pekan x 4)
+            const totalSesiBulan = totalSesiPekan * 4;
+            const hlmBulan = +(totalSesiBulan * sesiVal).toFixed(1);
             const lembarBulan = +(hlmBulan / 2).toFixed(1);
             const juzBulan = +(hlmBulan / 20).toFixed(2);
 
-            const inputMingguan = document.getElementById('tahfidz-target-mingguan');
+            const inputMingguan = document.getElementById('tahfidz-target-mingguan-ziyadah');
             if (inputMingguan) {
                 inputMingguan.value = `${hlmPekan} Halaman (${lembarPekan} Lembar / ~${juzPekan} Juz / Pekan)`;
             }
 
-            const inputBulanan = document.getElementById('tahfidz-target-bulanan');
+            const inputBulanan = document.getElementById('tahfidz-target-bulanan-ziyadah');
+            if (inputBulanan) {
+                inputBulanan.value = `${hlmBulan} Halaman (${lembarBulan} Lembar / ~${juzBulan} Juz / Bulan)`;
+            }
+        }
+
+        function calculateAutoTargetsMurojaah(customVal) {
+            let sesiVal = customVal;
+            if (sesiVal === undefined) {
+                const inputSesi = document.getElementById('tahfidz-target-sesi-murojaah');
+                const raw = inputSesi ? inputSesi.value : '2';
+                const match = raw.match(/([\d\.,]+)/);
+                sesiVal = match ? parseFloat(match[1].replace(',', '.')) : 2.0;
+            }
+            if (isNaN(sesiVal) || sesiVal <= 0) sesiVal = 2.0;
+
+            const summary = deriveSesiSummaryFromSchedule();
+            const totalSesiPekan = summary.totalSesiMurojaahPekan || 12;
+
+            // Target Mingguan = Target Sesi x Jumlah Sesi Aktif Pekan
+            const hlmPekan = +(totalSesiPekan * sesiVal).toFixed(1);
+            const lembarPekan = +(hlmPekan / 2).toFixed(1);
+            const juzPekan = +(hlmPekan / 20).toFixed(2);
+
+            // Target Bulanan = Target Sesi x (Sesi Pekan x 4)
+            const totalSesiBulan = totalSesiPekan * 4;
+            const hlmBulan = +(totalSesiBulan * sesiVal).toFixed(1);
+            const lembarBulan = +(hlmBulan / 2).toFixed(1);
+            const juzBulan = +(hlmBulan / 20).toFixed(2);
+
+            const inputMingguan = document.getElementById('tahfidz-target-mingguan-murojaah');
+            if (inputMingguan) {
+                inputMingguan.value = `${hlmPekan} Halaman (${lembarPekan} Lembar / ~${juzPekan} Juz / Pekan)`;
+            }
+
+            const inputBulanan = document.getElementById('tahfidz-target-bulanan-murojaah');
             if (inputBulanan) {
                 inputBulanan.value = `${hlmBulan} Halaman (${lembarBulan} Lembar / ~${juzBulan} Juz / Bulan)`;
             }
@@ -23714,53 +23827,73 @@
             const subText = document.getElementById('tahfidz-target-santri-sub');
             if (subText) subText.textContent = `${santri.nama} • NIS: ${santri.nis}`;
 
-            // 1. Ambil data sesi otomatis dari jadwal sesi tenant yang aktif
+            // 1. Tampilkan Jadwal Sesi Waktu Aktif Tenant
             const scheduleSummary = deriveSesiSummaryFromSchedule();
-            const elZiyadahHari = document.getElementById('tahfidz-sesi-ziyadah-hari');
-            const elMurojaahHari = document.getElementById('tahfidz-sesi-murojaah-hari');
-            if (elZiyadahHari) elZiyadahHari.value = scheduleSummary.ziyadahPerHari;
-            if (elMurojaahHari) elMurojaahHari.value = scheduleSummary.murojaahPerHari;
+            renderModalTargetSesiSchedule(scheduleSummary);
 
-            // Sinkronkan checklist hari libur otomatis dari jadwal sesi
-            const checkboxes = document.querySelectorAll('#container-hari-nonaktif input[type="checkbox"]');
-            checkboxes.forEach(cb => {
-                const dayVal = cb.value || cb.name || '';
-                const isLibur = scheduleSummary.hariLiburList.some(d => d.toLowerCase() === dayVal.toLowerCase() || dayVal.toLowerCase().includes(d.toLowerCase()));
-                cb.checked = isLibur;
-            });
-
-            // 2. Parse target eksisting santri
+            // 2. Parse target eksisting santri (Ziyadah & Muroja'ah)
             const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
-            let tSesi = '1 Halaman / Setor';
-            let tMingguan = '';
-            let tBulanan = '';
+            let tSesiZ = '1 Halaman / Setor';
+            let tMingguanZ = '';
+            let tBulananZ = '';
+            let tSesiM = '2 Halaman / Setor';
+            let tMingguanM = '';
+            let tBulananM = '';
 
             if (typeof rawTarget === 'object' && rawTarget !== null) {
-                tSesi = rawTarget.targetSesi || tSesi;
-                tMingguan = rawTarget.targetMingguan || '';
-                tBulanan = rawTarget.targetBulanan || '';
-            } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
-                const parts = rawTarget.split('|').map(p => p.trim());
-                if (parts[0]) tSesi = parts[0];
-                if (parts[1]) tMingguan = parts[1];
-                if (parts[2]) tBulanan = parts[2];
-            } else if (typeof rawTarget === 'string' && rawTarget) {
-                tSesi = rawTarget;
+                tSesiZ = rawTarget.targetSesi || tSesiZ;
+                tMingguanZ = rawTarget.targetMingguan || '';
+                tBulananZ = rawTarget.targetBulanan || '';
+                tSesiM = rawTarget.targetMurojaahSesi || tSesiM;
+                tMingguanM = rawTarget.targetMurojaahMingguan || '';
+                tBulananM = rawTarget.targetMurojaahBulanan || '';
+            } else if (typeof rawTarget === 'string') {
+                if (rawTarget.includes('||')) {
+                    const parts = rawTarget.split('||').map(p => p.trim());
+                    const zPart = parts[0] || '';
+                    const mPart = parts[1] || '';
+                    const zPieces = (zPart.replace(/^Z:\s*/i, '')).split('|').map(p => p.trim());
+                    if (zPieces[0]) tSesiZ = zPieces[0];
+                    if (zPieces[1]) tMingguanZ = zPieces[1];
+                    if (zPieces[2]) tBulananZ = zPieces[2];
+                    const mPieces = (mPart.replace(/^M:\s*/i, '')).split('|').map(p => p.trim());
+                    if (mPieces[0]) tSesiM = mPieces[0];
+                    if (mPieces[1]) tMingguanM = mPieces[1];
+                    if (mPieces[2]) tBulananM = mPieces[2];
+                } else if (rawTarget.includes('|')) {
+                    const parts = rawTarget.split('|').map(p => p.trim());
+                    if (parts[0]) tSesiZ = parts[0];
+                    if (parts[1]) tMingguanZ = parts[1];
+                    if (parts[2]) tBulananZ = parts[2];
+                } else if (rawTarget) {
+                    tSesiZ = rawTarget;
+                }
             }
 
-            const inputSesi = document.getElementById('tahfidz-target-sesi');
-            if (inputSesi) inputSesi.value = tSesi;
+            const inputSesiZ = document.getElementById('tahfidz-target-sesi-ziyadah');
+            if (inputSesiZ) inputSesiZ.value = tSesiZ;
 
-            calculateAutoTargets();
+            const inputSesiM = document.getElementById('tahfidz-target-sesi-murojaah');
+            if (inputSesiM) inputSesiM.value = tSesiM;
 
-            if (tMingguan) {
-                const inputMingguan = document.getElementById('tahfidz-target-mingguan');
-                if (inputMingguan) inputMingguan.value = tMingguan;
+            calculateAutoTargetsZiyadah();
+            calculateAutoTargetsMurojaah();
+
+            if (tMingguanZ) {
+                const el = document.getElementById('tahfidz-target-mingguan-ziyadah');
+                if (el) el.value = tMingguanZ;
             }
-
-            if (tBulanan) {
-                const inputBulanan = document.getElementById('tahfidz-target-bulanan');
-                if (inputBulanan) inputBulanan.value = tBulanan;
+            if (tBulananZ) {
+                const el = document.getElementById('tahfidz-target-bulanan-ziyadah');
+                if (el) el.value = tBulananZ;
+            }
+            if (tMingguanM) {
+                const el = document.getElementById('tahfidz-target-mingguan-murojaah');
+                if (el) el.value = tMingguanM;
+            }
+            if (tBulananM) {
+                const el = document.getElementById('tahfidz-target-bulanan-murojaah');
+                if (el) el.value = tBulananM;
             }
 
             document.getElementById('tahfidz-target-modal').classList.remove('hidden');
@@ -23776,17 +23909,22 @@
             event.preventDefault();
             const form = event.target;
             const nis = form.nis.value;
-            const targetSesi = (document.getElementById('tahfidz-target-sesi')?.value || '1 Halaman / Setor').trim();
-            const targetMingguan = (document.getElementById('tahfidz-target-mingguan')?.value || '1 Juz / Pekan').trim();
-            const targetBulanan = (document.getElementById('tahfidz-target-bulanan')?.value || '2 Juz / Bulan').trim();
+            
+            const targetSesiZ = (document.getElementById('tahfidz-target-sesi-ziyadah')?.value || '1 Halaman / Setor').trim();
+            const targetMingguanZ = (document.getElementById('tahfidz-target-mingguan-ziyadah')?.value || '12 Halaman / Pekan').trim();
+            const targetBulananZ = (document.getElementById('tahfidz-target-bulanan-ziyadah')?.value || '48 Halaman / Bulan').trim();
 
-            if (!targetSesi || !targetMingguan || !targetBulanan) {
-                showToast("Semua 3 indikator target harus diisi", true);
+            const targetSesiM = (document.getElementById('tahfidz-target-sesi-murojaah')?.value || '2 Halaman / Setor').trim();
+            const targetMingguanM = (document.getElementById('tahfidz-target-mingguan-murojaah')?.value || '24 Halaman / Pekan').trim();
+            const targetBulananM = (document.getElementById('tahfidz-target-bulanan-murojaah')?.value || '96 Halaman / Bulan').trim();
+
+            if (!targetSesiZ || !targetMingguanZ || !targetBulananZ) {
+                showToast("Target Ziyadah harus diisi lengkap", true);
                 return;
             }
 
             const btn = document.getElementById('btn-save-santri-target') || document.querySelector('#tahfidz-target-modal button[type="submit"]');
-            const orig = btn ? btn.innerHTML : 'Simpan 3 Target';
+            const orig = btn ? btn.innerHTML : 'Simpan Target Santri';
             if (btn) {
                 btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
                 btn.disabled = true;
@@ -23797,28 +23935,34 @@
                     btn.innerHTML = orig;
                     btn.disabled = false;
                 }
-                const summary = `${targetSesi} | ${targetMingguan} | ${targetBulanan}`;
+                const summary = `Z: ${targetSesiZ} | ${targetMingguanZ} | ${targetBulananZ} || M: ${targetSesiM} | ${targetMingguanM} | ${targetBulananM}`;
                 tahfidzSantriTargets[nis] = {
                     nis: nis,
-                    targetSesi: targetSesi,
-                    targetMingguan: targetMingguan,
-                    targetBulanan: targetBulanan,
+                    targetSesi: targetSesiZ,
+                    targetMingguan: targetMingguanZ,
+                    targetBulanan: targetBulananZ,
+                    targetMurojaahSesi: targetSesiM,
+                    targetMurojaahMingguan: targetMingguanM,
+                    targetMurojaahBulanan: targetBulananM,
                     targetText: summary,
-                    targetType: '3_INDIKATOR'
+                    targetType: '2_KOLOM'
                 };
                 
                 // Update local santri object
                 const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
                 if (santri) {
                     santri.targetCapaian = summary;
-                    santri.targetSesi = targetSesi;
-                    santri.targetMingguan = targetMingguan;
-                    santri.targetBulanan = targetBulanan;
+                    santri.targetSesi = targetSesiZ;
+                    santri.targetMingguan = targetMingguanZ;
+                    santri.targetBulanan = targetBulananZ;
+                    santri.targetMurojaahSesi = targetSesiM;
+                    santri.targetMurojaahMingguan = targetMingguanM;
+                    santri.targetMurojaahBulanan = targetBulananM;
                 }
 
                 const modalTarget = document.getElementById('tahfidz-modal-target');
                 if (modalTarget && currentActiveTahfidzNis === nis) {
-                    modalTarget.textContent = `${targetSesi} (Sesi)`;
+                    modalTarget.textContent = `${targetSesiZ} (Z) • ${targetSesiM} (M)`;
                 }
 
                 renderTahfidzCurrentPage();
@@ -23826,7 +23970,7 @@
                     openTahfidzHistory(nis);
                 }
 
-                showToast("3 Indikator target capaian santri berhasil disimpan ke database!", false);
+                showToast("Target capaian Ziyadah & Muroja'ah santri berhasil disimpan ke database!", false);
                 document.getElementById('tahfidz-target-modal').classList.add('hidden');
             }
 
@@ -23839,9 +23983,9 @@
                         btn.disabled = false;
                     }
                     showToast("Gagal menyimpan target: " + err, true);
-                }).setSantriTahfidzTarget(nis, targetSesi, targetMingguan, targetBulanan, '');
+                }).setSantriTahfidzTarget(nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM);
             } else if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesi, targetMingguan, targetBulanan, ''], function (res) {
+                callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM], function (res) {
                     handleTargetSaved();
                 }, function (err) {
                     if (btn) {
