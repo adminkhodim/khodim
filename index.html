@@ -15564,6 +15564,78 @@
         </div>
     </aside>
 
+    <!-- Modal Edit Master Kelompok Sorogan -->
+    <aside id="sorogan-edit-kelompok-modal"
+        class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[550px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl relative animate-scale-up">
+            <!-- Header -->
+            <div class="p-5 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-on-surface">Edit Kelompok Sorogan</h3>
+                        <p class="text-xs text-on-surface-variant">Perbarui nama kelompok, level bimbingan, ustadz pengampu, dan target capaian</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('sorogan-edit-kelompok-modal').classList.add('hidden')"
+                    class="p-1.5 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="form-edit-sorogan-kelompok" onsubmit="saveEditSoroganKelompok(event)" class="p-6 space-y-4 bg-surface">
+                <input type="hidden" id="edit-sorogan-kelompok-id">
+
+                <div>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Nama Kelompok <span class="text-error">*</span></label>
+                    <input type="text" id="edit-sorogan-kelompok-nama" required placeholder="Misal: Kelompok Abu Hanifah"
+                        class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs text-on-surface focus:border-primary outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Level / Fokus Program <span class="text-error">*</span></label>
+                        <select id="edit-sorogan-kelompok-level" required
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                            <option value="Bin-Nazhar Rutin">Bin-Nazhar Rutin</option>
+                            <option value="Tahsin & Tajwid">Tahsin & Tajwid</option>
+                            <option value="Gharib / Musykilat">Gharib / Musykilat</option>
+                            <option value="Semua Level">Semua Level</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Ustadz Pengampu Pembina</label>
+                        <select id="edit-sorogan-kelompok-pengampu"
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                            <option value="">-- Belum Ditunjuk --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Kurikulum / Capaian</label>
+                    <input type="text" id="edit-sorogan-kelompok-target" placeholder="Misal: Kelancaran Bin-Nazhar 1-2 Halaman Per Sesi"
+                        class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-3.5 py-2 text-xs text-on-surface focus:border-primary outline-none">
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="pt-3 border-t border-outline-variant/40 flex justify-end gap-2.5">
+                    <button type="button" onclick="document.getElementById('sorogan-edit-kelompok-modal').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border border-outline-variant text-on-surface hover:bg-surface transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </aside>
+
     <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
     <aside id="santri-detail-panel"
         class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
@@ -29168,7 +29240,7 @@
                 html += `
                     <tr class="hover:bg-surface-container-lowest transition-colors group">
                         <td class="py-3 px-4">
-                            <div class="font-bold text-on-surface">${escapeHtml(nama)}</div>
+                            <div class="font-bold text-on-surface text-xs">${escapeHtml(nama)}</div>
                             <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">
                                 ${escapeHtml(level)}
                             </span>
@@ -29189,10 +29261,16 @@
                             </button>
                         </td>
                         <td class="py-3 px-4 text-center">
-                            <button type="button" onclick="deleteSoroganKelompokItem('${id}')"
-                                class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-colors" title="Hapus Kelompok">
-                                <span class="material-symbols-outlined text-[18px]">delete</span>
-                            </button>
+                            <div class="flex items-center justify-center gap-1">
+                                <button type="button" onclick="openEditSoroganKelompokModal('${id}')"
+                                    class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Edit Kelompok">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+                                <button type="button" onclick="deleteSoroganKelompokItem('${id}')"
+                                    class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg transition-colors" title="Hapus Kelompok">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -29201,12 +29279,94 @@
         }
 
         function updateSoroganKelompokUstadz(idKelompok, newUstadz) {
-            const klm = soroganCustomKelompokList.find(k => k.id === idKelompok);
+            const klm = soroganCustomKelompokList.find(k => String(k.id || '').trim() === String(idKelompok).trim());
             if (klm) {
                 klm.ustadz = newUstadz;
                 klm.pengampu = newUstadz;
                 populateSoroganFilterDropdowns();
             }
+        }
+
+        function openEditSoroganKelompokModal(idKelompok) {
+            const klm = soroganCustomKelompokList.find(k => String(k.id || '').trim() === String(idKelompok).trim());
+            if (!klm) {
+                showToast("Data kelompok tidak ditemukan!", true);
+                return;
+            }
+
+            const inputId = document.getElementById('edit-sorogan-kelompok-id');
+            const inputNama = document.getElementById('edit-sorogan-kelompok-nama');
+            const selectLevel = document.getElementById('edit-sorogan-kelompok-level');
+            const selectPengampu = document.getElementById('edit-sorogan-kelompok-pengampu');
+            const inputTarget = document.getElementById('edit-sorogan-kelompok-target');
+
+            if (inputId) inputId.value = klm.id || idKelompok;
+            if (inputNama) inputNama.value = klm.name || klm.nama || '';
+            if (selectLevel) selectLevel.value = klm.level || 'Bin-Nazhar Rutin';
+            if (inputTarget) inputTarget.value = klm.target || klm.keterangan || '';
+
+            // Populate Ustadz dropdown
+            if (selectPengampu) {
+                const ustadzList = getSoroganUstadzList();
+                const currentUstadz = klm.ustadz || klm.pengampu || '';
+                let uOptions = '<option value="">-- Belum Ditunjuk --</option>';
+                ustadzList.forEach(u => {
+                    const isSel = (currentUstadz === u.nama) ? 'selected' : '';
+                    uOptions += `<option value="${escapeHtml(u.nama)}" ${isSel}>${escapeHtml(u.nama)}</option>`;
+                });
+                selectPengampu.innerHTML = uOptions;
+            }
+
+            const modal = document.getElementById('sorogan-edit-kelompok-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function saveEditSoroganKelompok(event) {
+            if (event && event.preventDefault) event.preventDefault();
+
+            const inputId = document.getElementById('edit-sorogan-kelompok-id');
+            const inputNama = document.getElementById('edit-sorogan-kelompok-nama');
+            const selectLevel = document.getElementById('edit-sorogan-kelompok-level');
+            const selectPengampu = document.getElementById('edit-sorogan-kelompok-pengampu');
+            const inputTarget = document.getElementById('edit-sorogan-kelompok-target');
+
+            const id = inputId ? inputId.value.trim() : '';
+            const nama = inputNama ? inputNama.value.trim() : '';
+            if (!nama) {
+                showToast("Nama kelompok sorogan wajib diisi!", true);
+                return;
+            }
+
+            const level = selectLevel ? selectLevel.value : 'Bin-Nazhar Rutin';
+            const pengampu = selectPengampu ? selectPengampu.value : '';
+            const target = inputTarget ? inputTarget.value.trim() : '';
+
+            const klm = soroganCustomKelompokList.find(k => String(k.id || '').trim() === String(id).trim());
+            if (klm) {
+                klm.name = nama;
+                klm.nama = nama;
+                klm.level = level;
+                klm.ustadz = pengampu;
+                klm.pengampu = pengampu;
+                klm.target = target;
+                klm.keterangan = target;
+            }
+
+            const modal = document.getElementById('sorogan-edit-kelompok-modal');
+            if (modal) modal.classList.add('hidden');
+
+            renderSoroganSettingsLists();
+            populateSoroganFilterDropdowns();
+            processAndRenderSoroganData();
+
+            // Auto-persist ke backend
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            }
+
+            showToast(`Perubahan kelompok "${nama}" berhasil disimpan!`, false);
         }
 
         function addSoroganKelompokItem() {
@@ -29244,21 +29404,48 @@
 
             renderSoroganSettingsLists();
             populateSoroganFilterDropdowns();
+
+            // Auto-persist ke backend
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            }
+
             showToast(`Kelompok "${nama}" berhasil ditambahkan!`, false);
         }
 
         function deleteSoroganKelompokItem(idKelompok) {
-            if (soroganCustomKelompokList.length <= 1) {
-                showToast("Minimal harus ada 1 kelompok sorogan!", true);
+            const idx = soroganCustomKelompokList.findIndex(k => String(k.id || '').trim() === String(idKelompok).trim());
+            if (idx === -1) {
+                showToast("Data kelompok tidak ditemukan.", true);
                 return;
             }
-            const idx = soroganCustomKelompokList.findIndex(k => k.id === idKelompok);
-            if (idx !== -1) {
-                const removed = soroganCustomKelompokList.splice(idx, 1);
-                renderSoroganSettingsLists();
-                populateSoroganFilterDropdowns();
-                showToast(`Kelompok "${removed[0].name || removed[0].nama}" berhasil dihapus.`, false);
+
+            const klm = soroganCustomKelompokList[idx];
+            const namaKlm = klm ? (klm.name || klm.nama || 'Kelompok') : 'Kelompok';
+
+            if (!confirm(`Apakah Anda yakin ingin menghapus kelompok "${namaKlm}"?`)) {
+                return;
             }
+
+            soroganCustomKelompokList.splice(idx, 1);
+            if (currentPlottingSoroganKelompokId === idKelompok) {
+                currentPlottingSoroganKelompokId = '';
+            }
+
+            renderSoroganSettingsLists();
+            populateSoroganFilterDropdowns();
+            processAndRenderSoroganData();
+
+            // Auto-persist ke backend
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            }
+
+            showToast(`Kelompok "${namaKlm}" berhasil dihapus.`, false);
         }
 
         function goToSoroganPlottingKelompok(idKelompok) {
@@ -29524,11 +29711,16 @@
         }
 
         function toggleSoroganSesiActive(idSesi) {
-            const sesi = allSoroganSesiList.find(s => s.id === idSesi);
+            const sesi = allSoroganSesiList.find(s => String(s.id || '').trim() === String(idSesi).trim());
             if (sesi) {
                 sesi.isActive = !sesi.isActive;
                 renderSoroganSesiTable();
                 populateSoroganFilterDropdowns();
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+                } else if (typeof callAppsScriptAPI === 'function') {
+                    callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+                }
             }
         }
 
@@ -29561,21 +29753,36 @@
 
             renderSoroganSesiTable();
             populateSoroganFilterDropdowns();
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            }
+
             showToast(`Sesi "${name}" berhasil ditambahkan!`, false);
         }
 
         function deleteSoroganSesiItem(idSesi) {
-            if (allSoroganSesiList.length <= 1) {
-                showToast("Minimal harus ada 1 sesi waktu bimbingan.", true);
+            const idx = allSoroganSesiList.findIndex(s => String(s.id || '').trim() === String(idSesi).trim());
+            if (idx === -1) {
+                showToast("Data sesi tidak ditemukan.", true);
                 return;
             }
-            const idx = allSoroganSesiList.findIndex(s => s.id === idSesi);
-            if (idx !== -1) {
-                const removed = allSoroganSesiList.splice(idx, 1);
-                renderSoroganSesiTable();
-                populateSoroganFilterDropdowns();
-                showToast(`Sesi "${removed[0].name}" berhasil dihapus.`, false);
+            const sName = allSoroganSesiList[idx].name || 'Sesi';
+            if (!confirm(`Apakah Anda yakin ingin menghapus sesi "${sName}"?`)) return;
+
+            const removed = allSoroganSesiList.splice(idx, 1);
+            renderSoroganSesiTable();
+            populateSoroganFilterDropdowns();
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
+
+            showToast(`Sesi "${removed[0].name}" berhasil dihapus.`, false);
         }
 
         function saveSoroganSettings() {
