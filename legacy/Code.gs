@@ -3554,18 +3554,6 @@ function setupTahfidzSheet() {
       .setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
     sheet.setFrozenRows(1);
     
-    // Tambah data mock default jika sheet kosong
-    if (sheet.getLastRow() <= 1) {
-      const mockData = [
-        ['TF-001', '2026-08-28', 'Pagi (Subuh)', '10293', 'Ahmad Fauzi', 'Kelas 10 IPA', 'Halaqah Al-Fatih', '5', 'Al-Ma\'idah', 'Hal 108', 'Ziyadah', 'Lancar (Mumtaz)', 'A', 'Ustadz Ahmad Fauzan', 'Makhraj huruf jim dan qaf sudah bagus dan tartil.'],
-        ['TF-002', '2026-08-27', 'Sore (Ashar)', '10294', 'Budi Santoso', 'Kelas 11 IPS', 'Halaqah Al-Ikhlas', '29', 'Al-Mulk', 'Hal 562', 'Muraja\'ah', 'Lancar (Mumtaz)', 'A', 'Ustadz Hamzah Fansuri', 'Hafalan sangat lancar, terus pertahankan mutqin.'],
-        ['TF-003', '2026-08-27', 'Malam (Maghrib)', '10295', 'Muhammad Zaki', 'Kelas 10 IPA', 'Halaqah Al-Fatih', '12', 'Yusuf', 'Ayat 1-25', 'Ziyadah', 'Lancar (Mumtaz)', 'B+', 'Ustadz Abdul Somad', 'Perhatikan panjang mad wajib muttashil.'],
-        ['TF-004', '2026-08-26', 'Pagi (Subuh)', '10296', 'Fathir Ahmad', 'Kelas 12 IPA', 'Halaqah Al-Furqan', '30', 'An-Naba', 'Lengkap 1 Juz', 'Tasmi\' Ujian', 'Lancar (Mumtaz)', 'A+', 'Ustadz Adi Hidayat', 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.'],
-        ['TF-005', '2026-08-25', 'Sore (Ashar)', '10297', 'Rayhan Pratama', 'Kelas 10 IPS', 'Halaqah Al-Ikhlas', '3', 'Ali \'Imran', 'Hal 50-52', 'Muraja\'ah', 'Cukup (Jayyid)', 'B', 'Ustadz Salim A. Fillah', 'Perlu murojaah mandiri 2x lagi sebelum lanjut juz berikutnya.']
-      ];
-      sheet.getRange(2, 1, mockData.length, headers.length).setValues(mockData);
-    }
-    
     sheet.autoResizeColumns(1, headers.length);
     return { success: true, message: 'Tab DB_Tahfidz berhasil disiapkan.' };
   } catch (error) {
@@ -3622,14 +3610,6 @@ function setupTahfidzSettingsSheet() {
       const headers = ['ID_HALAQAH', 'NAMA_HALAQAH', 'KATEGORI', 'ID_MUHAFIZ', 'NAMA_MUHAFIZ', 'TARGET_PROGRAM', 'DAFTAR_NIS_SANTRI'];
       sheetHalaqah.getRange(1, 1, 1, headers.length).setValues([headers]);
       sheetHalaqah.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
-      
-      const defaultHalaqah = [
-        ['HLQ-001', 'Halaqah Al-Fatih', 'Tahfidz Anak', 'PGW-004', 'Ustadz Ahmad Fauzan, Al-Hafidz', 'Juz 30 (Juz \'Amma) Mutqin', '10293, 10294, 10295'],
-        ['HLQ-002', 'Halaqah Al-Ikhlas', 'Tahfidz Anak', 'PGW-006', 'Ustadz Muhammad Ridwan, S.H.', 'Juz 29 - 30 & Tahsin Dasar', '2025004'],
-        ['HLQ-003', 'Halaqah Al-Furqan', 'Tahfidz Dewasa', 'PGW-001', 'Ustadz Abdul Somad, Lc., M.A.', 'Ziyadah 30 Juz Berkelanjutan', '10291, 10292'],
-        ['HLQ-004', 'Halaqah An-Nur', 'Tahfidz Dewasa', 'PGW-007', 'Drs. H. Khamid Hidayat, M.Ag', 'Muraja\'ah Akbar & Mutqin 30 Juz', '']
-      ];
-      sheetHalaqah.getRange(2, 1, defaultHalaqah.length, headers.length).setValues(defaultHalaqah);
     }
     
     // 2. Sheet Target Capaian Santri
