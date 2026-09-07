@@ -14173,19 +14173,35 @@
             </div>
 
             <!-- Statistik Rekapitulasi Realita vs Target (3 Indikator: Sesi, Mingguan, Bulanan) -->
-            <div class="px-6 py-3.5 bg-surface-container-low/40 border-b border-outline-variant/30 space-y-2.5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px] text-primary">analytics</span>
-                        Rekapitulasi Realita vs Target (3 Indikator)
-                    </h4>
-                    <span class="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 w-fit">
-                        Target Capaian - Realita Capaian = Hasil Rekap
-                    </span>
+            <div class="px-6 py-3.5 bg-surface-container-low/40 border-b border-outline-variant/30 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-primary">analytics</span>
+                            Rekapitulasi Realita vs Target (3 Indikator)
+                        </h4>
+                        <p class="text-[10px] text-on-surface-variant mt-0.5">Kalkulasi akurat halaman & setoran riil berdasarkan kalender interaktif</p>
+                    </div>
+
+                    <!-- Filter Mode Tipe Setoran Toggle -->
+                    <div class="inline-flex p-0.5 bg-surface rounded-xl border border-outline-variant/50 shadow-2xs self-start sm:self-auto" id="tahfidz-recap-type-tabs">
+                        <button type="button" onclick="setTahfidzRecapTipeFilter('SEMUA')" id="btn-recap-filter-semua"
+                            class="px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all bg-primary text-white shadow-2xs">
+                            Semua
+                        </button>
+                        <button type="button" onclick="setTahfidzRecapTipeFilter('ZIYADAH')" id="btn-recap-filter-ziyadah"
+                            class="px-2.5 py-1 text-[10px] font-semibold rounded-lg transition-all text-on-surface-variant hover:text-primary">
+                            📖 Ziyadah
+                        </button>
+                        <button type="button" onclick="setTahfidzRecapTipeFilter('MUROJAAH')" id="btn-recap-filter-murojaah"
+                            class="px-2.5 py-1 text-[10px] font-semibold rounded-lg transition-all text-on-surface-variant hover:text-primary">
+                            🔄 Muroja'ah
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 3 Bento Grid Cards untuk Sesi, Mingguan, Bulanan -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="tahfidz-modal-recap-cards">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="tahfidz-modal-recap-cards">
                     <!-- Dynamic Recap Cards via JS -->
                 </div>
             </div>
@@ -21766,12 +21782,8 @@
             return list.map((item, idx) => normalizeHalaqahItem(item, idx));
         }
 
-        let tahfidzCustomHalaqahList = [
-            { id: 'HLQ-001', nama: 'Halaqah A', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-005', namaMuhafiz: 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] },
-            { id: 'HLQ-002', nama: 'Halaqah B', kategori: 'Tahfidz Anak', idMuhafiz: 'PGW-006', namaMuhafiz: 'Ustadzah Naya Aulia, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] },
-            { id: 'HLQ-003', nama: 'Halaqah C', kategori: 'Tahfidz Dewasa', idMuhafiz: 'PGW-001', namaMuhafiz: 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', target: '1 Halaman / Setor', santriNis: [] }
-        ];
-        let tahfidzCustomMuhafizList = ['Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'Ustadzah Naya Aulia, Al-Hafidzah', 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', 'Ustadz Ahmad Fauzan, Al-Hafidz'];
+        let tahfidzCustomHalaqahList = [];
+        let tahfidzCustomMuhafizList = [];
         let tahfidzSantriTargets = {};
 
         // Kamus Pemetaan 30 Juz ke 114 Surah Al-Qur'an
@@ -21836,7 +21848,7 @@
                 }
                 allTahfidzSantriList = loadedSantri;
                 
-                if (data.halaqahList && Array.isArray(data.halaqahList) && data.halaqahList.length > 0) {
+                if (data.halaqahList && Array.isArray(data.halaqahList)) {
                     tahfidzCustomHalaqahList = normalizeHalaqahList(data.halaqahList);
                 }
                 tahfidzSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
@@ -21852,25 +21864,25 @@
                     if (response && response.success && response.data) {
                         applyTahfidzPayload(response.data);
                     } else {
-                        fallbackTahfidzMockData();
+                        applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
                     }
                 }).withFailureHandler(function (err) {
-                    console.warn("GAS getTahfidzFullData failed, using fallback mock: ", err);
-                    fallbackTahfidzMockData();
+                    console.warn("GAS getTahfidzFullData failed: ", err);
+                    applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
                 }).getTahfidzFullData();
             } else if (typeof callAppsScriptJSONP === 'function') {
                 callAppsScriptJSONP('getTahfidzFullData', [], function (response) {
                     if (response && response.success && response.data) {
                         applyTahfidzPayload(response.data);
                     } else {
-                        fallbackTahfidzMockData();
+                        applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
                     }
                 }, function (err) {
-                    console.warn("JSONP getTahfidzFullData failed, using fallback mock: ", err);
-                    fallbackTahfidzMockData();
+                    console.warn("JSONP getTahfidzFullData failed: ", err);
+                    applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
                 });
             } else {
-                fallbackTahfidzMockData();
+                applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
             }
         }
 
@@ -21893,70 +21905,7 @@
                     };
                 });
             }
-
-            // Fallback Ustadz default tersinkron dengan DB_Pegawai
-            return [
-                { id: 'PGW-001', nip: '198005122010', nama: 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', jabatan: 'Pengasuh', unit: 'Kepengasuhan / Tarbiyah' },
-                { id: 'PGW-002', nip: '198508212015', nama: 'Ustadzah Robi\'atul Awaliyah, Al-Hafidzah', jabatan: 'Bidang Tahfidz Anak', unit: 'Madrasah Aliyah' },
-                { id: 'PGW-003', nip: '199203152021', nama: 'Ustadzah Izza Nazila, Al-Hafidzah', jabatan: 'Bendahara Keuangan Santri', unit: 'Umum & Sarpras' },
-                { id: 'PGW-004', nip: '198811102012', nama: 'Ustadz Nazirul Muhammad, Al-Hafidz', jabatan: 'Kepala Kepesantrenan', unit: 'Tahfidz Al-Qur\'an' },
-                { id: 'PGW-005', nip: '199001052018', nama: 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', jabatan: 'Musyrif Asrama Tahfidz Anak', unit: 'Tahfidz Anak' },
-                { id: 'PGW-006', nip: '199506202022', nama: 'Ustadzah Naya Aulia, Al-Hafidzah', jabatan: 'Pendamping Asrama Tahfidz Anak', unit: 'Kepengasuhan / Tarbiyah' },
-                { id: 'PGW-007', nip: '198304142008', nama: 'Ustadz Ulin Nuha, Al-Hafidz', jabatan: 'Kepala Yayasan', unit: 'Madrasah Aliyah' },
-                { id: 'PGW-008', nip: '199407122020', nama: 'Ustadz Hidayatullah Zen, Al-Hafidz', jabatan: 'Guru Madrasah Diniyah', unit: 'Umum & Sarpras' }
-            ];
-        }
-
-        function fallbackTahfidzMockData() {
-            // Gunakan globalDataSantri jika tersedia
-            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
-                allTahfidzSantriList = globalDataSantri;
-            } else if (!allTahfidzSantriList || allTahfidzSantriList.length === 0) {
-                allTahfidzSantriList = [
-                    { 'NIS': '10293', 'Nama Lengkap': 'Ahmad Fauzi', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-01', 'Halaqah': 'Halaqah A' },
-                    { 'NIS': '10294', 'Nama Lengkap': 'Budi Santoso', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-02', 'Halaqah': 'Halaqah B' },
-                    { 'NIS': '10295', 'Nama Lengkap': 'Muhammad Zaki', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-03', 'Halaqah': 'Halaqah A' },
-                    { 'NIS': '10296', 'Nama Lengkap': 'Fathir Ahmad', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-01', 'Halaqah': 'Halaqah C' },
-                    { 'NIS': '10297', 'Nama Lengkap': 'Rayhan Pratama', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPS', 'Asrama/Kamar': 'Asrama Ali / KM-04', 'Halaqah': 'Halaqah B' },
-                    { 'NIS': '10298', 'Nama Lengkap': 'Abdullah Karim', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-02', 'Halaqah': 'Halaqah C' },
-                    { 'NIS': '10299', 'Nama Lengkap': 'Farhan Ramadhan', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 12 IPS', 'Asrama/Kamar': 'Asrama Abu Bakar / KM-01', 'Halaqah': 'Halaqah A' },
-                    { 'NIS': '10300', 'Nama Lengkap': 'Hasan Basri', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 10 IPA', 'Asrama/Kamar': 'Asrama Ali / KM-03', 'Halaqah': 'Halaqah B' },
-                    { 'NIS': '10301', 'Nama Lengkap': 'Zaid bin Tsabit', 'Tingkatan Al-Qur\'an': 'Tahfidz Dewasa', 'Tingkatan Formal': 'Kelas 12 IPA', 'Asrama/Kamar': 'Asrama Utsman / KM-02', 'Halaqah': 'Halaqah C' },
-                    { 'NIS': '10302', 'Nama Lengkap': 'Ali Zainal', 'Tingkatan Al-Qur\'an': 'Tahfidz Anak', 'Tingkatan Formal': 'Kelas 11 IPA', 'Asrama/Kamar': 'Asrama Umar / KM-04', 'Halaqah': 'Halaqah A' }
-                ];
-            }
-
-            tahfidzCustomHalaqahList = normalizeHalaqahList(tahfidzCustomHalaqahList);
-
-            // Mock Targets
-            if (!tahfidzSantriTargets || Object.keys(tahfidzSantriTargets).length === 0) {
-                tahfidzSantriTargets = {
-                    '10293': '1 Halaman / Setor',
-                    '10294': '2 Halaman / Hari',
-                    '10295': '1/2 Juz / Pekan',
-                    '10296': 'Khatam 30 Juz Mutqin',
-                    '10297': '1 Halaman / Setor',
-                    '10298': '1 Juz / Bulan',
-                    '10299': '1/2 Juz / Pekan',
-                    '10300': '1 Halaman / Setor',
-                    '10301': 'Khatam 30 Juz Mutqin',
-                    '10302': '1 Halaman / Setor'
-                };
-            }
-
-            // Mock data setoran riwayat tersinkron dengan nama asatidz
-            if (!allTahfidzRecords || allTahfidzRecords.length === 0) {
-                allTahfidzRecords = [
-                    { 'ID_RECORD': 'TF-001', 'TANGGAL': '2026-08-28', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10293', 'NAMA_SANTRI': 'Ahmad Fauzi', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah A', 'JUZ': 5, 'SURAH': 'Al-Ma\'idah', 'AYAT_HALAMAN': 'Hal 108', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Makhraj huruf jim dan qaf sudah bagus dan tartil.' },
-                    { 'ID_RECORD': 'TF-002', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Sore (Ashar)', 'NIS': '10294', 'NAMA_SANTRI': 'Budi Santoso', 'KELAS': 'Kelas 11 IPS', 'HALAQAH': 'Halaqah B', 'JUZ': 29, 'SURAH': 'Al-Mulk', 'AYAT_HALAMAN': 'Hal 562', 'TIPE_SETORAN': 'Muraja\'ah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A', 'MUHAFIZ': 'Ustadzah Naya Aulia, Al-Hafidzah', 'CATATAN': 'Hafalan sangat lancar, terus pertahankan mutqin.' },
-                    { 'ID_RECORD': 'TF-003', 'TANGGAL': '2026-08-27', 'WAKTU_SESI': 'Malam (Maghrib)', 'NIS': '10295', 'NAMA_SANTRI': 'Muhammad Zaki', 'KELAS': 'Kelas 10 IPA', 'HALAQAH': 'Halaqah A', 'JUZ': 12, 'SURAH': 'Yusuf', 'AYAT_HALAMAN': 'Ayat 1-25', 'TIPE_SETORAN': 'Ziyadah', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'B+', 'MUHAFIZ': 'Ustadzah Laila Luthfiana Nurul Islam, Al-Hafidzah', 'CATATAN': 'Perhatikan panjang mad wajib muttashil.' },
-                    { 'ID_RECORD': 'TF-004', 'TANGGAL': '2026-08-26', 'WAKTU_SESI': 'Pagi (Subuh)', 'NIS': '10296', 'NAMA_SANTRI': 'Fathir Ahmad', 'KELAS': 'Kelas 12 IPA', 'HALAQAH': 'Halaqah C', 'JUZ': 30, 'SURAH': 'An-Naba\'', 'AYAT_HALAMAN': 'Lengkap 1 Juz', 'TIPE_SETORAN': 'Tasmi\' Ujian', 'STATUS_KELANCARAN': 'Lancar (Mumtaz)', 'NILAI_TAJWID': 'A+', 'MUHAFIZ': 'Nyai Hj. Nasichatul Fuadah, Al-Hafidzah', 'CATATAN': 'Khatam 30 Juz Tasmi bil ghaib dengan predikat Mumtaz Syaraf.' }
-                ];
-            }
-
-            populateTahfidzSantriDropdown(allTahfidzSantriList);
-            populateTahfidzFilterDropdowns();
-            processAndRenderTahfidzData();
+            return [];
         }
 
         // ================= DROPDOWN SURAH & FILTER FORM =================
@@ -23917,10 +23866,16 @@
         }
 
         function saveSantriTarget(event) {
-            event.preventDefault();
-            const form = event.target;
-            const nis = form.nis.value;
-            
+            if (event && event.preventDefault) event.preventDefault();
+            const form = document.getElementById('form-edit-tahfidz-target');
+            const nisInput = document.getElementById('tahfidz-target-nis');
+            const nis = (nisInput ? nisInput.value : (form && form.nis ? form.nis.value : '')).trim();
+
+            if (!nis) {
+                showToast("NIS santri tidak valid atau belum dipilih", true);
+                return;
+            }
+
             const targetSesiZ = (document.getElementById('tahfidz-target-sesi-ziyadah')?.value || '1 Halaman / Setor').trim();
             const targetMingguanZ = (document.getElementById('tahfidz-target-mingguan-ziyadah')?.value || '12 Halaman / Pekan').trim();
             const targetBulananZ = (document.getElementById('tahfidz-target-bulanan-ziyadah')?.value || '48 Halaman / Bulan').trim();
@@ -23929,23 +23884,36 @@
             const targetMingguanM = (document.getElementById('tahfidz-target-mingguan-murojaah')?.value || '24 Halaman / Pekan').trim();
             const targetBulananM = (document.getElementById('tahfidz-target-bulanan-murojaah')?.value || '96 Halaman / Bulan').trim();
 
-            if (!targetSesiZ || !targetMingguanZ || !targetBulananZ) {
-                showToast("Target Ziyadah harus diisi lengkap", true);
-                return;
-            }
-
-            const btn = document.getElementById('btn-save-santri-target') || document.querySelector('#tahfidz-target-modal button[type="submit"]');
-            const orig = btn ? btn.innerHTML : 'Simpan Target Santri';
+            const btn = document.getElementById('btn-save-santri-target') || (form ? form.querySelector('button[type="submit"]') : null);
+            const orig = btn ? btn.innerHTML : '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Target Santri';
+            
             if (btn) {
                 btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
                 btn.disabled = true;
             }
 
-            function handleTargetSaved() {
+            let isHandled = false;
+            const safetyTimer = setTimeout(() => {
+                if (isHandled) return;
+                isHandled = true;
                 if (btn) {
                     btn.innerHTML = orig;
                     btn.disabled = false;
                 }
+                showToast("Waktu penyimpanan selesai / dialihkan.", false);
+                handleTargetSaved();
+            }, 8000);
+
+            function handleTargetSaved() {
+                if (isHandled) return;
+                isHandled = true;
+                clearTimeout(safetyTimer);
+
+                if (btn) {
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                }
+
                 const summary = `Z: ${targetSesiZ} | ${targetMingguanZ} | ${targetBulananZ} || M: ${targetSesiM} | ${targetMingguanM} | ${targetBulananM}`;
                 tahfidzSantriTargets[nis] = {
                     nis: nis,
@@ -23984,13 +23952,29 @@
                 }
 
                 showToast("Target capaian Ziyadah & Muroja'ah santri berhasil disimpan ke database!", false);
-                document.getElementById('tahfidz-target-modal').classList.add('hidden');
+                const targetModal = document.getElementById('tahfidz-target-modal');
+                if (targetModal) targetModal.classList.add('hidden');
             }
 
+            const santriObj = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                || allTahfidzSantriList.find(s => String(s.nis).trim() === String(nis).trim());
+            const namaSantri = santriObj ? (santriObj.nama || santriObj.namaSantri || '') : '';
+
             if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run.withSuccessHandler(function () {
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.hasOwnProperty('success') && !res.success) {
+                        if (isHandled) return;
+                        isHandled = true;
+                        clearTimeout(safetyTimer);
+                        if (btn) { btn.innerHTML = orig; btn.disabled = false; }
+                        showToast("Gagal menyimpan target: " + (res.message || 'Error server'), true);
+                        return;
+                    }
                     handleTargetSaved();
                 }).withFailureHandler(function (err) {
+                    if (isHandled) return;
+                    isHandled = true;
+                    clearTimeout(safetyTimer);
                     if (btn) {
                         btn.innerHTML = orig;
                         btn.disabled = false;
@@ -23999,8 +23983,19 @@
                 }).setSantriTahfidzTarget(nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM, namaSantri);
             } else if (typeof callAppsScriptJSONP === 'function') {
                 callAppsScriptJSONP('setSantriTahfidzTarget', [nis, targetSesiZ, targetMingguanZ, targetBulananZ, '', '2_KOLOM', targetSesiM, targetMingguanM, targetBulananM, namaSantri], function (res) {
+                    if (res && res.hasOwnProperty('success') && !res.success) {
+                        if (isHandled) return;
+                        isHandled = true;
+                        clearTimeout(safetyTimer);
+                        if (btn) { btn.innerHTML = orig; btn.disabled = false; }
+                        showToast("Gagal menyimpan target: " + (res.message || 'Error server'), true);
+                        return;
+                    }
                     handleTargetSaved();
                 }, function (err) {
+                    if (isHandled) return;
+                    isHandled = true;
+                    clearTimeout(safetyTimer);
                     if (btn) {
                         btn.innerHTML = orig;
                         btn.disabled = false;
@@ -24071,9 +24066,154 @@
             }
         }
 
+        // --- HELPER ENGINE REKAPITULASI 3 INDIKATOR KALENDER ---
+        let tahfidzHistoryModalState = {
+            nis: '',
+            tipeFilter: 'SEMUA', // 'SEMUA' | 'ZIYADAH' | 'MUROJAAH'
+            dateDaily: new Date().toISOString().split('T')[0],
+            dateWeeklyRef: new Date().toISOString().split('T')[0],
+            monthMonthly: new Date().toISOString().substring(0, 7) // 'YYYY-MM'
+        };
+
+        function parseTahfidzPageCount(ayatHalamanStr) {
+            if (!ayatHalamanStr) return 1.0;
+            const str = String(ayatHalamanStr).trim();
+            
+            // Range: Hal 15-18 atau Halaman 15 - 18
+            const rangeMatch = str.match(/(?:hal|halaman|hlm)?\s*(\d+)\s*[-–—]\s*(\d+)/i);
+            if (rangeMatch) {
+                const s = parseInt(rangeMatch[1]);
+                const e = parseInt(rangeMatch[2]);
+                if (e >= s) return (e - s + 1);
+            }
+            
+            // Juz: 1 Juz = 20 hal
+            const juzMatch = str.match(/(\d+)\s*juz/i);
+            if (juzMatch) {
+                return parseInt(juzMatch[1]) * 20.0;
+            }
+            if (str.includes('1/2') && str.toLowerCase().includes('juz')) return 10.0;
+            if (str.includes('1/4') && str.toLowerCase().includes('juz')) return 5.0;
+
+            // Lembar: 1 Lembar = 2 Halaman
+            const lembarMatch = str.match(/(\d+)\s*lembar/i);
+            if (lembarMatch) return parseInt(lembarMatch[1]) * 2.0;
+
+            // Halaman: 2 Halaman
+            const halMatch = str.match(/(\d+)\s*(?:halaman|hal|hlm)/i);
+            if (halMatch) return parseFloat(halMatch[1]);
+
+            return 1.0;
+        }
+
+        function parseNumericTarget(targetStr, defaultVal) {
+            if (!targetStr) return defaultVal || 1.0;
+            const str = String(targetStr).trim();
+            if (str.toLowerCase().includes('juz')) {
+                const match = str.match(/([\d\.,]+)/);
+                if (match) {
+                    const juzNum = parseFloat(match[1].replace(',', '.'));
+                    return juzNum * 20.0;
+                }
+            }
+            const match = str.match(/([\d\.,]+)/);
+            if (match) {
+                return parseFloat(match[1].replace(',', '.'));
+            }
+            return defaultVal || 1.0;
+        }
+
+        function getStartAndEndOfWeek(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            const day = d.getDay(); // 0 is Sun, 1 is Mon...
+            const diffToMon = (day === 0 ? -6 : 1 - day);
+            
+            const mon = new Date(d);
+            mon.setDate(d.getDate() + diffToMon);
+            mon.setHours(0, 0, 0, 0);
+
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            sun.setHours(23, 59, 59, 999);
+
+            return { start: mon, end: sun };
+        }
+
+        function formatDateIndoShort(d) {
+            if (!d || isNaN(d.getTime())) return '';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const day = String(d.getDate()).padStart(2, '0');
+            const m = months[d.getMonth()];
+            const y = d.getFullYear();
+            return `${day} ${m} ${y}`;
+        }
+
+        function setTahfidzRecapTipeFilter(tipe) {
+            tahfidzHistoryModalState.tipeFilter = tipe;
+            
+            const btnSemua = document.getElementById('btn-recap-filter-semua');
+            const btnZ = document.getElementById('btn-recap-filter-ziyadah');
+            const btnM = document.getElementById('btn-recap-filter-murojaah');
+
+            const activeClass = 'bg-primary text-white shadow-2xs font-bold';
+            const inactiveClass = 'text-on-surface-variant hover:text-primary font-semibold';
+
+            [btnSemua, btnZ, btnM].forEach(b => {
+                if (b) {
+                    b.className = `px-2.5 py-1 text-[10px] rounded-lg transition-all ${inactiveClass}`;
+                }
+            });
+
+            if (tipe === 'ZIYADAH' && btnZ) btnZ.className = `px-2.5 py-1 text-[10px] rounded-lg transition-all ${activeClass}`;
+            else if (tipe === 'MUROJAAH' && btnM) btnM.className = `px-2.5 py-1 text-[10px] rounded-lg transition-all ${activeClass}`;
+            else if (btnSemua) btnSemua.className = `px-2.5 py-1 text-[10px] rounded-lg transition-all ${activeClass}`;
+
+            renderTahfidzHistoryRecap();
+        }
+
+        function setTahfidzDailyDate(dateStr) {
+            if (!dateStr) return;
+            tahfidzHistoryModalState.dateDaily = dateStr;
+            renderTahfidzHistoryRecap();
+        }
+
+        function shiftTahfidzWeeklyRef(deltaDays) {
+            const cur = new Date(tahfidzHistoryModalState.dateWeeklyRef + 'T00:00:00');
+            cur.setDate(cur.getDate() + deltaDays);
+            tahfidzHistoryModalState.dateWeeklyRef = cur.toISOString().split('T')[0];
+            renderTahfidzHistoryRecap();
+        }
+
+        function setTahfidzWeeklyDate(dateStr) {
+            if (!dateStr) return;
+            tahfidzHistoryModalState.dateWeeklyRef = dateStr;
+            renderTahfidzHistoryRecap();
+        }
+
+        function shiftTahfidzMonthly(deltaMonths) {
+            const parts = tahfidzHistoryModalState.monthMonthly.split('-');
+            let y = parseInt(parts[0]);
+            let m = parseInt(parts[1]) - 1;
+            m += deltaMonths;
+            const newDate = new Date(y, m, 1);
+            const newY = newDate.getFullYear();
+            const newM = String(newDate.getMonth() + 1).padStart(2, '0');
+            tahfidzHistoryModalState.monthMonthly = `${newY}-${newM}`;
+            renderTahfidzHistoryRecap();
+        }
+
+        function setTahfidzMonthly(monthStr) {
+            if (!monthStr) return;
+            tahfidzHistoryModalState.monthMonthly = monthStr;
+            renderTahfidzHistoryRecap();
+        }
+
         function openTahfidzHistory(nis) {
             currentActiveTahfidzNis = nis;
-            const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim());
+            tahfidzHistoryModalState.nis = nis;
+            
+            const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                || allTahfidzSantriList.find(s => String(s.nis).trim() === String(nis).trim());
             if (!santri) return;
 
             const santriRecords = allTahfidzRecords.filter(r => String(r.NIS).trim() === String(nis).trim())
@@ -24081,13 +24221,13 @@
 
             // Populate Modal Header
             const elAvatar = document.getElementById('tahfidz-modal-avatar');
-            if (elAvatar) elAvatar.textContent = santri.nama.substring(0, 2).toUpperCase();
+            if (elAvatar) elAvatar.textContent = (santri.nama || santri.namaSantri || 'ST').substring(0, 2).toUpperCase();
 
             const elName = document.getElementById('tahfidz-modal-name');
-            if (elName) elName.textContent = santri.nama;
+            if (elName) elName.textContent = santri.nama || santri.namaSantri || 'Santri';
 
             const elSub = document.getElementById('tahfidz-modal-sub');
-            if (elSub) elSub.textContent = `NIS: ${santri.nis} • ${santri.tingkatQuran || santri.kelas} • ${santri.halaqah}`;
+            if (elSub) elSub.textContent = `NIS: ${santri.nis} • ${santri.tingkatQuran || santri.kelas || 'Tahfidz'} • ${santri.halaqah || 'Halaqah Utama'}`;
 
             const elBadge = document.getElementById('tahfidz-modal-badge');
             if (elBadge) {
@@ -24100,38 +24240,17 @@
                 }
             }
 
-            // Target 3 Indikator Parsing
-            const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
-            let tSesi = '1 Halaman / Setor';
-            let tMingguan = '1 Juz / Pekan';
-            let tBulanan = '2 Juz / Bulan';
-
-            if (typeof rawTarget === 'object' && rawTarget !== null) {
-                tSesi = rawTarget.targetSesi || tSesi;
-                tMingguan = rawTarget.targetMingguan || tMingguan;
-                tBulanan = rawTarget.targetBulanan || tBulanan;
-            } else if (typeof rawTarget === 'string' && rawTarget.includes('|')) {
-                const parts = rawTarget.split('|').map(p => p.trim());
-                if (parts[0]) tSesi = parts[0];
-                if (parts[1]) tMingguan = parts[1];
-                if (parts[2]) tBulanan = parts[2];
-            } else if (typeof rawTarget === 'string' && rawTarget) {
-                tSesi = rawTarget;
-            }
-
             // Summary metrics
-            const progressPercent = Math.min(100, Math.round((santri.maxJuz / 30) * 100));
+            const maxJuzVal = santri.maxJuz || (santriRecords.length > 0 ? Math.max(...santriRecords.map(r => parseInt(r.JUZ) || 1)) : 1);
+            const progressPercent = Math.min(100, Math.round((maxJuzVal / 30) * 100));
             const elJuz = document.getElementById('tahfidz-modal-juz');
-            if (elJuz) elJuz.innerHTML = `Juz ${santri.maxJuz} <span class="text-xs font-normal text-on-surface-variant">(${progressPercent}%)</span>`;
-
-            const elTarget = document.getElementById('tahfidz-modal-target');
-            if (elTarget) elTarget.textContent = `${tSesi} (Sesi)`;
+            if (elJuz) elJuz.innerHTML = `Juz ${maxJuzVal} <span class="text-xs font-normal text-on-surface-variant">(${progressPercent}%)</span>`;
 
             const elCount = document.getElementById('tahfidz-modal-count');
             if (elCount) elCount.textContent = `${santriRecords.length} Kali`;
 
             const elProgText = document.getElementById('tahfidz-modal-prog-text');
-            if (elProgText) elProgText.textContent = `${santri.maxJuz} / 30 Juz`;
+            if (elProgText) elProgText.textContent = `${maxJuzVal} / 30 Juz`;
 
             const elProgBar = document.getElementById('tahfidz-modal-prog-bar');
             if (elProgBar) elProgBar.style.width = `${progressPercent}%`;
@@ -24139,225 +24258,382 @@
             const elTotalRec = document.getElementById('tahfidz-modal-total-records');
             if (elTotalRec) elTotalRec.textContent = `${santriRecords.length} Catatan`;
 
-            // ================= REKAPITULASI REALITA VS TARGET (3 INDIKATOR) =================
-            // Rumus: Target Capaian - Realita Capaian Terbaru = Hasil Rekap (Evaluasi)
-            const lastRec = santriRecords[0];
-            let sesiRealitaText = 'Belum ada setoran';
-            let sesiRekapFormula = `Target: ${tSesi} - Belum ada setoran`;
-            let sesiStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Setor</span>';
-            let sesiProgress = 0;
+            // Render 3 Recap Cards
+            renderTahfidzHistoryRecap();
 
-            if (lastRec) {
-                sesiRealitaText = `${lastRec.AYAT_HALAMAN || '1 Sesi'} (Juz ${lastRec.JUZ})`;
-                const isLancar = String(lastRec.STATUS_KELANCARAN || '').toLowerCase().includes('lancar');
-                sesiProgress = isLancar ? 100 : 70;
-                sesiRekapFormula = `Target: ${tSesi} | Realita: ${lastRec.AYAT_HALAMAN || '1 Sesi'}`;
-                sesiStatusBadge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tercapai (${lastRec.STATUS_KELANCARAN || 'Lancar'})</span>`;
+            // Render Timeline List
+            renderTahfidzTimelineList(santriRecords);
+
+            document.getElementById('tahfidz-history-modal').classList.remove('hidden');
+        }
+
+        function renderTahfidzTimelineList(santriRecords) {
+            const timelineContainer = document.getElementById('tahfidz-timeline-list');
+            if (!timelineContainer) return;
+
+            timelineContainer.innerHTML = '';
+            if (!santriRecords || santriRecords.length === 0) {
+                timelineContainer.innerHTML = `
+                    <div class="py-8 text-center text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[36px] text-outline mb-2">menu_book</span>
+                        <p class="font-semibold text-sm">Belum ada riwayat setoran di database</p>
+                        <p class="text-xs mt-0.5">Klik tombol di bawah untuk mencatat setoran pertama santri ini.</p>
+                    </div>
+                `;
+                return;
             }
 
-            // 2. Perhitungan Mingguan (7 Hari Terakhir)
-            const now = new Date();
-            const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
-            const recordsPekan = santriRecords.filter(r => {
-                const d = new Date(r.TANGGAL);
-                return !isNaN(d.getTime()) && d >= sevenDaysAgo;
+            santriRecords.forEach((r, idx) => {
+                let tipeBadgeClass = 'bg-primary/10 text-primary border-primary/20';
+                const tLow = String(r.TIPE_SETORAN || '').toLowerCase();
+                if (tLow.includes('muraja')) tipeBadgeClass = 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
+                else if (tLow.includes('tasmi') || tLow.includes('ujian')) tipeBadgeClass = 'bg-[#adedd3]/40 text-[#006948] border-[#85f8c4]';
+
+                let statusBadgeClass = 'bg-[#f5fff7] text-[#006948] border-[#85f8c4]';
+                const sLow = String(r.STATUS_KELANCARAN || '').toLowerCase();
+                if (sLow.includes('cukup') || sLow.includes('kurang')) statusBadgeClass = 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
+                else if (sLow.includes('ulang')) statusBadgeClass = 'bg-[#ffdad6]/40 text-error border-error/30';
+
+                const notesHtml = r.CATATAN 
+                    ? `<p class="text-xs text-on-surface-variant bg-surface-container-low/50 p-2.5 rounded-xl border border-outline-variant/30 italic mt-2">"${r.CATATAN}"</p>`
+                    : '';
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'relative pl-6 pb-6 border-l-2 border-primary/20 last:border-l-0 last:pb-0 ml-2';
+                itemDiv.innerHTML = `
+                    <span class="absolute -left-[9px] top-0 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-surface border-2 border-primary">
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                    </span>
+                    <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/50 shadow-xs hover:shadow-soft transition-shadow">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-xs text-on-surface">${r.TANGGAL || ''}</span>
+                                <span class="text-[11px] text-on-surface-variant font-medium">• ${r.WAKTU_SESI || 'Pagi'}</span>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tipeBadgeClass}">${r.TIPE_SETORAN || 'Ziyadah'}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadgeClass}">${r.STATUS_KELANCARAN || 'Lancar'}</span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/40 mb-2 flex items-center justify-between">
+                            <div>
+                                <h5 class="text-xs font-bold text-on-surface">Juz ${r.JUZ || 1} &bull; ${r.SURAH || 'Al-Qur\'an'}</h5>
+                                <p class="text-[11px] text-primary font-semibold mt-0.5">Ayat / Halaman: ${r.AYAT_HALAMAN || '1 Halaman'}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold text-on-surface-variant">Nilai Tajwid</span>
+                                <p class="text-xs font-extrabold text-primary">${r.NILAI_TAJWID || 'A'}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-[10.5px] text-on-surface-variant pt-1 border-t border-outline-variant/30">
+                            <span class="flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[13px] text-primary">person</span> ${r.MUHAFIZ || 'Ustadz Pembina'}</span>
+                            <span class="font-mono text-[9px] text-outline font-bold">${r.ID_RECORD || ''}</span>
+                        </div>
+                        ${notesHtml}
+                    </div>
+                `;
+                timelineContainer.appendChild(itemDiv);
             });
-            const countPekan = recordsPekan.length;
-            let mingguanProgress = Math.min(100, Math.round((countPekan / 3) * 100));
-            let mingguanStatusBadge = '';
-            let mingguanRekapText = '';
+        }
 
-            if (countPekan >= 2) {
-                mingguanProgress = 100;
-                mingguanStatusBadge = '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">On-Track</span>';
-                mingguanRekapText = `Target: ${tMingguan} - Realita: ${countPekan}x Setor = Tercapai Optimal`;
-            } else if (countPekan === 1) {
-                mingguanProgress = 50;
-                mingguanStatusBadge = '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Berjalan (50%)</span>';
-                mingguanRekapText = `Target: ${tMingguan} - Realita: 1x Setor = Sisa 50%`;
-            } else {
-                mingguanProgress = 0;
-                mingguanStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Tertinggal (0%)</span>';
-                mingguanRekapText = `Target: ${tMingguan} - Realita: 0 = Perlu Setoran Pekan Ini`;
+        function renderTahfidzHistoryRecap() {
+            const nis = tahfidzHistoryModalState.nis;
+            if (!nis) return;
+
+            const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                || allTahfidzSantriList.find(s => String(s.nis).trim() === String(nis).trim());
+            if (!santri) return;
+
+            const allRecordsForSantri = allTahfidzRecords.filter(r => String(r.NIS).trim() === String(nis).trim());
+
+            // 1. Filter Records berdasarkan Mode Tipe (Semua / Ziyadah / Muroja'ah)
+            const mode = tahfidzHistoryModalState.tipeFilter;
+            let activeRecords = allRecordsForSantri;
+            if (mode === 'ZIYADAH') {
+                activeRecords = allRecordsForSantri.filter(r => {
+                    const t = String(r.TIPE_SETORAN || '').toLowerCase();
+                    return !t.includes('muroja') && !t.includes('muraja');
+                });
+            } else if (mode === 'MUROJAAH') {
+                activeRecords = allRecordsForSantri.filter(r => {
+                    const t = String(r.TIPE_SETORAN || '').toLowerCase();
+                    return t.includes('muroja') || t.includes('muraja');
+                });
             }
 
-            // 3. Perhitungan Bulanan (Bulan Berjalan)
-            const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-            const recordsBulan = santriRecords.filter(r => {
-                const d = new Date(r.TANGGAL);
-                return !isNaN(d.getTime()) && d >= firstDayOfMonth;
+            // 2. Parse Target Capaian Santri (Ziyadah vs Muroja'ah)
+            const rawTarget = tahfidzSantriTargets[santri.nis] || santri.targetCapaian;
+            let tSesiZ = '1 Halaman / Setor';
+            let tMingguanZ = '12 Halaman / Pekan';
+            let tBulananZ = '48 Halaman / Bulan';
+            let tSesiM = '2 Halaman / Setor';
+            let tMingguanM = '24 Halaman / Pekan';
+            let tBulananM = '96 Halaman / Bulan';
+
+            if (typeof rawTarget === 'object' && rawTarget !== null) {
+                tSesiZ = rawTarget.targetSesi || tSesiZ;
+                tMingguanZ = rawTarget.targetMingguan || tMingguanZ;
+                tBulananZ = rawTarget.targetBulanan || tBulananZ;
+                tSesiM = rawTarget.targetMurojaahSesi || tSesiM;
+                tMingguanM = rawTarget.targetMurojaahMingguan || tMingguanM;
+                tBulananM = rawTarget.targetMurojaahBulanan || tBulananM;
+            } else if (typeof rawTarget === 'string' && rawTarget.includes('||')) {
+                const parts = rawTarget.split('||').map(p => p.trim());
+                const zPart = parts[0] || '';
+                const mPart = parts[1] || '';
+                const zPieces = (zPart.replace(/^Z:\s*/i, '')).split('|').map(p => p.trim());
+                if (zPieces[0]) tSesiZ = zPieces[0];
+                if (zPieces[1]) tMingguanZ = zPieces[1];
+                if (zPieces[2]) tBulananZ = zPieces[2];
+                const mPieces = (mPart.replace(/^M:\s*/i, '')).split('|').map(p => p.trim());
+                if (mPieces[0]) tSesiM = mPieces[0];
+                if (mPieces[1]) tMingguanM = mPieces[1];
+                if (mPieces[2]) tBulananM = mPieces[2];
+            } else if (typeof rawTarget === 'string' && rawTarget) {
+                tSesiZ = rawTarget;
+            }
+
+            // Tentukan target teks dan nilai numerik target sesuai mode yang aktif
+            let targetSesiText = tSesiZ;
+            let targetMingguanText = tMingguanZ;
+            let targetBulananText = tBulananZ;
+            let numTargetSesi = parseNumericTarget(tSesiZ, 1.0);
+            let numTargetMingguan = parseNumericTarget(tMingguanZ, 12.0);
+            let numTargetBulanan = parseNumericTarget(tBulananZ, 48.0);
+
+            if (mode === 'MUROJAAH') {
+                targetSesiText = tSesiM;
+                targetMingguanText = tMingguanM;
+                targetBulananText = tBulananM;
+                numTargetSesi = parseNumericTarget(tSesiM, 2.0);
+                numTargetMingguan = parseNumericTarget(tMingguanM, 24.0);
+                numTargetBulanan = parseNumericTarget(tBulananM, 96.0);
+            } else if (mode === 'SEMUA') {
+                targetSesiText = `${tSesiZ} (Z) • ${tSesiM} (M)`;
+                targetMingguanText = `${tMingguanZ.split('(')[0].trim()} (Z) + ${tMingguanM.split('(')[0].trim()} (M)`;
+                targetBulananText = `${tBulananZ.split('(')[0].trim()} (Z) + ${tBulananM.split('(')[0].trim()} (M)`;
+                numTargetSesi = parseNumericTarget(tSesiZ, 1.0) + parseNumericTarget(tSesiM, 2.0);
+                numTargetMingguan = parseNumericTarget(tMingguanZ, 12.0) + parseNumericTarget(tMingguanM, 24.0);
+                numTargetBulanan = parseNumericTarget(tBulananZ, 48.0) + parseNumericTarget(tBulananM, 96.0);
+            }
+
+            // ================= KALKULASI 1: HARIAN (SESI) =================
+            const selectedDailyDate = tahfidzHistoryModalState.dateDaily || new Date().toISOString().split('T')[0];
+            const dailyRecords = activeRecords.filter(r => String(r.TANGGAL || '').trim() === selectedDailyDate);
+            
+            let dailyTotalPages = 0;
+            dailyRecords.forEach(r => { dailyTotalPages += parseTahfidzPageCount(r.AYAT_HALAMAN); });
+            const dailyCount = dailyRecords.length;
+            const dailyProgress = Math.min(100, numTargetSesi > 0 ? Math.round((dailyTotalPages / numTargetSesi) * 100) : 0);
+
+            let dailyStatusBadge = '';
+            let dailyRekapText = '';
+            if (dailyCount === 0) {
+                dailyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Ada Setoran</span>';
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: 0 Hal &bull; Status: <strong>Belum Setor</strong>`;
+            } else if (dailyTotalPages >= numTargetSesi) {
+                dailyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: ${dailyTotalPages} Hal (${dailyCount}x Setor) &bull; Status: <strong>Tuntas Optimal</strong>`;
+            } else {
+                const sisa = (numTargetSesi - dailyTotalPages).toFixed(1).replace('.0', '');
+                dailyStatusBadge = `<span class="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">${dailyProgress}% Capaian</span>`;
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: ${dailyTotalPages} Hal &bull; Status: <strong>Kurang ${sisa} Hal</strong>`;
+            }
+
+            // ================= KALKULASI 2: MINGGUAN (PEKAN) =================
+            const weekRange = getStartAndEndOfWeek(tahfidzHistoryModalState.dateWeeklyRef || new Date().toISOString().split('T')[0]);
+            const weeklyRecords = activeRecords.filter(r => {
+                if (!r.TANGGAL) return false;
+                const d = new Date(r.TANGGAL + 'T00:00:00');
+                return !isNaN(d.getTime()) && d >= weekRange.start && d <= weekRange.end;
             });
-            const countBulan = recordsBulan.length;
-            let bulananProgress = Math.min(100, Math.round((countBulan / 8) * 100));
-            let bulananStatusBadge = '';
-            let bulananRekapText = '';
 
-            if (countBulan >= 8) {
-                bulananProgress = 100;
-                bulananStatusBadge = '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
-                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x Setor = Selesai`;
-            } else if (countBulan >= 4) {
-                bulananProgress = Math.round((countBulan / 8) * 100);
-                bulananStatusBadge = `<span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">Progres ${bulananProgress}%</span>`;
-                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x = Sisa ${100 - bulananProgress}%`;
-            } else if (countBulan > 0) {
-                bulananProgress = Math.round((countBulan / 8) * 100);
-                bulananStatusBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Awal Bulan (${bulananProgress}%)</span>`;
-                bulananRekapText = `Target: ${tBulanan} - Realita: ${countBulan}x = Perlu Akselerasi`;
+            let weeklyTotalPages = 0;
+            weeklyRecords.forEach(r => { weeklyTotalPages += parseTahfidzPageCount(r.AYAT_HALAMAN); });
+            const weeklyCount = weeklyRecords.length;
+            const weeklyProgress = Math.min(100, numTargetMingguan > 0 ? Math.round((weeklyTotalPages / numTargetMingguan) * 100) : 0);
+
+            let weeklyStatusBadge = '';
+            let weeklyRekapText = '';
+            if (weeklyCount === 0) {
+                weeklyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% (Belum Setor)</span>';
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: 0 Hal &bull; Status: <strong>Perlu Disiplin Setor</strong>`;
+            } else if (weeklyTotalPages >= numTargetMingguan) {
+                weeklyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: ${weeklyTotalPages} Hal (${weeklyCount}x) &bull; Status: <strong>On-Track / Selesai</strong>`;
             } else {
-                bulananProgress = 0;
-                bulananStatusBadge = '<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Ada (0%)</span>';
-                bulananRekapText = `Target: ${tBulanan} - Realita: 0 = Belum ada setoran bulan ini`;
+                const sisa = (numTargetMingguan - weeklyTotalPages).toFixed(1).replace('.0', '');
+                weeklyStatusBadge = `<span class="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">${weeklyProgress}% Capaian</span>`;
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: ${weeklyTotalPages} Hal &bull; Status: <strong>Kurang ${sisa} Halaman</strong>`;
             }
+
+            // ================= KALKULASI 3: BULANAN =================
+            const selectedMonthStr = tahfidzHistoryModalState.monthMonthly || new Date().toISOString().substring(0, 7);
+            const monthlyRecords = activeRecords.filter(r => {
+                return String(r.TANGGAL || '').startsWith(selectedMonthStr);
+            });
+
+            let monthlyTotalPages = 0;
+            monthlyRecords.forEach(r => { monthlyTotalPages += parseTahfidzPageCount(r.AYAT_HALAMAN); });
+            const monthlyCount = monthlyRecords.length;
+            const monthlyProgress = Math.min(100, numTargetBulanan > 0 ? Math.round((monthlyTotalPages / numTargetBulanan) * 100) : 0);
+
+            let monthlyStatusBadge = '';
+            let monthlyRekapText = '';
+            if (monthlyCount === 0) {
+                monthlyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% Bulan Ini</span>';
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: 0 Hal &bull; Status: <strong>Belum ada catatan</strong>`;
+            } else if (monthlyTotalPages >= numTargetBulanan) {
+                monthlyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: ${monthlyTotalPages} Hal (${monthlyCount}x) &bull; Status: <strong>Tercapai Sempurna</strong>`;
+            } else {
+                const sisa = (numTargetBulanan - monthlyTotalPages).toFixed(1).replace('.0', '');
+                monthlyStatusBadge = `<span class="text-[9.5px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">${monthlyProgress}% Capaian</span>`;
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: ${monthlyTotalPages} Hal &bull; Status: <strong>Sisa ${sisa} Halaman</strong>`;
+            }
+
+            // Quick date helper strings
+            const todayIso = new Date().toISOString().split('T')[0];
+            const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+            const currentMonthIso = new Date().toISOString().substring(0, 7);
 
             // Render 3 Recap Cards
             const recapContainer = document.getElementById('tahfidz-modal-recap-cards');
             if (recapContainer) {
                 recapContainer.innerHTML = `
-                    <!-- Card 1: Sesi -->
-                    <div class="p-3 bg-surface rounded-2xl border border-blue-200/70 shadow-2xs space-y-2">
-                        <div class="flex items-center justify-between">
+                    <!-- Card 1: Harian (Sesi) -->
+                    <div class="p-3 bg-surface rounded-2xl border border-blue-200/80 shadow-2xs space-y-2.5">
+                        <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-bold text-blue-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-blue-600">menu_book</span> Capaian Sesi
+                                <span class="material-symbols-outlined text-[15px] text-blue-600">calendar_today</span>
+                                Capaian Harian (Sesi)
                             </span>
-                            ${sesiStatusBadge}
+                            ${dailyStatusBadge}
                         </div>
-                        <div class="space-y-1">
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Target: <strong class="text-on-surface">${tSesi}</strong></span>
-                            </div>
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Realita: <strong class="text-blue-700">${sesiRealitaText}</strong></span>
+
+                        <!-- Date Picker & Presets -->
+                        <div class="flex items-center justify-between gap-1.5 bg-blue-50/60 p-1.5 rounded-xl border border-blue-200/50">
+                            <input type="date" value="${selectedDailyDate}" onchange="setTahfidzDailyDate(this.value)"
+                                class="text-[10.5px] font-semibold text-blue-950 bg-surface border border-blue-200 rounded-lg px-2 py-0.5 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer w-full max-w-[130px]">
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setTahfidzDailyDate('${todayIso}')"
+                                    class="px-2 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-blue-100 text-blue-900 border border-blue-200/70 transition-all">Hari Ini</button>
+                                <button type="button" onclick="setTahfidzDailyDate('${yesterdayIso}')"
+                                    class="px-2 py-0.5 text-[9px] font-medium rounded bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/70 transition-all">Kemarin</button>
                             </div>
                         </div>
-                        <div class="w-full bg-blue-100/60 h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${sesiProgress}%"></div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Target:</span>
+                                <strong class="text-on-surface font-semibold">${targetSesiText}</strong>
+                            </div>
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Realita:</span>
+                                <strong class="text-blue-700 font-bold">${dailyTotalPages} Halaman (${dailyCount}x Setor)</strong>
+                            </div>
+                        </div>
+
+                        <div class="w-full bg-blue-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${dailyProgress}%"></div>
                         </div>
                         <p class="text-[9.5px] font-medium text-blue-950 bg-blue-50/80 px-2 py-1 rounded-lg border border-blue-200/50 leading-tight">
-                            <strong>Rekap:</strong> ${sesiRekapFormula}
+                            ${dailyRekapText}
                         </p>
                     </div>
 
-                    <!-- Card 2: Mingguan -->
-                    <div class="p-3 bg-surface rounded-2xl border border-emerald-200/70 shadow-2xs space-y-2">
-                        <div class="flex items-center justify-between">
+                    <!-- Card 2: Mingguan (Pekan) -->
+                    <div class="p-3 bg-surface rounded-2xl border border-emerald-200/80 shadow-2xs space-y-2.5">
+                        <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-emerald-600">calendar_view_week</span> Capaian Pekan
+                                <span class="material-symbols-outlined text-[15px] text-emerald-600">calendar_view_week</span>
+                                Capaian Pekan
                             </span>
-                            ${mingguanStatusBadge}
+                            ${weeklyStatusBadge}
                         </div>
-                        <div class="space-y-1">
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Target: <strong class="text-on-surface">${tMingguan}</strong></span>
+
+                        <!-- Week Controls & Navigation -->
+                        <div class="flex items-center justify-between gap-1 bg-emerald-50/60 p-1.5 rounded-xl border border-emerald-200/50">
+                            <button type="button" onclick="shiftTahfidzWeeklyRef(-7)" title="Pekan Sebelumnya"
+                                class="p-1 hover:bg-emerald-100 rounded text-emerald-900 transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">chevron_left</span>
+                            </button>
+                            <span class="text-[10px] font-bold text-emerald-950 text-center truncate" title="${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}">
+                                ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
+                            </span>
+                            <button type="button" onclick="shiftTahfidzWeeklyRef(7)" title="Pekan Berikutnya"
+                                class="p-1 hover:bg-emerald-100 rounded text-emerald-900 transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">chevron_right</span>
+                            </button>
+                            <button type="button" onclick="setTahfidzWeeklyDate('${todayIso}')"
+                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-emerald-100 text-emerald-900 border border-emerald-200/70 transition-all ml-0.5">Pekan Ini</button>
+                        </div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Target:</span>
+                                <strong class="text-on-surface font-semibold">${targetMingguanText}</strong>
                             </div>
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Realita: <strong class="text-emerald-700">${countPekan}x Setor (7 Hari)</strong></span>
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Realita:</span>
+                                <strong class="text-emerald-700 font-bold">${weeklyTotalPages} Halaman (${weeklyCount}x Setor)</strong>
                             </div>
                         </div>
-                        <div class="w-full bg-emerald-100/60 h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${mingguanProgress}%"></div>
+
+                        <div class="w-full bg-emerald-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${weeklyProgress}%"></div>
                         </div>
                         <p class="text-[9.5px] font-medium text-emerald-950 bg-emerald-50/80 px-2 py-1 rounded-lg border border-emerald-200/50 leading-tight">
-                            <strong>Rekap:</strong> ${mingguanRekapText}
+                            ${weeklyRekapText}
                         </p>
                     </div>
 
                     <!-- Card 3: Bulanan -->
-                    <div class="p-3 bg-surface rounded-2xl border border-purple-200/70 shadow-2xs space-y-2">
-                        <div class="flex items-center justify-between">
+                    <div class="p-3 bg-surface rounded-2xl border border-purple-200/80 shadow-2xs space-y-2.5">
+                        <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-purple-600">calendar_month</span> Capaian Bulan
+                                <span class="material-symbols-outlined text-[15px] text-purple-600">calendar_month</span>
+                                Capaian Bulan
                             </span>
-                            ${bulananStatusBadge}
+                            ${monthlyStatusBadge}
                         </div>
-                        <div class="space-y-1">
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Target: <strong class="text-on-surface">${tBulanan}</strong></span>
+
+                        <!-- Month Picker & Navigation -->
+                        <div class="flex items-center justify-between gap-1 bg-purple-50/60 p-1.5 rounded-xl border border-purple-200/50">
+                            <button type="button" onclick="shiftTahfidzMonthly(-1)" title="Bulan Sebelumnya"
+                                class="p-1 hover:bg-purple-100 rounded text-purple-900 transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">chevron_left</span>
+                            </button>
+                            <input type="month" value="${selectedMonthStr}" onchange="setTahfidzMonthly(this.value)"
+                                class="text-[10.5px] font-semibold text-purple-950 bg-surface border border-purple-200 rounded-lg px-2 py-0.5 outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer w-full max-w-[125px]">
+                            <button type="button" onclick="shiftTahfidzMonthly(1)" title="Bulan Berikutnya"
+                                class="p-1 hover:bg-purple-100 rounded text-purple-900 transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">chevron_right</span>
+                            </button>
+                            <button type="button" onclick="setTahfidzMonthly('${currentMonthIso}')"
+                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-purple-100 text-purple-900 border border-purple-200/70 transition-all ml-0.5">Bulan Ini</button>
+                        </div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Target:</span>
+                                <strong class="text-on-surface font-semibold">${targetBulananText}</strong>
                             </div>
-                            <div class="flex justify-between text-[10px] text-on-surface-variant">
-                                <span>Realita: <strong class="text-purple-700">${countBulan}x Setor (Bulan Ini)</strong></span>
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Realita:</span>
+                                <strong class="text-purple-700 font-bold">${monthlyTotalPages} Halaman (${monthlyCount}x Setor)</strong>
                             </div>
                         </div>
-                        <div class="w-full bg-purple-100/60 h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: ${bulananProgress}%"></div>
+
+                        <div class="w-full bg-purple-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: ${monthlyProgress}%"></div>
                         </div>
                         <p class="text-[9.5px] font-medium text-purple-950 bg-purple-50/80 px-2 py-1 rounded-lg border border-purple-200/50 leading-tight">
-                            <strong>Rekap:</strong> ${bulananRekapText}
+                            ${monthlyRekapText}
                         </p>
                     </div>
                 `;
             }
-
-            // Timeline Items
-            const timelineContainer = document.getElementById('tahfidz-timeline-list');
-            if (timelineContainer) {
-                timelineContainer.innerHTML = '';
-
-                if (santriRecords.length === 0) {
-                    timelineContainer.innerHTML = `
-                        <div class="py-8 text-center text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[36px] text-outline mb-2">menu_book</span>
-                            <p class="font-semibold text-sm">Belum ada riwayat setoran</p>
-                            <p class="text-xs mt-0.5">Klik tombol di bawah untuk mencatat setoran pertama santri ini.</p>
-                        </div>
-                    `;
-                } else {
-                    santriRecords.forEach((r, idx) => {
-                        let tipeBadgeClass = 'bg-primary/10 text-primary border-primary/20';
-                        const tLow = String(r.TIPE_SETORAN || '').toLowerCase();
-                        if (tLow.includes('muraja')) tipeBadgeClass = 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
-                        else if (tLow.includes('tasmi')) tipeBadgeClass = 'bg-[#adedd3]/40 text-[#006948] border-[#85f8c4]';
-
-                        let statusBadgeClass = 'bg-[#f5fff7] text-[#006948] border-[#85f8c4]';
-                        const sLow = String(r.STATUS_KELANCARAN || '').toLowerCase();
-                        if (sLow.includes('cukup')) statusBadgeClass = 'bg-[#fffbf0] text-[#7a5a00] border-[#ffdf99]';
-                        else if (sLow.includes('ulang')) statusBadgeClass = 'bg-[#ffdad6]/40 text-error border-error/30';
-
-                        const notesHtml = r.CATATAN 
-                            ? `<p class="text-xs text-on-surface-variant bg-surface-container-low/50 p-2.5 rounded-xl border border-outline-variant/30 italic mt-2">"${r.CATATAN}"</p>`
-                            : '';
-
-                        const itemDiv = document.createElement('div');
-                        itemDiv.className = 'relative pl-6 pb-6 border-l-2 border-primary/20 last:border-l-0 last:pb-0 ml-2';
-                        itemDiv.innerHTML = `
-                            <span class="absolute -left-[9px] top-0 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-surface border-2 border-primary">
-                                <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
-                            </span>
-                            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/50 shadow-xs hover:shadow-soft transition-shadow">
-                                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-bold text-xs text-on-surface">${r.TANGGAL || ''}</span>
-                                        <span class="text-[11px] text-on-surface-variant font-medium">• ${r.WAKTU_SESI || 'Pagi'}</span>
-                                    </div>
-                                    <div class="flex gap-1.5">
-                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tipeBadgeClass}">${r.TIPE_SETORAN || 'Ziyadah'}</span>
-                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadgeClass}">${r.STATUS_KELANCARAN || 'Lancar'}</span>
-                                    </div>
-                                </div>
-                                <div class="p-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/40 mb-2 flex items-center justify-between">
-                                    <div>
-                                        <p class="font-bold text-sm text-on-surface">Juz ${r.JUZ} &bull; ${r.SURAH || 'Al-Qur\'an'}</p>
-                                        <p class="text-xs text-on-surface-variant">Rentang: <span class="font-semibold text-on-surface">${r.AYAT_HALAMAN || '-'}</span></p>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="text-[10px] font-bold text-on-surface-variant block uppercase tracking-wider">Nilai Tajwid</span>
-                                        <span class="font-bold text-sm text-primary">${r.NILAI_TAJWID || 'A'}</span>
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-between items-center text-[11px] text-on-surface-variant pt-1 border-t border-outline-variant/30">
-                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">person</span> ${r.MUHAFIZ || 'Ustadz Pembina'}</span>
-                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">groups</span> ${r.HALAQAH || santri.halaqah}</span>
-                                </div>
-                                ${notesHtml}
-                            </div>
-                        `;
-                        timelineContainer.appendChild(itemDiv);
-                    });
-                }
-            }
-
-            document.getElementById('tahfidz-history-modal').classList.remove('hidden');
         }
 
         function printCurrentSantriMutabaah() {
