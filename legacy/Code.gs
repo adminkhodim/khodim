@@ -3887,18 +3887,29 @@ function saveTahfidzSesi(sesiList) {
     sheetSesi.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e9efe9').setFontColor('#006948');
 
     const rows = [];
+    const normalizedList = [];
     list.forEach((s, idx) => {
-      const id = s.id || `SESI-${String(idx + 1).padStart(2, '0')}`;
+      const id = `SESI-${String(idx + 1).padStart(2, '0')}`;
       const nama = String(s.nama || '').trim();
       const jenis = String(s.jenis || 'Ziyadah').trim();
       const mulai = String(s.jamMulai || '').trim();
       const selesai = String(s.jamSelesai || '').trim();
       const hari = Array.isArray(s.hariAktif) ? s.hariAktif.join(',') : String(s.hariAktif || 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu').trim();
       const status = String(s.status || 'Aktif').trim();
-      const urutan = s.urutan !== undefined ? s.urutan : (idx + 1);
+      const urutan = idx + 1;
 
       if (nama) {
         rows.push([id, nama, jenis, mulai, selesai, hari, status, urutan]);
+        normalizedList.push({
+          id: id,
+          nama: nama,
+          jenis: jenis,
+          jamMulai: formatTimeToHHMM(mulai),
+          jamSelesai: formatTimeToHHMM(selesai),
+          hariAktif: hari,
+          status: status,
+          urutan: urutan
+        });
       }
     });
 
@@ -3906,7 +3917,7 @@ function saveTahfidzSesi(sesiList) {
       sheetSesi.getRange(2, 1, rows.length, headers.length).setValues(rows);
     }
 
-    return { success: true, message: 'Daftar jadwal sesi waktu tahfidz berhasil disimpan.', data: list };
+    return { success: true, message: 'Daftar jadwal sesi waktu tahfidz berhasil disimpan.', data: normalizedList };
   } catch (err) {
     return { success: false, message: err.toString() };
   }
@@ -3927,8 +3938,8 @@ function addOrUpdateTahfidzSesi(sesiItem) {
     if (existingIdx !== -1) {
       list[existingIdx] = Object.assign({}, list[existingIdx], sesiItem);
     } else {
-      sesiItem.id = sesiItem.id || `SESI-${Date.now().toString().slice(-4)}`;
-      sesiItem.urutan = sesiItem.urutan || (list.length + 1);
+      sesiItem.id = `SESI-${String(list.length + 1).padStart(2, '0')}`;
+      sesiItem.urutan = list.length + 1;
       list.push(sesiItem);
     }
 
