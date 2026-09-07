@@ -21849,6 +21849,8 @@
             ]
         };
 
+        let tahfidzCategoryList = [];
+
         function loadTahfidzData() {
             // Set default tanggal hari ini di form
             const todayStr = new Date().toISOString().split('T')[0];
@@ -21874,6 +21876,9 @@
                 if (data.sesiList && Array.isArray(data.sesiList)) {
                     allTahfidzSesiList = data.sesiList;
                     if (typeof renderTahfidzSesiList === 'function') renderTahfidzSesiList();
+                }
+                if (data.categories && Array.isArray(data.categories)) {
+                    tahfidzCategoryList = data.categories;
                 }
                 tahfidzSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
                 
@@ -22068,16 +22073,41 @@
             const halaqahList = tahfidzCustomHalaqahList.map(h => h.nama);
             const muhafizList = [...new Set(tahfidzCustomHalaqahList.map(h => h.namaMuhafiz).filter(Boolean))];
 
-            // 0. Filter Kategori di Form Modal Catat Setoran
+            // 0. Ambil daftar Kategori secara dinamis dari DB_Data_Pesantren (REF_KATEGORI) & halaqah list
+            let categories = [];
+            if (tahfidzCategoryList && Array.isArray(tahfidzCategoryList) && tahfidzCategoryList.length > 0) {
+                categories = [...tahfidzCategoryList];
+            } else if (typeof globalPengaturan !== 'undefined' && (globalPengaturan['REF_KATEGORI'] || globalPengaturan['ref_kategori'])) {
+                const rawKat = String(globalPengaturan['REF_KATEGORI'] || globalPengaturan['ref_kategori'] || '');
+                categories = rawKat.split(',').map(s => s.trim()).filter(Boolean);
+            }
+            tahfidzCustomHalaqahList.forEach(h => {
+                if (h && h.kategori && !categories.includes(h.kategori)) {
+                    categories.push(h.kategori);
+                }
+            });
+            if (categories.length === 0) {
+                categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Reguler'];
+            }
+
+            // 0a. Filter Kategori di Toolbar Tabel
+            const katToolbar = document.getElementById('tahfidz-filter-kategori');
+            if (katToolbar) {
+                const cur = katToolbar.value;
+                katToolbar.innerHTML = '<option value="">Semua Kategori</option>';
+                categories.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = k;
+                    katToolbar.appendChild(opt);
+                });
+                katToolbar.value = cur || '';
+            }
+
+            // 0b. Filter Kategori di Form Modal Catat Setoran
             const katForm = document.getElementById('tahfidz-filter-kategori-form');
             if (katForm) {
                 const cur = katForm.value;
-                const categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor'];
-                tahfidzCustomHalaqahList.forEach(h => {
-                    if (h && h.kategori && !categories.includes(h.kategori)) {
-                        categories.push(h.kategori);
-                    }
-                });
                 katForm.innerHTML = '<option value="">-- Semua Kategori --</option>';
                 categories.forEach(k => {
                     const opt = document.createElement('option');
@@ -22086,6 +22116,20 @@
                     katForm.appendChild(opt);
                 });
                 katForm.value = cur || '';
+            }
+
+            // 0c. Select Kategori di Form Tambah Halaqah Baru
+            const katNewHalaqah = document.getElementById('tahfidz-select-new-kategori');
+            if (katNewHalaqah) {
+                const cur = katNewHalaqah.value;
+                katNewHalaqah.innerHTML = '';
+                categories.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = k;
+                    katNewHalaqah.appendChild(opt);
+                });
+                if (cur) katNewHalaqah.value = cur;
             }
 
             // 1. Filter Halaqah di Toolbar Tabel
@@ -24030,10 +24074,6 @@
 
         // ================= RIWAYAT & CETAK KARTU =================
         function openQuickCatatTahfidz(nis) {
-            const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
-            if (halaqahForm) halaqahForm.value = '';
-
-            populateTahfidzSantriDropdown(allTahfidzSantriList);
             populateTahfidzSesiDropdown();
 
             // Selalu pastikan dropdown muhafiz terisi dari master Ustadz DB_Pegawai
@@ -24051,21 +24091,81 @@
                 if (cur) mSelect.value = cur;
             }
 
+            const katForm = document.getElementById('tahfidz-filter-kategori-form');
+            const halaqahForm = document.getElementById('tahfidz-filter-halaqah-form');
             const selectSantri = document.getElementById('tahfidz-select-santri');
-            if (selectSantri && nis) {
-                selectSantri.value = nis;
-                const opt = selectSantri.options[selectSantri.selectedIndex];
-                if (opt && opt.dataset.halaqah) {
-                    const halaqahInput = document.getElementById('tahfidz-input-halaqah');
-                    if (halaqahInput) halaqahInput.value = opt.dataset.halaqah;
-                    if (halaqahForm) halaqahForm.value = opt.dataset.halaqah;
 
-                    // Otomatis pilih muhafiz pembina halaqah tersebut
-                    const matchedH = tahfidzCustomHalaqahList.find(item => item.nama.toLowerCase() === opt.dataset.halaqah.toLowerCase());
-                    if (matchedH && matchedH.namaMuhafiz && mSelect) {
-                        mSelect.value = matchedH.namaMuhafiz;
-                    }
+            if (nis) {
+                const nisStr = String(nis).trim();
+                // 1. Temukan santri dari allTahfidzSantriList atau globalDataSantri
+                const santri = (allTahfidzSantriList || []).find(s => String(s.NIS || s.nis || '').trim() === nisStr) ||
+                    ((typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) ? globalDataSantri.find(s => String(s.NIS || s.nis || '').trim() === nisStr) : null);
+
+                // 2. Temukan halaqah & kategori santri
+                let halaqahName = santri ? (santri['Halaqah'] || santri.halaqah || '') : '';
+                let matchedH = null;
+                if (halaqahName && halaqahName !== 'Belum Di-plot' && halaqahName !== 'Halaqah Utama') {
+                    matchedH = tahfidzCustomHalaqahList.find(h => h.nama.toLowerCase() === halaqahName.toLowerCase());
                 }
+                if (!matchedH) {
+                    matchedH = tahfidzCustomHalaqahList.find(h => h.santriNis && Array.isArray(h.santriNis) && h.santriNis.some(n => String(n).trim() === nisStr));
+                }
+
+                let targetKategori = '';
+                if (matchedH) {
+                    halaqahName = matchedH.nama;
+                    targetKategori = matchedH.kategori || '';
+                } else if (santri && (santri['Kategori'] || santri.kategori)) {
+                    targetKategori = santri['Kategori'] || santri.kategori;
+                }
+
+                // 3. Set Kategori Form dan cascade pilihan halaqah
+                if (katForm) {
+                    katForm.value = targetKategori || '';
+                    onTahfidzFormKategoriChange();
+                }
+
+                // 4. Set Halaqah Form dan cascade pilihan santri
+                if (halaqahForm) {
+                    halaqahForm.value = halaqahName || '';
+                    onTahfidzFormHalaqahChange();
+                }
+
+                // 5. Pastikan dropdown santri memuat santri ini dan pilih santri
+                if (selectSantri) {
+                    let optFound = Array.from(selectSantri.options).some(o => o.value === nisStr);
+                    if (!optFound && santri) {
+                        const opt = document.createElement('option');
+                        opt.value = nisStr;
+                        const nama = santri['Nama Lengkap'] || santri.nama || ('Santri ' + nisStr);
+                        const tQuran = santri['Tingkatan Al-Qur\'an'] || santri['Tingkat Quran'] || santri['Al-Qur\'an'] || santri.kelas || '-';
+                        opt.textContent = `${nama} (NIS: ${nisStr} - ${tQuran})`;
+                        opt.dataset.nama = nama;
+                        opt.dataset.kelas = tQuran;
+                        opt.dataset.kamar = santri['Asrama/Kamar'] || santri.kamar || '';
+                        opt.dataset.halaqah = halaqahName || '';
+                        selectSantri.appendChild(opt);
+                    }
+                    selectSantri.value = nisStr;
+                    onTahfidzSantriSelectChange();
+                }
+
+                // 6. Set Muhafiz pembina halaqah
+                if (matchedH && matchedH.namaMuhafiz && mSelect) {
+                    mSelect.value = matchedH.namaMuhafiz;
+                }
+            } else {
+                // Mode Tambah Setoran Baru Bebas (Tanpa Pra-pilih Santri)
+                if (katForm) {
+                    katForm.value = '';
+                    onTahfidzFormKategoriChange();
+                }
+                if (halaqahForm) {
+                    halaqahForm.value = '';
+                    onTahfidzFormHalaqahChange();
+                }
+                populateTahfidzSantriDropdown(allTahfidzSantriList);
+                if (selectSantri) selectSantri.value = '';
             }
 
             // Set default date to today
@@ -24592,135 +24692,151 @@
             if (recapContainer) {
                 recapContainer.innerHTML = `
                     <!-- Card 1: Harian (Sesi) -->
-                    <div class="p-3 bg-surface rounded-2xl border border-blue-200/80 shadow-2xs space-y-2.5">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-blue-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-blue-600">calendar_today</span>
-                                Capaian Harian (Sesi)
-                            </span>
-                            ${dailyStatusBadge}
-                        </div>
+                    <div class="p-3 bg-surface rounded-2xl border border-blue-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-1 min-w-0">
+                                <span class="text-[11px] font-bold text-blue-900 flex items-center gap-1 shrink-0">
+                                    <span class="material-symbols-outlined text-[15px] text-blue-600">calendar_today</span>
+                                    Capaian Harian
+                                </span>
+                                <div class="shrink-0">${dailyStatusBadge}</div>
+                            </div>
 
-                        <!-- Date Picker & Presets -->
-                        <div class="flex items-center justify-between gap-1.5 bg-blue-50/60 p-1.5 rounded-xl border border-blue-200/50">
-                            <input type="date" value="${selectedDailyDate}" onchange="setTahfidzDailyDate(this.value)"
-                                class="text-[10.5px] font-semibold text-blue-950 bg-surface border border-blue-200 rounded-lg px-2 py-0.5 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer w-full max-w-[130px]">
-                            <div class="flex gap-1">
-                                <button type="button" onclick="setTahfidzDailyDate('${todayIso}')"
-                                    class="px-2 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-blue-100 text-blue-900 border border-blue-200/70 transition-all">Hari Ini</button>
-                                <button type="button" onclick="setTahfidzDailyDate('${yesterdayIso}')"
-                                    class="px-2 py-0.5 text-[9px] font-medium rounded bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/70 transition-all">Kemarin</button>
+                            <!-- Date Picker & Presets -->
+                            <div class="flex items-center justify-between gap-1 bg-blue-50/70 p-1.5 rounded-xl border border-blue-200/60 min-w-0">
+                                <input type="date" value="${selectedDailyDate}" onchange="setTahfidzDailyDate(this.value)"
+                                    class="text-[10px] font-semibold text-blue-950 bg-surface border border-blue-200 rounded-lg px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer min-w-0 flex-1">
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onclick="setTahfidzDailyDate('${todayIso}')"
+                                        class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-blue-100 text-blue-900 border border-blue-200/70 transition-all">Hari Ini</button>
+                                    <button type="button" onclick="setTahfidzDailyDate('${yesterdayIso}')"
+                                        class="px-1.5 py-0.5 text-[9px] font-medium rounded bg-surface hover:bg-blue-100 text-blue-800 border border-blue-200/70 transition-all">Kemarin</button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1 text-[10.5px]">
+                                <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Target:</span>
+                                    <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetSesiText}</strong>
+                                </div>
+                                <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Realita:</span>
+                                    <strong class="text-blue-700 font-bold text-right text-[10.5px]">${dailyTotalPages} Hal (${dailyCount}x Setor)</strong>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="space-y-1 text-[10.5px]">
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Target:</span>
-                                <strong class="text-on-surface font-semibold">${targetSesiText}</strong>
+                        <div class="space-y-1.5 mt-auto pt-1">
+                            <div class="w-full bg-blue-100/60 h-2 rounded-full overflow-hidden">
+                                <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${dailyProgress}%"></div>
                             </div>
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Realita:</span>
-                                <strong class="text-blue-700 font-bold">${dailyTotalPages} Halaman (${dailyCount}x Setor)</strong>
+                            <div class="text-[9.5px] font-medium text-blue-950 bg-blue-50/80 px-2 py-1.5 rounded-lg border border-blue-200/50 leading-snug break-words">
+                                ${dailyRekapText}
                             </div>
                         </div>
-
-                        <div class="w-full bg-blue-100/60 h-2 rounded-full overflow-hidden">
-                            <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: ${dailyProgress}%"></div>
-                        </div>
-                        <p class="text-[9.5px] font-medium text-blue-950 bg-blue-50/80 px-2 py-1 rounded-lg border border-blue-200/50 leading-tight">
-                            ${dailyRekapText}
-                        </p>
                     </div>
 
                     <!-- Card 2: Mingguan (Pekan) -->
-                    <div class="p-3 bg-surface rounded-2xl border border-emerald-200/80 shadow-2xs space-y-2.5">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-emerald-600">calendar_view_week</span>
-                                Capaian Pekan
-                            </span>
-                            ${weeklyStatusBadge}
-                        </div>
-
-                        <!-- Week Controls & Navigation -->
-                        <div class="flex items-center justify-between gap-1 bg-emerald-50/60 p-1.5 rounded-xl border border-emerald-200/50">
-                            <button type="button" onclick="shiftTahfidzWeeklyRef(-7)" title="Pekan Sebelumnya"
-                                class="p-1 hover:bg-emerald-100 rounded text-emerald-900 transition-colors">
-                                <span class="material-symbols-outlined text-[15px]">chevron_left</span>
-                            </button>
-                            <span class="text-[10px] font-bold text-emerald-950 text-center truncate" title="${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}">
-                                ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
-                            </span>
-                            <button type="button" onclick="shiftTahfidzWeeklyRef(7)" title="Pekan Berikutnya"
-                                class="p-1 hover:bg-emerald-100 rounded text-emerald-900 transition-colors">
-                                <span class="material-symbols-outlined text-[15px]">chevron_right</span>
-                            </button>
-                            <button type="button" onclick="setTahfidzWeeklyDate('${todayIso}')"
-                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-emerald-100 text-emerald-900 border border-emerald-200/70 transition-all ml-0.5">Pekan Ini</button>
-                        </div>
-
-                        <div class="space-y-1 text-[10.5px]">
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Target:</span>
-                                <strong class="text-on-surface font-semibold">${targetMingguanText}</strong>
+                    <div class="p-3 bg-surface rounded-2xl border border-emerald-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-1 min-w-0">
+                                <span class="text-[11px] font-bold text-emerald-900 flex items-center gap-1 shrink-0">
+                                    <span class="material-symbols-outlined text-[15px] text-emerald-600">calendar_view_week</span>
+                                    Capaian Pekan
+                                </span>
+                                <div class="shrink-0">${weeklyStatusBadge}</div>
                             </div>
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Realita:</span>
-                                <strong class="text-emerald-700 font-bold">${weeklyTotalPages} Halaman (${weeklyCount}x Setor)</strong>
+
+                            <!-- Week Controls & Navigation -->
+                            <div class="flex items-center justify-between gap-1 bg-emerald-50/70 p-1.5 rounded-xl border border-emerald-200/60 min-w-0">
+                                <div class="flex items-center gap-0.5 bg-surface border border-emerald-200 rounded-lg px-1 py-0.5 min-w-0 flex-1 justify-between">
+                                    <button type="button" onclick="shiftTahfidzWeeklyRef(-7)" title="Pekan Sebelumnya"
+                                        class="p-0.5 hover:bg-emerald-100 rounded text-emerald-900 transition-colors flex items-center shrink-0">
+                                        <span class="material-symbols-outlined text-[13px]">chevron_left</span>
+                                    </button>
+                                    <span class="text-[9.5px] font-bold text-emerald-950 text-center truncate px-0.5" title="${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}">
+                                        ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
+                                    </span>
+                                    <button type="button" onclick="shiftTahfidzWeeklyRef(7)" title="Pekan Berikutnya"
+                                        class="p-0.5 hover:bg-emerald-100 rounded text-emerald-900 transition-colors flex items-center shrink-0">
+                                        <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+                                    </button>
+                                </div>
+                                <button type="button" onclick="setTahfidzWeeklyDate('${todayIso}')"
+                                    class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-emerald-100 text-emerald-900 border border-emerald-200/70 transition-all shrink-0">Pekan Ini</button>
+                            </div>
+
+                            <div class="space-y-1 text-[10.5px]">
+                                <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Target:</span>
+                                    <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetMingguanText}</strong>
+                                </div>
+                                <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Realita:</span>
+                                    <strong class="text-emerald-700 font-bold text-right text-[10.5px]">${weeklyTotalPages} Hal (${weeklyCount}x Setor)</strong>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="w-full bg-emerald-100/60 h-2 rounded-full overflow-hidden">
-                            <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${weeklyProgress}%"></div>
+                        <div class="space-y-1.5 mt-auto pt-1">
+                            <div class="w-full bg-emerald-100/60 h-2 rounded-full overflow-hidden">
+                                <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${weeklyProgress}%"></div>
+                            </div>
+                            <div class="text-[9.5px] font-medium text-emerald-950 bg-emerald-50/80 px-2 py-1.5 rounded-lg border border-emerald-200/50 leading-snug break-words">
+                                ${weeklyRekapText}
+                            </div>
                         </div>
-                        <p class="text-[9.5px] font-medium text-emerald-950 bg-emerald-50/80 px-2 py-1 rounded-lg border border-emerald-200/50 leading-tight">
-                            ${weeklyRekapText}
-                        </p>
                     </div>
 
                     <!-- Card 3: Bulanan -->
-                    <div class="p-3 bg-surface rounded-2xl border border-purple-200/80 shadow-2xs space-y-2.5">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[15px] text-purple-600">calendar_month</span>
-                                Capaian Bulan
-                            </span>
-                            ${monthlyStatusBadge}
-                        </div>
-
-                        <!-- Month Picker & Navigation -->
-                        <div class="flex items-center justify-between gap-1 bg-purple-50/60 p-1.5 rounded-xl border border-purple-200/50">
-                            <button type="button" onclick="shiftTahfidzMonthly(-1)" title="Bulan Sebelumnya"
-                                class="p-1 hover:bg-purple-100 rounded text-purple-900 transition-colors">
-                                <span class="material-symbols-outlined text-[15px]">chevron_left</span>
-                            </button>
-                            <input type="month" value="${selectedMonthStr}" onchange="setTahfidzMonthly(this.value)"
-                                class="text-[10.5px] font-semibold text-purple-950 bg-surface border border-purple-200 rounded-lg px-2 py-0.5 outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer w-full max-w-[125px]">
-                            <button type="button" onclick="shiftTahfidzMonthly(1)" title="Bulan Berikutnya"
-                                class="p-1 hover:bg-purple-100 rounded text-purple-900 transition-colors">
-                                <span class="material-symbols-outlined text-[15px]">chevron_right</span>
-                            </button>
-                            <button type="button" onclick="setTahfidzMonthly('${currentMonthIso}')"
-                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-purple-100 text-purple-900 border border-purple-200/70 transition-all ml-0.5">Bulan Ini</button>
-                        </div>
-
-                        <div class="space-y-1 text-[10.5px]">
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Target:</span>
-                                <strong class="text-on-surface font-semibold">${targetBulananText}</strong>
+                    <div class="p-3 bg-surface rounded-2xl border border-purple-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-1 min-w-0">
+                                <span class="text-[11px] font-bold text-purple-900 flex items-center gap-1 shrink-0">
+                                    <span class="material-symbols-outlined text-[15px] text-purple-600">calendar_month</span>
+                                    Capaian Bulan
+                                </span>
+                                <div class="shrink-0">${monthlyStatusBadge}</div>
                             </div>
-                            <div class="flex justify-between text-on-surface-variant">
-                                <span>Realita:</span>
-                                <strong class="text-purple-700 font-bold">${monthlyTotalPages} Halaman (${monthlyCount}x Setor)</strong>
+
+                            <!-- Month Picker & Navigation -->
+                            <div class="flex items-center justify-between gap-1 bg-purple-50/70 p-1.5 rounded-xl border border-purple-200/60 min-w-0">
+                                <div class="flex items-center gap-0.5 bg-surface border border-purple-200 rounded-lg px-1 py-0.5 min-w-0 flex-1 justify-between">
+                                    <button type="button" onclick="shiftTahfidzMonthly(-1)" title="Bulan Sebelumnya"
+                                        class="p-0.5 hover:bg-purple-100 rounded text-purple-900 transition-colors flex items-center shrink-0">
+                                        <span class="material-symbols-outlined text-[13px]">chevron_left</span>
+                                    </button>
+                                    <input type="month" value="${selectedMonthStr}" onchange="setTahfidzMonthly(this.value)"
+                                        class="text-[9.5px] font-semibold text-purple-950 bg-transparent outline-none cursor-pointer text-center w-[85px] max-w-full">
+                                    <button type="button" onclick="shiftTahfidzMonthly(1)" title="Bulan Berikutnya"
+                                        class="p-0.5 hover:bg-purple-100 rounded text-purple-900 transition-colors flex items-center shrink-0">
+                                        <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+                                    </button>
+                                </div>
+                                <button type="button" onclick="setTahfidzMonthly('${currentMonthIso}')"
+                                    class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-purple-100 text-purple-900 border border-purple-200/70 transition-all shrink-0">Bulan Ini</button>
+                            </div>
+
+                            <div class="space-y-1 text-[10.5px]">
+                                <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Target:</span>
+                                    <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetBulananText}</strong>
+                                </div>
+                                <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                    <span class="shrink-0 text-[10px]">Realita:</span>
+                                    <strong class="text-purple-700 font-bold text-right text-[10.5px]">${monthlyTotalPages} Hal (${monthlyCount}x Setor)</strong>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="w-full bg-purple-100/60 h-2 rounded-full overflow-hidden">
-                            <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: ${monthlyProgress}%"></div>
+                        <div class="space-y-1.5 mt-auto pt-1">
+                            <div class="w-full bg-purple-100/60 h-2 rounded-full overflow-hidden">
+                                <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: ${monthlyProgress}%"></div>
+                            </div>
+                            <div class="text-[9.5px] font-medium text-purple-950 bg-purple-50/80 px-2 py-1.5 rounded-lg border border-purple-200/50 leading-snug break-words">
+                                ${monthlyRekapText}
+                            </div>
                         </div>
-                        <p class="text-[9.5px] font-medium text-purple-950 bg-purple-50/80 px-2 py-1 rounded-lg border border-purple-200/50 leading-tight">
-                            ${monthlyRekapText}
-                        </p>
                     </div>
                 `;
             }

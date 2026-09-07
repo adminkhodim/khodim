@@ -3746,13 +3746,28 @@ function getTahfidzFullSettings() {
     const sesiRes = getTahfidzSesiList();
     const sesiList = (sesiRes && sesiRes.success && Array.isArray(sesiRes.data)) ? sesiRes.data : [];
     
+    // Ambil daftar kategori secara dinamis dari DB_Data_Pesantren (REF_KATEGORI)
+    let categories = [];
+    try {
+      const pRes = getPengaturan();
+      if (pRes && pRes.success && pRes.data && (pRes.data.REF_KATEGORI || pRes.data.ref_kategori)) {
+        const rawKat = String(pRes.data.REF_KATEGORI || pRes.data.ref_kategori || '');
+        categories = rawKat.split(',').map(s => s.trim()).filter(Boolean);
+      }
+    } catch (eCat) {
+      console.warn("Could not query REF_KATEGORI from DB_Data_Pesantren: " + eCat);
+    }
+    if (!categories || categories.length === 0) {
+      categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Reguler'];
+    }
+
     return {
       success: true,
       data: {
         halaqahList: halaqahList,
         ustadzList: ustadzList,
         sesiList: sesiList,
-        categories: ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor']
+        categories: categories
       }
     };
   } catch (error) {
@@ -4373,7 +4388,7 @@ function getTahfidzFullData() {
     let halaqahList = [];
     let ustadzList = [];
     let sesiList = [];
-    let categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor'];
+    let categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Reguler'];
     if (settingsRes && settingsRes.success && settingsRes.data) {
       halaqahList = settingsRes.data.halaqahList || [];
       ustadzList = settingsRes.data.ustadzList || [];
