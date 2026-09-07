@@ -4388,14 +4388,16 @@ function getTahfidzFullData() {
       } catch (eGs) {}
     }
     
-    // 3. Halaqah & Muhafiz Settings (DB_Tahfidz_Halaqah)
+    // 3. Halaqah & Muhafiz Settings (DB_Tahfidz_Halaqah & DB_Tahfidz_Sesi)
     const settingsRes = getTahfidzFullSettings();
     let halaqahList = [];
     let ustadzList = [];
+    let sesiList = [];
     let categories = ['Tahfidz Anak', 'Tahfidz Dewasa', 'Takhasus 30 Juz', 'Tahfidz Dasar Juz 30', 'Bin Nadhor'];
     if (settingsRes && settingsRes.success && settingsRes.data) {
       halaqahList = settingsRes.data.halaqahList || [];
       ustadzList = settingsRes.data.ustadzList || [];
+      sesiList = settingsRes.data.sesiList || [];
       if (settingsRes.data.categories && settingsRes.data.categories.length > 0) {
         categories = settingsRes.data.categories;
       }
@@ -4412,6 +4414,7 @@ function getTahfidzFullData() {
         santriList: santriList,
         halaqahList: halaqahList,
         ustadzList: ustadzList,
+        sesiList: sesiList,
         categories: categories,
         targets: targets
       }

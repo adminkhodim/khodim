@@ -13958,10 +13958,7 @@
                             <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Sesi Waktu <span class="text-error">*</span></label>
                             <select id="tahfidz-input-sesi" name="waktuSesi" required
                                 class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
-                                <option value="Pagi (Subuh)">Pagi (Ba'da Subuh)</option>
-                                <option value="Sore (Ashar)">Sore (Ba'da Ashar)</option>
-                                <option value="Malam (Maghrib)">Malam (Ba'da Maghrib/Isya)</option>
-                                <option value="Ujian / Khusus">Ujian / Sesi Khusus</option>
+                                <option value="">-- Pilih Sesi Waktu --</option>
                             </select>
                         </div>
                     </div>
@@ -14119,14 +14116,14 @@
             <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
                 <div class="flex items-center gap-4">
                     <div id="tahfidz-modal-avatar" class="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                        AF
+                        -
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 id="tahfidz-modal-name" class="text-lg font-bold text-on-surface">Ahmad Fauzi</h3>
-                            <span id="tahfidz-modal-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">Ziyadah</span>
+                            <h3 id="tahfidz-modal-name" class="text-lg font-bold text-on-surface">-</h3>
+                            <span id="tahfidz-modal-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">-</span>
                         </div>
-                        <p id="tahfidz-modal-sub" class="text-xs text-on-surface-variant mt-0.5">NIS: 10293 &bull; Kelas 10 IPA &bull; Halaqah Al-Fatih</p>
+                        <p id="tahfidz-modal-sub" class="text-xs text-on-surface-variant mt-0.5">-</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -14145,19 +14142,19 @@
             <div class="px-6 py-4 bg-surface-container-low/30 border-b border-outline-variant/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Capaian Saat Ini</p>
-                    <p id="tahfidz-modal-juz" class="text-sm sm:text-base font-bold text-primary mt-0.5">Juz 5</p>
+                    <p id="tahfidz-modal-juz" class="text-sm sm:text-base font-bold text-primary mt-0.5">-</p>
                 </div>
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Target Capaian</p>
-                    <p id="tahfidz-modal-target" class="text-xs sm:text-sm font-bold text-[#ba8a1a] mt-0.5 truncate">1 Halaman / Setor</p>
+                    <p id="tahfidz-modal-target" class="text-xs sm:text-sm font-bold text-[#ba8a1a] mt-0.5 truncate">-</p>
                 </div>
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Total Setoran</p>
-                    <p id="tahfidz-modal-count" class="text-sm sm:text-base font-bold text-on-surface mt-0.5">14 Kali</p>
+                    <p id="tahfidz-modal-count" class="text-sm sm:text-base font-bold text-on-surface mt-0.5">-</p>
                 </div>
                 <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Rata-rata Nilai</p>
-                    <p id="tahfidz-modal-grade" class="text-sm sm:text-base font-bold text-[#006948] mt-0.5">Mumtaz (A)</p>
+                    <p id="tahfidz-modal-grade" class="text-sm sm:text-base font-bold text-[#006948] mt-0.5">-</p>
                 </div>
             </div>
 
@@ -14165,26 +14162,47 @@
             <div class="px-6 py-3 bg-surface border-b border-outline-variant/30">
                 <div class="flex justify-between items-center text-xs mb-1.5 font-semibold text-on-surface-variant">
                     <span>Progress Hafalan 30 Juz</span>
-                    <span id="tahfidz-modal-prog-text" class="text-primary font-bold">5 / 30 Juz</span>
+                    <span id="tahfidz-modal-prog-text" class="text-primary font-bold">0 / 30 Juz</span>
                 </div>
                 <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-                    <div id="tahfidz-modal-prog-bar" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 16.6%"></div>
+                    <div id="tahfidz-modal-prog-bar" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
             </div>
 
-            <!-- Statistik Rekapitulasi Realita vs Target (3 Indikator: Sesi, Mingguan, Bulanan) -->
-            <div class="px-6 py-3.5 bg-surface-container-low/40 border-b border-outline-variant/30 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- Tab Navigation Bar: 2 Tab (Tab Rekapitulasi vs Tab Riwayat) -->
+            <div class="px-6 pt-3 pb-2 bg-surface-container-low/40 border-b border-outline-variant/30 flex flex-wrap items-center justify-between gap-3">
+                <div class="inline-flex p-1 bg-surface rounded-2xl border border-outline-variant/50 shadow-2xs w-full sm:w-auto" id="tahfidz-history-main-tabs">
+                    <button type="button" onclick="switchTahfidzHistoryTab('recap')" id="btn-tab-tahfidz-recap"
+                        class="flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition-all bg-primary text-white shadow-xs flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[17px]">analytics</span>
+                        1. Tab Rekapitulasi (3 Indikator)
+                    </button>
+                    <button type="button" onclick="switchTahfidzHistoryTab('timeline')" id="btn-tab-tahfidz-timeline"
+                        class="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold rounded-xl transition-all text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[17px]">history</span>
+                        2. Tab Riwayat Setoran
+                    </button>
+                </div>
+                
+                <span id="tahfidz-modal-tab-badge" class="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-bold text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                    <span class="material-symbols-outlined text-[14px]">insights</span>
+                    Analisis Realita vs Target
+                </span>
+            </div>
+
+            <!-- TAB 1: PANEL REKAPITULASI REALITA VS TARGET (3 INDIKATOR) -->
+            <div id="tahfidz-history-tab-recap" class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
                     <div>
                         <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-[16px] text-primary">analytics</span>
+                            <span class="material-symbols-outlined text-[16px] text-primary">monitoring</span>
                             Rekapitulasi Realita vs Target (3 Indikator)
                         </h4>
-                        <p class="text-[10px] text-on-surface-variant mt-0.5">Kalkulasi akurat halaman & setoran riil berdasarkan kalender interaktif</p>
+                        <p class="text-[10px] text-on-surface-variant mt-0.5">Kalkulasi akurat halaman &amp; setoran riil berdasarkan kalender interaktif</p>
                     </div>
 
                     <!-- Filter Mode Tipe Setoran Toggle -->
-                    <div class="inline-flex p-0.5 bg-surface rounded-xl border border-outline-variant/50 shadow-2xs self-start sm:self-auto" id="tahfidz-recap-type-tabs">
+                    <div class="inline-flex p-0.5 bg-surface-container-low rounded-xl border border-outline-variant/50 shadow-2xs self-start sm:self-auto" id="tahfidz-recap-type-tabs">
                         <button type="button" onclick="setTahfidzRecapTipeFilter('SEMUA')" id="btn-recap-filter-semua"
                             class="px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all bg-primary text-white shadow-2xs">
                             Semua
@@ -14201,21 +14219,25 @@
                 </div>
 
                 <!-- 3 Bento Grid Cards untuk Sesi, Mingguan, Bulanan -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="tahfidz-modal-recap-cards">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="tahfidz-modal-recap-cards">
                     <!-- Dynamic Recap Cards via JS -->
                 </div>
             </div>
 
-            <!-- Timeline Content -->
-            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface">
-                <div class="flex justify-between items-center mb-4">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px] text-primary">history</span> Riwayat Setoran Mutaba'ah
-                    </h4>
-                    <span id="tahfidz-modal-total-records" class="text-[11px] font-semibold text-on-surface-variant">4 Catatan</span>
+            <!-- TAB 2: PANEL RIWAYAT SETORAN MUTABA'AH (TIMELINE) -->
+            <div id="tahfidz-history-tab-timeline" class="hidden p-6 overflow-y-auto custom-scrollbar flex-1 bg-surface space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-outline-variant/30">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] text-primary">history_edu</span>
+                            Kronologi Riwayat Setoran Mutaba'ah
+                        </h4>
+                        <p class="text-[10px] text-on-surface-variant mt-0.5">Daftar mutaba'ah hafalan santri yang tercatat di database</p>
+                    </div>
+                    <span id="tahfidz-modal-total-records" class="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">0 Catatan</span>
                 </div>
 
-                <div id="tahfidz-timeline-list" class="space-y-4">
+                <div id="tahfidz-timeline-list" class="space-y-3.5">
                     <!-- Dynamic Timeline Items -->
                 </div>
             </div>
@@ -14606,7 +14628,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-bold text-on-surface">Target Capaian Santri (Ziyadah &amp; Muroja'ah)</h3>
-                        <p id="tahfidz-target-santri-sub" class="text-xs text-on-surface-variant">Ahmad Fauzi &bull; NIS: 10293</p>
+                        <p id="tahfidz-target-santri-sub" class="text-xs text-on-surface-variant">-</p>
                     </div>
                 </div>
                 <button onclick="document.getElementById('tahfidz-target-modal').classList.add('hidden')"
@@ -14629,10 +14651,10 @@
                             </span>
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span id="badge-total-sesi-pekan-ziyadah" class="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300">
-                                    12 Sesi Ziyadah/Pekan
+                                    -
                                 </span>
                                 <span id="badge-total-sesi-pekan-murojaah" class="text-[10px] font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-300">
-                                    12 Sesi Muroja'ah/Pekan
+                                    -
                                 </span>
                             </div>
                         </div>
@@ -21851,10 +21873,15 @@
                 if (data.halaqahList && Array.isArray(data.halaqahList)) {
                     tahfidzCustomHalaqahList = normalizeHalaqahList(data.halaqahList);
                 }
+                if (data.sesiList && Array.isArray(data.sesiList)) {
+                    allTahfidzSesiList = data.sesiList;
+                    if (typeof renderTahfidzSesiList === 'function') renderTahfidzSesiList();
+                }
                 tahfidzSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
                 
                 populateTahfidzSantriDropdown(allTahfidzSantriList);
                 populateTahfidzFilterDropdowns();
+                if (typeof populateTahfidzSesiDropdown === 'function') populateTahfidzSesiDropdown();
                 processAndRenderTahfidzData();
             }
 
@@ -22706,11 +22733,7 @@
         // ================= MANAJEMEN HALAQAH & PLOTTING SANTRI =================
         let currentPlottingHalaqahId = '';
         let selectedSantriForPlotting = new Set();
-        let allTahfidzSesiList = [
-            { id: 'SESI-01', nama: "Pagi (Ba'da Subuh)", jenis: 'Ziyadah', jamMulai: '05:15', jamSelesai: '06:30', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 1 },
-            { id: 'SESI-02', nama: "Sore (Ba'da Ashar)", jenis: "Muroja'ah", jamMulai: '16:00', jamSelesai: '17:15', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 2 },
-            { id: 'SESI-03', nama: "Malam (Ba'da Maghrib)", jenis: "Muroja'ah", jamMulai: '18:30', jamSelesai: '19:30', hariAktif: 'Senin,Selasa,Rabu,Kamis,Sabtu,Minggu', status: 'Aktif', urutan: 3 }
-        ];
+        let allTahfidzSesiList = [];
         let editingTahfidzSesiId = null;
 
         function openTahfidzSettingsModal(initialTab) {
@@ -24066,6 +24089,73 @@
             }
         }
 
+        function populateTahfidzSesiDropdown() {
+            const selectEl = document.getElementById('tahfidz-input-sesi');
+            if (!selectEl) return;
+            const currentVal = selectEl.value;
+            selectEl.innerHTML = '<option value="">-- Pilih Sesi Waktu --</option>';
+
+            const activeSesi = (allTahfidzSesiList || []).filter(s => String(s.status || '').toLowerCase() === 'aktif');
+            if (activeSesi.length > 0) {
+                activeSesi.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.nama;
+                    opt.textContent = `${s.nama} (${s.jenis || 'Tahfidz'}) [${s.jamMulai || ''}-${s.jamSelesai || ''}]`;
+                    selectEl.appendChild(opt);
+                });
+            } else {
+                const defaultSesi = [
+                    "Pagi (Ba'da Subuh)",
+                    "Sore (Ba'da Ashar)",
+                    "Malam (Ba'da Maghrib / Isya)",
+                    "Dhuha / Jam Sekolah"
+                ];
+                defaultSesi.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s;
+                    opt.textContent = s;
+                    selectEl.appendChild(opt);
+                });
+            }
+            if (currentVal) selectEl.value = currentVal;
+        }
+
+        let currentTahfidzHistoryTab = 'recap';
+        function switchTahfidzHistoryTab(tabName) {
+            currentTahfidzHistoryTab = tabName || 'recap';
+            const tabRecap = document.getElementById('tahfidz-history-tab-recap');
+            const tabTimeline = document.getElementById('tahfidz-history-tab-timeline');
+            const btnRecap = document.getElementById('btn-tab-tahfidz-recap');
+            const btnTimeline = document.getElementById('btn-tab-tahfidz-timeline');
+            const badgeEl = document.getElementById('tahfidz-modal-tab-badge');
+
+            if (tabName === 'recap') {
+                if (tabRecap) tabRecap.classList.remove('hidden');
+                if (tabTimeline) tabTimeline.classList.add('hidden');
+                if (btnRecap) {
+                    btnRecap.className = 'flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition-all bg-primary text-white shadow-xs flex items-center justify-center gap-1.5';
+                }
+                if (btnTimeline) {
+                    btnTimeline.className = 'flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold rounded-xl transition-all text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center gap-1.5';
+                }
+                if (badgeEl) {
+                    badgeEl.innerHTML = '<span class="material-symbols-outlined text-[14px]">insights</span> Analisis Realita vs Target';
+                }
+            } else {
+                if (tabRecap) tabRecap.classList.add('hidden');
+                if (tabTimeline) tabTimeline.classList.remove('hidden');
+                if (btnRecap) {
+                    btnRecap.className = 'flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold rounded-xl transition-all text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center gap-1.5';
+                }
+                if (btnTimeline) {
+                    btnTimeline.className = 'flex-1 sm:flex-initial px-4 py-2 text-xs font-bold rounded-xl transition-all bg-primary text-white shadow-xs flex items-center justify-center gap-1.5';
+                }
+                if (badgeEl) {
+                    badgeEl.innerHTML = '<span class="material-symbols-outlined text-[14px]">history_edu</span> Kronologi Lengkap';
+                }
+            }
+        }
+
         // --- HELPER ENGINE REKAPITULASI 3 INDIKATOR KALENDER ---
         let tahfidzHistoryModalState = {
             nis: '',
@@ -24263,6 +24353,8 @@
 
             // Render Timeline List
             renderTahfidzTimelineList(santriRecords);
+
+            switchTahfidzHistoryTab(currentTahfidzHistoryTab || 'recap');
 
             document.getElementById('tahfidz-history-modal').classList.remove('hidden');
         }
