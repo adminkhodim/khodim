@@ -494,6 +494,35 @@ function executeSecurePipeline(action, args, payload, e) {
     return fixTahfidzSheetLayout();
 
   // =========================================================================
+  // --- AKADEMIK / SOROGAN AL-QUR'AN MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  // 14b. Sorogan Al-Qur'an
+  } else if (action === 'getSoroganFullData') {
+    return getSoroganFullData();
+  } else if (action === 'getSoroganData' || action === 'getSoroganRecords') {
+    return getSoroganRecords((args && args[0]) || {});
+  } else if (action === 'addSoroganRecord' || action === 'saveSoroganRecord') {
+    var srgData = (args && args[0]) ? args[0] : {};
+    return addSoroganRecord(srgData);
+  } else if (action === 'deleteSoroganRecord') {
+    var delSrgId = (args && args[0]) ? args[0] : '';
+    return deleteSoroganRecord(delSrgId);
+  } else if (action === 'getSantriSoroganTargets' || action === 'getSoroganTargets') {
+    return getSantriSoroganTargets();
+  } else if (action === 'setSantriSoroganTarget') {
+    return setSantriSoroganTarget(args && args[0], args && args[1], args && args[2], args && args[3], args && args[4], args && args[5], args && args[6], args && args[7], args && args[8], args && args[9]);
+  } else if (action === 'getSoroganFullSettings' || action === 'getSoroganSettings') {
+    return getSoroganFullSettings();
+  } else if (action === 'saveSoroganSettings') {
+    return saveSoroganSettings(args && args[0]);
+  } else if (action === 'saveSoroganKelompok') {
+    return saveSoroganKelompok(args && args[0]);
+  } else if (action === 'saveSoroganSesi') {
+    return saveSoroganSesi(args && args[0]);
+  } else if (action === 'deleteSoroganSesi') {
+    return deleteSoroganSesi(args && args[0]);
+
+  // =========================================================================
   // --- KEUANGAN & KAS TRANSAKSI MODULE ACTIONS ROUTING ---
   // =========================================================================
   // 15. Keuangan & Kas
@@ -4614,6 +4643,578 @@ function addTahfidzRecord(record) {
     return { success: false, message: error.toString() };
   }
 }
+
+// =========================================================================
+// AKADEMIK: SOROGAN AL-QUR'AN (BIN-NAZHAR, TAHSIN, & BIMBINGAN PERSONAL)
+// =========================================================================
+
+/**
+ * Setup eksplisit untuk pembuatan tabel sheet Sorogan Al-Qur'an
+ */
+function setupSoroganSheets() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureSoroganSheetsExist(ss);
+    return { 
+      success: true, 
+      message: 'Setup tabel DB_Sorogan, DB_Sorogan_Target, DB_Sorogan_Kelompok, dan DB_Sorogan_Sesi berhasil dibuat.' 
+    };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Memastikan tabel-tabel pendukung Sorogan Al-Qur'an tersedia di Spreadsheet
+ */
+function ensureSoroganSheetsExist(ss) {
+  if (!ss) return;
+  
+  // 1. DB_Sorogan
+  let sheetSorogan = ss.getSheetByName('DB_Sorogan');
+  const soroganHeaders = [
+    'ID_RECORD', 'TANGGAL', 'WAKTU_SESI', 'NIS', 'NAMA_SANTRI', 'KELAS', 
+    'KELOMPOK', 'JUZ', 'SURAH', 'AYAT_HALAMAN', 'TIPE_SETORAN', 'STATUS_KELANCARAN', 
+    'NILAI_TAJWID', 'PENGAMPU', 'CATATAN'
+  ];
+  if (!sheetSorogan) {
+    sheetSorogan = ss.insertSheet('DB_Sorogan');
+    sheetSorogan.getRange(1, 1, 1, soroganHeaders.length).setValues([soroganHeaders]);
+    sheetSorogan.getRange(1, 1, 1, soroganHeaders.length).setFontWeight('bold').setBackground('#e0f2fe').setFontColor('#0369a1');
+    sheetSorogan.setFrozenRows(1);
+  }
+
+  // 2. DB_Sorogan_Target
+  let sheetTarget = ss.getSheetByName('DB_Sorogan_Target');
+  const targetHeaders = [
+    'NIS', 'NAMA_SANTRI', 'TARGET_SESI', 'TARGET_MINGGUAN', 'TARGET_BULANAN', 
+    'TARGET_TAHSIN_SESI', 'TARGET_TAHSIN_MINGGUAN', 'TARGET_TAHSIN_BULANAN',
+    'TARGET_CAPAIAN', 'DEADLINE', 'TIPE_TARGET', 'LAST_UPDATED'
+  ];
+  if (!sheetTarget) {
+    sheetTarget = ss.insertSheet('DB_Sorogan_Target');
+    sheetTarget.getRange(1, 1, 1, targetHeaders.length).setValues([targetHeaders]);
+    sheetTarget.getRange(1, 1, 1, targetHeaders.length).setFontWeight('bold').setBackground('#f0f9ff');
+    sheetTarget.setFrozenRows(1);
+  }
+
+  // 3. DB_Sorogan_Kelompok
+  let sheetKelompok = ss.getSheetByName('DB_Sorogan_Kelompok');
+  const kelompokHeaders = ['ID_KELOMPOK', 'NAMA_KELOMPOK', 'USTADZ_PENGAMPU', 'TARGET_LEVEL', 'KETERANGAN'];
+  if (!sheetKelompok) {
+    sheetKelompok = ss.insertSheet('DB_Sorogan_Kelompok');
+    sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setValues([kelompokHeaders]);
+    sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setFontWeight('bold').setBackground('#f0fdf4');
+    sheetKelompok.setFrozenRows(1);
+  }
+
+  // 4. DB_Sorogan_Sesi
+  let sheetSesi = ss.getSheetByName('DB_Sorogan_Sesi');
+  const sesiHeaders = ['ID_SESI', 'NAMA_SESI', 'WAKTU_MULAI', 'WAKTU_SELESAI', 'KETERANGAN', 'IS_ACTIVE'];
+  if (!sheetSesi) {
+    sheetSesi = ss.insertSheet('DB_Sorogan_Sesi');
+    sheetSesi.getRange(1, 1, 1, sesiHeaders.length).setValues([sesiHeaders]);
+    sheetSesi.getRange(1, 1, 1, sesiHeaders.length).setFontWeight('bold').setBackground('#fef3c7');
+    sheetSesi.setFrozenRows(1);
+    
+    // Default master sesi
+    const defaultSesi = [
+      ['SESI-01', 'Pagi (Subuh)', '05:00', '06:00', 'Bimbingan Sorogan Ba\'da Subuh', 'TRUE'],
+      ['SESI-02', 'Sore (Ashar)', '16:00', '17:00', 'Bimbingan Sorogan Ba\'da Ashar', 'TRUE'],
+      ['SESI-03', 'Malam (Maghrib)', '18:30', '19:30', 'Bimbingan Sorogan Ba\'da Maghrib', 'TRUE']
+    ];
+    sheetSesi.getRange(2, 1, defaultSesi.length, sesiHeaders.length).setValues(defaultSesi);
+  }
+}
+
+/**
+ * Single-Pass Aggregator untuk Modul Sorogan Al-Qur'an
+ */
+function getSoroganFullData() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    
+    ensureSoroganSheetsExist(ss);
+
+    // 1. Data Setoran (DB_Sorogan)
+    let records = [];
+    try {
+      let sheetSorogan = ss.getSheetByName('DB_Sorogan');
+      if (sheetSorogan && sheetSorogan.getLastRow() > 1) {
+        const data = sheetSorogan.getDataRange().getValues();
+        const headers = data[0];
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (var i = 1; i < data.length; i++) {
+          if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+          var obj = {};
+          for (var j = 0; j < headers.length; j++) {
+            let val = data[i][j];
+            if (headers[j] === 'TANGGAL' && val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            obj[headers[j]] = val;
+          }
+          records.push(obj);
+        }
+      }
+    } catch (eS) {
+      console.warn("Read DB_Sorogan error: " + eS);
+    }
+
+    // 2. Data Santri Master
+    let santriList = [];
+    try {
+      let sheetSantri = ss.getSheetByName('Data_Santri');
+      if (sheetSantri && sheetSantri.getLastRow() > 1) {
+        const sData = sheetSantri.getDataRange().getValues();
+        const sHeaders = sData[0].map(h => String(h || '').trim());
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (let i = 1; i < sData.length; i++) {
+          if (!sData[i][0] || String(sData[i][0]).trim() === '') continue;
+          let sObj = {};
+          for (let j = 0; j < sHeaders.length; j++) {
+            let val = sData[i][j];
+            if (val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            sObj[sHeaders[j]] = val;
+          }
+          santriList.push(sObj);
+        }
+      }
+    } catch (eSt) {
+      console.warn("Read Data_Santri error: " + eSt);
+    }
+
+    if (santriList.length === 0) {
+      try {
+        const resSantri = getDataSantri();
+        if (resSantri && resSantri.success && Array.isArray(resSantri.data)) {
+          santriList = resSantri.data;
+        }
+      } catch (eGs) {}
+    }
+
+    // 3. Kelompok, Ustadz, & Sesi Settings
+    const settingsRes = getSoroganFullSettings();
+    let kelompokList = [];
+    let ustadzList = [];
+    let sesiList = [];
+    if (settingsRes && settingsRes.success && settingsRes.data) {
+      kelompokList = settingsRes.data.kelompokList || [];
+      ustadzList = settingsRes.data.ustadzList || [];
+      sesiList = settingsRes.data.sesiList || [];
+    }
+
+    // 4. Targets
+    const targetsRes = getSantriSoroganTargets();
+    const targets = (targetsRes && targetsRes.success) ? targetsRes.data : {};
+
+    return {
+      success: true,
+      data: {
+        records: records,
+        santriList: santriList,
+        kelompokList: kelompokList,
+        ustadzList: ustadzList,
+        sesiList: sesiList,
+        targets: targets
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil record data sorogan
+ */
+function getSoroganRecords(filter) {
+  try {
+    const full = getSoroganFullData();
+    if (!full.success) return full;
+    let recs = full.data.records || [];
+    if (filter && filter.nis) {
+      recs = recs.filter(r => String(r.NIS) === String(filter.nis));
+    }
+    return { success: true, data: recs, records: recs };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menambahkan catatan setoran sorogan baru secara header-aware
+ */
+function addSoroganRecord(record) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    
+    ensureSoroganSheetsExist(ss);
+    let sheet = ss.getSheetByName('DB_Sorogan');
+    
+    // Generate ID
+    const lastRow = sheet.getLastRow();
+    let nextIdNum = 1;
+    if (lastRow > 1) {
+      const lastId = sheet.getRange(lastRow, 1).getValue().toString();
+      const match = lastId.match(/SRG-(\d+)/);
+      if (match) {
+        nextIdNum = parseInt(match[1]) + 1;
+      } else {
+        nextIdNum = lastRow;
+      }
+    }
+    const idRecord = 'SRG-' + String(nextIdNum).padStart(3, '0');
+    
+    // Format tanggal
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    let dateStr = record.tanggal || '';
+    if (!dateStr) {
+      dateStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    }
+    
+    const recordMap = {
+      'ID_RECORD': idRecord,
+      'TANGGAL': dateStr,
+      'WAKTU_SESI': record.waktuSesi || record.sesi || 'Pagi (Subuh)',
+      'NIS': record.nis || '',
+      'NAMA_SANTRI': record.namaSantri || '',
+      'KELAS': record.kelas || '',
+      'KELOMPOK': record.kelompok || record.halaqah || 'Kelompok Utama',
+      'JUZ': record.juz || 1,
+      'SURAH': record.surah || '',
+      'AYAT_HALAMAN': record.ayatHalaman || '',
+      'TIPE_SETORAN': record.tipeSetoran || 'Bin-Nazhar Rutin',
+      'STATUS_KELANCARAN': record.statusKelancaran || 'Lancar (Mumtaz)',
+      'NILAI_TAJWID': record.nilaiTajwid || 'A',
+      'PENGAMPU': record.pengampu || record.muhafiz || record.ustadz || '',
+      'CATATAN': record.catatan || ''
+    };
+    
+    const currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function(h) { return String(h || '').trim().toUpperCase(); });
+    const rowToAppend = [];
+    for (var col = 0; col < currentHeaders.length; col++) {
+      var hName = currentHeaders[col];
+      rowToAppend.push(recordMap[hName] !== undefined ? recordMap[hName] : '');
+    }
+    
+    sheet.appendRow(rowToAppend);
+    return { success: true, message: 'Catatan setoran sorogan berhasil disimpan.', data: { id: idRecord } };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Menghapus catatan setoran sorogan
+ */
+function deleteSoroganRecord(idRecord) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    
+    const sheet = ss.getSheetByName('DB_Sorogan');
+    if (!sheet) return { success: false, message: 'Sheet DB_Sorogan tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idRecord).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Catatan sorogan berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Data record tidak ditemukan.' };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Mengambil master setting kelompok, ustadz, dan sesi Sorogan
+ */
+function getSoroganFullSettings() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: true, data: { kelompokList: [], ustadzList: [], sesiList: [] } };
+    
+    ensureSoroganSheetsExist(ss);
+
+    // 1. Kelompok List
+    let kelompokList = [];
+    const sheetKelompok = ss.getSheetByName('DB_Sorogan_Kelompok');
+    if (sheetKelompok && sheetKelompok.getLastRow() > 1) {
+      const data = sheetKelompok.getDataRange().getValues();
+      for (var i = 1; i < data.length; i++) {
+        if (!data[i][0]) continue;
+        kelompokList.push({
+          id: data[i][0],
+          name: data[i][1],
+          ustadz: data[i][2],
+          level: data[i][3],
+          keterangan: data[i][4]
+        });
+      }
+    }
+
+    // 2. Ustadz / Pengampu List (dari DB_Pegawai)
+    let ustadzList = [];
+    const sheetPegawai = ss.getSheetByName('DB_Pegawai');
+    if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
+      const pData = sheetPegawai.getDataRange().getValues();
+      for (var p = 1; p < pData.length; p++) {
+        if (!pData[p][0]) continue;
+        const gelarDepan = pData[p][3] ? (pData[p][3] + ' ') : '';
+        const gelarBelakang = pData[p][4] ? (', ' + pData[p][4]) : '';
+        const namaLengkap = gelarDepan + pData[p][2] + gelarBelakang;
+        ustadzList.push({
+          id: pData[p][0],
+          nama: pData[p][2],
+          namaLengkap: namaLengkap,
+          jabatan: pData[p][7],
+          unitKerja: pData[p][8]
+        });
+      }
+    }
+
+    // 3. Sesi List
+    let sesiList = [];
+    const sheetSesi = ss.getSheetByName('DB_Sorogan_Sesi');
+    if (sheetSesi && sheetSesi.getLastRow() > 1) {
+      const sData = sheetSesi.getDataRange().getValues();
+      for (var s = 1; s < sData.length; s++) {
+        if (!sData[s][0]) continue;
+        sesiList.push({
+          id: sData[s][0],
+          name: sData[s][1],
+          waktuMulai: sData[s][2],
+          waktuSelesai: sData[s][3],
+          keterangan: sData[s][4],
+          isActive: sData[s][5] !== false && String(sData[s][5]).toLowerCase() !== 'false'
+        });
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        kelompokList: kelompokList,
+        ustadzList: ustadzList,
+        sesiList: sesiList
+      }
+    };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan / memperbarui master kelompok sorogan
+ */
+function saveSoroganKelompok(kelompokData) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    ensureSoroganSheetsExist(ss);
+    const sheet = ss.getSheetByName('DB_Sorogan_Kelompok');
+    
+    let id = kelompokData.id;
+    if (!id) {
+      id = 'KLM-' + Date.now().toString().slice(-4);
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    let foundRow = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(id).trim()) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    
+    const rowValues = [
+      id,
+      kelompokData.name || kelompokData.nama || '',
+      kelompokData.ustadz || kelompokData.pengampu || '',
+      kelompokData.level || 'Semua Level',
+      kelompokData.keterangan || ''
+    ];
+    
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+    
+    return { success: true, message: 'Kelompok sorogan berhasil disimpan.', data: { id: id } };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Menyimpan / memperbarui sesi sorogan
+ */
+function saveSoroganSesi(sesiData) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    ensureSoroganSheetsExist(ss);
+    const sheet = ss.getSheetByName('DB_Sorogan_Sesi');
+    
+    let id = sesiData.id;
+    if (!id) {
+      id = 'SESI-' + Date.now().toString().slice(-4);
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    let foundRow = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(id).trim()) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    
+    const rowValues = [
+      id,
+      sesiData.name || sesiData.nama || '',
+      sesiData.waktuMulai || '05:00',
+      sesiData.waktuSelesai || '06:00',
+      sesiData.keterangan || '',
+      sesiData.isActive !== false ? 'TRUE' : 'FALSE'
+    ];
+    
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+    
+    return { success: true, message: 'Sesi sorogan berhasil disimpan.', data: { id: id } };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Menghapus sesi sorogan
+ */
+function deleteSoroganSesi(idSesi) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    const sheet = ss.getSheetByName('DB_Sorogan_Sesi');
+    if (!sheet) return { success: false, message: 'Sheet DB_Sorogan_Sesi tidak ditemukan.' };
+    
+    const data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idSesi).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Sesi sorogan berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Sesi tidak ditemukan.' };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/**
+ * Mengatur Target Capaian Sorogan Santri
+ */
+function setSantriSoroganTarget(nis, targetSesi, targetMingguan, targetBulanan, deadline, targetType, targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    ensureSoroganSheetsExist(ss);
+    const sheet = ss.getSheetByName('DB_Sorogan_Target');
+    
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const nowStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+    
+    const data = sheet.getDataRange().getValues();
+    let foundRow = -1;
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(nis).trim()) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    
+    const rowValues = [
+      String(nis).trim(),
+      namaSantri || '',
+      targetSesi || '1 Halaman',
+      targetMingguan || '5 Halaman',
+      targetBulanan || '1 Juz',
+      targetTahsinSesi || '1 Halaman',
+      targetTahsinMingguan || '3 Halaman',
+      targetTahsinBulanan || '0.5 Juz',
+      'Target Standar',
+      deadline || '',
+      targetType || 'Halaman',
+      nowStr
+    ];
+    
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowValues.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+    
+    return {
+      success: true,
+      message: 'Target capaian sorogan santri berhasil disimpan.',
+      data: {
+        nis: nis,
+        targetSesi: targetSesi,
+        targetMingguan: targetMingguan,
+        targetBulanan: targetBulanan
+      }
+    };
+  } catch (error) {
+    return { success: false, message: error.toString() };
+  }
+}
+
+/**
+ * Mengambil Target Capaian Sorogan Santri
+ */
+function getSantriSoroganTargets() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: true, data: {} };
+    
+    const sheet = ss.getSheetByName('DB_Sorogan_Target');
+    if (!sheet || sheet.getLastRow() <= 1) return { success: true, data: {} };
+    
+    const data = sheet.getDataRange().getValues();
+    const targets = {};
+    for (var i = 1; i < data.length; i++) {
+      const row = data[i];
+      const nis = String(row[0] || '').trim();
+      if (!nis) continue;
+      targets[nis] = {
+        nis: nis,
+        namaSantri: row[1] || '',
+        targetSesi: row[2] || '1 Halaman',
+        targetMingguan: row[3] || '5 Halaman',
+        targetBulanan: row[4] || '1 Juz',
+        targetTahsinSesi: row[5] || '1 Halaman',
+        targetTahsinMingguan: row[6] || '3 Halaman',
+        targetTahsinBulanan: row[7] || '0.5 Juz',
+        targetCapaian: row[8] || 'Target Standar',
+        deadline: row[9] || '',
+        targetType: row[10] || 'Halaman',
+        lastUpdated: row[11] || ''
+      };
+    }
+    return { success: true, data: targets };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
 // ==========================================
 // KEPEGAWAIAN (DATA USTADZ & PEGAWAI)
 // ==========================================

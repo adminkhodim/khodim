@@ -9179,206 +9179,202 @@
 
                 <!-- D.2. SOROGAN AL-QUR'AN CONTENT -->
                 <div id="sorogan-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
-                    <!-- Stats Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex items-center gap-5">
-                            <div
-                                class="w-12 h-12 rounded-xl bg-secondary-container/50 flex items-center justify-center text-[#306d58] shrink-0">
-                                <span class="material-symbols-outlined text-[24px]">assignment_turned_in</span>
+                    <!-- Stats Bento Grid (Staggered Animation) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <!-- Card 1: Khatam 30 Juz Bin-Nazhar -->
+                        <div class="dash-anim-item dash-d-1 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Khatam 30 Juz</span>
+                                <div class="w-10 h-10 rounded-xl bg-[#e0f2fe] flex items-center justify-center text-[#0369a1] shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">workspace_premium</span>
+                                </div>
                             </div>
-                            <div>
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
-                                    Sorogan Hari Ini</p>
-                                <p class="font-display text-3xl font-bold text-on-surface">142</p>
-                            </div>
-                        </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex items-center gap-5">
-                            <div
-                                class="w-12 h-12 rounded-xl bg-tertiary-container/20 flex items-center justify-center text-tertiary shrink-0">
-                                <span class="material-symbols-outlined text-[24px]">insights</span>
-                            </div>
-                            <div>
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
-                                    Rata-rata Kelancaran</p>
+                            <div class="mt-4 z-10">
                                 <div class="flex items-baseline gap-1.5">
-                                    <p class="font-display text-3xl font-bold text-on-surface">85<span
-                                            class="text-lg font-semibold text-on-surface-variant">%</span></p>
-                                    <span
-                                        class="text-[10px] font-bold text-primary bg-[#f5fff7] border border-[#85f8c4] px-2 py-0.5 rounded-full">+2%
-                                        vs mg lalu</span>
+                                    <span id="sorogan-khatam-count" class="font-display text-3xl font-bold text-on-surface">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Santri</span>
                                 </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-[#0369a1]">
+                                    <span class="material-symbols-outlined text-[14px]">verified</span>
+                                    <span>Telah Khatam Bin-Nazhar</span>
+                                </div>
+                            </div>
+                            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
+                                <span class="material-symbols-outlined text-[90px]">auto_stories</span>
                             </div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex items-center gap-5">
-                            <div
-                                class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                <span class="material-symbols-outlined text-[24px]">task_alt</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
-                                    Target Selesai</p>
-                                <div class="w-full bg-surface-container-high h-2.5 rounded-full mt-2 mb-1.5">
-                                    <div class="bg-primary h-2.5 rounded-full" style="width: 45%"></div>
+
+                        <!-- Card 2: Rata-Rata Capaian -->
+                        <div class="dash-anim-item dash-d-2 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Rata-Rata Capaian</span>
+                                <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">trending_up</span>
                                 </div>
-                                <p class="text-[10px] font-semibold text-on-surface-variant text-right">45% (18/40
-                                    Santri)</p>
+                            </div>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="sorogan-avg-juz" class="font-display text-3xl font-bold text-primary">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Juz / Santri</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-on-surface-variant">
+                                    <span class="text-primary font-bold">Capaian</span>
+                                    <span>kumulatif membaca</span>
+                                </div>
+                            </div>
+                            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
+                                <span class="material-symbols-outlined text-[90px]">menu_book</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Total Bacaan Terkumpul -->
+                        <div class="dash-anim-item dash-d-3 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Total Bacaan</span>
+                                <div class="w-10 h-10 rounded-xl bg-secondary-container/50 flex items-center justify-center text-[#306d58] shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">library_books</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="sorogan-total-juz" class="font-display text-3xl font-bold text-on-surface">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Akumulasi Juz</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-on-surface-variant">
+                                    <span class="material-symbols-outlined text-[14px] text-secondary">history_edu</span>
+                                    <span>Dari seluruh santri aktif</span>
+                                </div>
+                            </div>
+                            <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none">
+                                <span class="material-symbols-outlined text-[90px]">collections_bookmark</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Aktivitas Bin-Nazhar vs Tahsin -->
+                        <div class="dash-anim-item dash-d-4 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Aktivitas Pekan Ini</span>
+                                <div class="w-10 h-10 rounded-xl bg-tertiary-container/30 flex items-center justify-center text-tertiary shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">pie_chart</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 z-10">
+                                <div class="flex justify-between text-xs font-semibold text-on-surface mb-1.5">
+                                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span> Bin-Nazhar (<span id="sorogan-binnazhar-count">0%</span>)</span>
+                                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0284c7] inline-block"></span> Tahsin/Gharib</span>
+                                </div>
+                                <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden flex">
+                                    <div id="sorogan-bar-binnazhar" class="bg-primary h-full transition-all duration-500" style="width: 0%"></div>
+                                    <div id="sorogan-bar-tahsin" class="bg-[#0284c7] h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Split View -->
-                    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
-                        <!-- Table Data -->
-                        <div
-                            class="w-full lg:w-2/3 bg-surface-container-lowest rounded-2xl flex flex-col shadow-soft border border-outline-variant overflow-hidden">
-                            <div
-                                class="p-5 border-b border-outline-variant/50 flex flex-wrap gap-4 justify-between items-center bg-surface-bright">
-                                <div class="relative w-full sm:w-64">
-                                    <span
-                                        class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                                    <input
-                                        class="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant/60 rounded-lg text-sm focus:ring-1 focus:ring-primary outline-none transition-colors"
-                                        placeholder="Cari santri..." type="text">
-                                </div>
-                                <div class="flex gap-2 w-full sm:w-auto">
-                                    <select
-                                        class="flex-1 sm:flex-none py-2 px-3 bg-surface border border-outline-variant/60 rounded-lg text-sm font-medium text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                        <option>Semua Kelas</option>
-                                        <option>Kelas 1 Ula</option>
-                                    </select>
-                                    <button
-                                        class="p-2 border border-outline-variant/60 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors"><span
-                                            class="material-symbols-outlined text-[20px] block">filter_list</span></button>
-                                </div>
+                    <!-- Main Table & Filter Container -->
+                    <div class="dash-anim-item dash-d-3 bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col">
+                        <!-- Toolbar Filter & Search -->
+                        <div class="p-5 md:p-6 border-b border-outline-variant/50 flex flex-wrap gap-4 justify-between items-center bg-surface-bright">
+                            <!-- Search Box -->
+                            <div class="relative flex-1 min-w-[220px] max-w-md">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                                <input id="sorogan-search-input" oninput="filterSoroganTable()"
+                                    class="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant/60 rounded-xl text-sm focus:ring-1 focus:ring-primary outline-none transition-colors"
+                                    placeholder="Cari santri, NIS, atau kelompok..." type="text">
                             </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse min-w-[600px]">
-                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
-                                        <tr>
-                                            <th
-                                                class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Santri</th>
-                                            <th
-                                                class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Capaian Saat Ini</th>
-                                            <th
-                                                class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Status</th>
-                                            <th
-                                                class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                                Tgl Setoran</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                        <tr
-                                            class="hover:bg-surface-container-lowest transition-colors cursor-pointer bg-primary/5">
-                                            <td class="py-4 px-5">
-                                                <div class="flex items-center gap-3">
-                                                    <div
-                                                        class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-on-surface-variant text-xs">
-                                                        AF</div>
-                                                    <div>
-                                                        <p class="font-semibold text-on-surface">Ahmad Fauzi</p>
-                                                        <p class="text-[11px] text-on-surface-variant mt-0.5">ID: 10293
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="py-4 px-5 font-medium text-on-surface">Al-Baqarah: 142-150</td>
-                                            <td class="py-4 px-5"><span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#f5fff7] text-[#006948] font-semibold text-[11px] border border-[#85f8c4]">Lancar</span>
-                                            </td>
-                                            <td class="py-4 px-5 text-on-surface-variant">Hari ini, 08:30</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+
+                            <!-- Filters & Actions Group -->
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <!-- Filter Kelompok -->
+                                <select id="sorogan-filter-kelompok" onchange="filterSoroganTable()"
+                                    class="px-3 py-2 bg-surface border border-outline-variant/60 rounded-xl text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="">Semua Kelompok</option>
+                                </select>
+
+                                <!-- Filter Pengampu -->
+                                <select id="sorogan-filter-pengampu" onchange="filterSoroganTable()"
+                                    class="px-3 py-2 bg-surface border border-outline-variant/60 rounded-xl text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="">Semua Pengampu</option>
+                                </select>
+
+                                <!-- Filter Status -->
+                                <select id="sorogan-filter-status" onchange="filterSoroganTable()"
+                                    class="px-3 py-2 bg-surface border border-outline-variant/60 rounded-xl text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <option value="">Semua Status</option>
+                                    <option value="Bin-Nazhar Rutin">Bin-Nazhar Rutin</option>
+                                    <option value="Tahsin & Tajwid">Tahsin & Tajwid</option>
+                                    <option value="Gharib / Musykilat">Gharib / Musykilat</option>
+                                    <option value="Ujian / Imtihan">Ujian / Imtihan</option>
+                                </select>
+
+                                <!-- Tombol Kelola Kelompok Sorogan -->
+                                <button onclick="openSoroganSettingsModal('kelompok')" title="Kelola Master Kelompok Sorogan"
+                                    class="px-3 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
+                                    <span class="material-symbols-outlined text-[17px]">groups</span>
+                                    <span class="hidden md:inline">Kelola Kelompok</span>
+                                </button>
+
+                                <!-- Tombol Kelola Jadwal & Sesi Waktu Sorogan -->
+                                <button onclick="openSoroganSettingsModal('sesi')" title="Kelola Jadwal & Sesi Waktu Sorogan"
+                                    class="px-3 py-2 bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 text-secondary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs">
+                                    <span class="material-symbols-outlined text-[17px]">schedule</span>
+                                    <span class="hidden md:inline">Jadwal & Sesi</span>
+                                </button>
+
+                                <!-- Export & Print Actions -->
+                                <button onclick="exportSoroganXLSX()" title="Ekspor Data Rekap (.xlsx)"
+                                    class="p-2 border border-outline-variant/60 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors flex items-center gap-1.5 text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[18px]">download</span>
+                                    <span class="hidden sm:inline">Expor Data</span>
+                                </button>
+                                <button onclick="printRekapSorogan()" title="Cetak Rekap Sorogan"
+                                    class="p-2 border border-outline-variant/60 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors flex items-center gap-1.5 text-xs font-semibold">
+                                    <span class="material-symbols-outlined text-[18px]">print</span>
+                                    <span class="hidden sm:inline">Cetak</span>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Active Session Panel -->
-                        <div
-                            class="w-full lg:w-1/3 bg-surface-container-lowest border border-outline-variant shadow-soft rounded-2xl p-6 sticky top-24">
-                            <div class="flex justify-between items-center mb-6">
-                                <h2 class="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-primary"
-                                        style="font-variation-settings: 'FILL' 1;">record_voice_over</span> Sesi Aktif
-                                </h2>
-                                <span class="flex h-3 w-3 relative"><span
-                                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span><span
-                                        class="relative inline-flex rounded-full h-3 w-3 bg-error"></span></span>
-                            </div>
+                        <!-- Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[960px]">
+                                <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                    <tr>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[24%]">Santri & Kelompok</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[18%]">Target Capaian</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[18%]">Bacaan Terakhir</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[12%]">Status & Nilai</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-[16%]">Progress (0-30 Juz)</th>
+                                        <th class="px-6 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-right w-[12%]">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sorogan-table-body" class="divide-y divide-outline-variant/30 text-sm">
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">
+                                            <div class="flex flex-col items-center justify-center gap-2">
+                                                <span class="material-symbols-outlined animate-spin text-primary text-[32px]">sync</span>
+                                                <p class="font-medium text-sm">Memuat data sorogan santri...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
-                            <div
-                                class="bg-surface rounded-xl p-4 border border-outline-variant/40 mb-6 flex items-center gap-4 shadow-sm">
-                                <div
-                                    class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-on-surface-variant shrink-0">
-                                    AF</div>
-                                <div>
-                                    <h3 class="font-semibold text-on-surface">Ahmad Fauzi</h3>
-                                    <p class="text-[11px] text-on-surface-variant mt-0.5">Kelas 2 Ula &bull; Bil-Ghaib
-                                    </p>
-                                </div>
+                        <!-- Table Footer Pagination -->
+                        <div class="p-4 border-t border-outline-variant/50 bg-surface-bright flex flex-wrap gap-3 justify-between items-center text-xs text-on-surface-variant font-bold uppercase tracking-wider rounded-b-2xl">
+                            <span id="sorogan-pagination-info">Menampilkan 0 santri</span>
+                            <div class="flex items-center gap-2">
+                                <button id="sorogan-btn-prev" onclick="changeSoroganPage(-1)"
+                                    class="p-1.5 rounded-lg border border-outline-variant/40 hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                                </button>
+                                <span id="sorogan-page-indicator" class="px-2 text-xs font-bold text-on-surface">Hal 1 / 1</span>
+                                <button id="sorogan-btn-next" onclick="changeSoroganPage(1)"
+                                    class="p-1.5 rounded-lg border border-outline-variant/40 hover:bg-surface-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                                </button>
                             </div>
-
-                            <form class="flex flex-col gap-5">
-                                <div>
-                                    <label
-                                        class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Surah/Juz
-                                        yang Disetorkan</label>
-                                    <div class="flex gap-2">
-                                        <select
-                                            class="flex-1 p-2.5 bg-surface border border-outline-variant/60 rounded-lg text-sm text-on-surface focus:ring-1 focus:ring-primary outline-none">
-                                            <option>Al-Baqarah</option>
-                                        </select>
-                                        <input
-                                            class="w-1/3 p-2.5 bg-surface border border-outline-variant/60 rounded-lg text-sm text-on-surface focus:ring-1 focus:ring-primary outline-none"
-                                            placeholder="Ayat" type="text" value="142-150" />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label
-                                        class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Penilaian
-                                        Kelancaran</label>
-                                    <div class="grid grid-cols-2 gap-3">
-                                        <label
-                                            class="relative flex cursor-pointer rounded-xl border border-primary p-3 shadow-sm bg-[#f5fff7] transition-colors">
-                                            <input checked class="sr-only" name="status" type="radio" value="lancar" />
-                                            <span
-                                                class="font-semibold text-sm text-[#006948] flex items-center gap-2"><span
-                                                    class="material-symbols-outlined text-[18px]">check_circle</span>
-                                                Lancar</span>
-                                        </label>
-                                        <label
-                                            class="relative flex cursor-pointer rounded-xl border border-outline-variant/60 p-3 bg-surface hover:bg-surface-container-low transition-colors">
-                                            <input class="sr-only" name="status" type="radio" value="mengulang" />
-                                            <span
-                                                class="font-semibold text-sm text-on-surface-variant flex items-center gap-2"><span
-                                                    class="material-symbols-outlined text-[18px]">replay</span>
-                                                Ulang</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label
-                                        class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Catatan
-                                        Tambahan (Opsional)</label>
-                                    <textarea
-                                        class="w-full p-3 bg-surface border border-outline-variant/60 rounded-lg text-sm text-on-surface focus:ring-1 focus:ring-primary outline-none resize-none"
-                                        placeholder="Misal: Perbaiki makhraj huruf..." rows="3"></textarea>
-                                </div>
-                                <div class="flex gap-3 mt-2">
-                                    <button
-                                        class="flex-1 py-2.5 px-4 border border-outline-variant text-on-surface font-semibold text-sm rounded-lg hover:bg-surface-container-low transition-colors"
-                                        type="button">Batal</button>
-                                    <button
-                                        class="flex-1 py-2.5 px-4 bg-primary text-white font-semibold text-sm rounded-lg shadow-sm hover:bg-primary-container transition-colors"
-                                        type="button"
-                                        onclick="showToast('Catatan Setoran Berhasil Disimpan', true)">Simpan</button>
-                                </div>
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -14807,6 +14803,549 @@
         </div>
     </aside>
 
+    <!-- ========================================================================= -->
+    <!-- MODALS & DRAWERS: SOROGAN AL-QUR'AN                                       -->
+    <!-- ========================================================================= -->
+
+    <!-- Panel Drawer Samping: Catat Sorogan Al-Qur'an Santri -->
+    <aside id="catat-sorogan-panel"
+        class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex justify-end overflow-hidden transition-opacity">
+        <div class="w-full max-w-[560px] bg-surface-container-lowest border-l border-outline-variant/60 flex flex-col shadow-2xl h-full animate-slide-in-right">
+            
+            <!-- Header Panel Drawer -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright flex justify-between items-center rounded-tl-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#0369a1] text-white flex items-center justify-center shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">auto_stories</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-on-surface">Catat Sorogan Al-Qur'an</h3>
+                        <p class="text-xs text-on-surface-variant">Bimbingan Bin-Nazhar & Tahsin Santri</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('catat-sorogan-panel').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Form Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-5">
+                <form id="form-catat-sorogan" onsubmit="saveSoroganRecord(event)" class="space-y-5">
+                    <input type="hidden" id="sorogan-input-santri-id" name="santriId">
+                    <input type="hidden" id="sorogan-input-santri-nama" name="santriNama">
+                    <input type="hidden" id="sorogan-input-santri-kelas" name="santriKelas">
+                    <input type="hidden" id="sorogan-input-santri-kelompok" name="santriKelompok">
+
+                    <!-- Info Santri Card -->
+                    <div id="sorogan-form-santri-info" class="p-4 rounded-2xl bg-surface border border-outline-variant/50 flex items-center justify-between gap-3 shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div id="sorogan-form-avatar" class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                                -
+                            </div>
+                            <div>
+                                <h4 id="sorogan-form-nama" class="text-sm font-bold text-on-surface">Pilih Santri</h4>
+                                <p id="sorogan-form-meta" class="text-xs text-on-surface-variant mt-0.5">NIS: - &bull; Kelas: -</p>
+                            </div>
+                        </div>
+                        <span id="sorogan-form-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">
+                            Sorogan Utama
+                        </span>
+                    </div>
+
+                    <!-- Tanggal & Sesi Waktu -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Tanggal Setoran <span class="text-error">*</span></label>
+                            <input type="date" id="sorogan-input-tanggal" name="tanggal" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Sesi Waktu <span class="text-error">*</span></label>
+                            <select id="sorogan-input-sesi" name="waktuSesi" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="">-- Pilih Sesi Waktu --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Jenis Setoran (Tabs Radio) -->
+                    <div>
+                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Jenis Bimbingan <span class="text-error">*</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-outline-variant/60 cursor-pointer text-xs font-semibold hover:bg-surface-container-low transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:text-primary text-center">
+                                <input type="radio" name="tipeSetoran" value="Bin-Nazhar Rutin" checked class="sr-only">
+                                <span class="material-symbols-outlined text-[15px]">menu_book</span> Bin-Nazhar
+                            </label>
+                            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-outline-variant/60 cursor-pointer text-xs font-semibold hover:bg-surface-container-low transition-colors has-[:checked]:border-[#0284c7] has-[:checked]:bg-[#e0f2fe] has-[:checked]:text-[#0369a1] text-center">
+                                <input type="radio" name="tipeSetoran" value="Tahsin & Tajwid" class="sr-only">
+                                <span class="material-symbols-outlined text-[15px]">record_voice_over</span> Tahsin
+                            </label>
+                            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-outline-variant/60 cursor-pointer text-xs font-semibold hover:bg-surface-container-low transition-colors has-[:checked]:border-[#ba8a1a] has-[:checked]:bg-[#fffbf0] has-[:checked]:text-[#7a5a00] text-center">
+                                <input type="radio" name="tipeSetoran" value="Gharib / Musykilat" class="sr-only">
+                                <span class="material-symbols-outlined text-[15px]">spellcheck</span> Gharib
+                            </label>
+                            <label class="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-outline-variant/60 cursor-pointer text-xs font-semibold hover:bg-surface-container-low transition-colors has-[:checked]:border-secondary has-[:checked]:bg-secondary/10 has-[:checked]:text-secondary text-center">
+                                <input type="radio" name="tipeSetoran" value="Ujian / Imtihan" class="sr-only">
+                                <span class="material-symbols-outlined text-[15px]">verified</span> Ujian
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Juz & Pilihan Halaman (Matrix Chip 1-20) -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                    <span>Juz <span class="text-error">*</span></span>
+                                </label>
+                                <select id="sorogan-input-juz" name="juz" required onchange="onSoroganJuzChange()"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                    <option value="1">Juz 1</option>
+                                    <option value="2">Juz 2</option>
+                                    <option value="3">Juz 3</option>
+                                    <option value="4">Juz 4</option>
+                                    <option value="5">Juz 5</option>
+                                    <option value="6">Juz 6</option>
+                                    <option value="7">Juz 7</option>
+                                    <option value="8">Juz 8</option>
+                                    <option value="9">Juz 9</option>
+                                    <option value="10">Juz 10</option>
+                                    <option value="11">Juz 11</option>
+                                    <option value="12">Juz 12</option>
+                                    <option value="13">Juz 13</option>
+                                    <option value="14">Juz 14</option>
+                                    <option value="15">Juz 15</option>
+                                    <option value="16">Juz 16</option>
+                                    <option value="17">Juz 17</option>
+                                    <option value="18">Juz 18</option>
+                                    <option value="19">Juz 19</option>
+                                    <option value="20">Juz 20</option>
+                                    <option value="21">Juz 21</option>
+                                    <option value="22">Juz 22</option>
+                                    <option value="23">Juz 23</option>
+                                    <option value="24">Juz 24</option>
+                                    <option value="25">Juz 25</option>
+                                    <option value="26">Juz 26</option>
+                                    <option value="27">Juz 27</option>
+                                    <option value="28">Juz 28</option>
+                                    <option value="29">Juz 29</option>
+                                    <option value="30">Juz 30</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                    <span>Ringkasan Halaman <span class="text-error">*</span></span>
+                                    <span id="sorogan-page-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary">Terpilih: 1 Halaman</span>
+                                </label>
+                                <input type="text" id="sorogan-input-halaman-display" readonly
+                                    class="w-full bg-surface-container-low/60 border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-xs font-bold text-primary outline-none cursor-default"
+                                    value="Halaman 1 (1 Halaman)">
+                                <input type="hidden" id="sorogan-input-halaman" name="ayatHalaman" value="Halaman 1">
+                            </div>
+                        </div>
+
+                        <!-- Matrix Chip Selector 1 - 20 -->
+                        <div class="bg-surface-container-low/40 border border-outline-variant/50 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[15px] text-primary">grid_view</span>
+                                    Pilih Halaman (1 - 20):
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <button type="button" onclick="setSoroganPagePreset('half_page')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">0,5 Hal</button>
+                                    <button type="button" onclick="setSoroganPagePreset('single')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Hal</button>
+                                    <button type="button" onclick="setSoroganPagePreset('lembar_1')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Lembar (2 Hal)</button>
+                                    <button type="button" onclick="setSoroganPagePreset('lembar_1_5')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1,5 Lembar (3 Hal)</button>
+                                    <button type="button" onclick="setSoroganPagePreset('lembar_2')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">2 Lembar (4 Hal)</button>
+                                    <button type="button" onclick="setSoroganPagePreset('lembar_2_5')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">2,5 Lembar (5 Hal)</button>
+                                    <button type="button" onclick="setSoroganPagePreset('half')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">½ Juz (10 Hal)</button>
+                                    <button type="button" onclick="setSoroganPagePreset('full')" class="px-2 py-1 rounded-md bg-surface border border-outline-variant/60 font-semibold text-on-surface-variant hover:border-primary hover:text-primary transition-all">1 Juz (20 Hal)</button>
+                                </div>
+                            </div>
+
+                            <!-- Grid 20 Halaman -->
+                            <div id="sorogan-page-matrix-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                                <!-- Chip 1 to 20 di-render via JS -->
+                            </div>
+                            <p class="text-[10px] text-on-surface-variant italic">Klik nomor halaman untuk memilih rentang bacaan atau pecahan halaman.</p>
+                        </div>
+
+                        <!-- Detail Surah & Ayat -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Surah (Opsional)</label>
+                                <select id="sorogan-input-surah" name="surah"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="">-- Pilih Surah --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Rentang Ayat</label>
+                                <input type="text" id="sorogan-input-ayat" name="ayat" placeholder="Misal: 1 - 25"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-primary outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kualitas Nilai & Status Kelancaran -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Nilai Tajwid & Makhraj <span class="text-error">*</span></label>
+                            <select id="sorogan-input-nilai" name="nilaiTajwid" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="Mumtaz (A+)">Mumtaz / Sangat Baik (A+)</option>
+                                <option value="Jayyid Jiddan (A)" selected>Jayyid Jiddan / Baik Sekali (A)</option>
+                                <option value="Jayyid (B)">Jayyid / Baik (B)</option>
+                                <option value="Maqbul (C)">Maqbul / Cukup (C)</option>
+                                <option value="Dhoif / Perlu Diulang (D)">Dhoif / Perlu Diulang (D)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Status Bimbingan <span class="text-error">*</span></label>
+                            <select id="sorogan-input-kelancaran" name="statusKelancaran" required
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                                <option value="Lancar (Mumtaz)">Lancar (Lanjut Halaman)</option>
+                                <option value="Cukup Lancar">Cukup Lancar (Lanjut dgn Catatan)</option>
+                                <option value="Perlu Diulang (I'adah)">Perlu Diulang (I'adah)</option>
+                                <option value="Khatam Juz Ini">Khatam Juz Ini</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Ustadz Pengampu -->
+                    <div>
+                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Ustadz Pengampu <span class="text-error">*</span></label>
+                        <select id="sorogan-input-pengampu" name="pengampu" required
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none cursor-pointer">
+                            <option value="">-- Pilih Ustadz Pengampu --</option>
+                        </select>
+                    </div>
+
+                    <!-- Catatan Koreksi -->
+                    <div>
+                        <label class="block text-[12px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Catatan Evaluasi / Titik Koreksi</label>
+                        <textarea id="sorogan-input-catatan" name="catatan" rows="2"
+                            placeholder="Misal: Perhatikan makhraj huruf 'Ain dan tebalkan Ro' tafkhim..."
+                            class="w-full bg-surface border border-outline-variant/60 rounded-xl p-3 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/50 outline-none resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="hidden-submit-sorogan" class="hidden"></button>
+                </form>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-end gap-3 rounded-b-3xl">
+                <button type="button" onclick="document.getElementById('catat-sorogan-panel').classList.add('hidden')"
+                    class="px-5 py-2.5 rounded-xl text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                    Batal
+                </button>
+                <button type="button" onclick="document.getElementById('hidden-submit-sorogan').click()" id="btn-save-sorogan-record"
+                    class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#0369a1] hover:bg-[#0284c7] text-white flex items-center gap-2 shadow-sm transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">save</span> Simpan Catatan
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Mutaba'ah & Rekap 3 Indikator Sorogan Santri -->
+    <aside id="sorogan-history-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[720px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <div id="sorogan-modal-avatar" class="w-12 h-12 rounded-2xl bg-[#0369a1] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                        -
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="sorogan-modal-name" class="text-lg font-bold text-on-surface">-</h3>
+                            <span id="sorogan-modal-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">-</span>
+                        </div>
+                        <p id="sorogan-modal-sub" class="text-xs text-on-surface-variant mt-0.5">-</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="sorogan-modal-btn-print" onclick="printCurrentSantriSoroganMutabaah()" title="Cetak Lembar Mutaba'ah Sorogan"
+                        class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-primary rounded-xl transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">print</span>
+                    </button>
+                    <button onclick="document.getElementById('sorogan-history-modal').classList.add('hidden')"
+                        class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Santri Summary Cards (4 Bento Stats) -->
+            <div class="px-6 py-4 bg-surface-container-low/30 border-b border-outline-variant/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Capaian Saat Ini</p>
+                    <p id="sorogan-modal-juz" class="text-sm sm:text-base font-bold text-primary mt-0.5">-</p>
+                </div>
+                <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Target Capaian</p>
+                    <p id="sorogan-modal-target" class="text-xs sm:text-sm font-bold text-[#ba8a1a] mt-0.5 truncate">-</p>
+                </div>
+                <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Total Setoran</p>
+                    <p id="sorogan-modal-count" class="text-sm sm:text-base font-bold text-on-surface mt-0.5">-</p>
+                </div>
+                <div class="p-2.5 bg-surface rounded-xl border border-outline-variant/40">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Rata-rata Nilai</p>
+                    <p id="sorogan-modal-grade" class="text-sm sm:text-base font-bold text-[#006948] mt-0.5">-</p>
+                </div>
+            </div>
+
+            <!-- Progress 30 Juz Bar -->
+            <div class="px-6 py-3 bg-surface border-b border-outline-variant/30">
+                <div class="flex justify-between items-center text-xs mb-1.5 font-semibold text-on-surface-variant">
+                    <span>Progress Khatam 30 Juz Bin-Nazhar</span>
+                    <span id="sorogan-modal-prog-text" class="text-primary font-bold">0 / 30 Juz</span>
+                </div>
+                <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                    <div id="sorogan-modal-prog-bar" class="bg-[#0369a1] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Tab Switcher (Rekap 3 Indikator vs Kronologi Lengkap) -->
+            <div class="px-6 pt-3 pb-0 bg-surface border-b border-outline-variant/30 flex items-center justify-between">
+                <div class="flex gap-2">
+                    <button id="sorogan-tab-btn-recap" onclick="switchSoroganModalTab('recap')"
+                        class="pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">tune</span> Rekapitulasi Realita vs Target
+                    </button>
+                    <button id="sorogan-tab-btn-timeline" onclick="switchSoroganModalTab('timeline')"
+                        class="pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px]">history</span> Kronologi Lengkap
+                    </button>
+                </div>
+                <!-- Filter Tabs -->
+                <div class="flex items-center gap-1 pb-2">
+                    <button type="button" onclick="setSoroganRecapTipeFilter('all')" id="sorogan-filter-tab-all" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-primary text-white transition-all">Semua</button>
+                    <button type="button" onclick="setSoroganRecapTipeFilter('binnazhar')" id="sorogan-filter-tab-binnazhar" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-surface border border-outline-variant/60 text-on-surface-variant hover:text-primary transition-all">Bin-Nazhar</button>
+                    <button type="button" onclick="setSoroganRecapTipeFilter('tahsin')" id="sorogan-filter-tab-tahsin" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-surface border border-outline-variant/60 text-on-surface-variant hover:text-primary transition-all">Tahsin</button>
+                </div>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+                
+                <!-- 1. VIEW REKAP 3 INDIKATOR -->
+                <div id="sorogan-view-recap" class="space-y-4">
+                    <div id="sorogan-recap-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <!-- 3 Cards rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- 2. VIEW TIMELINE KRONOLOGIS -->
+                <div id="sorogan-view-timeline" class="space-y-3 hidden">
+                    <div id="sorogan-timeline-container" class="space-y-3">
+                        <!-- Timeline entries rendered via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-between items-center rounded-b-3xl text-xs text-on-surface-variant">
+                <span>Total riwayat tersimpan: <b id="sorogan-modal-footer-count" class="text-on-surface">0</b> catatan</span>
+                <button type="button" onclick="document.getElementById('sorogan-history-modal').classList.add('hidden')"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold bg-surface border border-outline-variant/60 hover:bg-surface-container text-on-surface transition-colors">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Target Capaian Sorogan Santri -->
+    <aside id="sorogan-target-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-[#0369a1] text-white flex items-center justify-center shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">target</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-on-surface">Atur Target Capaian Sorogan</h3>
+                        <p class="text-xs text-on-surface-variant">Target Halaman / Lembar Bin-Nazhar & Tahsin</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('sorogan-target-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Form Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+                <form id="form-sorogan-target" onsubmit="saveSantriSoroganTarget(event)" class="space-y-4">
+                    <input type="hidden" id="sorogan-target-nis" name="nis">
+                    <input type="hidden" id="sorogan-target-nama" name="namaSantri">
+
+                    <!-- Info Santri Target -->
+                    <div class="p-3.5 rounded-2xl bg-surface border border-outline-variant/50 flex items-center gap-3">
+                        <div id="sorogan-target-avatar" class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
+                            -
+                        </div>
+                        <div>
+                            <h4 id="sorogan-target-santri-name" class="text-sm font-bold text-on-surface">-</h4>
+                            <p id="sorogan-target-santri-sub" class="text-xs text-on-surface-variant mt-0.5">NIS: -</p>
+                        </div>
+                    </div>
+
+                    <!-- Target Form Tabs / Groups -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Group 1: Bin-Nazhar Rutin -->
+                        <div class="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center gap-2 border-b border-primary/20 pb-2">
+                                <span class="material-symbols-outlined text-primary text-[18px]">menu_book</span>
+                                <span class="text-xs font-bold text-primary uppercase tracking-wider">Target Bin-Nazhar</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Per Sesi</label>
+                                <input type="text" id="sorogan-target-sesi-binnazhar" name="targetSesi" required
+                                    placeholder="Misal: 1 Halaman" value="1 Halaman"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Mingguan (Pekan)</label>
+                                <input type="text" id="sorogan-target-mingguan-binnazhar" name="targetMingguan" required
+                                    placeholder="Misal: 5 Halaman" value="5 Halaman"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Bulanan</label>
+                                <input type="text" id="sorogan-target-bulanan-binnazhar" name="targetBulanan" required
+                                    placeholder="Misal: 1 Juz (20 Halaman)" value="1 Juz"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-primary outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Group 2: Tahsin & Tajwid -->
+                        <div class="bg-[#0369a1]/5 border border-[#0369a1]/20 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center gap-2 border-b border-[#0369a1]/20 pb-2">
+                                <span class="material-symbols-outlined text-[#0369a1] text-[18px]">record_voice_over</span>
+                                <span class="text-xs font-bold text-[#0369a1] uppercase tracking-wider">Target Tahsin</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Per Sesi</label>
+                                <input type="text" id="sorogan-target-sesi-tahsin" name="targetTahsinSesi" required
+                                    placeholder="Misal: 1 Halaman" value="1 Halaman"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-[#0369a1] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Mingguan</label>
+                                <input type="text" id="sorogan-target-mingguan-tahsin" name="targetTahsinMingguan" required
+                                    placeholder="Misal: 3 Halaman" value="3 Halaman"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-[#0369a1] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">Target Bulanan</label>
+                                <input type="text" id="sorogan-target-bulanan-tahsin" name="targetTahsinBulanan" required
+                                    placeholder="Misal: 0.5 Juz (10 Halaman)" value="0.5 Juz"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-on-surface focus:border-[#0369a1] outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="hidden-submit-sorogan-target" class="hidden"></button>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-5 border-t border-outline-variant/40 bg-surface-container-low/30 flex flex-wrap justify-between items-center gap-3 rounded-b-3xl">
+                <span class="text-[11px] text-on-surface-variant font-medium">Tersimpan ke database <code>DB_Sorogan_Target</code></span>
+                <div class="flex gap-2">
+                    <button type="button" onclick="document.getElementById('sorogan-target-modal').classList.add('hidden')"
+                        class="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface transition-colors rounded-xl border border-outline-variant/60">
+                        Batal
+                    </button>
+                    <button type="button" onclick="document.getElementById('hidden-submit-sorogan-target').click()" id="btn-save-sorogan-target"
+                        class="px-5 py-2 rounded-xl text-xs font-bold bg-[#0369a1] hover:bg-[#0284c7] text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[16px]">save</span> Simpan Target
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Pop-up: Pengaturan Kelompok & Sesi Sorogan -->
+    <aside id="sorogan-settings-modal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+        <div class="w-full max-w-[640px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl max-h-[92vh] relative animate-scale-up">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-outline-variant/40 bg-surface-bright rounded-t-3xl flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-secondary text-white flex items-center justify-center shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">settings</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-on-surface">Pengaturan Sorogan Al-Qur'an</h3>
+                        <p class="text-xs text-on-surface-variant">Master Kelompok Bimbingan & Sesi Waktu</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('sorogan-settings-modal').classList.add('hidden')"
+                    class="p-2 text-on-surface-variant hover:bg-surface-container hover:text-error rounded-xl transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="px-6 pt-3 pb-0 bg-surface border-b border-outline-variant/30 flex gap-4">
+                <button id="sorogan-set-tab-kelompok" onclick="switchSoroganSettingsTab('kelompok')"
+                    class="pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">groups</span> Master Kelompok
+                </button>
+                <button id="sorogan-set-tab-sesi" onclick="switchSoroganSettingsTab('sesi')"
+                    class="pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">schedule</span> Sesi Waktu
+                </button>
+            </div>
+
+            <!-- Content Area (Scrollable) -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
+                <!-- Tab 1: Kelompok -->
+                <div id="sorogan-set-content-kelompok" class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider">Daftar Kelompok Sorogan</h4>
+                        <button type="button" onclick="showAddSoroganKelompokForm()" class="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Tambah Kelompok
+                        </button>
+                    </div>
+                    <div id="sorogan-kelompok-list-container" class="space-y-2">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Sesi -->
+                <div id="sorogan-set-content-sesi" class="space-y-4 hidden">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-on-surface uppercase tracking-wider">Master Sesi Waktu Sorogan</h4>
+                        <button type="button" onclick="showAddSoroganSesiForm()" class="px-3 py-1.5 rounded-xl bg-secondary text-white text-xs font-bold flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Tambah Sesi
+                        </button>
+                    </div>
+                    <div id="sorogan-sesi-list-container" class="space-y-2">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-outline-variant/40 bg-surface-container-low/30 flex justify-end rounded-b-3xl">
+                <button type="button" onclick="document.getElementById('sorogan-settings-modal').classList.add('hidden')"
+                    class="px-5 py-2 rounded-xl text-xs font-semibold bg-surface border border-outline-variant/60 hover:bg-surface-container text-on-surface transition-colors">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </aside>
+
     <!-- Modal Pop-up: Detail Panel (Bento Grid Profile) -->
     <aside id="santri-detail-panel"
         class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity"
@@ -17561,14 +18100,18 @@
                     </button>
                 `;
                 triggerContentStagger('tahfidz-content');
-                loadTahfidzData();
             } else if (menuId === 'akademik' && sub === "Sorogan Al-Qur'an") {
-                subtitle.innerHTML = 'Pencatatan perkembangan bacaan Al-Quran santri secara individual.';
+                subtitle.innerHTML = 'Bimbingan Bin-Nazhar, Tajwid, dan Kelancaran Membaca Al-Qur\'an.';
                 soroganContent.style.display = 'flex';
+                triggerContentStagger('sorogan-content');
+                loadSoroganData();
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Buka modul sesi sorogan', false)" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
-                        <span class="material-symbols-outlined text-[20px]">add</span> Catat Setoran
+                    <button onclick="openSoroganTargetModal()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">target</span> Target Capaian
+                    </button>
+                    <button onclick="openCatatSoroganPanel()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[20px]">add</span> Catat Sorogan
                     </button>
                 `;
             } else if (menuId === 'akademik' && sub === 'Madrasah Diniyah') {
@@ -26972,6 +27515,1473 @@
                 ];
             }
             downloadExcelFile(dataToExport, 'Rekap Tahfidz', 'Rekap_Tahfidz_Khodim.xlsx');
+        }
+
+        // =========================================================================
+        // JAVASCRIPT ENGINE: SOROGAN AL-QUR'AN (1:1 MIRRORED WITH TAHFIDZ)
+        // =========================================================================
+
+        let allSoroganRecords = [];
+        let allSoroganSantriList = [];
+        let aggregatedSoroganSantri = [];
+        let filteredSoroganSantri = [];
+        let soroganCustomKelompokList = [];
+        let soroganCustomUstadzList = [];
+        let allSoroganSesiList = [];
+        let soroganSantriTargets = {};
+        let currentSoroganPage = 1;
+        const soroganPageSize = 10;
+        let currentSoroganSantriNis = '';
+        let soroganSelectedPages = [1];
+        let isSoroganHalfPage = false;
+
+        let soroganHistoryModalState = {
+            nis: '',
+            dailyDate: new Date().toISOString().substring(0, 10),
+            weeklyRefDate: new Date().toISOString().substring(0, 10),
+            monthlyRefMonth: new Date().toISOString().substring(0, 7),
+            tipeFilter: 'all',
+            activeTab: 'recap'
+        };
+
+        function loadSoroganData() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const tglInput = document.getElementById('sorogan-input-tanggal');
+            if (tglInput) tglInput.value = todayStr;
+
+            onSoroganJuzChange();
+
+            function applySoroganPayload(data) {
+                if (!data) return;
+                allSoroganRecords = Array.isArray(data.records) ? data.records : [];
+                
+                let loadedSantri = Array.isArray(data.santriList) ? data.santriList : [];
+                if (loadedSantri.length === 0 && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                    loadedSantri = globalDataSantri;
+                }
+                allSoroganSantriList = loadedSantri;
+                
+                if (data.kelompokList && Array.isArray(data.kelompokList)) {
+                    soroganCustomKelompokList = data.kelompokList;
+                }
+                if (data.ustadzList && Array.isArray(data.ustadzList)) {
+                    soroganCustomUstadzList = data.ustadzList;
+                }
+                if (data.sesiList && Array.isArray(data.sesiList)) {
+                    allSoroganSesiList = data.sesiList;
+                }
+                soroganSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
+                
+                populateSoroganFilterDropdowns();
+                processAndRenderSoroganData();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (response) {
+                    if (response && response.success && response.data) {
+                        applySoroganPayload(response.data);
+                    } else {
+                        applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                    }
+                }).withFailureHandler(function (err) {
+                    console.warn("loadSoroganData failed:", err);
+                    applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                }).getSoroganFullData();
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('getSoroganFullData', []).then(function(res) {
+                    if (res && res.success && res.data) {
+                        applySoroganPayload(res.data);
+                    } else {
+                        applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                    }
+                }).catch(function() {
+                    applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                });
+            } else {
+                applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+            }
+        }
+
+        function populateSoroganFilterDropdowns() {
+            // Kelompok Filter
+            const filterKlm = document.getElementById('sorogan-filter-kelompok');
+            if (filterKlm) {
+                let html = '<option value="">Semua Kelompok</option>';
+                const kelompokSet = new Set();
+                soroganCustomKelompokList.forEach(k => { if (k.name) kelompokSet.add(k.name); });
+                allSoroganSantriList.forEach(s => {
+                    const k = s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah;
+                    if (k) kelompokSet.add(k);
+                });
+                kelompokSet.forEach(k => {
+                    html += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
+                });
+                filterKlm.innerHTML = html;
+            }
+
+            // Pengampu Filter
+            const filterPengampu = document.getElementById('sorogan-filter-pengampu');
+            if (filterPengampu) {
+                let html = '<option value="">Semua Pengampu</option>';
+                const pengampuSet = new Set();
+                soroganCustomUstadzList.forEach(u => { if (u.nama || u.namaLengkap) pengampuSet.add(u.namaLengkap || u.nama); });
+                allSoroganRecords.forEach(r => {
+                    const p = r.PENGAMPU || r.pengampu || r.MUHAFIZ || r.muhafiz;
+                    if (p) pengampuSet.add(p);
+                });
+                pengampuSet.forEach(p => {
+                    html += `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`;
+                });
+                filterPengampu.innerHTML = html;
+            }
+
+            // Drawer Ustadz Pengampu Dropdown
+            const inputPengampu = document.getElementById('sorogan-input-pengampu');
+            if (inputPengampu) {
+                let html = '<option value="">-- Pilih Ustadz Pengampu --</option>';
+                if (soroganCustomUstadzList.length > 0) {
+                    soroganCustomUstadzList.forEach(u => {
+                        const name = u.namaLengkap || u.nama;
+                        html += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+                    });
+                } else {
+                    html += '<option value="Ustadz Pembina">Ustadz Pembina</option>';
+                }
+                inputPengampu.innerHTML = html;
+            }
+
+            // Drawer Sesi Dropdown
+            const inputSesi = document.getElementById('sorogan-input-sesi');
+            if (inputSesi) {
+                let html = '<option value="">-- Pilih Sesi Waktu --</option>';
+                if (allSoroganSesiList.length > 0) {
+                    allSoroganSesiList.forEach(s => {
+                        const sName = s.name || s.NAMA_SESI || s.nama;
+                        const sTime = (s.waktuMulai || s.WAKTU_MULAI || '') ? ` (${s.waktuMulai || s.WAKTU_MULAI} - ${s.waktuSelesai || s.WAKTU_SELESAI})` : '';
+                        html += `<option value="${escapeHtml(sName)}">${escapeHtml(sName)}${escapeHtml(sTime)}</option>`;
+                    });
+                } else {
+                    html += `
+                        <option value="Pagi (Subuh)">Pagi (Subuh) (05:00 - 06:00)</option>
+                        <option value="Sore (Ashar)">Sore (Ashar) (16:00 - 17:00)</option>
+                        <option value="Malam (Maghrib)">Malam (Maghrib) (18:30 - 19:30)</option>
+                    `;
+                }
+                inputSesi.innerHTML = html;
+            }
+        }
+
+        function processAndRenderSoroganData() {
+            aggregatedSoroganSantri = [];
+            let totalJuzSum = 0;
+            let khatamCount = 0;
+            let binnazharCount = 0;
+            let tahsinCount = 0;
+
+            const todayStr = new Date().toISOString().substring(0, 10);
+
+            allSoroganSantriList.forEach(s => {
+                const nis = String(s.NIS || s.nis || s.ID || s.id || '').trim();
+                if (!nis) return;
+                const nama = s.NAMA_LENGKAP || s.nama || s.NAMA || s.namaSantri || 'Santri';
+                const kelas = s.KELAS || s.kelas || s.TINGKAT || s.tingkat || 'Reguler';
+                const kelompok = s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah || 'Kelompok Utama';
+
+                // Find records for this santri
+                const sRecords = allSoroganRecords.filter(r => String(r.NIS || r.nis || '').trim() === nis);
+                
+                // Sort records descending by date
+                sRecords.sort((a, b) => {
+                    const dateA = new Date(a.TANGGAL || a.tanggal || 0).getTime();
+                    const dateB = new Date(b.TANGGAL || b.tanggal || 0).getTime();
+                    return dateB - dateA;
+                });
+
+                const lastRecord = sRecords.length > 0 ? sRecords[0] : null;
+                const totalSetoran = sRecords.length;
+
+                // Max Juz reached (0 - 30)
+                let maxJuz = 0;
+                sRecords.forEach(r => {
+                    const j = parseInt(r.JUZ || r.juz || 0);
+                    if (j > maxJuz) maxJuz = j;
+                    const tipe = String(r.TIPE_SETORAN || r.tipeSetoran || '');
+                    if (tipe.toLowerCase().includes('tahsin') || tipe.toLowerCase().includes('gharib')) {
+                        tahsinCount++;
+                    } else {
+                        binnazharCount++;
+                    }
+                });
+
+                if (maxJuz >= 30) {
+                    khatamCount++;
+                }
+                totalJuzSum += maxJuz;
+
+                // Target
+                const targetObj = soroganSantriTargets[nis] || {};
+                const targetSesi = targetObj.targetSesi || '1 Halaman / Sesi';
+
+                // Status hari ini
+                const hasSetorToday = sRecords.some(r => {
+                    const rDate = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
+                    return rDate === todayStr;
+                });
+
+                aggregatedSoroganSantri.push({
+                    nis: nis,
+                    nama: nama,
+                    kelas: kelas,
+                    kelompok: kelompok,
+                    records: sRecords,
+                    lastRecord: lastRecord,
+                    totalSetoran: totalSetoran,
+                    maxJuz: maxJuz,
+                    targetSesi: targetSesi,
+                    targetObj: targetObj,
+                    hasSetorToday: hasSetorToday
+                });
+            });
+
+            // Update Bento Stats Dashboard
+            const elKhatam = document.getElementById('sorogan-khatam-count');
+            if (elKhatam) elKhatam.innerText = khatamCount;
+
+            const elAvg = document.getElementById('sorogan-avg-juz');
+            if (elAvg) {
+                const avg = aggregatedSoroganSantri.length > 0 ? (totalJuzSum / aggregatedSoroganSantri.length).toFixed(1) : '0';
+                elAvg.innerText = avg;
+            }
+
+            const elTotal = document.getElementById('sorogan-total-juz');
+            if (elTotal) elTotal.innerText = totalJuzSum;
+
+            const totalAktif = binnazharCount + tahsinCount;
+            const binnazharPct = totalAktif > 0 ? Math.round((binnazharCount / totalAktif) * 100) : 50;
+            const tahsinPct = totalAktif > 0 ? (100 - binnazharPct) : 50;
+
+            const elBnCount = document.getElementById('sorogan-binnazhar-count');
+            if (elBnCount) elBnCount.innerText = binnazharPct + '%';
+
+            const elBarBn = document.getElementById('sorogan-bar-binnazhar');
+            if (elBarBn) elBarBn.style.width = binnazharPct + '%';
+
+            const elBarTh = document.getElementById('sorogan-bar-tahsin');
+            if (elBarTh) elBarTh.style.width = tahsinPct + '%';
+
+            filterSoroganTable();
+        }
+
+        function filterSoroganTable() {
+            const searchInput = document.getElementById('sorogan-search-input');
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const filterKlm = document.getElementById('sorogan-filter-kelompok');
+            const selectedKlm = filterKlm ? filterKlm.value : '';
+
+            const filterPengampu = document.getElementById('sorogan-filter-pengampu');
+            const selectedPengampu = filterPengampu ? filterPengampu.value : '';
+
+            const filterStatus = document.getElementById('sorogan-filter-status');
+            const selectedStatus = filterStatus ? filterStatus.value : '';
+
+            filteredSoroganSantri = aggregatedSoroganSantri.filter(s => {
+                if (query) {
+                    const matchNama = s.nama.toLowerCase().includes(query);
+                    const matchNis = s.nis.toLowerCase().includes(query);
+                    const matchKlm = s.kelompok.toLowerCase().includes(query);
+                    if (!matchNama && !matchNis && !matchKlm) return false;
+                }
+
+                if (selectedKlm && s.kelompok !== selectedKlm) {
+                    return false;
+                }
+
+                if (selectedPengampu) {
+                    const pengampu = s.lastRecord ? (s.lastRecord.PENGAMPU || s.lastRecord.pengampu || '') : '';
+                    if (pengampu !== selectedPengampu) return false;
+                }
+
+                if (selectedStatus) {
+                    const tipe = s.lastRecord ? (s.lastRecord.TIPE_SETORAN || s.lastRecord.tipeSetoran || '') : '';
+                    if (!tipe.toLowerCase().includes(selectedStatus.toLowerCase())) return false;
+                }
+
+                return true;
+            });
+
+            currentSoroganPage = 1;
+            renderSoroganTable();
+        }
+
+        function renderSoroganTable() {
+            const tbody = document.getElementById('sorogan-table-body');
+            if (!tbody) return;
+
+            if (filteredSoroganSantri.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-outline-variant text-[36px]">auto_stories</span>
+                                <p class="font-medium text-sm">Tidak ada data santri sorogan yang cocok dengan filter.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                updateSoroganPagination(0);
+                return;
+            }
+
+            const total = filteredSoroganSantri.length;
+            const totalPages = Math.ceil(total / soroganPageSize) || 1;
+            if (currentSoroganPage > totalPages) currentSoroganPage = totalPages;
+            if (currentSoroganPage < 1) currentSoroganPage = 1;
+
+            const startIdx = (currentSoroganPage - 1) * soroganPageSize;
+            const endIdx = Math.min(startIdx + soroganPageSize, total);
+            const pageData = filteredSoroganSantri.slice(startIdx, endIdx);
+
+            let html = '';
+            pageData.forEach(s => {
+                const inisial = getInitials(s.nama);
+                const rec = s.lastRecord;
+                const juz = rec ? (rec.JUZ || rec.juz || 1) : 1;
+                const surah = rec ? (rec.SURAH || rec.surah || '') : '';
+                const ayatHal = rec ? (rec.AYAT_HALAMAN || rec.ayatHalaman || '') : '';
+                const tgl = rec ? (rec.TANGGAL || rec.tanggal || '') : '';
+                const nilai = rec ? (rec.NILAI_TAJWID || rec.nilaiTajwid || 'A') : '-';
+                const statusKel = rec ? (rec.STATUS_KELANCARAN || rec.statusKelancaran || 'Lancar') : '-';
+                const tipe = rec ? (rec.TIPE_SETORAN || rec.tipeSetoran || 'Bin-Nazhar Rutin') : '-';
+
+                const progressPct = Math.min(100, Math.round((s.maxJuz / 30) * 100));
+
+                let badgeColor = 'bg-primary/10 text-primary border-primary/20';
+                if (tipe.includes('Tahsin')) badgeColor = 'bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]';
+                if (tipe.includes('Gharib')) badgeColor = 'bg-[#fffbf0] text-[#7a5a00] border-[#fde68a]';
+                if (tipe.includes('Ujian')) badgeColor = 'bg-secondary/10 text-secondary border-secondary/20';
+
+                html += `
+                    <tr class="hover:bg-surface-container-lowest/80 transition-colors">
+                        <!-- Santri & Kelompok -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                                    ${escapeHtml(inisial)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-on-surface text-sm truncate flex items-center gap-1.5">
+                                        <span>${escapeHtml(s.nama)}</span>
+                                        ${s.hasSetorToday ? '<span class="w-2 h-2 rounded-full bg-primary inline-block shrink-0" title="Sudah Sorogan Hari Ini"></span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] text-on-surface-variant flex items-center gap-1 mt-0.5">
+                                        <span>NIS: ${escapeHtml(s.nis)}</span>
+                                        <span>&bull;</span>
+                                        <span class="font-medium text-primary">${escapeHtml(s.kelompok)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Target Capaian -->
+                        <td class="px-6 py-4">
+                            <div class="text-xs font-bold text-on-surface">${escapeHtml(s.targetSesi)}</div>
+                            <div class="text-[11px] text-on-surface-variant mt-0.5">Target Standar Santri</div>
+                        </td>
+
+                        <!-- Bacaan Terakhir -->
+                        <td class="px-6 py-4">
+                            ${rec ? `
+                                <div class="text-xs font-bold text-on-surface flex items-center gap-1">
+                                    <span class="text-primary font-bold">Juz ${escapeHtml(String(juz))}</span>
+                                    ${surah ? `<span>&bull; ${escapeHtml(surah)}</span>` : ''}
+                                </div>
+                                <div class="text-[11px] text-on-surface-variant mt-0.5 truncate">
+                                    ${ayatHal ? escapeHtml(ayatHal) : '-'} &bull; <span class="italic text-[10px]">${escapeHtml(tgl)}</span>
+                                </div>
+                            ` : `
+                                <span class="text-xs text-on-surface-variant italic">Belum ada catatan</span>
+                            `}
+                        </td>
+
+                        <!-- Status & Nilai -->
+                        <td class="px-6 py-4">
+                            ${rec ? `
+                                <div class="flex flex-col gap-1 items-start">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeColor}">
+                                        ${escapeHtml(tipe)}
+                                    </span>
+                                    <span class="text-[11px] font-bold text-[#006948] flex items-center gap-0.5">
+                                        <span class="material-symbols-outlined text-[13px]">grade</span> Nilai: ${escapeHtml(nilai)}
+                                    </span>
+                                </div>
+                            ` : `
+                                <span class="text-xs text-on-surface-variant">-</span>
+                            `}
+                        </td>
+
+                        <!-- Progress (0 - 30 Juz) -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-on-surface mb-1">
+                                <span class="text-primary">Juz ${s.maxJuz}</span>
+                                <span class="text-on-surface-variant">${progressPct}%</span>
+                            </div>
+                            <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                                <div class="bg-[#0369a1] h-full rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                            </div>
+                        </td>
+
+                        <!-- Aksi -->
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openCatatSoroganPanel('${escapeHtml(s.nis)}')" title="Catat Sorogan Santri Ini"
+                                    class="p-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary transition-colors shadow-xs">
+                                    <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                                </button>
+                                <button onclick="openSoroganHistoryModal('${escapeHtml(s.nis)}')" title="Lihat Mutaba'ah & Rekap 3 Indikator"
+                                    class="p-2 rounded-xl bg-surface border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                                <button onclick="openSoroganTargetModal('${escapeHtml(s.nis)}')" title="Atur Target Capaian Santri"
+                                    class="p-2 rounded-xl bg-surface border border-outline-variant/60 hover:bg-surface-container text-on-surface-variant hover:text-[#ba8a1a] transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">target</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            updateSoroganPagination(total);
+        }
+
+        function updateSoroganPagination(total) {
+            const elInfo = document.getElementById('sorogan-pagination-info');
+            const elIndicator = document.getElementById('sorogan-page-indicator');
+            const btnPrev = document.getElementById('sorogan-btn-prev');
+            const btnNext = document.getElementById('sorogan-btn-next');
+
+            const totalPages = Math.ceil(total / soroganPageSize) || 1;
+
+            if (elInfo) elInfo.innerText = `Menampilkan ${Math.min(total, (currentSoroganPage - 1) * soroganPageSize + 1)} - ${Math.min(total, currentSoroganPage * soroganPageSize)} dari ${total} santri`;
+            if (elIndicator) elIndicator.innerText = `Hal ${currentSoroganPage} / ${totalPages}`;
+
+            if (btnPrev) btnPrev.disabled = currentSoroganPage <= 1;
+            if (btnNext) btnNext.disabled = currentSoroganPage >= totalPages;
+        }
+
+        function changeSoroganPage(delta) {
+            const total = filteredSoroganSantri.length;
+            const totalPages = Math.ceil(total / soroganPageSize) || 1;
+            currentSoroganPage += delta;
+            if (currentSoroganPage < 1) currentSoroganPage = 1;
+            if (currentSoroganPage > totalPages) currentSoroganPage = totalPages;
+            renderSoroganTable();
+        }
+
+        // =========================================================================
+        // DRAWER CATAT SOROGAN & MATRIX CHIP 1-20 HANDLERS
+        // =========================================================================
+
+        function openCatatSoroganPanel(nis) {
+            currentSoroganSantriNis = nis || '';
+            const panel = document.getElementById('catat-sorogan-panel');
+            if (!panel) return;
+
+            // Cari santri
+            let santri = null;
+            if (nis) {
+                santri = allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
+            }
+            if (!santri && allSoroganSantriList.length > 0) {
+                santri = allSoroganSantriList[0];
+                currentSoroganSantriNis = santri.NIS || santri.nis || '';
+            }
+
+            if (santri) {
+                const sNis = santri.NIS || santri.nis || '';
+                const sNama = santri.NAMA_LENGKAP || santri.nama || santri.NAMA || 'Santri';
+                const sKelas = santri.KELAS || santri.kelas || '-';
+                const sKlm = santri.KELOMPOK || santri.kelompok || santri.HALAQAH || 'Kelompok Utama';
+
+                document.getElementById('sorogan-input-santri-id').value = sNis;
+                document.getElementById('sorogan-input-santri-nama').value = sNama;
+                document.getElementById('sorogan-input-santri-kelas').value = sKelas;
+                document.getElementById('sorogan-input-santri-kelompok').value = sKlm;
+
+                document.getElementById('sorogan-form-avatar').innerText = getInitials(sNama);
+                document.getElementById('sorogan-form-nama').innerText = sNama;
+                document.getElementById('sorogan-form-meta').innerText = `NIS: ${sNis} • Kelas: ${sKelas}`;
+                document.getElementById('sorogan-form-badge').innerText = sKlm;
+
+                // Tentukan Juz & Posisi Terakhir
+                const sRecords = allSoroganRecords.filter(r => String(r.NIS || r.nis || '').trim() === String(sNis).trim());
+                if (sRecords.length > 0) {
+                    const lastRec = sRecords[0];
+                    const nextJuz = lastRec.JUZ || lastRec.juz || 1;
+                    const juzSelect = document.getElementById('sorogan-input-juz');
+                    if (juzSelect) juzSelect.value = String(nextJuz);
+                }
+            }
+
+            // Set default date & sesi
+            const tglInput = document.getElementById('sorogan-input-tanggal');
+            if (tglInput && !tglInput.value) tglInput.value = new Date().toISOString().split('T')[0];
+
+            // Reset matrix chip ke Halaman 1
+            soroganSelectedPages = [1];
+            isSoroganHalfPage = false;
+            updateSoroganPageSelectionDisplay();
+            renderSoroganPageMatrix();
+            onSoroganJuzChange();
+
+            panel.classList.remove('hidden');
+        }
+
+        function onSoroganJuzChange() {
+            const juzSelect = document.getElementById('sorogan-input-juz');
+            const surahSelect = document.getElementById('sorogan-input-surah');
+            if (!juzSelect || !surahSelect) return;
+
+            const juzNum = juzSelect.value || "1";
+            const surahs = (typeof tahfidzSurahByJuz !== 'undefined' && tahfidzSurahByJuz[juzNum]) ? tahfidzSurahByJuz[juzNum] : [];
+
+            let html = '<option value="">-- Pilih Surah --</option>';
+            surahs.forEach(s => {
+                html += `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`;
+            });
+            surahSelect.innerHTML = html;
+            if (surahs.length > 0) surahSelect.value = surahs[0];
+        }
+
+        function renderSoroganPageMatrix() {
+            const grid = document.getElementById('sorogan-page-matrix-grid');
+            if (!grid) return;
+
+            let html = '';
+            for (let i = 1; i <= 20; i++) {
+                const isSelected = soroganSelectedPages.includes(i);
+                const activeClass = isSelected
+                    ? 'bg-primary text-white font-bold border-primary shadow-xs'
+                    : 'bg-surface text-on-surface border-outline-variant/60 hover:bg-surface-container-low font-semibold';
+
+                html += `
+                    <button type="button" onclick="toggleSoroganPage(${i})"
+                        class="h-8 rounded-xl border text-xs flex items-center justify-center transition-all ${activeClass}">
+                        ${i}
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function toggleSoroganPage(pgNum) {
+            isSoroganHalfPage = false;
+            if (soroganSelectedPages.length === 1 && soroganSelectedPages[0] === pgNum) {
+                // Keep selected
+            } else if (soroganSelectedPages.includes(pgNum)) {
+                soroganSelectedPages = soroganSelectedPages.filter(p => p !== pgNum);
+                if (soroganSelectedPages.length === 0) soroganSelectedPages = [pgNum];
+            } else {
+                soroganSelectedPages.push(pgNum);
+                soroganSelectedPages.sort((a, b) => a - b);
+            }
+            updateSoroganPageSelectionDisplay();
+            renderSoroganPageMatrix();
+        }
+
+        function setSoroganPagePreset(presetType) {
+            if (presetType === 'half_page') {
+                isSoroganHalfPage = true;
+                soroganSelectedPages = [1];
+            } else if (presetType === 'single') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1];
+            } else if (presetType === 'lembar_1') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1, 2];
+            } else if (presetType === 'lembar_1_5') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1, 2, 3];
+            } else if (presetType === 'lembar_2') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1, 2, 3, 4];
+            } else if (presetType === 'lembar_2_5') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1, 2, 3, 4, 5];
+            } else if (presetType === 'half') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+            } else if (presetType === 'full') {
+                isSoroganHalfPage = false;
+                soroganSelectedPages = Array.from({ length: 20 }, (_, i) => i + 1);
+            }
+            updateSoroganPageSelectionDisplay();
+            renderSoroganPageMatrix();
+        }
+
+        function updateSoroganPageSelectionDisplay() {
+            const inputHidden = document.getElementById('sorogan-input-halaman');
+            const inputDisplay = document.getElementById('sorogan-input-halaman-display');
+            const badge = document.getElementById('sorogan-page-count-badge');
+
+            let pageStr = '';
+            let countStr = '';
+
+            if (isSoroganHalfPage) {
+                pageStr = 'Halaman 1 (0,5 Hal)';
+                countStr = 'Terpilih: 0,5 Halaman';
+            } else {
+                const count = soroganSelectedPages.length;
+                if (count === 1) {
+                    pageStr = `Halaman ${soroganSelectedPages[0]}`;
+                    countStr = `Terpilih: 1 Halaman`;
+                } else if (count === 20) {
+                    pageStr = `1 Juz Penuh (Halaman 1 - 20)`;
+                    countStr = `Terpilih: 1 Juz (20 Halaman)`;
+                } else {
+                    const minP = Math.min(...soroganSelectedPages);
+                    const maxP = Math.max(...soroganSelectedPages);
+                    if (maxP - minP + 1 === count) {
+                        pageStr = `Halaman ${minP} - ${maxP}`;
+                    } else {
+                        pageStr = `Halaman ${soroganSelectedPages.join(', ')}`;
+                    }
+                    countStr = `Terpilih: ${count} Halaman`;
+                }
+            }
+
+            if (inputHidden) inputHidden.value = pageStr;
+            if (inputDisplay) inputDisplay.value = `${pageStr} (${countStr.replace('Terpilih: ', '')})`;
+            if (badge) badge.innerText = countStr;
+        }
+
+        function saveSoroganRecord(event) {
+            if (event) event.preventDefault();
+            const btn = document.getElementById('btn-save-sorogan-record');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Menyimpan...';
+            }
+
+            const form = document.getElementById('form-catat-sorogan');
+            const formData = new FormData(form);
+            const record = {
+                nis: formData.get('santriId') || '',
+                namaSantri: formData.get('santriNama') || '',
+                kelas: formData.get('santriKelas') || '',
+                kelompok: formData.get('santriKelompok') || '',
+                tanggal: formData.get('tanggal') || '',
+                waktuSesi: formData.get('waktuSesi') || '',
+                tipeSetoran: formData.get('tipeSetoran') || 'Bin-Nazhar Rutin',
+                juz: formData.get('juz') || 1,
+                surah: formData.get('surah') || '',
+                ayatHalaman: formData.get('ayatHalaman') || '',
+                nilaiTajwid: formData.get('nilaiTajwid') || 'A',
+                statusKelancaran: formData.get('statusKelancaran') || 'Lancar (Mumtaz)',
+                pengampu: formData.get('pengampu') || '',
+                catatan: formData.get('catatan') || ''
+            };
+
+            function handleSaved() {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> Simpan Catatan';
+                }
+                document.getElementById('catat-sorogan-panel').classList.add('hidden');
+                showToast("Catatan setoran sorogan berhasil disimpan!", true);
+                
+                // Add to local records and re-render
+                record.ID_RECORD = 'SRG-' + Date.now().toString().slice(-4);
+                record.TANGGAL = record.tanggal;
+                record.NIS = record.nis;
+                record.NAMA_SANTRI = record.namaSantri;
+                record.KELAS = record.kelas;
+                record.KELOMPOK = record.kelompok;
+                record.JUZ = record.juz;
+                record.SURAH = record.surah;
+                record.AYAT_HALAMAN = record.ayatHalaman;
+                record.TIPE_SETORAN = record.tipeSetoran;
+                record.STATUS_KELANCARAN = record.statusKelancaran;
+                record.NILAI_TAJWID = record.nilaiTajwid;
+                record.PENGAMPU = record.pengampu;
+                record.CATATAN = record.catatan;
+
+                allSoroganRecords.unshift(record);
+                processAndRenderSoroganData();
+            }
+
+            const safetyTimeout = setTimeout(handleSaved, 8000);
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (res) {
+                    clearTimeout(safetyTimeout);
+                    handleSaved();
+                }).withFailureHandler(function (err) {
+                    clearTimeout(safetyTimeout);
+                    handleSaved();
+                }).addSoroganRecord(record);
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('addSoroganRecord', [record]).then(function() {
+                    clearTimeout(safetyTimeout);
+                    handleSaved();
+                }).catch(function() {
+                    clearTimeout(safetyTimeout);
+                    handleSaved();
+                });
+            } else {
+                clearTimeout(safetyTimeout);
+                handleSaved();
+            }
+        }
+
+        // =========================================================================
+        // MUTABA'AH & 3-INDIKATOR INTERACTIVE CALENDAR RECAP MODAL
+        // =========================================================================
+
+        function openSoroganHistoryModal(nis) {
+            soroganHistoryModalState.nis = nis;
+            const modal = document.getElementById('sorogan-history-modal');
+            if (!modal) return;
+
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(nis).trim());
+            if (!santri) return;
+
+            // Fill header info
+            document.getElementById('sorogan-modal-avatar').innerText = getInitials(santri.nama);
+            document.getElementById('sorogan-modal-name').innerText = santri.nama;
+            document.getElementById('sorogan-modal-badge').innerText = santri.kelompok;
+            document.getElementById('sorogan-modal-sub').innerText = `NIS: ${santri.nis} • Kelas: ${santri.kelas}`;
+
+            // Fill bento stats
+            const rec = santri.lastRecord;
+            document.getElementById('sorogan-modal-juz').innerText = rec ? `Juz ${rec.JUZ || rec.juz || 1}` : '-';
+            document.getElementById('sorogan-modal-target').innerText = santri.targetSesi || '1 Halaman / Sesi';
+            document.getElementById('sorogan-modal-count').innerText = `${santri.totalSetoran} Setoran`;
+            
+            // Nilai
+            const grades = santri.records.map(r => r.NILAI_TAJWID || r.nilaiTajwid).filter(Boolean);
+            const gradeText = grades.length > 0 ? grades[0] : 'Mumtaz (A+)';
+            document.getElementById('sorogan-modal-grade').innerText = gradeText;
+
+            // Progress Bar
+            const progPct = Math.min(100, Math.round((santri.maxJuz / 30) * 100));
+            document.getElementById('sorogan-modal-prog-text').innerText = `${santri.maxJuz} / 30 Juz (${progPct}%)`;
+            document.getElementById('sorogan-modal-prog-bar').style.width = progPct + '%';
+
+            // Reset modal tabs to Recap
+            switchSoroganModalTab('recap');
+            renderSoroganHistoryRecap();
+
+            modal.classList.remove('hidden');
+        }
+
+        function switchSoroganModalTab(tabName) {
+            soroganHistoryModalState.activeTab = tabName;
+            const btnRecap = document.getElementById('sorogan-tab-btn-recap');
+            const btnTimeline = document.getElementById('sorogan-tab-btn-timeline');
+            const viewRecap = document.getElementById('sorogan-view-recap');
+            const viewTimeline = document.getElementById('sorogan-view-timeline');
+
+            if (tabName === 'recap') {
+                btnRecap.className = 'pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5';
+                btnTimeline.className = 'pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (viewRecap) viewRecap.classList.remove('hidden');
+                if (viewTimeline) viewTimeline.classList.add('hidden');
+                renderSoroganHistoryRecap();
+            } else {
+                btnTimeline.className = 'pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5';
+                btnRecap.className = 'pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (viewTimeline) viewTimeline.classList.remove('hidden');
+                if (viewRecap) viewRecap.classList.add('hidden');
+                renderSoroganTimeline();
+            }
+        }
+
+        function setSoroganRecapTipeFilter(filterType) {
+            soroganHistoryModalState.tipeFilter = filterType;
+            ['all', 'binnazhar', 'tahsin'].forEach(t => {
+                const el = document.getElementById('sorogan-filter-tab-' + t);
+                if (el) {
+                    if (t === filterType) {
+                        el.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-primary text-white transition-all';
+                    } else {
+                        el.className = 'px-2 py-0.5 rounded-lg text-[10px] font-bold bg-surface border border-outline-variant/60 text-on-surface-variant hover:text-primary transition-all';
+                    }
+                }
+            });
+            renderSoroganHistoryRecap();
+        }
+
+        function parseSoroganPageCount(ayatHalamanStr) {
+            if (!ayatHalamanStr) return 1.0;
+            const str = String(ayatHalamanStr).toLowerCase();
+            if (str.includes('0,5') || str.includes('0.5') || str.includes('setengah')) return 0.5;
+            if (str.includes('1 juz') || str.includes('juz penuh')) return 20.0;
+            if (str.includes('½ juz') || str.includes('0.5 juz') || str.includes('setengah juz')) return 10.0;
+            if (str.includes('1 lembar') || str.includes('2 hal')) return 2.0;
+            if (str.includes('1,5 lembar') || str.includes('3 hal')) return 3.0;
+            if (str.includes('2 lembar') || str.includes('4 hal')) return 4.0;
+            if (str.includes('2,5 lembar') || str.includes('5 hal')) return 5.0;
+
+            const mRange = str.match(/(\d+)\s*[-–]\s*(\d+)/);
+            if (mRange) {
+                const diff = Math.abs(parseInt(mRange[2]) - parseInt(mRange[1])) + 1;
+                return diff > 0 ? diff : 1.0;
+            }
+            const mSingle = str.match(/(\d+)/);
+            if (mSingle) return 1.0;
+            return 1.0;
+        }
+
+        function parseNumericSoroganTarget(targetStr, defaultPages) {
+            if (!targetStr) return defaultPages;
+            const str = String(targetStr).toLowerCase();
+            if (str.includes('0,5') || str.includes('0.5')) return 0.5;
+            if (str.includes('1 juz')) return 20.0;
+            if (str.includes('½ juz') || str.includes('0.5 juz')) return 10.0;
+            if (str.includes('2 lembar')) return 4.0;
+            if (str.includes('1 lembar')) return 2.0;
+            const m = str.match(/(\d+(\.\d+)?)/);
+            if (m) {
+                const num = parseFloat(m[1]);
+                if (str.includes('lembar')) return num * 2;
+                if (str.includes('juz')) return num * 20;
+                return num;
+            }
+            return defaultPages;
+        }
+
+        function renderSoroganHistoryRecap() {
+            const container = document.getElementById('sorogan-recap-cards-container');
+            if (!container) return;
+
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(soroganHistoryModalState.nis).trim());
+            if (!santri) return;
+
+            let records = santri.records;
+            if (soroganHistoryModalState.tipeFilter === 'binnazhar') {
+                records = records.filter(r => !String(r.TIPE_SETORAN || r.tipeSetoran || '').toLowerCase().includes('tahsin'));
+            } else if (soroganHistoryModalState.tipeFilter === 'tahsin') {
+                records = records.filter(r => String(r.TIPE_SETORAN || r.tipeSetoran || '').toLowerCase().includes('tahsin'));
+            }
+
+            const targetObj = santri.targetObj || {};
+            const targetSesiPages = parseNumericSoroganTarget(targetObj.targetSesi, 1.0);
+            const targetMingguanPages = parseNumericSoroganTarget(targetObj.targetMingguan, 5.0);
+            const targetBulananPages = parseNumericSoroganTarget(targetObj.targetBulanan, 20.0);
+
+            // 1. HARIAN
+            const dailyDate = soroganHistoryModalState.dailyDate;
+            const dailyRecords = records.filter(r => String(r.TANGGAL || r.tanggal || '').substring(0, 10) === dailyDate);
+            let dailyRealPages = 0;
+            dailyRecords.forEach(r => dailyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
+            const dailyPct = targetSesiPages > 0 ? Math.min(150, Math.round((dailyRealPages / targetSesiPages) * 100)) : 100;
+            const dailyDeficit = dailyRealPages - targetSesiPages;
+
+            // 2. MINGGUAN (Senin - Minggu)
+            const weekRange = getStartAndEndOfWeek(soroganHistoryModalState.weeklyRefDate);
+            const weeklyRecords = records.filter(r => {
+                const d = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
+                return d >= weekRange.startStr && d <= weekRange.endStr;
+            });
+            let weeklyRealPages = 0;
+            weeklyRecords.forEach(r => weeklyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
+            const weeklyPct = targetMingguanPages > 0 ? Math.min(150, Math.round((weeklyRealPages / targetMingguanPages) * 100)) : 100;
+            const weeklyDeficit = weeklyRealPages - targetMingguanPages;
+
+            // 3. BULANAN (YYYY-MM)
+            const monthlyRef = soroganHistoryModalState.monthlyRefMonth;
+            const monthlyRecords = records.filter(r => String(r.TANGGAL || r.tanggal || '').substring(0, 7) === monthlyRef);
+            let monthlyRealPages = 0;
+            monthlyRecords.forEach(r => monthlyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
+            const monthlyPct = targetBulananPages > 0 ? Math.min(150, Math.round((monthlyRealPages / targetBulananPages) * 100)) : 100;
+            const monthlyDeficit = monthlyRealPages - targetBulananPages;
+
+            container.innerHTML = `
+                <!-- 1. CARD HARIAN -->
+                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px]">today</span> 1. Indikator Harian
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${dailyRealPages >= targetSesiPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                            ${dailyRealPages >= targetSesiPages ? 'Tercapai' : 'Kurang'}
+                        </span>
+                    </div>
+
+                    <!-- Date Picker -->
+                    <div class="flex items-center gap-1.5">
+                        <input type="date" value="${dailyDate}" onchange="setSoroganDailyDate(this.value)"
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-on-surface outline-none focus:border-primary">
+                    </div>
+
+                    <!-- Values -->
+                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Realita:</span>
+                            <span class="text-primary">${dailyRealPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Target:</span>
+                            <span class="text-on-surface">${targetSesiPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold ${dailyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
+                            <span>${dailyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
+                            <span>${dailyDeficit >= 0 ? '+' : ''}${dailyDeficit.toFixed(1)} Hal</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                        <div class="bg-primary h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, dailyPct)}%"></div>
+                    </div>
+                </div>
+
+                <!-- 2. CARD MINGGUAN -->
+                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-[#0369a1] uppercase tracking-wider flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px]">date_range</span> 2. Indikator Mingguan
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${weeklyRealPages >= targetMingguanPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                            ${weeklyRealPages >= targetMingguanPages ? 'Tercapai' : 'Kurang'}
+                        </span>
+                    </div>
+
+                    <!-- Week Nav -->
+                    <div class="flex items-center justify-between bg-surface-container-low rounded-xl p-1">
+                        <button type="button" onclick="shiftSoroganWeeklyRef(-1)" class="p-1 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+                        </button>
+                        <span class="text-[10.5px] font-bold text-on-surface text-center">
+                            ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
+                        </span>
+                        <button type="button" onclick="shiftSoroganWeeklyRef(1)" class="p-1 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                        </button>
+                    </div>
+
+                    <!-- Values -->
+                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Realita:</span>
+                            <span class="text-[#0369a1]">${weeklyRealPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Target:</span>
+                            <span class="text-on-surface">${targetMingguanPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold ${weeklyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
+                            <span>${weeklyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
+                            <span>${weeklyDeficit >= 0 ? '+' : ''}${weeklyDeficit.toFixed(1)} Hal</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                        <div class="bg-[#0369a1] h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, weeklyPct)}%"></div>
+                    </div>
+                </div>
+
+                <!-- 3. CARD BULANAN -->
+                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-secondary uppercase tracking-wider flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px]">calendar_month</span> 3. Indikator Bulanan
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${monthlyRealPages >= targetBulananPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                            ${monthlyRealPages >= targetBulananPages ? 'Tercapai' : 'Kurang'}
+                        </span>
+                    </div>
+
+                    <!-- Month Picker -->
+                    <div class="flex items-center gap-1.5">
+                        <input type="month" value="${monthlyRef}" onchange="setSoroganMonthly(this.value)"
+                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-on-surface outline-none focus:border-secondary">
+                    </div>
+
+                    <!-- Values -->
+                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Realita:</span>
+                            <span class="text-secondary">${monthlyRealPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-on-surface-variant">Target:</span>
+                            <span class="text-on-surface">${targetBulananPages} Halaman</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold ${monthlyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
+                            <span>${monthlyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
+                            <span>${monthlyDeficit >= 0 ? '+' : ''}${monthlyDeficit.toFixed(1)} Hal</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                        <div class="bg-secondary h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, monthlyPct)}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setSoroganDailyDate(dateStr) {
+            soroganHistoryModalState.dailyDate = dateStr;
+            renderSoroganHistoryRecap();
+        }
+
+        function shiftSoroganWeeklyRef(deltaWeeks) {
+            const current = new Date(soroganHistoryModalState.weeklyRefDate);
+            current.setDate(current.getDate() + (deltaWeeks * 7));
+            soroganHistoryModalState.weeklyRefDate = current.toISOString().substring(0, 10);
+            renderSoroganHistoryRecap();
+        }
+
+        function setSoroganMonthly(monthStr) {
+            soroganHistoryModalState.monthlyRefMonth = monthStr;
+            renderSoroganHistoryRecap();
+        }
+
+        function renderSoroganTimeline() {
+            const container = document.getElementById('sorogan-timeline-container');
+            if (!container) return;
+
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(soroganHistoryModalState.nis).trim());
+            if (!santri || santri.records.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[36px] text-outline-variant">history</span>
+                        <p class="text-xs font-medium mt-1">Belum ada riwayat setoran sorogan.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            santri.records.forEach((r, idx) => {
+                const tgl = r.TANGGAL || r.tanggal || '';
+                const sesi = r.WAKTU_SESI || r.waktuSesi || '';
+                const juz = r.JUZ || r.juz || 1;
+                const surah = r.SURAH || r.surah || '';
+                const ayatHal = r.AYAT_HALAMAN || r.ayatHalaman || '';
+                const tipe = r.TIPE_SETORAN || r.tipeSetoran || 'Bin-Nazhar Rutin';
+                const nilai = r.NILAI_TAJWID || r.nilaiTajwid || 'A';
+                const kelancaran = r.STATUS_KELANCARAN || r.statusKelancaran || 'Lancar';
+                const pengampu = r.PENGAMPU || r.pengampu || '';
+                const catatan = r.CATATAN || r.catatan || '';
+
+                html += `
+                    <div class="p-3.5 bg-surface rounded-2xl border border-outline-variant/50 shadow-xs flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">
+                                    ${escapeHtml(tipe)}
+                                </span>
+                                <span class="text-xs font-bold text-on-surface">Juz ${escapeHtml(String(juz))} ${surah ? `• ${escapeHtml(surah)}` : ''}</span>
+                            </div>
+                            <span class="text-[11px] font-bold text-on-surface-variant">${escapeHtml(tgl)} ${sesi ? `(${escapeHtml(sesi)})` : ''}</span>
+                        </div>
+
+                        <div class="text-xs text-on-surface">
+                            <b>Halaman/Ayat:</b> ${escapeHtml(ayatHal || '-')}
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-on-surface-variant border-t border-outline-variant/30 pt-2">
+                            <span class="text-[#006948] font-bold">Nilai: ${escapeHtml(nilai)} (${escapeHtml(kelancaran)})</span>
+                            <span>Pengampu: <b>${escapeHtml(pengampu || '-')}</b></span>
+                        </div>
+
+                        ${catatan ? `
+                            <div class="text-[11px] text-on-surface bg-surface-container-low/50 p-2 rounded-xl italic">
+                                "${escapeHtml(catatan)}"
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            const footerCount = document.getElementById('sorogan-modal-footer-count');
+            if (footerCount) footerCount.innerText = santri.records.length;
+        }
+
+        function printCurrentSantriSoroganMutabaah() {
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(soroganHistoryModalState.nis).trim());
+            if (!santri) return;
+
+            let rows = '';
+            santri.records.forEach((r, i) => {
+                rows += `
+                    <tr>
+                        <td style="padding: 6px; border: 1px solid #ccc; text-align: center;">${i + 1}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">${r.TANGGAL || r.tanggal || ''}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">${r.WAKTU_SESI || r.waktuSesi || ''}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">Juz ${r.JUZ || r.juz || 1} - ${r.SURAH || r.surah || ''}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">${r.AYAT_HALAMAN || r.ayatHalaman || ''}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">${r.TIPE_SETORAN || r.tipeSetoran || ''}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc; text-align: center;">${r.NILAI_TAJWID || r.nilaiTajwid || 'A'}</td>
+                        <td style="padding: 6px; border: 1px solid #ccc;">${r.PENGAMPU || r.pengampu || ''}</td>
+                    </tr>
+                `;
+            });
+
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <html>
+                <head>
+                    <title>Lembar Mutaba'ah Sorogan - ${santri.nama}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
+                        h2, h4 { margin: 4px 0; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; }
+                    </style>
+                </head>
+                <body onload="window.print()">
+                    <h2>LEMBAR MUTABA'AH SOROGAN AL-QUR'AN</h2>
+                    <h4>Nama Santri: ${santri.nama} (NIS: ${santri.nis})</h4>
+                    <p style="font-size: 11px;">Kelompok: ${santri.kelompok} | Kelas: ${santri.kelas}</p>
+                    <table>
+                        <thead>
+                            <tr style="background: #f0f0f0;">
+                                <th style="padding: 6px; border: 1px solid #ccc;">No</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Tanggal</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Sesi</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Juz / Surah</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Halaman / Ayat</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Jenis</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Nilai</th>
+                                <th style="padding: 6px; border: 1px solid #ccc;">Pengampu</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows || '<tr><td colspan="8" style="text-align:center; padding:10px;">Belum ada catatan setoran.</td></tr>'}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        // =========================================================================
+        // TARGET MODAL & SAVE HANDLER
+        // =========================================================================
+
+        function openSoroganTargetModal(nis) {
+            const modal = document.getElementById('sorogan-target-modal');
+            if (!modal) return;
+
+            let santri = null;
+            if (nis) {
+                santri = allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
+            }
+            if (!santri && allSoroganSantriList.length > 0) {
+                santri = allSoroganSantriList[0];
+            }
+
+            if (santri) {
+                const sNis = santri.NIS || santri.nis || '';
+                const sNama = santri.NAMA_LENGKAP || santri.nama || santri.NAMA || 'Santri';
+
+                document.getElementById('sorogan-target-nis').value = sNis;
+                document.getElementById('sorogan-target-nama').value = sNama;
+                document.getElementById('sorogan-target-avatar').innerText = getInitials(sNama);
+                document.getElementById('sorogan-target-santri-name').innerText = sNama;
+                document.getElementById('sorogan-target-santri-sub').innerText = `NIS: ${sNis}`;
+
+                const existingTarget = soroganSantriTargets[sNis] || {};
+                document.getElementById('sorogan-target-sesi-binnazhar').value = existingTarget.targetSesi || '1 Halaman';
+                document.getElementById('sorogan-target-mingguan-binnazhar').value = existingTarget.targetMingguan || '5 Halaman';
+                document.getElementById('sorogan-target-bulanan-binnazhar').value = existingTarget.targetBulanan || '1 Juz';
+
+                document.getElementById('sorogan-target-sesi-tahsin').value = existingTarget.targetTahsinSesi || '1 Halaman';
+                document.getElementById('sorogan-target-mingguan-tahsin').value = existingTarget.targetTahsinMingguan || '3 Halaman';
+                document.getElementById('sorogan-target-bulanan-tahsin').value = existingTarget.targetTahsinBulanan || '0.5 Juz';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function saveSantriSoroganTarget(event) {
+            if (event) event.preventDefault();
+            const btn = document.getElementById('btn-save-sorogan-target');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
+            }
+
+            const form = document.getElementById('form-sorogan-target');
+            const formData = new FormData(form);
+            const nis = formData.get('nis') || '';
+            const namaSantri = formData.get('namaSantri') || '';
+            const targetSesi = formData.get('targetSesi') || '1 Halaman';
+            const targetMingguan = formData.get('targetMingguan') || '5 Halaman';
+            const targetBulanan = formData.get('targetBulanan') || '1 Juz';
+            const targetTahsinSesi = formData.get('targetTahsinSesi') || '1 Halaman';
+            const targetTahsinMingguan = formData.get('targetTahsinMingguan') || '3 Halaman';
+            const targetTahsinBulanan = formData.get('targetTahsinBulanan') || '0.5 Juz';
+
+            function handleTargetSaved() {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Target';
+                }
+                document.getElementById('sorogan-target-modal').classList.add('hidden');
+                showToast("Target capaian sorogan santri berhasil disimpan!", true);
+
+                soroganSantriTargets[nis] = {
+                    nis: nis,
+                    namaSantri: namaSantri,
+                    targetSesi: targetSesi,
+                    targetMingguan: targetMingguan,
+                    targetBulanan: targetBulanan,
+                    targetTahsinSesi: targetTahsinSesi,
+                    targetTahsinMingguan: targetTahsinMingguan,
+                    targetTahsinBulanan: targetTahsinBulanan
+                };
+                processAndRenderSoroganData();
+            }
+
+            const safetyTimeout = setTimeout(handleTargetSaved, 8000);
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function () {
+                    clearTimeout(safetyTimeout);
+                    handleTargetSaved();
+                }).withFailureHandler(function () {
+                    clearTimeout(safetyTimeout);
+                    handleTargetSaved();
+                }).setSantriSoroganTarget(nis, targetSesi, targetMingguan, targetBulanan, '', 'Halaman', targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri);
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('setSantriSoroganTarget', [nis, targetSesi, targetMingguan, targetBulanan, '', 'Halaman', targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri]).then(function() {
+                    clearTimeout(safetyTimeout);
+                    handleTargetSaved();
+                }).catch(function() {
+                    clearTimeout(safetyTimeout);
+                    handleTargetSaved();
+                });
+            } else {
+                clearTimeout(safetyTimeout);
+                handleTargetSaved();
+            }
+        }
+
+        // =========================================================================
+        // SETTINGS MODAL: KELOMPOK & SESI
+        // =========================================================================
+
+        function openSoroganSettingsModal(tabName) {
+            const modal = document.getElementById('sorogan-settings-modal');
+            if (!modal) return;
+            switchSoroganSettingsTab(tabName || 'kelompok');
+            modal.classList.remove('hidden');
+        }
+
+        function switchSoroganSettingsTab(tabName) {
+            const tabKlm = document.getElementById('sorogan-set-tab-kelompok');
+            const tabSesi = document.getElementById('sorogan-set-tab-sesi');
+            const contentKlm = document.getElementById('sorogan-set-content-kelompok');
+            const contentSesi = document.getElementById('sorogan-set-content-sesi');
+
+            if (tabName === 'kelompok') {
+                if (tabKlm) tabKlm.className = 'pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5';
+                if (tabSesi) tabSesi.className = 'pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (contentKlm) contentKlm.classList.remove('hidden');
+                if (contentSesi) contentSesi.classList.add('hidden');
+                renderSoroganKelompokList();
+            } else {
+                if (tabSesi) tabSesi.className = 'pb-2.5 text-xs font-bold border-b-2 border-primary text-primary transition-all flex items-center gap-1.5';
+                if (tabKlm) tabKlm.className = 'pb-2.5 text-xs font-bold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5';
+                if (contentSesi) contentSesi.classList.remove('hidden');
+                if (contentKlm) contentKlm.classList.add('hidden');
+                renderSoroganSesiList();
+            }
+        }
+
+        function renderSoroganKelompokList() {
+            const container = document.getElementById('sorogan-kelompok-list-container');
+            if (!container) return;
+
+            if (soroganCustomKelompokList.length === 0) {
+                container.innerHTML = `
+                    <div class="p-6 text-center text-on-surface-variant bg-surface rounded-2xl border border-outline-variant/40">
+                        <span class="material-symbols-outlined text-[32px] text-outline-variant">groups</span>
+                        <p class="text-xs font-medium mt-1">Belum ada kelompok sorogan khusus. Menggunakan kelompok santri default.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            soroganCustomKelompokList.forEach(k => {
+                html += `
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50 flex justify-between items-center">
+                        <div>
+                            <div class="text-xs font-bold text-on-surface">${escapeHtml(k.name || k.nama)}</div>
+                            <div class="text-[11px] text-on-surface-variant">Ustadz: <b>${escapeHtml(k.ustadz || k.pengampu || '-')}</b> &bull; Level: ${escapeHtml(k.level || 'Semua')}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#e0f2fe] text-[#0369a1]">Aktif</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderSoroganSesiList() {
+            const container = document.getElementById('sorogan-sesi-list-container');
+            if (!container) return;
+
+            const list = allSoroganSesiList.length > 0 ? allSoroganSesiList : [
+                { name: 'Pagi (Subuh)', waktuMulai: '05:00', waktuSelesai: '06:00', keterangan: 'Ba\'da Subuh' },
+                { name: 'Sore (Ashar)', waktuMulai: '16:00', waktuSelesai: '17:00', keterangan: 'Ba\'da Ashar' },
+                { name: 'Malam (Maghrib)', waktuMulai: '18:30', waktuSelesai: '19:30', keterangan: 'Ba\'da Maghrib' }
+            ];
+
+            let html = '';
+            list.forEach(s => {
+                html += `
+                    <div class="p-3 bg-surface rounded-2xl border border-outline-variant/50 flex justify-between items-center">
+                        <div>
+                            <div class="text-xs font-bold text-on-surface">${escapeHtml(s.name || s.NAMA_SESI || '')}</div>
+                            <div class="text-[11px] text-on-surface-variant">Waktu: <b>${escapeHtml(s.waktuMulai || s.WAKTU_MULAI || '')} - ${escapeHtml(s.waktuSelesai || s.WAKTU_SELESAI || '')}</b> &bull; ${escapeHtml(s.keterangan || s.KETERANGAN || '')}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#f5fff7] text-[#006948] border border-[#85f8c4]">Aktif</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function showAddSoroganKelompokForm() {
+            const name = prompt("Masukkan Nama Kelompok Sorogan Baru:");
+            if (!name) return;
+            const pengampu = prompt("Masukkan Nama Ustadz Pengampu:", "Ustadz Pembina");
+
+            const kelompokObj = {
+                id: 'KLM-' + Date.now().toString().slice(-4),
+                name: name,
+                ustadz: pengampu || '',
+                level: 'Semua Level',
+                keterangan: ''
+            };
+
+            soroganCustomKelompokList.push(kelompokObj);
+            renderSoroganKelompokList();
+            populateSoroganFilterDropdowns();
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganKelompok(kelompokObj);
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganKelompok', [kelompokObj]);
+            }
+            showToast("Kelompok sorogan berhasil ditambahkan!", true);
+        }
+
+        function showAddSoroganSesiForm() {
+            const name = prompt("Masukkan Nama Sesi Waktu Baru (Misal: Malam Isya'):");
+            if (!name) return;
+            const wMulai = prompt("Waktu Mulai (HH:mm):", "20:00");
+            const wSelesai = prompt("Waktu Selesai (HH:mm):", "21:00");
+
+            const sesiObj = {
+                id: 'SESI-' + Date.now().toString().slice(-4),
+                name: name,
+                waktuMulai: wMulai || '20:00',
+                waktuSelesai: wSelesai || '21:00',
+                keterangan: 'Sesi Tambahan',
+                isActive: true
+            };
+
+            allSoroganSesiList.push(sesiObj);
+            renderSoroganSesiList();
+            populateSoroganFilterDropdowns();
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveSoroganSesi(sesiObj);
+            } else if (typeof callAppsScriptAPI === 'function') {
+                callAppsScriptAPI('saveSoroganSesi', [sesiObj]);
+            }
+            showToast("Sesi waktu sorogan berhasil ditambahkan!", true);
+        }
+
+        function exportSoroganXLSX() {
+            showToast("Menyiapkan ekspor rekap Sorogan Al-Qur'an...", true);
+            let dataToExport = [];
+            if (Array.isArray(allSoroganRecords) && allSoroganRecords.length > 0) {
+                dataToExport = allSoroganRecords.map((r, i) => ({
+                    'No': i + 1,
+                    'Tanggal': r.TANGGAL || r.tanggal || '',
+                    'Sesi': r.WAKTU_SESI || r.waktuSesi || '',
+                    'NIS': r.NIS || r.nis || '',
+                    'Nama Santri': r.NAMA_SANTRI || r.namaSantri || '',
+                    'Kelas': r.KELAS || r.kelas || '',
+                    'Kelompok': r.KELOMPOK || r.kelompok || '',
+                    'Juz': r.JUZ || r.juz || 1,
+                    'Surah': r.SURAH || r.surah || '',
+                    'Ayat / Halaman': r.AYAT_HALAMAN || r.ayatHalaman || '',
+                    'Jenis Bimbingan': r.TIPE_SETORAN || r.tipeSetoran || '',
+                    'Nilai Tajwid': r.NILAI_TAJWID || r.nilaiTajwid || '',
+                    'Status Kelancaran': r.STATUS_KELANCARAN || r.statusKelancaran || '',
+                    'Ustadz Pengampu': r.PENGAMPU || r.pengampu || '',
+                    'Catatan': r.CATATAN || r.catatan || ''
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'Tanggal': new Date().toISOString().substring(0, 10), 'NIS': '2026001', 'Nama Santri': 'Santri Contoh', 'Kelompok': 'Kelompok Utama', 'Juz': 1, 'Surah': 'Al-Baqarah', 'Ayat / Halaman': 'Halaman 1 - 2', 'Nilai Tajwid': 'Mumtaz (A+)', 'Pengampu': 'Ust. Pembina', 'Catatan': 'Lancar' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Rekap Sorogan Al-Qur\'an', 'Rekap_Sorogan_AlQuran_Khodim.xlsx');
+        }
+
+        function printRekapSorogan() {
+            let rowsHtml = '';
+            aggregatedSoroganSantri.forEach((s, idx) => {
+                const rec = s.lastRecord;
+                const targetText = s.targetSesi || '1 Halaman / Sesi';
+                const juzStr = rec ? `Juz ${rec.JUZ || rec.juz || 1} - ${rec.SURAH || rec.surah || ''}` : '-';
+
+                rowsHtml += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${escapeHtml(s.nama)}</strong><br><small>NIS: ${escapeHtml(s.nis)}</small></td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(s.kelompok)}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(targetText)}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(juzStr)}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;"><strong>${s.maxJuz} / 30 Juz</strong></td>
+                    </tr>
+                `;
+            });
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Rekapitulasi Capaian Sorogan Al-Qur'an</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
+                        h2 { margin-bottom: 5px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+                    </style>
+                </head>
+                <body onload="window.print()">
+                    <h2>REKAPITULASI CAPAIAN SOROGAN AL-QUR'AN SANTRI</h2>
+                    <p style="font-size: 12px; color: #666;">Dicetak pada: ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <table>
+                        <thead>
+                            <tr style="background-color: #e0f2fe; color: #0369a1;">
+                                <th style="padding: 8px; border: 1px solid #ddd;">No</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Santri</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Kelompok</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Target Capaian</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Bacaan Terakhir</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Progress Khatam</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center; padding:10px;">Tidak ada data santri.</td></tr>'}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
         }
 
         function exportPegawaiXLSX() {
