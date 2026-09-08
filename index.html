@@ -22772,6 +22772,14 @@
             // Inisialisasi dropdown surah sesuai Juz default (Juz 1)
             onTahfidzJuzChange();
 
+            // Pre-render instan jika data santri sudah ada di cache memory agar tidak ada lag
+            if ((!allTahfidzSantriList || allTahfidzSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allTahfidzSantriList = globalDataSantri;
+                populateTahfidzSantriDropdown(allTahfidzSantriList);
+                populateTahfidzFilterDropdowns();
+                processAndRenderTahfidzData();
+            }
+
             function applyTahfidzPayload(data) {
                 if (!data) return;
                 allTahfidzRecords = Array.isArray(data.records) ? data.records : [];
@@ -22793,7 +22801,9 @@
                         });
                     }
                 }
-                allTahfidzSantriList = loadedSantri;
+                if (loadedSantri.length > 0) {
+                    allTahfidzSantriList = loadedSantri;
+                }
                 
                 if (data.halaqahList && Array.isArray(data.halaqahList)) {
                     tahfidzCustomHalaqahList = normalizeHalaqahList(data.halaqahList);
@@ -22825,25 +22835,25 @@
                     if (response && response.success && response.data) {
                         applyTahfidzPayload(response.data);
                     } else {
-                        applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
+                        applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
                     }
                 }).withFailureHandler(function (err) {
                     console.warn("GAS getTahfidzFullData failed: ", err);
-                    applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
+                    applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
                 }).getTahfidzFullData();
             } else if (typeof callAppsScriptJSONP === 'function') {
                 callAppsScriptJSONP('getTahfidzFullData', [], function (response) {
                     if (response && response.success && response.data) {
                         applyTahfidzPayload(response.data);
                     } else {
-                        applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
+                        applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
                     }
                 }, function (err) {
                     console.warn("JSONP getTahfidzFullData failed: ", err);
-                    applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
+                    applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
                 });
             } else {
-                applyTahfidzPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), halaqahList: [], targets: {} });
+                applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
             }
         }
 
@@ -28149,6 +28159,15 @@
         // JAVASCRIPT ENGINE: SOROGAN AL-QUR'AN (1:1 MIRRORED WITH TAHFIDZ)
         // =========================================================================
 
+        function getInitials(nama) {
+            if (!nama || typeof nama !== 'string') return 'S';
+            const clean = nama.replace(/^(ananda|santri|ustadz|ustadzah|bpk|ibu|kh|h\.)\s+/i, '').trim();
+            const parts = (clean || nama).trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return 'S';
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
         let allSoroganRecords = [];
         let allSoroganSantriList = [];
         let aggregatedSoroganSantri = [];
@@ -28179,6 +28198,19 @@
 
             onSoroganJuzChange();
 
+            // 1. Pre-render INSTAN jika master santri sudah tersedia di memori
+            if (!allSoroganSantriList || allSoroganSantriList.length === 0) {
+                if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                    allSoroganSantriList = globalDataSantri;
+                } else if (typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList) && allTahfidzSantriList.length > 0) {
+                    allSoroganSantriList = allTahfidzSantriList;
+                }
+            }
+            if (allSoroganSantriList && allSoroganSantriList.length > 0) {
+                processAndRenderSoroganData();
+                populateSoroganFilterDropdowns();
+            }
+
             function applySoroganPayload(data) {
                 if (!data) return;
                 allSoroganRecords = Array.isArray(data.records) ? data.records : [];
@@ -28187,20 +28219,24 @@
                 if (loadedSantri.length === 0) {
                     if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
                         loadedSantri = globalDataSantri;
+                    } else if (typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList) && allTahfidzSantriList.length > 0) {
+                        loadedSantri = allTahfidzSantriList;
                     } else if (typeof callAppsScriptJSONP === 'function') {
                         callAppsScriptJSONP('getDataSantri', [], function (res) {
                             if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
                                 globalDataSantri = res.data;
                                 allSoroganSantriList = res.data;
-                                populateSoroganFilterDropdowns();
                                 processAndRenderSoroganData();
+                                populateSoroganFilterDropdowns();
                             }
                         }, function (err) {
                             console.warn("Fallback getDataSantri for Sorogan failed:", err);
                         });
                     }
                 }
-                allSoroganSantriList = loadedSantri;
+                if (loadedSantri.length > 0) {
+                    allSoroganSantriList = loadedSantri;
+                }
                 
                 if (data.kelompokList && Array.isArray(data.kelompokList)) {
                     soroganCustomKelompokList = data.kelompokList;
@@ -28216,8 +28252,8 @@
                 }
                 soroganSantriTargets = (data.targets && typeof data.targets === 'object') ? data.targets : {};
                 
-                populateSoroganFilterDropdowns();
                 processAndRenderSoroganData();
+                populateSoroganFilterDropdowns();
             }
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -28225,25 +28261,25 @@
                     if (response && response.success && response.data) {
                         applySoroganPayload(response.data);
                     } else {
-                        applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                        applySoroganPayload({ records: [], santriList: (allSoroganSantriList.length > 0 ? allSoroganSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                     }
                 }).withFailureHandler(function (err) {
                     console.warn("loadSoroganData failed:", err);
-                    applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                    applySoroganPayload({ records: [], santriList: (allSoroganSantriList.length > 0 ? allSoroganSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                 }).getSoroganFullData();
             } else if (typeof callAppsScriptJSONP === 'function') {
                 callAppsScriptJSONP('getSoroganFullData', [], function (res) {
                     if (res && res.success && res.data) {
                         applySoroganPayload(res.data);
                     } else {
-                        applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                        applySoroganPayload({ records: [], santriList: (allSoroganSantriList.length > 0 ? allSoroganSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                     }
                 }, function (err) {
                     console.warn("JSONP getSoroganFullData failed:", err);
-                    applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                    applySoroganPayload({ records: [], santriList: (allSoroganSantriList.length > 0 ? allSoroganSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                 });
             } else {
-                applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
+                applySoroganPayload({ records: [], santriList: (allSoroganSantriList.length > 0 ? allSoroganSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
             }
         }
 

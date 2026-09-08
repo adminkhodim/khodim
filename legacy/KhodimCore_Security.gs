@@ -355,12 +355,15 @@ var KhodimSecurity = (function () {
                 // Settings & Profil Lembaga
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 // Tahfidz & Halaqah
-                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi'
+                'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
+                // Sorogan Al-Qur'an
+                'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
+                'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getPelanggaranSantri', 'getPelanggaranList', 'savePelanggaran', 'savePelanggaranSantri', 'getIzinKeluarData', 'getIzinSantriList'
             ],
             'ADMIN_KEUANGAN': [
@@ -373,6 +376,7 @@ var KhodimSecurity = (function () {
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getPengaturan', 'savePengaturan', 'uploadLogoPesantren',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets', 'getHalaqahList', 'getTahfidzSesiList',
+                'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'getSantriSoroganTargets', 'getSoroganTargets',
                 'getAbsensiData', 'getIzinKeluarData', 'getIzinKeluarStats', 'getIzinSantriList', 'approveIzinPengasuh', 'approveIzinPengurus', 'approveIzinSantri', 'rejectIzin', 'rejectIzinSantri',
                 'getPelanggaranData', 'getPelanggaranStats', 'getPelanggaranSantri', 'getPelanggaranList',
                 'getKeuanganData', 'getTransaksiList', 'getTransaksiKeuangan', 'getTagihanList', 'getTagihanSantri',
@@ -383,6 +387,7 @@ var KhodimSecurity = (function () {
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'getSantriTahfidzTargets',
+                'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSantriSoroganTargets', 'getSoroganTargets',
                 'getAbsensiData', 'submitIzinSantri', 'getIzinKeluarData', 'getIzinSantriList', 'getTagihanSantri', 'getTransaksiList', 'getKeuanganData',
                 'getPelanggaranSantri', 'getPelanggaranData', 'getJadwalData', 'getPegawaiData', 'getPegawaiList', 'getPublicNotif', 'getPengumumanData'
             ]
