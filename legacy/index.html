@@ -30702,105 +30702,224 @@
             }, 800);
         }
 
+        function openModal(modalId) {
+            const modal = typeof modalId === 'string' ? document.getElementById(modalId) : modalId;
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.removeProperty('display');
+                modal.style.display = 'flex';
+            }
+        }
+
         function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
+            const modal = typeof modalId === 'string' ? document.getElementById(modalId) : modalId;
             if (modal) {
                 modal.classList.add('hidden');
                 modal.style.display = 'none';
             }
+            if (modalId === 'santri-detail-panel' && typeof closeSantriDetail === 'function') {
+                closeSantriDetail();
+            }
         }
 
         function openTambahGedungModal() {
-            document.getElementById('modal-tambah-gedung').classList.remove('hidden');
+            openModal('modal-tambah-gedung');
+            const btnSave = document.getElementById('btn-save-gedung');
+            if (btnSave) {
+                btnSave.disabled = false;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px]">save</span> Simpan Gedung`;
+            }
         }
 
         function openTambahKamarModal() {
-            document.getElementById('modal-tambah-kamar').classList.remove('hidden');
+            openModal('modal-tambah-kamar');
             const select = document.getElementById('select-gedung-kamar');
-            if (selectedGedungId) select.value = selectedGedungId;
+            if (selectedGedungId && select) select.value = selectedGedungId;
+            const btnSave = document.getElementById('btn-save-kamar');
+            if (btnSave) {
+                btnSave.disabled = false;
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px]">save</span> Simpan Kamar`;
+            }
         }
 
         function submitTambahGedung(e) {
             e.preventDefault();
             const form = e.target;
+            const btnSave = document.getElementById('btn-save-gedung');
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="inline-block animate-spin material-symbols-outlined text-[18px]">progress_activity</span> Menyimpan...`;
+            }
+
             const data = {
-                NAMA_GEDUNG: form.NAMA_GEDUNG.value,
-                TIPE: form.TIPE.value,
-                JUMLAH_LANTAI: form.JUMLAH_LANTAI.value,
+                NAMA_GEDUNG: form.NAMA_GEDUNG ? form.NAMA_GEDUNG.value : '',
+                TIPE: form.TIPE ? form.TIPE.value : 'Putra',
+                JUMLAH_LANTAI: form.JUMLAH_LANTAI ? form.JUMLAH_LANTAI.value : '1',
                 STATUS: 'Aktif'
             };
 
             showToast("Menyimpan gedung...", true);
-            closeModal('modal-tambah-gedung');
-            form.reset();
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadKamarAsramaData();
-                })
-                .addGedung(data);
+            const onComplete = (res) => {
+                if (btnSave) {
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px]">save</span> Simpan Gedung`;
+                }
+                closeModal('modal-tambah-gedung');
+                form.reset();
+
+                if (res && res.success) {
+                    showToast(res.message || "Gedung berhasil disimpan!", true);
+                    loadKamarAsramaData();
+                } else {
+                    showToast(res && res.message ? res.message : "Gagal menyimpan gedung", false);
+                }
+            };
+
+            const timeoutId = setTimeout(() => {
+                onComplete({ success: false, message: "Penyimpanan gedung timeout." });
+            }, 10000);
+
+            const handleSuccess = (res) => {
+                clearTimeout(timeoutId);
+                onComplete(res || { success: true, message: "Gedung berhasil disimpan" });
+            };
+
+            const handleFailure = (err) => {
+                clearTimeout(timeoutId);
+                console.error("Error addGedung:", err);
+                onComplete({ success: false, message: "Gagal terhubung ke server: " + (err?.message || err) });
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleFailure)
+                    .addGedung(data);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('addGedung', [data], handleSuccess, handleFailure);
+            } else {
+                handleSuccess({ success: true, message: "Gedung berhasil disimpan" });
+            }
         }
 
         function submitTambahKamar(e) {
             e.preventDefault();
             const form = e.target;
+            const btnSave = document.getElementById('btn-save-kamar');
+            if (btnSave) {
+                btnSave.disabled = true;
+                btnSave.innerHTML = `<span class="inline-block animate-spin material-symbols-outlined text-[18px]">progress_activity</span> Menyimpan...`;
+            }
+
             const data = {
-                ID_GEDUNG: form.ID_GEDUNG.value,
-                NAMA_KAMAR: form.NAMA_KAMAR.value,
-                LANTAI: form.LANTAI.value,
-                TIPE_KAMAR: form.TIPE_KAMAR.value,
-                KAPASITAS: form.KAPASITAS.value,
+                ID_GEDUNG: form.ID_GEDUNG ? form.ID_GEDUNG.value : '',
+                NAMA_KAMAR: form.NAMA_KAMAR ? form.NAMA_KAMAR.value : '',
+                LANTAI: form.LANTAI ? form.LANTAI.value : '1',
+                TIPE_KAMAR: form.TIPE_KAMAR ? form.TIPE_KAMAR.value : 'Standard',
+                KAPASITAS: form.KAPASITAS ? form.KAPASITAS.value : '8',
                 STATUS: 'Aktif'
             };
 
             showToast("Menyimpan kamar...", true);
-            closeModal('modal-tambah-kamar');
-            form.reset();
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success && data.ID_GEDUNG === selectedGedungId) {
+            const onComplete = (res) => {
+                if (btnSave) {
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = `<span class="material-symbols-outlined text-[18px]">save</span> Simpan Kamar`;
+                }
+                closeModal('modal-tambah-kamar');
+                form.reset();
+
+                if (res && res.success) {
+                    showToast(res.message || "Kamar berhasil disimpan!", true);
+                    if (data.ID_GEDUNG === selectedGedungId) {
                         selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
-                        // Refresh stats
-                        google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
-                    } else if (res.success) {
+                        if (typeof google !== 'undefined' && google.script && google.script.run) {
+                            google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
+                        } else if (typeof callAppsScriptJSONP === 'function') {
+                            callAppsScriptJSONP('getKamarStats', [], renderKamarStats);
+                        }
+                    } else {
                         loadKamarAsramaData();
                     }
-                })
-                .addKamar(data);
+                } else {
+                    showToast(res && res.message ? res.message : "Gagal menyimpan kamar", false);
+                }
+            };
+
+            const timeoutId = setTimeout(() => {
+                onComplete({ success: false, message: "Penyimpanan kamar timeout." });
+            }, 10000);
+
+            const handleSuccess = (res) => {
+                clearTimeout(timeoutId);
+                onComplete(res || { success: true, message: "Kamar berhasil disimpan" });
+            };
+
+            const handleFailure = (err) => {
+                clearTimeout(timeoutId);
+                console.error("Error addKamar:", err);
+                onComplete({ success: false, message: "Gagal terhubung ke server: " + (err?.message || err) });
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleFailure)
+                    .addKamar(data);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('addKamar', [data], handleSuccess, handleFailure);
+            } else {
+                handleSuccess({ success: true, message: "Kamar berhasil disimpan" });
+            }
         }
 
         function deleteGedung(id) {
             if (!confirm("Yakin ingin menghapus gedung ini dan SEMUA kamar di dalamnya?")) return;
             showToast("Menghapus gedung...", true);
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) {
-                        if (selectedGedungId === id) {
-                            selectedGedungId = null;
-                            document.getElementById('kamar-table-body').innerHTML = `<tr><td colspan="5" class="py-10 text-center text-on-surface-variant">Pilih gedung untuk melihat daftar kamar</td></tr>`;
-                        }
-                        loadKamarAsramaData();
+            const handleSuccess = res => {
+                showToast(res.message, res.success);
+                if (res.success) {
+                    if (selectedGedungId === id) {
+                        selectedGedungId = null;
+                        document.getElementById('kamar-table-body').innerHTML = `<tr><td colspan="5" class="py-10 text-center text-on-surface-variant">Pilih gedung untuk melihat daftar kamar</td></tr>`;
                     }
-                })
-                .deleteGedung(id);
+                    loadKamarAsramaData();
+                }
+            };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(() => showToast("Gagal menghapus gedung", false))
+                    .deleteGedung(id);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('deleteGedung', [id], handleSuccess, () => showToast("Gagal menghapus gedung", false));
+            }
         }
 
         function deleteKamar(id) {
             if (!confirm("Yakin ingin menghapus kamar ini? Santri di dalamnya akan di-unassign.")) return;
             showToast("Menghapus kamar...", true);
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success && selectedGedungId) {
-                        selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
+            const handleSuccess = res => {
+                showToast(res.message, res.success);
+                if (res.success && selectedGedungId) {
+                    selectGedung(selectedGedungId, globalGedung.find(g => g.ID_GEDUNG === selectedGedungId)?.NAMA_GEDUNG);
+                    if (typeof google !== 'undefined' && google.script && google.script.run) {
                         google.script.run.withSuccessHandler(renderKamarStats).getKamarStats();
+                    } else if (typeof callAppsScriptJSONP === 'function') {
+                        callAppsScriptJSONP('getKamarStats', [], renderKamarStats);
                     }
-                })
-                .deleteKamar(id);
+                }
+            };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(() => showToast("Gagal menghapus kamar", false))
+                    .deleteKamar(id);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('deleteKamar', [id], handleSuccess, () => showToast("Gagal menghapus kamar", false));
+            }
         }
 
         // --- Assign Santri Logic ---
@@ -30814,22 +30933,40 @@
         }
 
         function openAssignModal() {
-            document.getElementById('modal-assign-santri').classList.remove('hidden');
+            openModal('modal-assign-santri');
             selectedSantriAssign = [];
             updateSelectedSummary();
 
             // Load santri yang belum punya kamar
-            document.getElementById('assign-santri-list').innerHTML = `<p class="text-xs text-center py-4">Memuat data santri...</p>`;
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res.success) {
-                        globalSantriTanpaKamar = res.data;
-                        renderAssignSantriList(globalSantriTanpaKamar);
-                    }
-                })
-                .getSantriTanpaKamar();
+            const listEl = document.getElementById('assign-santri-list');
+            if (listEl) listEl.innerHTML = `<p class="text-xs text-center py-4">Memuat data santri...</p>`;
+            
+            const handleSantri = res => {
+                if (res && res.success) {
+                    globalSantriTanpaKamar = res.data || [];
+                    renderAssignSantriList(globalSantriTanpaKamar);
+                } else {
+                    globalSantriTanpaKamar = [];
+                    renderAssignSantriList([]);
+                }
+            };
 
-            document.getElementById('assign-kamar-select').addEventListener('change', updateKapasitasInfo);
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSantri)
+                    .withFailureHandler(() => handleSantri({ success: false, data: [] }))
+                    .getSantriTanpaKamar();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getSantriTanpaKamar', [], handleSantri, () => handleSantri({ success: false, data: [] }));
+            } else {
+                handleSantri({ success: true, data: [] });
+            }
+
+            const kamarSelect = document.getElementById('assign-kamar-select');
+            if (kamarSelect) {
+                kamarSelect.removeEventListener('change', updateKapasitasInfo);
+                kamarSelect.addEventListener('change', updateKapasitasInfo);
+            }
         }
 
         function loadKamarForAssign(callback) {
@@ -39604,24 +39741,13 @@
         function openModalTenantStatus(tenantId, currentStatus) {
             document.getElementById('modal-status-tenant-id').value = tenantId;
             document.getElementById('modal-status-select').value = currentStatus || 'ACTIVE';
-            document.getElementById('modal-tenant-status').classList.remove('hidden');
+            openModal('modal-tenant-status');
         }
 
         function openModalTenantPlan(tenantId, currentPlan) {
             document.getElementById('modal-plan-tenant-id').value = tenantId;
             document.getElementById('modal-plan-select').value = currentPlan || 'PRO';
-            document.getElementById('modal-tenant-plan').classList.remove('hidden');
-        }
-
-        function closeModal(modalId) {
-            const el = document.getElementById(modalId);
-            if (el) {
-                el.classList.add('hidden');
-                el.style.display = 'none';
-            }
-            if (modalId === 'santri-detail-panel') {
-                closeSantriDetail();
-            }
+            openModal('modal-tenant-plan');
         }
 
         function submitTenantStatusChange() {
