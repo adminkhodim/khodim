@@ -9710,8 +9710,10 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-on-surface mb-1">Ustadz Pengajar</label>
-                                <input type="text" id="diniyah-jadwal-ustadz" name="ustadz" placeholder="Contoh: Ust. Ahmad Faiz"
-                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                <select id="diniyah-jadwal-ustadz" name="ustadz"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="">-- Pilih Ustadz Pengajar --</option>
+                                </select>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
@@ -9916,8 +9918,10 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-on-surface mb-1">Wali Kelas</label>
-                                <input type="text" id="diniyah-master-kelas-walikelas" placeholder="Ust. Ahmad Faiz"
-                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                <select id="diniyah-master-kelas-walikelas"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="">-- Pilih Wali Kelas (Ustadz / Pegawai) --</option>
+                                </select>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-on-surface mb-1">Ruangan Kelas</label>
@@ -9974,8 +9978,10 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-on-surface mb-1">Ustadz Pengampu Default</label>
-                                <input type="text" id="diniyah-master-mapel-ustadz" placeholder="Ust. Ahmad Faiz"
-                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                <select id="diniyah-master-mapel-ustadz"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                    <option value="">-- Pilih Ustadz Pengampu (Opsional) --</option>
+                                </select>
                             </div>
                             <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
                                 <button type="button" onclick="closeDiniyahModal('modal-diniyah-mapel')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
@@ -31131,6 +31137,7 @@
         let allDiniyahNilai = [];
         let allDiniyahSantriList = [];
         let allDiniyahTingkatList = []; // Single source of truth dari REF_DINIYAH Data Pesantren
+        let allDiniyahUstadzList = []; // Single source of truth dari DB_Pegawai (Daftar Ustadz & Pegawai)
         let activeDiniyahTab = 'jadwal';
         let diniyahAttendanceState = {};
 
@@ -31143,6 +31150,26 @@
                 if (parsed.length > 0) return parsed;
             }
             return ['TA', 'Sifir 1', 'Wustho 2', 'Wustho 3', 'Wustho 4', 'Ulya 5'];
+        }
+
+        function getDiniyahUstadzList() {
+            if (Array.isArray(allDiniyahUstadzList) && allDiniyahUstadzList.length > 0) {
+                return allDiniyahUstadzList;
+            }
+            if (typeof allPegawaiList !== 'undefined' && Array.isArray(allPegawaiList) && allPegawaiList.length > 0) {
+                return allPegawaiList.map(p => {
+                    const rawNama = String(p.NAMA_LENGKAP || p.nama || '').trim();
+                    const gDepan = p.GELAR_DEPAN ? (String(p.GELAR_DEPAN).trim() + ' ') : '';
+                    const gBelakang = p.GELAR_BELAKANG ? (', ' + String(p.GELAR_BELAKANG).trim()) : '';
+                    const fullNama = (p.nama && !p.NAMA_LENGKAP) ? p.nama : `${gDepan}${rawNama}${gBelakang}`.trim();
+                    return {
+                        id: p.ID_PEGAWAI || p.id || '',
+                        nama: fullNama || rawNama,
+                        jabatan: p.JABATAN || p.jabatan || 'Pengajar'
+                    };
+                });
+            }
+            return [];
         }
 
         function switchDiniyahTab(tabName) {
@@ -31195,6 +31222,16 @@
                     allDiniyahTingkatList = globalPengaturan['REF_DINIYAH'].split(',').map(s => s.trim()).filter(Boolean);
                 } else {
                     allDiniyahTingkatList = ['TA', 'Sifir 1', 'Wustho 2', 'Wustho 3', 'Wustho 4', 'Ulya 5'];
+                }
+
+                // Sinkronkan daftar Ustadz & Pegawai dari DB_Pegawai
+                if (Array.isArray(data.ustadzList) && data.ustadzList.length > 0) {
+                    allDiniyahUstadzList = data.ustadzList;
+                    if (typeof allPegawaiList === 'undefined' || !allPegawaiList || allPegawaiList.length === 0) {
+                        allPegawaiList = data.ustadzList;
+                    }
+                } else if (typeof allPegawaiList !== 'undefined' && Array.isArray(allPegawaiList) && allPegawaiList.length > 0) {
+                    allDiniyahUstadzList = getDiniyahUstadzList();
                 }
 
                 if (Array.isArray(data.santriList) && data.santriList.length > 0) {
@@ -31345,6 +31382,72 @@
                 if (curVal && (curVal === 'Semua' || tingkatList.includes(curVal))) {
                     selMasterMapelTingkat.value = curVal;
                 }
+            }
+
+            // Dropdown Ustadz & Pegawai (Wali Kelas, Jadwal Pengajar, Mapel Pengampu) dari DB_Pegawai
+            const uList = getDiniyahUstadzList();
+
+            // A. Wali Kelas di Modal Master Kelas
+            const selMasterKelasWali = document.getElementById('diniyah-master-kelas-walikelas');
+            if (selMasterKelasWali) {
+                const curVal = selMasterKelasWali.value;
+                let wHtml = '<option value="">-- Pilih Wali Kelas (Ustadz / Pegawai) --</option>';
+                let hasCur = false;
+                uList.forEach(u => {
+                    const uName = u.nama || u.name || '';
+                    if (uName) {
+                        const jbt = u.jabatan ? ` (${u.jabatan})` : '';
+                        if (curVal && curVal === uName) hasCur = true;
+                        wHtml += `<option value="${escapeHtml(uName)}">${escapeHtml(uName)}${escapeHtml(jbt)}</option>`;
+                    }
+                });
+                if (curVal && !hasCur) {
+                    wHtml += `<option value="${escapeHtml(curVal)}" selected>${escapeHtml(curVal)}</option>`;
+                }
+                selMasterKelasWali.innerHTML = wHtml;
+                if (curVal) selMasterKelasWali.value = curVal;
+            }
+
+            // B. Ustadz Pengajar di Modal Jadwal
+            const selJadwalUstadz = document.getElementById('diniyah-jadwal-ustadz');
+            if (selJadwalUstadz) {
+                const curVal = selJadwalUstadz.value;
+                let uHtml = '<option value="">-- Pilih Ustadz Pengajar --</option>';
+                let hasCur = false;
+                uList.forEach(u => {
+                    const uName = u.nama || u.name || '';
+                    if (uName) {
+                        const jbt = u.jabatan ? ` (${u.jabatan})` : '';
+                        if (curVal && curVal === uName) hasCur = true;
+                        uHtml += `<option value="${escapeHtml(uName)}">${escapeHtml(uName)}${escapeHtml(jbt)}</option>`;
+                    }
+                });
+                if (curVal && !hasCur) {
+                    uHtml += `<option value="${escapeHtml(curVal)}" selected>${escapeHtml(curVal)}</option>`;
+                }
+                selJadwalUstadz.innerHTML = uHtml;
+                if (curVal) selJadwalUstadz.value = curVal;
+            }
+
+            // C. Ustadz Pengampu Default di Modal Mapel
+            const selMapelUstadz = document.getElementById('diniyah-master-mapel-ustadz');
+            if (selMapelUstadz) {
+                const curVal = selMapelUstadz.value;
+                let mHtml = '<option value="">-- Pilih Ustadz Pengampu (Opsional) --</option>';
+                let hasCur = false;
+                uList.forEach(u => {
+                    const uName = u.nama || u.name || '';
+                    if (uName) {
+                        const jbt = u.jabatan ? ` (${u.jabatan})` : '';
+                        if (curVal && curVal === uName) hasCur = true;
+                        mHtml += `<option value="${escapeHtml(uName)}">${escapeHtml(uName)}${escapeHtml(jbt)}</option>`;
+                    }
+                });
+                if (curVal && !hasCur) {
+                    mHtml += `<option value="${escapeHtml(curVal)}" selected>${escapeHtml(curVal)}</option>`;
+                }
+                selMapelUstadz.innerHTML = mHtml;
+                if (curVal) selMapelUstadz.value = curVal;
             }
         }
 
@@ -31687,7 +31790,10 @@
                                 <td class="py-2.5 font-bold text-on-surface">${escapeHtml(nama)}</td>
                                 <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-bold border border-sky-200">${escapeHtml(tingkat)}</span></td>
                                 <td class="py-2.5 text-on-surface-variant">${escapeHtml(wali)}</td>
-                                <td class="py-2.5 text-center">
+                                <td class="py-2.5 text-center whitespace-nowrap">
+                                    <button onclick="openEditDiniyahKelasModal('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-primary rounded transition-colors mr-1" title="Edit Kelas">
+                                        <span class="material-symbols-outlined text-[16px]">edit_square</span>
+                                    </button>
                                     <button onclick="deleteDiniyahKelasItem('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-rose-600 rounded transition-colors" title="Hapus Kelas">
                                         <span class="material-symbols-outlined text-[16px]">delete</span>
                                     </button>
@@ -31718,7 +31824,10 @@
                                 <td class="py-2.5 text-on-surface-variant">${escapeHtml(fan)}</td>
                                 <td class="py-2.5 font-semibold text-amber-800">${escapeHtml(kitab)}</td>
                                 <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">${escapeHtml(tingkat)}</span></td>
-                                <td class="py-2.5 text-center">
+                                <td class="py-2.5 text-center whitespace-nowrap">
+                                    <button onclick="openEditDiniyahMapelModal('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-primary rounded transition-colors mr-1" title="Edit Mapel">
+                                        <span class="material-symbols-outlined text-[16px]">edit_square</span>
+                                    </button>
                                     <button onclick="deleteDiniyahMapelItem('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-rose-600 rounded transition-colors" title="Hapus Mapel">
                                         <span class="material-symbols-outlined text-[16px]">delete</span>
                                     </button>
@@ -32093,9 +32202,11 @@
         }
 
         function openAddDiniyahKelasModal() {
+            const titleEl = document.getElementById('modal-diniyah-kelas-title');
+            if (titleEl) titleEl.innerText = 'Tambah Master Kelas Diniyah';
             document.getElementById('diniyah-master-kelas-id').value = 'KLS-' + String(allDiniyahKelas.length + 1).padStart(2, '0');
             document.getElementById('diniyah-master-kelas-nama').value = '';
-            document.getElementById('diniyah-master-kelas-walikelas').value = '';
+            document.getElementById('diniyah-master-kelas-kapasitas').value = '30';
             document.getElementById('diniyah-master-kelas-ruang').value = 'R. Kelas';
             populateDiniyahDropdowns();
             const selTingkat = document.getElementById('diniyah-master-kelas-tingkat');
@@ -32103,6 +32214,25 @@
             if (selTingkat && tingkatList.length > 0) {
                 selTingkat.value = tingkatList[0];
             }
+            const selWali = document.getElementById('diniyah-master-kelas-walikelas');
+            if (selWali) selWali.value = '';
+            document.getElementById('modal-diniyah-kelas').classList.remove('hidden');
+        }
+
+        function openEditDiniyahKelasModal(idKelas) {
+            const k = allDiniyahKelas.find(x => (x.id || x.ID_KELAS) === idKelas);
+            if (!k) return;
+            const titleEl = document.getElementById('modal-diniyah-kelas-title');
+            if (titleEl) titleEl.innerText = 'Edit Master Kelas Diniyah';
+            document.getElementById('diniyah-master-kelas-id').value = idKelas;
+            document.getElementById('diniyah-master-kelas-nama').value = k.nama || k.name || k.NAMA_KELAS || '';
+            document.getElementById('diniyah-master-kelas-kapasitas').value = k.kapasitas || 30;
+            document.getElementById('diniyah-master-kelas-ruang').value = k.ruang || k.RUANG_KELAS || 'R. Kelas';
+            populateDiniyahDropdowns();
+            const selTingkat = document.getElementById('diniyah-master-kelas-tingkat');
+            if (selTingkat) selTingkat.value = k.tingkat || k.TINGKAT || 'TA';
+            const selWali = document.getElementById('diniyah-master-kelas-walikelas');
+            if (selWali) selWali.value = k.waliKelas || k.WALI_KELAS || '';
             document.getElementById('modal-diniyah-kelas').classList.remove('hidden');
         }
 
@@ -32115,7 +32245,8 @@
             const wali = document.getElementById('diniyah-master-kelas-walikelas').value;
             const ruang = document.getElementById('diniyah-master-kelas-ruang').value;
 
-            allDiniyahKelas.push({
+            const existingIdx = allDiniyahKelas.findIndex(k => (k.id || k.ID_KELAS) === id);
+            const item = {
                 id: id,
                 nama: nama,
                 name: nama,
@@ -32123,7 +32254,13 @@
                 kapasitas: kapasitas,
                 waliKelas: wali,
                 ruang: ruang
-            });
+            };
+
+            if (existingIdx >= 0) {
+                allDiniyahKelas[existingIdx] = Object.assign({}, allDiniyahKelas[existingIdx], item);
+            } else {
+                allDiniyahKelas.push(item);
+            }
 
             closeDiniyahModal('modal-diniyah-kelas');
             populateDiniyahDropdowns();
@@ -32156,14 +32293,34 @@
         }
 
         function openAddDiniyahMapelModal() {
+            const titleEl = document.getElementById('modal-diniyah-mapel-title');
+            if (titleEl) titleEl.innerText = 'Tambah Kitab / Mapel Diniyah';
             document.getElementById('diniyah-master-mapel-id').value = 'MP-' + String(allDiniyahMapel.length + 1).padStart(2, '0');
             document.getElementById('diniyah-master-mapel-nama').value = '';
             document.getElementById('diniyah-master-mapel-fan').value = '';
             document.getElementById('diniyah-master-mapel-kitab').value = '';
-            document.getElementById('diniyah-master-mapel-ustadz').value = '';
             populateDiniyahDropdowns();
             const selTingkat = document.getElementById('diniyah-master-mapel-tingkat');
             if (selTingkat) selTingkat.value = 'Semua';
+            const selUstadz = document.getElementById('diniyah-master-mapel-ustadz');
+            if (selUstadz) selUstadz.value = '';
+            document.getElementById('modal-diniyah-mapel').classList.remove('hidden');
+        }
+
+        function openEditDiniyahMapelModal(idMapel) {
+            const m = allDiniyahMapel.find(x => (x.id || x.ID_MAPEL) === idMapel);
+            if (!m) return;
+            const titleEl = document.getElementById('modal-diniyah-mapel-title');
+            if (titleEl) titleEl.innerText = 'Edit Kitab / Mapel Diniyah';
+            document.getElementById('diniyah-master-mapel-id').value = idMapel;
+            document.getElementById('diniyah-master-mapel-nama').value = m.nama || m.name || m.NAMA_MAPEL || '';
+            document.getElementById('diniyah-master-mapel-fan').value = m.fanIlmu || m.FAN_ILMU || '';
+            document.getElementById('diniyah-master-mapel-kitab').value = m.kitab || m.KITAB_RUJUKAN || '';
+            populateDiniyahDropdowns();
+            const selTingkat = document.getElementById('diniyah-master-mapel-tingkat');
+            if (selTingkat) selTingkat.value = m.tingkat || m.TINGKAT_TARGET || 'Semua';
+            const selUstadz = document.getElementById('diniyah-master-mapel-ustadz');
+            if (selUstadz) selUstadz.value = m.ustadzDefault || m.USTADZ_DEFAULT || '';
             document.getElementById('modal-diniyah-mapel').classList.remove('hidden');
         }
 
@@ -32176,7 +32333,8 @@
             const kitab = document.getElementById('diniyah-master-mapel-kitab').value;
             const ustadz = document.getElementById('diniyah-master-mapel-ustadz').value;
 
-            allDiniyahMapel.push({
+            const existingIdx = allDiniyahMapel.findIndex(m => (m.id || m.ID_MAPEL) === id);
+            const item = {
                 id: id,
                 nama: nama,
                 name: nama,
@@ -32184,7 +32342,13 @@
                 tingkat: tingkat,
                 kitab: kitab,
                 ustadzDefault: ustadz
-            });
+            };
+
+            if (existingIdx >= 0) {
+                allDiniyahMapel[existingIdx] = Object.assign({}, allDiniyahMapel[existingIdx], item);
+            } else {
+                allDiniyahMapel.push(item);
+            }
 
             closeDiniyahModal('modal-diniyah-mapel');
             populateDiniyahDropdowns();

@@ -5587,23 +5587,36 @@ function getDiniyahFullData() {
       const sheetPegawai = ss.getSheetByName('DB_Pegawai');
       if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
         const pegData = sheetPegawai.getDataRange().getValues();
+        const pHeaders = pegData[0].map(h => String(h || '').trim().toUpperCase());
+        const colId = pHeaders.indexOf('ID_PEGAWAI') !== -1 ? pHeaders.indexOf('ID_PEGAWAI') : 0;
+        const colNama = pHeaders.indexOf('NAMA_LENGKAP') !== -1 ? pHeaders.indexOf('NAMA_LENGKAP') : 2;
+        const colGDepan = pHeaders.indexOf('GELAR_DEPAN') !== -1 ? pHeaders.indexOf('GELAR_DEPAN') : 3;
+        const colGBelakang = pHeaders.indexOf('GELAR_BELAKANG') !== -1 ? pHeaders.indexOf('GELAR_BELAKANG') : 4;
+        const colJabatan = pHeaders.indexOf('JABATAN') !== -1 ? pHeaders.indexOf('JABATAN') : 7;
+        const colStatus = pHeaders.indexOf('STATUS_AKTIF') !== -1 ? pHeaders.indexOf('STATUS_AKTIF') : 12;
+
         for (let p = 1; p < pegData.length; p++) {
-          if (!pegData[p][0]) continue;
-          const st = String(pegData[p][12] || 'Aktif').toLowerCase();
-          if (st !== 'non-aktif') {
-            const rawNama = String(pegData[p][2] || '').trim();
-            const gDepan = pegData[p][3] ? (String(pegData[p][3]).trim() + ' ') : '';
-            const gBelakang = pegData[p][4] ? (', ' + String(pegData[p][4]).trim()) : '';
+          if (!pegData[p][colId] && !pegData[p][colNama]) continue;
+          const rawSt = colStatus !== -1 && pegData[p][colStatus] !== undefined && pegData[p][colStatus] !== '' ? String(pegData[p][colStatus]).trim() : 'Aktif';
+          const st = rawSt.toLowerCase();
+          if (st !== 'non-aktif' && st !== 'nonaktif') {
+            const rawNama = String(pegData[p][colNama] || '').trim();
+            const gDepan = colGDepan !== -1 && pegData[p][colGDepan] ? (String(pegData[p][colGDepan]).trim() + ' ') : '';
+            const gBelakang = colGBelakang !== -1 && pegData[p][colGBelakang] ? (', ' + String(pegData[p][colGBelakang]).trim()) : '';
             const fullNama = `${gDepan}${rawNama}${gBelakang}`.trim();
-            ustadzList.push({
-              id: String(pegData[p][0] || '').trim(),
-              nama: fullNama || rawNama,
-              jabatan: String(pegData[p][7] || 'Pengajar').trim()
-            });
+            if (rawNama) {
+              ustadzList.push({
+                id: String(pegData[p][colId] || '').trim(),
+                nama: fullNama || rawNama,
+                jabatan: colJabatan !== -1 ? String(pegData[p][colJabatan] || 'Pengajar').trim() : 'Pengajar'
+              });
+            }
           }
         }
       }
-    } catch (ePeg) {}
+    } catch (ePeg) {
+      console.warn("Read DB_Pegawai in getDiniyahFullData error: " + ePeg);
+    }
 
     // 8. Master Tingkatan Diniyah dari DB_Data_Pesantren (REF_DINIYAH - Single Source of Truth)
     let refDiniyahList = [];
