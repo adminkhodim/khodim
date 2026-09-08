@@ -2332,10 +2332,10 @@ function setupDedicatedDemoDatabase() {
         // -------------------------------------------------------------
         var izinSheet = newSs.getSheetByName('DB_Izin_Santri') || newSs.insertSheet('DB_Izin_Santri');
         headerStyle(izinSheet, ['ID_IZIN', 'NIS', 'NAMA_SANTRI', 'KAMAR_ASRAMA', 'KEPERLUAN', 'TANGGAL_KELUAR', 'TANGGAL_KEMBALI', 'STATUS_APPROVAL', 'STATUS_PERJALANAN', 'APPROVER', 'WAKTU_CHECKOUT', 'WAKTU_CHECKIN', 'CATATAN']);
-        var demoIzin = [
-            ['IZN-001', '2026001', 'Muhammad Rayhan Al-Fatih', 'Kamar Abu Bakar 101', 'Menghadiri Pernikahan Saudara Kandung', '2026-09-05', '2026-09-07', 'Approved', 'Belum Berangkat', 'Ustadz H. Ahmad Fauzi, Lc.', '', '', 'Wajib lapor kembali sebelum maghrib']
-        ];
-        izinSheet.getRange(2, 1, demoIzin.length, 13).setValues(demoIzin);
+        var demoIzin = [];
+        if (demoIzin.length > 0) {
+            izinSheet.getRange(2, 1, demoIzin.length, 13).setValues(demoIzin);
+        }
 
         var pelSheet = newSs.getSheetByName('DB_Pelanggaran_Santri') || newSs.insertSheet('DB_Pelanggaran_Santri');
         headerStyle(pelSheet, ['ID_PELANGGARAN', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KAMAR_ASRAMA', 'JENIS_PELANGGARAN', 'KATEGORI', 'POIN', 'SANKSI', 'STATUS_SANKSI', 'PETUGAS', 'CATATAN']);

@@ -6197,36 +6197,6 @@ function setupIzinKeluarSheets() {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#006948").setFontColor("#ffffff");
     sheet.setFrozenRows(1);
-    
-    // Initial Seed Data
-    const dummyRows = [
-      [
-        "IZN-26-0001", "2024001", "Ahmad Fauzi", "Kelas 11 IPA / Asrama Umar", "Perpulangan", 
-        "2026-08-25", "08:00", "2026-08-28", "17:00", "3 Hari", 
-        "Acara Pernikahan Kakak Kandung", "Bpk. Ridwan (081234567890)", "Menunggu Pengurus", 
-        "-", "-", "", "", "Wajib kembali sebelum Maghrib", new Date()
-      ],
-      [
-        "IZN-26-0002", "2024002", "Ridwan Anshori", "Kelas 10-A / Asrama Abu Bakar", "Izin Singkat", 
-        "2026-08-29", "14:00", "2026-08-29", "17:00", "3 Jam", 
-        "Keperluan ATM dan Beli Kitab", "Mandiri / Izin Pengurus", "Sedang Keluar", 
-        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "2026-08-29 14:10", "", "Izin keluar area komplek", new Date()
-      ],
-      [
-        "IZN-26-0003", "2024003", "Faiz Maulana", "Kelas 12-IPS / Asrama Utsman", "Sakit / Berobat", 
-        "2026-08-28", "09:00", "2026-08-30", "18:00", "2 Hari", 
-        "Dirujuk ke RS (Pemeriksaan Lanjutan)", "Ibu Siti (081987654321)", "Disetujui", 
-        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "", "", "Rujukan resmi dari Poskestren", new Date()
-      ],
-      [
-        "IZN-26-0004", "2024004", "Budi Santoso", "Kelas 10-B / Asrama Ali", "Izin Singkat", 
-        "2026-08-28", "13:00", "2026-08-28", "16:00", "3 Jam", 
-        "Fotokopi berkas lomba", "Mandiri", "Terlambat Kembali", 
-        "Disetujui oleh Ust. Rahmat", "Disetujui oleh KH. Ahmad", "2026-08-28 13:05", "", "Terlambat 1 jam, perlu pembinaan", new Date()
-      ]
-    ];
-    
-    dummyRows.forEach(row => sheet.appendRow(row));
   }
   return sheet;
 }

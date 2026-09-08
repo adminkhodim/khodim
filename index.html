@@ -7114,8 +7114,8 @@
                                     <span class="material-symbols-outlined text-primary">pie_chart</span> Distribusi Tipe Izin
                                 </h3>
                                 <div class="flex-grow flex items-center justify-center flex-col gap-4 py-2">
-                                    <div class="relative w-28 h-28 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high"
-                                        style="background: conic-gradient(#006948 0% 50%, #ba8a1a 50% 80%, #ba1a1a 80% 100%);">
+                                    <div id="chart-donut-izin" class="relative w-28 h-28 rounded-full shadow-inner flex items-center justify-center bg-surface-container-high transition-all"
+                                        style="background: conic-gradient(#e0e2ec 0% 100%);">
                                         <div
                                             class="w-14 h-14 bg-surface-container-lowest rounded-full shadow-sm flex items-center justify-center">
                                             <span class="material-symbols-outlined text-primary text-[20px]">badge</span>
@@ -32949,42 +32949,49 @@
             renderKesehatanTable(filtered);
         }
 
-        // Sample santri fallback if globalDataSantri is not yet loaded
-        const fallbackMasterSantri = [
-            { 'NIS': '2024001', 'Nama Lengkap': 'Zaidan Salman', 'Tingkatan Formal': 'Kelas 10-B', 'Asrama': 'Asrama Umar' },
-            { 'NIS': '2024002', 'Nama Lengkap': 'Ahmad Rifai', 'Tingkatan Formal': 'Kelas 12-A', 'Asrama': 'Asrama Utsman' },
-            { 'NIS': '2024003', 'Nama Lengkap': 'Budi Santoso', 'Tingkatan Formal': 'Kelas 11-IPS', 'Asrama': 'Asrama Ali' },
-            { 'NIS': '2024004', 'Nama Lengkap': 'Muhammad Yusuf', 'Tingkatan Formal': 'Kelas 10-A', 'Asrama': 'Asrama Abu Bakar' },
-            { 'NIS': '2024005', 'Nama Lengkap': 'Faris Al-Fatih', 'Tingkatan Formal': 'Kelas 11-IPA', 'Asrama': 'Asrama Umar' }
-        ];
+        // Clean santri source from real database
+        const fallbackMasterSantri = [];
 
         function ensureDataSantriKesehatan(callback) {
             if (window.globalDataSantri && window.globalDataSantri.length > 0) {
                 if (callback) callback(window.globalDataSantri);
                 return;
             }
+            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                window.globalDataSantri = globalDataSantri;
+                if (callback) callback(window.globalDataSantri);
+                return;
+            }
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-                        window.globalDataSantri = res.data;
-                    } else if (!window.globalDataSantri || window.globalDataSantri.length === 0) {
-                        window.globalDataSantri = fallbackMasterSantri;
-                    }
-                    if (callback) callback(window.globalDataSantri);
-                })
-                .withFailureHandler(err => {
-                    console.warn("Using fallback master santri:", err);
-                    if (!window.globalDataSantri || window.globalDataSantri.length === 0) {
-                        window.globalDataSantri = fallbackMasterSantri;
-                    }
-                    if (callback) callback(window.globalDataSantri);
-                })
-                .getDataSantri();
+            const handleRes = res => {
+                if (res && res.success && Array.isArray(res.data)) {
+                    window.globalDataSantri = res.data;
+                    if (typeof globalDataSantri !== 'undefined') globalDataSantri = res.data;
+                } else {
+                    window.globalDataSantri = [];
+                }
+                if (callback) callback(window.globalDataSantri);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleRes).withFailureHandler(err => {
+                    console.warn("Error loading santri:", err);
+                    window.globalDataSantri = [];
+                    if (callback) callback([]);
+                }).getDataSantri();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getDataSantri', [], handleRes, err => {
+                    console.warn("JSONP error loading santri:", err);
+                    window.globalDataSantri = [];
+                    if (callback) callback([]);
+                });
+            } else {
+                if (callback) callback([]);
+            }
         }
 
         function getSantriListSource() {
-            return (window.globalDataSantri && window.globalDataSantri.length > 0) ? window.globalDataSantri : fallbackMasterSantri;
+            return (window.globalDataSantri && window.globalDataSantri.length > 0) ? window.globalDataSantri : (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) ? globalDataSantri : []);
         }
 
         function renderSantriDropdownKesehatan(list) {
@@ -33230,102 +33237,17 @@
         let globalIzinData = [];
         let currentFilterStatusIzin = 'all';
 
-        const fallbackIzinData = [
-            {
-                'ID Izin': 'IZN-26-0001',
-                'NIS': '2024001',
-                'Nama Santri': 'Ahmad Fauzi',
-                'Kelas / Asrama': 'Kelas 11 IPA / Asrama Umar',
-                'Tipe Izin': 'Perpulangan',
-                'Tgl Mulai': '2026-08-29',
-                'Jam Mulai': '08:00',
-                'Tgl Selesai': '2026-08-31',
-                'Jam Selesai': '17:00',
-                'Durasi': '3 Hari',
-                'Alasan Izin': 'Acara Pernikahan Kakak Kandung di luar kota',
-                'Penjemput / Kontak Wali': 'Bpk. Ridwan (081234567890)',
-                'Status': 'Menunggu Pengurus',
-                'Persetujuan Pengurus': '-',
-                'Persetujuan Pengasuh': '-',
-                'Waktu Checkout': '',
-                'Waktu Checkin': '',
-                'Catatan Khusus': 'Wajib kembali sebelum waktu Maghrib',
-                'Dibuat Pada': '2026-08-29 07:00'
-            },
-            {
-                'ID Izin': 'IZN-26-0002',
-                'NIS': '2024002',
-                'Nama Santri': 'Ridwan Anshori',
-                'Kelas / Asrama': 'Kelas 10-A / Asrama Abu Bakar',
-                'Tipe Izin': 'Izin Singkat',
-                'Tgl Mulai': '2026-08-29',
-                'Jam Mulai': '14:00',
-                'Tgl Selesai': '2026-08-29',
-                'Jam Selesai': '17:00',
-                'Durasi': '3 Jam',
-                'Alasan Izin': 'Keperluan ATM dan Beli Kitab Kuning',
-                'Penjemput / Kontak Wali': 'Mandiri / Izin Pengurus',
-                'Status': 'Sedang Keluar',
-                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (29/08/2026 13:30)',
-                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (29/08/2026 13:45)',
-                'Waktu Checkout': '2026-08-29 14:10',
-                'Waktu Checkin': '',
-                'Catatan Khusus': 'Izin keluar area komplek pesantren',
-                'Dibuat Pada': '2026-08-29 13:00'
-            },
-            {
-                'ID Izin': 'IZN-26-0003',
-                'NIS': '2024003',
-                'Nama Santri': 'Faiz Maulana',
-                'Kelas / Asrama': 'Kelas 12-IPS / Asrama Utsman',
-                'Tipe Izin': 'Sakit / Berobat',
-                'Tgl Mulai': '2026-08-28',
-                'Jam Mulai': '09:00',
-                'Tgl Selesai': '2026-08-30',
-                'Jam Selesai': '18:00',
-                'Durasi': '2 Hari',
-                'Alasan Izin': 'Dirujuk ke RSUD (Pemeriksaan Lanjutan Laboratorium)',
-                'Penjemput / Kontak Wali': 'Ibu Siti (081987654321)',
-                'Status': 'Disetujui',
-                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (28/08/2026 08:30)',
-                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (28/08/2026 08:45)',
-                'Waktu Checkout': '',
-                'Waktu Checkin': '',
-                'Catatan Khusus': 'Surat rujukan Poskestren terlampir',
-                'Dibuat Pada': '2026-08-28 08:00'
-            },
-            {
-                'ID Izin': 'IZN-26-0004',
-                'NIS': '2024004',
-                'Nama Santri': 'Budi Santoso',
-                'Kelas / Asrama': 'Kelas 10-B / Asrama Ali',
-                'Tipe Izin': 'Izin Singkat',
-                'Tgl Mulai': '2026-08-28',
-                'Jam Mulai': '13:00',
-                'Tgl Selesai': '2026-08-28',
-                'Jam Selesai': '16:00',
-                'Durasi': '3 Jam',
-                'Alasan Izin': 'Fotokopi berkas pendaftaran lomba MQK',
-                'Penjemput / Kontak Wali': 'Mandiri',
-                'Status': 'Terlambat Kembali',
-                'Persetujuan Pengurus': 'Disetujui oleh Ust. Rahmat (28/08/2026 12:45)',
-                'Persetujuan Pengasuh': 'Disetujui oleh KH. Ahmad (28/08/2026 12:55)',
-                'Waktu Checkout': '2026-08-28 13:05',
-                'Waktu Checkin': '',
-                'Catatan Khusus': 'Terlambat kembali, perlu pembinaan keasramaan',
-                'Dibuat Pada': '2026-08-28 12:30'
-            }
-        ];
-
         function updateIzinStatsLocal(dataList) {
             let total = 0, menunggu = 0, diLuar = 0, terlambat = 0;
-            dataList.forEach(item => {
-                total++;
-                const status = (item['Status'] || '').toLowerCase();
-                if (status.includes('menunggu')) menunggu++;
-                else if (status === 'sedang keluar') diLuar++;
-                else if (status === 'terlambat kembali') terlambat++;
-            });
+            if (Array.isArray(dataList)) {
+                dataList.forEach(item => {
+                    total++;
+                    const status = (item['Status'] || '').toLowerCase();
+                    if (status.includes('menunggu')) menunggu++;
+                    else if (status === 'sedang keluar') diLuar++;
+                    else if (status === 'terlambat kembali') terlambat++;
+                });
+            }
 
             const elTotal = document.getElementById('stat-total-izin');
             const elMenunggu = document.getElementById('stat-menunggu-izin');
@@ -33353,56 +33275,59 @@
                 `;
             }
 
-            // Fetch Stats
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res && res.success && res.data) {
-                        const elTotal = document.getElementById('stat-total-izin');
-                        const elMenunggu = document.getElementById('stat-menunggu-izin');
-                        const elDiluar = document.getElementById('stat-santri-diluar');
-                        const elTerlambat = document.getElementById('stat-terlambat-izin');
-                        if (elTotal) elTotal.innerText = res.data.totalPengajuan || 0;
-                        if (elMenunggu) elMenunggu.innerText = res.data.menungguPersetujuan || 0;
-                        if (elDiluar) elDiluar.innerText = res.data.santriDiluar || 0;
-                        if (elTerlambat) elTerlambat.innerText = res.data.terlambatKembali || 0;
-                    }
-                })
-                .withFailureHandler(err => {
-                    console.warn("Stats fallback calculation:", err);
-                    updateIzinStatsLocal(globalIzinData.length ? globalIzinData : fallbackIzinData);
-                })
-                .getIzinKeluarStats();
-
-            // Fetch Data Table
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-                        globalIzinData = res.data;
-                        renderIzinTable(globalIzinData);
-                        updateIzinStatsLocal(globalIzinData);
-                        renderRiwayatTerkiniIzin(globalIzinData);
-                        renderAlasanIzinBreakdown(globalIzinData);
-                    } else if (res && res.success && Array.isArray(res.data)) {
-                        globalIzinData = [];
-                        renderIzinTable([]);
-                        updateIzinStatsLocal([]);
-                    } else {
-                        globalIzinData = [...fallbackIzinData];
-                        renderIzinTable(globalIzinData);
-                        updateIzinStatsLocal(globalIzinData);
-                        renderRiwayatTerkiniIzin(globalIzinData);
-                        renderAlasanIzinBreakdown(globalIzinData);
-                    }
-                })
-                .withFailureHandler(err => {
-                    console.warn("Backend unavailable, loading preview data for Izin:", err);
-                    globalIzinData = [...fallbackIzinData];
-                    renderIzinTable(globalIzinData);
+            const handleStatsRes = res => {
+                if (res && res.success && res.data) {
+                    const elTotal = document.getElementById('stat-total-izin');
+                    const elMenunggu = document.getElementById('stat-menunggu-izin');
+                    const elDiluar = document.getElementById('stat-santri-diluar');
+                    const elTerlambat = document.getElementById('stat-terlambat-izin');
+                    if (elTotal) elTotal.innerText = res.data.totalPengajuan || 0;
+                    if (elMenunggu) elMenunggu.innerText = res.data.menungguPersetujuan || 0;
+                    if (elDiluar) elDiluar.innerText = res.data.santriDiluar || 0;
+                    if (elTerlambat) elTerlambat.innerText = res.data.terlambatKembali || 0;
+                } else {
                     updateIzinStatsLocal(globalIzinData);
-                    renderRiwayatTerkiniIzin(globalIzinData);
-                    renderAlasanIzinBreakdown(globalIzinData);
-                })
-                .getIzinKeluarData();
+                }
+            };
+
+            const handleDataRes = res => {
+                if (res && res.success && Array.isArray(res.data)) {
+                    globalIzinData = res.data;
+                } else {
+                    globalIzinData = [];
+                }
+                renderIzinTable(globalIzinData);
+                updateIzinStatsLocal(globalIzinData);
+                renderRiwayatTerkiniIzin(globalIzinData);
+                renderAlasanIzinBreakdown(globalIzinData);
+            };
+
+            const handleDataErr = err => {
+                console.warn("Gagal memuat data perizinan:", err);
+                globalIzinData = [];
+                renderIzinTable([]);
+                updateIzinStatsLocal([]);
+                renderRiwayatTerkiniIzin([]);
+                renderAlasanIzinBreakdown([]);
+            };
+
+            // Fetch Stats & Data Table
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleStatsRes)
+                    .withFailureHandler(err => updateIzinStatsLocal(globalIzinData))
+                    .getIzinKeluarStats();
+
+                google.script.run
+                    .withSuccessHandler(handleDataRes)
+                    .withFailureHandler(handleDataErr)
+                    .getIzinKeluarData();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getIzinKeluarStats', [], handleStatsRes, err => updateIzinStatsLocal(globalIzinData));
+                callAppsScriptJSONP('getIzinKeluarData', [], handleDataRes, handleDataErr);
+            } else {
+                handleDataRes({ success: true, data: [] });
+            }
         }
 
         function getStatusBadgeIzin(status) {
@@ -33447,7 +33372,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="py-8 text-center text-on-surface-variant font-medium">
-                            Belum ada data perizinan santri.
+                            Belum ada data perizinan santri tersimpan.
                         </td>
                     </tr>
                 `;
@@ -33571,7 +33496,7 @@
             if (!container) return;
 
             if (!dataList || dataList.length === 0) {
-                container.innerHTML = `<div class="text-xs text-on-surface-variant italic pl-2">Belum ada aktivitas.</div>`;
+                container.innerHTML = `<div class="text-xs text-on-surface-variant italic pl-2 py-2">Belum ada riwayat aktivitas perizinan.</div>`;
                 return;
             }
 
@@ -33608,7 +33533,14 @@
 
         function renderAlasanIzinBreakdown(dataList) {
             const container = document.getElementById('container-alasan-izin-breakdown');
+            const pieEl = document.getElementById('chart-pie-izin-breakdown');
             if (!container) return;
+
+            if (!dataList || dataList.length === 0) {
+                if (pieEl) pieEl.style.background = 'conic-gradient(#cbd5e1 0% 100%)';
+                container.innerHTML = `<div class="text-xs text-on-surface-variant italic text-center py-2">Belum ada data izin tersimpan.</div>`;
+                return;
+            }
 
             let pul = 0, sing = 0, sakit = 0, dinas = 0;
             const total = dataList.length || 1;
@@ -33624,6 +33556,12 @@
             const pctPul = Math.round((pul / total) * 100);
             const pctSing = Math.round((sing / total) * 100);
             const pctSakit = Math.round((sakit / total) * 100);
+
+            if (pieEl) {
+                const degPul = pctPul;
+                const degSing = degPul + pctSing;
+                pieEl.style.background = `conic-gradient(#006948 0% ${degPul}%, #ba8a1a ${degPul}% ${degSing}%, #ba1a1a ${degSing}% 100%)`;
+            }
 
             container.innerHTML = `
                 <div class="flex items-center justify-between text-xs">
@@ -33695,7 +33633,7 @@
             if (!container) return;
 
             if (!list || list.length === 0) {
-                container.innerHTML = `<div class="px-4 py-3 text-center text-xs text-on-surface-variant italic">Santri tidak ditemukan.</div>`;
+                container.innerHTML = `<div class="px-4 py-3 text-center text-xs text-on-surface-variant italic">Santri tidak ditemukan di database.</div>`;
                 return;
             }
 
@@ -33862,7 +33800,7 @@
             document.getElementById('izin-catatan').value = '';
             calculateIzinDuration();
 
-            document.getElementById('modal-buat-izin').classList.remove('hidden');
+            openModal('modal-buat-izin');
         }
 
         function submitIzinKeluar(e) {
@@ -33870,50 +33808,52 @@
             const form = e.target;
             const formData = new FormData(form);
 
+            const nis = formData.get('NIS') || document.getElementById('izin-nis').value || '';
+            const nama = formData.get('NAMA_SANTRI') || document.getElementById('izin-nama-santri').value || document.getElementById('izin-santri-search').value.replace(/\s*\(NIS:.*\)/i, '').trim() || '';
+
+            if (!nama) {
+                showToast("Pilih santri terlebih dahulu.", false);
+                return;
+            }
+
             const data = {
-                'ID Izin': formData.get('ID_IZIN') || '',
-                'NIS': formData.get('NIS') || '',
-                'Nama Santri': formData.get('NAMA_SANTRI') || document.getElementById('izin-santri-search').value.replace(/\s*\(NIS:.*\)/i, '').trim() || '',
-                'Kelas / Asrama': formData.get('KELAS_ASRAMA') || '',
-                'Tipe Izin': formData.get('TIPE_IZIN') || 'Izin Singkat',
-                'Tgl Mulai': formData.get('TGL_MULAI') || '',
-                'Jam Mulai': formData.get('JAM_MULAI') || '',
-                'Tgl Selesai': formData.get('TGL_SELESAI') || '',
-                'Jam Selesai': formData.get('JAM_SELESAI') || '',
-                'Durasi': formData.get('DURASI') || '',
-                'Alasan Izin': formData.get('ALASAN_IZIN') || '',
-                'Penjemput / Kontak Wali': formData.get('PENJEMPUT_WALI') || '',
-                'Catatan Khusus': formData.get('CATATAN_KHUSUS') || ''
+                'ID Izin': formData.get('ID_IZIN') || document.getElementById('izin-id').value || '',
+                'NIS': nis,
+                'Nama Santri': nama,
+                'Kelas / Asrama': formData.get('KELAS_ASRAMA') || document.getElementById('izin-kelas-asrama').value || '',
+                'Tipe Izin': formData.get('TIPE_IZIN') || document.getElementById('izin-tipe').value || 'Izin Singkat',
+                'Tgl Mulai': formData.get('TGL_MULAI') || document.getElementById('izin-tgl-mulai').value || '',
+                'Jam Mulai': formData.get('JAM_MULAI') || document.getElementById('izin-jam-mulai').value || '',
+                'Tgl Selesai': formData.get('TGL_SELESAI') || document.getElementById('izin-tgl-selesai').value || '',
+                'Jam Selesai': formData.get('JAM_SELESAI') || document.getElementById('izin-jam-selesai').value || '',
+                'Durasi': formData.get('DURASI') || document.getElementById('izin-durasi').value || '',
+                'Alasan Izin': formData.get('ALASAN_IZIN') || document.getElementById('izin-alasan').value || '',
+                'Penjemput / Kontak Wali': formData.get('PENJEMPUT_WALI') || document.getElementById('izin-penjemput').value || '',
+                'Catatan Khusus': formData.get('CATATAN_KHUSUS') || document.getElementById('izin-catatan').value || ''
             };
 
-            showToast("Mengajukan izin santri...", true);
+            showToast("Menyimpan pengajuan izin...", true);
             closeModal('modal-buat-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) {
-                        loadIzinKeluarData();
-                    }
-                })
-                .withFailureHandler(err => {
-                    showToast("Simulasi pengajuan izin berhasil disimpan.", true);
-                    // Local state update for preview
-                    const nowStr = new Date().toISOString().split('T')[0];
-                    const count = globalIzinData.length + 1;
-                    const newRecord = {
-                        ...data,
-                        'ID Izin': `IZN-26-000${count}`,
-                        'Status': 'Menunggu Pengurus',
-                        'Persetujuan Pengurus': '-',
-                        'Persetujuan Pengasuh': '-',
-                        'Dibuat Pada': `${nowStr} (Preview)`
-                    };
-                    globalIzinData.unshift(newRecord);
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                })
-                .saveIzinKeluar(data);
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Pengajuan izin berhasil disimpan." : "Pengajuan izin berhasil disimpan.", (res && res.success !== false));
+                loadIzinKeluarData();
+            };
+
+            const handleErr = err => {
+                showToast("Gagal menyimpan pengajuan izin: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .saveIzinKeluar(data);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveIzinKeluar', [data], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function openModalDetailIzin(idIzin) {
@@ -33960,68 +33900,86 @@
             const dGerbang = document.getElementById('desc-step-gerbang');
 
             // Reset stepper styles
-            bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
-            bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
-            bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+            if (bPengurus) bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+            if (bPengasuh) bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
+            if (bGerbang) bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-surface-container text-on-surface-variant";
 
             if (status === 'Menunggu Pengurus') {
-                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-[#ffdf99] text-[#ba8a1a]";
-                sPengurus.innerHTML = `<span class="text-[#ba8a1a]">Menunggu Verifikasi</span>`;
-                dPengurus.innerText = "Memeriksa kelayakan dan kontak penjemput santri.";
+                if (bPengurus) bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-[#ffdf99] text-[#ba8a1a]";
+                if (sPengurus) sPengurus.innerHTML = `<span class="text-[#ba8a1a]">Menunggu Verifikasi</span>`;
+                if (dPengurus) dPengurus.innerText = "Memeriksa kelayakan dan kontak penjemput santri.";
 
-                sPengasuh.innerHTML = `<span class="text-on-surface-variant">Menunggu Tahap 1</span>`;
-                dPengasuh.innerText = "Akan diproses setelah diverifikasi Pengurus.";
+                if (sPengasuh) sPengasuh.innerHTML = `<span class="text-on-surface-variant">Menunggu Tahap 1</span>`;
+                if (dPengasuh) dPengasuh.innerText = "Akan diproses setelah diverifikasi Pengurus.";
 
-                sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
-                dGerbang.innerText = "Santri belum boleh meninggalkan pesantren.";
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
+                if (dGerbang) dGerbang.innerText = "Santri belum boleh meninggalkan pesantren.";
             } else if (status === 'Menunggu Pengasuh') {
-                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
-                sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
-                dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui oleh Pengurus.";
+                if (bPengurus) {
+                    bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (sPengurus) sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
+                if (dPengurus) dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui oleh Pengurus.";
 
-                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-orange-100 text-orange-600";
-                sPengasuh.innerHTML = `<span class="text-orange-600 font-bold">Menunggu Persetujuan Pengasuh</span>`;
-                dPengasuh.innerText = "Menunggu persetujuan final dari Pimpinan / Pengasuh.";
+                if (bPengasuh) bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-orange-100 text-orange-600";
+                if (sPengasuh) sPengasuh.innerHTML = `<span class="text-orange-600 font-bold">Menunggu Persetujuan Pengasuh</span>`;
+                if (dPengasuh) dPengasuh.innerText = "Menunggu persetujuan final dari Pimpinan / Pengasuh.";
 
-                sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
-                dGerbang.innerText = "Santri menunggu izin resmi pengasuh.";
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-on-surface-variant">Belum Diizinkan</span>`;
+                if (dGerbang) dGerbang.innerText = "Santri menunggu izin resmi pengasuh.";
             } else if (status === 'Disetujui') {
-                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
-                sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
-                dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui.";
+                if (bPengurus) {
+                    bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (sPengurus) sPengurus.innerHTML = `<span class="text-primary font-bold">Disetujui Pengurus</span>`;
+                if (dPengurus) dPengurus.innerText = record['Persetujuan Pengurus'] || "Disetujui.";
 
-                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
-                sPengasuh.innerHTML = `<span class="text-primary font-bold">Disetujui Pengasuh</span>`;
-                dPengasuh.innerText = record['Persetujuan Pengasuh'] || "Disetujui resmi oleh Pengasuh.";
+                if (bPengasuh) {
+                    bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (sPengasuh) sPengasuh.innerHTML = `<span class="text-primary font-bold">Disetujui Pengasuh</span>`;
+                if (dPengasuh) dPengasuh.innerText = record['Persetujuan Pengasuh'] || "Disetujui resmi oleh Pengasuh.";
 
-                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-100 text-blue-700";
-                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Siap Berangkat (Check-out)</span>`;
-                dGerbang.innerText = "Santri dapat melapor ke pos gerbang untuk berangkat.";
+                if (bGerbang) bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-100 text-blue-700";
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Siap Berangkat (Check-out)</span>`;
+                if (dGerbang) dGerbang.innerText = "Santri dapat melapor ke pos gerbang untuk berangkat.";
             } else if (status === 'Sedang Keluar') {
-                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
-                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                if (bPengurus) {
+                    bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (bPengasuh) {
+                    bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
 
-                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-600 text-white";
+                if (bGerbang) bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-blue-600 text-white";
                 const coTime = formatDateTimeStr(record['Waktu Checkout']);
-                sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Aktif di Luar (Check-out: ${coTime || '-'})</span>`;
-                dGerbang.innerText = `Batas kembali: ${dtSelesai} ${jmSelesai !== '-' ? jmSelesai : ''}`;
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-blue-700 font-bold">Aktif di Luar (Check-out: ${coTime || '-'})</span>`;
+                if (dGerbang) dGerbang.innerText = `Batas kembali: ${dtSelesai} ${jmSelesai !== '-' ? jmSelesai : ''}`;
             } else if (status === 'Kembali (Tepat Waktu)' || status.toLowerCase().includes('selesai')) {
-                bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
-                bGerbang.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
-                sGerbang.innerHTML = `<span class="text-primary font-bold">Kembali Tepat Waktu</span>`;
+                if (bPengurus) {
+                    bPengurus.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengurus.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (bPengasuh) {
+                    bPengasuh.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bPengasuh.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (bGerbang) {
+                    bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-primary text-white";
+                    bGerbang.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span>`;
+                }
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-primary font-bold">Kembali Tepat Waktu</span>`;
                 const ciTime = formatDateTimeStr(record['Waktu Checkin']) || dtSelesai;
-                dGerbang.innerText = `Check-in pada ${ciTime}. Selesai.`;
+                if (dGerbang) dGerbang.innerText = `Check-in pada ${ciTime}. Selesai.`;
             } else if (status === 'Terlambat Kembali') {
-                bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-error text-white";
-                sGerbang.innerHTML = `<span class="text-error font-bold">Terlambat Kembali</span>`;
-                dGerbang.innerText = "Melewati batas izin yang ditentukan. Perlu konfirmasi keasramaan.";
+                if (bGerbang) bGerbang.className = "w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold bg-error text-white";
+                if (sGerbang) sGerbang.innerHTML = `<span class="text-error font-bold">Terlambat Kembali</span>`;
+                if (dGerbang) dGerbang.innerText = "Melewati batas izin yang ditentukan. Perlu konfirmasi keasramaan.";
             }
 
             // Footer Actions
@@ -34077,51 +34035,55 @@
             `;
 
             footerActions.innerHTML = actionBtns;
-            document.getElementById('modal-detail-izin').classList.remove('hidden');
+            openModal('modal-detail-izin');
         }
 
         function actionApprovePengurus(idIzin) {
             showToast("Menyetujui izin santri (Tahap 1: Pengurus)...", true);
             closeModal('modal-detail-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast("Izin disetujui Pengurus (Tahap 1). Menunggu persetujuan Pengasuh.", true);
-                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
-                    if (item) {
-                        item['Status'] = 'Menunggu Pengasuh';
-                        item['Persetujuan Pengurus'] = 'Disetujui oleh Pengurus (Preview)';
-                    }
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                })
-                .approveIzinPengurus(idIzin, "Ust. Rahmat (Pengurus)", "");
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Izin berhasil disetujui Pengurus." : "Izin disetujui Pengurus.", true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal menyetujui izin: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .approveIzinPengurus(idIzin, "Pengurus", "");
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('approveIzinPengurus', [idIzin, "Pengurus", ""], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionApprovePengasuh(idIzin) {
             showToast("Menyetujui izin santri (Tahap 2: Pengasuh / Pimpinan)...", true);
             closeModal('modal-detail-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast("Izin telah disetujui Pengasuh. Santri siap berangkat.", true);
-                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
-                    if (item) {
-                        item['Status'] = 'Disetujui';
-                        item['Persetujuan Pengasuh'] = 'Disetujui oleh KH. Ahmad (Pengasuh Preview)';
-                    }
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                })
-                .approveIzinPengasuh(idIzin, "KH. Ahmad (Pengasuh)", "");
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Izin disetujui Pengasuh. Santri siap berangkat." : "Izin disetujui Pengasuh.", true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal menyetujui izin: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .approveIzinPengasuh(idIzin, "Pengasuh", "");
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('approveIzinPengasuh', [idIzin, "Pengasuh", ""], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionRejectIzinPrompt(idIzin, level) {
@@ -34131,19 +34093,24 @@
             showToast("Memproses penolakan izin...", true);
             closeModal('modal-detail-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast(`Izin telah ditolak oleh ${level}.`, false);
-                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
-                    if (item) item['Status'] = `Ditolak ${level}`;
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                })
-                .rejectIzin(idIzin, level, level === 'Pengasuh' ? 'Pengasuh' : 'Pengurus', alasan);
+            const handleSuccess = res => {
+                showToast(res ? res.message || `Izin telah ditolak oleh ${level}.` : `Izin ditolak oleh ${level}.`, true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal menolak izin: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .rejectIzin(idIzin, level, level === 'Pengasuh' ? 'Pengasuh' : 'Pengurus', alasan);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('rejectIzin', [idIzin, level, level === 'Pengasuh' ? 'Pengasuh' : 'Pengurus', alasan], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionCheckout(idIzin) {
@@ -34152,23 +34119,24 @@
             showToast("Mencatat keberangkatan santri (Check-out)...", true);
             closeModal('modal-detail-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast("Keberangkatan santri dicatat (Sedang Keluar).", true);
-                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
-                    if (item) {
-                        item['Status'] = 'Sedang Keluar';
-                        item['Waktu Checkout'] = timeStr;
-                    }
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                    renderRiwayatTerkiniIzin(globalIzinData);
-                })
-                .checkoutIzin(idIzin, timeStr);
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Keberangkatan santri dicatat (Sedang Keluar)." : "Keberangkatan dicatat.", true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal mencatat check-out: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .checkoutIzin(idIzin, timeStr);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('checkoutIzin', [idIzin, timeStr], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionCheckin(idIzin) {
@@ -34177,41 +34145,48 @@
             showToast("Mencatat kepulangan santri (Check-in)...", true);
             closeModal('modal-detail-izin');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast("Kepulangan santri dicatat (Kembali Selesai).", true);
-                    const item = globalIzinData.find(x => x['ID Izin'] === idIzin);
-                    if (item) {
-                        item['Status'] = 'Kembali (Tepat Waktu)';
-                        item['Waktu Checkin'] = timeStr;
-                    }
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                    renderRiwayatTerkiniIzin(globalIzinData);
-                })
-                .checkinIzin(idIzin, timeStr);
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Kepulangan santri dicatat (Kembali Selesai)." : "Kepulangan dicatat.", true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal mencatat check-in: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .checkinIzin(idIzin, timeStr);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('checkinIzin', [idIzin, timeStr], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionDeleteIzin(idIzin) {
             if (!confirm(`Hapus data perizinan ${idIzin}?`)) return;
             showToast("Menghapus data perizinan...", true);
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) loadIzinKeluarData();
-                })
-                .withFailureHandler(err => {
-                    showToast("Data perizinan dihapus (Local).", true);
-                    globalIzinData = globalIzinData.filter(x => x['ID Izin'] !== idIzin);
-                    renderIzinTable(globalIzinData);
-                    updateIzinStatsLocal(globalIzinData);
-                })
-                .deleteIzinKeluar(idIzin);
+            const handleSuccess = res => {
+                showToast(res ? res.message || "Data perizinan berhasil dihapus." : "Data perizinan dihapus.", true);
+                loadIzinKeluarData();
+            };
+            const handleErr = err => {
+                showToast("Gagal menghapus data: " + err, false);
+            };
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleErr)
+                    .deleteIzinKeluar(idIzin);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('deleteIzinKeluar', [idIzin], handleSuccess, handleErr);
+            } else {
+                handleErr("Koneksi backend tidak tersedia.");
+            }
         }
 
         function actionPrintSlipIzin(idIzin) {
