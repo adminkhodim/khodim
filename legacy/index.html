@@ -14837,6 +14837,21 @@
                     <input type="hidden" id="sorogan-input-santri-kelas" name="santriKelas">
                     <input type="hidden" id="sorogan-input-santri-kelompok" name="santriKelompok">
 
+                    <!-- Santri Selector Section (Dropdown & Filter) -->
+                    <div id="sorogan-form-santri-selector-wrapper" class="space-y-1.5 p-3.5 bg-surface-container-low/70 rounded-2xl border border-outline-variant/40">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Pilih Santri Binaan <span class="text-error">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="sorogan-form-select-kelompok" onchange="onSoroganFormKelompokFilterChange()"
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                <option value="">Semua Kelompok</option>
+                            </select>
+                            <select id="sorogan-select-santri" onchange="onSoroganFormSantriChange()"
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary focus:border-primary outline-none cursor-pointer">
+                                <option value="">-- Pilih Santri --</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Info Santri Card -->
                     <div id="sorogan-form-santri-info" class="p-4 rounded-2xl bg-surface border border-outline-variant/50 flex items-center justify-between gap-3 shadow-xs">
                         <div class="flex items-center gap-3">
@@ -15186,6 +15201,21 @@
                 <form id="form-sorogan-target" onsubmit="saveSantriSoroganTarget(event)" class="space-y-4">
                     <input type="hidden" id="sorogan-target-nis" name="nis">
                     <input type="hidden" id="sorogan-target-nama" name="namaSantri">
+
+                    <!-- Santri Selector Section for Target Modal -->
+                    <div id="sorogan-target-santri-selector-wrapper" class="space-y-1.5 p-3.5 bg-surface-container-low/70 rounded-2xl border border-outline-variant/40">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Pilih Santri Target <span class="text-error">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="sorogan-target-select-kelompok" onchange="onSoroganTargetKelompokFilterChange()"
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-on-surface focus:border-primary outline-none cursor-pointer">
+                                <option value="">Semua Kelompok</option>
+                            </select>
+                            <select id="sorogan-target-select-santri" onchange="onSoroganTargetSantriChange()"
+                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary focus:border-primary outline-none cursor-pointer">
+                                <option value="">-- Pilih Santri --</option>
+                            </select>
+                        </div>
+                    </div>
 
                     <!-- Info Santri Target -->
                     <div class="p-3.5 rounded-2xl bg-surface border border-outline-variant/50 flex items-center gap-3">
@@ -28032,9 +28062,8 @@
                 let html = '<option value="">Semua Kelompok</option>';
                 const kelompokSet = new Set();
                 soroganCustomKelompokList.forEach(k => { if (k.name || k.nama) kelompokSet.add(k.name || k.nama); });
-                allSoroganSantriList.forEach(s => {
-                    const k = s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah;
-                    if (k) kelompokSet.add(k);
+                aggregatedSoroganSantri.forEach(s => {
+                    if (s.kelompok && s.kelompok !== 'Belum Di-plot') kelompokSet.add(s.kelompok);
                 });
                 kelompokSet.forEach(k => {
                     html += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
@@ -28051,6 +28080,9 @@
                 const pengampuSet = new Set();
                 ustadzList.forEach(u => { if (u.nama) pengampuSet.add(u.nama); });
                 soroganCustomKelompokList.forEach(k => { if (k.ustadz || k.pengampu) pengampuSet.add(k.ustadz || k.pengampu); });
+                aggregatedSoroganSantri.forEach(s => {
+                    if (s.pengampu) pengampuSet.add(s.pengampu);
+                });
                 allSoroganRecords.forEach(r => {
                     const p = r.PENGAMPU || r.pengampu;
                     if (p) pengampuSet.add(p);
@@ -28111,84 +28143,399 @@
                 inputSesi.innerHTML = html;
                 if (cur) inputSesi.value = cur;
             }
+
+            // 6. Drawer Catat Sorogan Dropdowns
+            populateSoroganDrawerSantriDropdowns();
+
+            // 7. Modal Target Capaian Dropdowns
+            populateSoroganTargetSantriDropdowns();
+        }
+
+        function populateSoroganDrawerSantriDropdowns() {
+            const klmSelect = document.getElementById('sorogan-form-select-kelompok');
+            const santriSelect = document.getElementById('sorogan-select-santri');
+            if (!klmSelect || !santriSelect) return;
+
+            const curKlm = klmSelect.value;
+            const curNis = santriSelect.value;
+
+            let klmHtml = '<option value="">Semua Kelompok</option>';
+            const kelompokSet = new Set();
+            soroganCustomKelompokList.forEach(k => { if (k.name || k.nama) kelompokSet.add(k.name || k.nama); });
+            aggregatedSoroganSantri.forEach(s => { if (s.kelompok && s.kelompok !== 'Belum Di-plot') kelompokSet.add(s.kelompok); });
+            kelompokSet.forEach(k => { klmHtml += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`; });
+            klmSelect.innerHTML = klmHtml;
+            if (curKlm) klmSelect.value = curKlm;
+
+            renderSoroganFormSantriOptions(curNis);
+        }
+
+        function onSoroganFormKelompokFilterChange() {
+            renderSoroganFormSantriOptions();
+        }
+
+        function renderSoroganFormSantriOptions(preselectedNis) {
+            const klmSelect = document.getElementById('sorogan-form-select-kelompok');
+            const santriSelect = document.getElementById('sorogan-select-santri');
+            if (!santriSelect) return;
+
+            const selectedKlm = klmSelect ? klmSelect.value : '';
+            const list = aggregatedSoroganSantri.length > 0 ? aggregatedSoroganSantri : allSoroganSantriList;
+
+            let sHtml = '<option value="">-- Pilih Santri --</option>';
+            list.forEach(s => {
+                const nis = s.nis || getSantriUniversalNis(s);
+                const nama = s.nama || getSantriUniversalName(s, nis);
+                const klm = s.kelompok || 'Belum Di-plot';
+
+                if (selectedKlm && klm !== selectedKlm) return;
+
+                sHtml += `<option value="${escapeHtml(nis)}">${escapeHtml(nama)} (${escapeHtml(nis)} - ${escapeHtml(klm)})</option>`;
+            });
+            santriSelect.innerHTML = sHtml;
+
+            if (preselectedNis) {
+                santriSelect.value = preselectedNis;
+                setSoroganFormSantri(preselectedNis);
+            } else if (santriSelect.options.length > 1) {
+                if (currentSoroganSantriNis) {
+                    santriSelect.value = currentSoroganSantriNis;
+                    setSoroganFormSantri(currentSoroganSantriNis);
+                }
+            }
+        }
+
+        function onSoroganFormSantriChange() {
+            const santriSelect = document.getElementById('sorogan-select-santri');
+            const nis = santriSelect ? santriSelect.value : '';
+            setSoroganFormSantri(nis);
+        }
+
+        function setSoroganFormSantri(nis) {
+            currentSoroganSantriNis = nis || '';
+            const sId = document.getElementById('sorogan-input-santri-id');
+            const sNama = document.getElementById('sorogan-input-santri-nama');
+            const sKelas = document.getElementById('sorogan-input-santri-kelas');
+            const sKlm = document.getElementById('sorogan-input-santri-kelompok');
+            const sAvatar = document.getElementById('sorogan-form-avatar');
+            const sNameText = document.getElementById('sorogan-form-nama');
+            const sMeta = document.getElementById('sorogan-form-meta');
+            const sBadge = document.getElementById('sorogan-form-badge');
+            const pInput = document.getElementById('sorogan-input-pengampu');
+
+            if (!nis) {
+                if (sId) sId.value = '';
+                if (sNama) sNama.value = '';
+                if (sKelas) sKelas.value = '';
+                if (sKlm) sKlm.value = '';
+                if (sAvatar) sAvatar.innerText = '-';
+                if (sNameText) sNameText.innerText = 'Pilih Santri';
+                if (sMeta) sMeta.innerText = 'NIS: - • Kelas: -';
+                if (sBadge) sBadge.innerText = 'Sorogan Utama';
+                return;
+            }
+
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                || allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
+
+            if (santri) {
+                const nisStr = santri.nis || santri.NIS || nis;
+                const namaStr = santri.nama || santri.NAMA_LENGKAP || santri.NAMA || 'Santri';
+                const kelasStr = santri.kelas || santri.KELAS || '-';
+                const klmStr = santri.kelompok || santri.KELOMPOK || 'Kelompok Utama';
+                const pengampuStr = santri.pengampu || santri.USTADZ || '';
+
+                if (sId) sId.value = nisStr;
+                if (sNama) sNama.value = namaStr;
+                if (sKelas) sKelas.value = kelasStr;
+                if (sKlm) sKlm.value = klmStr;
+                if (sAvatar) sAvatar.innerText = getInitials(namaStr);
+                if (sNameText) sNameText.innerText = namaStr;
+                if (sMeta) sMeta.innerText = `NIS: ${nisStr} • Kelas: ${kelasStr}`;
+                if (sBadge) sBadge.innerText = klmStr;
+
+                if (pInput && pengampuStr) {
+                    pInput.value = pengampuStr;
+                }
+
+                // Tentukan Juz & Posisi Terakhir
+                const sRecords = allSoroganRecords.filter(r => String(r.NIS || r.nis || '').trim() === String(nisStr).trim());
+                if (sRecords.length > 0) {
+                    const lastRec = sRecords[0];
+                    const nextJuz = lastRec.JUZ || lastRec.juz || 1;
+                    const juzSelect = document.getElementById('sorogan-input-juz');
+                    if (juzSelect) {
+                        juzSelect.value = String(nextJuz);
+                        onSoroganJuzChange();
+                    }
+                }
+            }
+        }
+
+        function populateSoroganTargetSantriDropdowns() {
+            const klmSelect = document.getElementById('sorogan-target-select-kelompok');
+            const santriSelect = document.getElementById('sorogan-target-select-santri');
+            if (!klmSelect || !santriSelect) return;
+
+            const curKlm = klmSelect.value;
+            const curNis = santriSelect.value;
+
+            let klmHtml = '<option value="">Semua Kelompok</option>';
+            const kelompokSet = new Set();
+            soroganCustomKelompokList.forEach(k => { if (k.name || k.nama) kelompokSet.add(k.name || k.nama); });
+            aggregatedSoroganSantri.forEach(s => { if (s.kelompok && s.kelompok !== 'Belum Di-plot') kelompokSet.add(s.kelompok); });
+            kelompokSet.forEach(k => { klmHtml += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`; });
+            klmSelect.innerHTML = klmHtml;
+            if (curKlm) klmSelect.value = curKlm;
+
+            renderSoroganTargetSantriOptions(curNis);
+        }
+
+        function onSoroganTargetKelompokFilterChange() {
+            renderSoroganTargetSantriOptions();
+        }
+
+        function renderSoroganTargetSantriOptions(preselectedNis) {
+            const klmSelect = document.getElementById('sorogan-target-select-kelompok');
+            const santriSelect = document.getElementById('sorogan-target-select-santri');
+            if (!santriSelect) return;
+
+            const selectedKlm = klmSelect ? klmSelect.value : '';
+            const list = aggregatedSoroganSantri.length > 0 ? aggregatedSoroganSantri : allSoroganSantriList;
+
+            let sHtml = '<option value="">-- Pilih Santri --</option>';
+            list.forEach(s => {
+                const nis = s.nis || getSantriUniversalNis(s);
+                const nama = s.nama || getSantriUniversalName(s, nis);
+                const klm = s.kelompok || 'Belum Di-plot';
+
+                if (selectedKlm && klm !== selectedKlm) return;
+
+                sHtml += `<option value="${escapeHtml(nis)}">${escapeHtml(nama)} (${escapeHtml(nis)} - ${escapeHtml(klm)})</option>`;
+            });
+            santriSelect.innerHTML = sHtml;
+
+            if (preselectedNis) {
+                santriSelect.value = preselectedNis;
+                setSoroganTargetSantri(preselectedNis);
+            } else if (santriSelect.options.length > 1) {
+                const firstNis = santriSelect.options[1].value;
+                santriSelect.value = firstNis;
+                setSoroganTargetSantri(firstNis);
+            }
+        }
+
+        function onSoroganTargetSantriChange() {
+            const santriSelect = document.getElementById('sorogan-target-select-santri');
+            const nis = santriSelect ? santriSelect.value : '';
+            setSoroganTargetSantri(nis);
+        }
+
+        function setSoroganTargetSantri(nis) {
+            const sNisInput = document.getElementById('sorogan-target-nis');
+            const sNamaInput = document.getElementById('sorogan-target-nama');
+            const sAvatar = document.getElementById('sorogan-target-avatar');
+            const sNameText = document.getElementById('sorogan-target-santri-name');
+            const sSub = document.getElementById('sorogan-target-santri-sub');
+
+            if (!nis) {
+                if (sNisInput) sNisInput.value = '';
+                if (sNamaInput) sNamaInput.value = '';
+                if (sAvatar) sAvatar.innerText = '-';
+                if (sNameText) sNameText.innerText = '-';
+                if (sSub) sSub.innerText = 'NIS: -';
+                return;
+            }
+
+            const santri = aggregatedSoroganSantri.find(s => String(s.nis).trim() === String(nis).trim())
+                || allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
+
+            if (santri) {
+                const sNis = santri.nis || santri.NIS || nis;
+                const sNama = santri.nama || santri.NAMA_LENGKAP || santri.NAMA || 'Santri';
+                const sKlm = santri.kelompok || santri.KELOMPOK || 'Kelompok Utama';
+
+                if (sNisInput) sNisInput.value = sNis;
+                if (sNamaInput) sNamaInput.value = sNama;
+                if (sAvatar) sAvatar.innerText = getInitials(sNama);
+                if (sNameText) sNameText.innerText = sNama;
+                if (sSub) sSub.innerText = `NIS: ${sNis} • ${sKlm}`;
+
+                const existingTarget = soroganSantriTargets[sNis] || {};
+                const sesiBn = document.getElementById('sorogan-target-sesi-binnazhar');
+                const mingguanBn = document.getElementById('sorogan-target-mingguan-binnazhar');
+                const bulananBn = document.getElementById('sorogan-target-bulanan-binnazhar');
+                const sesiTh = document.getElementById('sorogan-target-sesi-tahsin');
+                const mingguanTh = document.getElementById('sorogan-target-mingguan-tahsin');
+                const bulananTh = document.getElementById('sorogan-target-bulanan-tahsin');
+
+                if (sesiBn) sesiBn.value = existingTarget.targetSesi || '1 Halaman';
+                if (mingguanBn) mingguanBn.value = existingTarget.targetMingguan || '5 Halaman';
+                if (bulananBn) bulananBn.value = existingTarget.targetBulanan || '1 Juz';
+
+                if (sesiTh) sesiTh.value = existingTarget.targetTahsinSesi || '1 Halaman';
+                if (mingguanTh) mingguanTh.value = existingTarget.targetTahsinMingguan || '3 Halaman';
+                if (bulananTh) bulananTh.value = existingTarget.targetTahsinBulanan || '0.5 Juz';
+            }
         }
 
         function processAndRenderSoroganData() {
-            aggregatedSoroganSantri = [];
-            let totalJuzSum = 0;
-            let khatamCount = 0;
-            let binnazharCount = 0;
-            let tahsinCount = 0;
-
-            const todayStr = new Date().toISOString().substring(0, 10);
-
             // Fallback allSoroganSantriList ke globalDataSantri jika masih kosong
             if ((!allSoroganSantriList || allSoroganSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
                 allSoroganSantriList = globalDataSantri;
             }
 
-            allSoroganSantriList.forEach(s => {
+            const santriMap = {};
+            const todayStr = new Date().toISOString().substring(0, 10);
+
+            // 1. Masukkan master santri terlebih dahulu
+            (allSoroganSantriList || []).forEach(s => {
                 const nis = getSantriUniversalNis(s);
                 if (!nis) return;
                 const nama = getSantriUniversalName(s, nis);
                 const kelas = getSantriUniversalClass(s);
-                const kelompok = s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah || 'Kelompok Utama';
+                const targetObj = soroganSantriTargets[nis] || {};
+                const targetSesi = targetObj.targetSesi || '1 Halaman / Sesi';
 
-                // Find records for this santri
-                const sRecords = allSoroganRecords.filter(r => String(r.NIS || r.nis || '').trim() === nis);
-                
-                // Sort records descending by date
-                sRecords.sort((a, b) => {
+                santriMap[nis] = {
+                    nis: nis,
+                    nama: nama,
+                    kelas: kelas,
+                    kelompok: s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah || 'Belum Di-plot',
+                    pengampu: s.USTADZ || s.ustadz || s.pengampu || '',
+                    level: 'Semua Level',
+                    records: [],
+                    lastRecord: null,
+                    totalSetoran: 0,
+                    maxJuz: 0,
+                    targetSesi: targetSesi,
+                    targetObj: targetObj,
+                    hasSetorToday: false
+                };
+            });
+
+            // 2. Sinkronkan relasi Kelompok & Plotting Santri (DB_Sorogan_Kelompok)
+            (soroganCustomKelompokList || []).forEach(k => {
+                const kNama = k.name || k.nama || '';
+                const kPengampu = k.ustadz || k.pengampu || '';
+                const kLevel = k.level || 'Semua Level';
+                const kTarget = k.target || k.keterangan || '';
+                const santriNis = Array.isArray(k.santriNis) ? k.santriNis : [];
+
+                santriNis.forEach(nis => {
+                    const nisStr = String(nis || '').trim();
+                    if (!nisStr) return;
+
+                    if (santriMap[nisStr]) {
+                        santriMap[nisStr].kelompok = kNama;
+                        santriMap[nisStr].pengampu = kPengampu;
+                        santriMap[nisStr].level = kLevel;
+                        if (kTarget && (!soroganSantriTargets[nisStr] || !soroganSantriTargets[nisStr].targetSesi)) {
+                            santriMap[nisStr].targetSesi = kTarget;
+                        }
+                    } else {
+                        const foundS = findSantriUniversal(nisStr, allSoroganSantriList);
+                        const sName = getSantriUniversalName(foundS, nisStr);
+                        const sKelas = foundS ? getSantriUniversalClass(foundS) : 'Reguler';
+                        const targetObj = soroganSantriTargets[nisStr] || {};
+                        const targetSesi = targetObj.targetSesi || kTarget || '1 Halaman / Sesi';
+
+                        santriMap[nisStr] = {
+                            nis: nisStr,
+                            nama: sName,
+                            kelas: sKelas,
+                            kelompok: kNama,
+                            pengampu: kPengampu,
+                            level: kLevel,
+                            records: [],
+                            lastRecord: null,
+                            totalSetoran: 0,
+                            maxJuz: 0,
+                            targetSesi: targetSesi,
+                            targetObj: targetObj,
+                            hasSetorToday: false
+                        };
+                    }
+
+                    // Update objek di allSoroganSantriList juga
+                    const targetSantri = (allSoroganSantriList || []).find(s => getSantriUniversalNis(s) === nisStr);
+                    if (targetSantri) {
+                        targetSantri.KELOMPOK = kNama;
+                        targetSantri.kelompok = kNama;
+                    }
+                });
+            });
+
+            // 3. Olah seluruh record setoran (DB_Sorogan)
+            let totalJuzSum = 0;
+            let khatamCount = 0;
+            let binnazharCount = 0;
+            let tahsinCount = 0;
+
+            (allSoroganRecords || []).forEach(r => {
+                const nis = String(r.NIS || r.nis || '').trim();
+                if (!nis) return;
+
+                if (!santriMap[nis]) {
+                    const foundS = findSantriUniversal(nis, allSoroganSantriList);
+                    const sName = (r.NAMA_SANTRI && r.NAMA_SANTRI.trim() && !/^santri\s*\d+$/i.test(r.NAMA_SANTRI.trim())) ? r.NAMA_SANTRI.trim() : getSantriUniversalName(foundS, nis);
+                    const targetObj = soroganSantriTargets[nis] || {};
+                    santriMap[nis] = {
+                        nis: nis,
+                        nama: sName,
+                        kelas: r.KELAS || (foundS ? getSantriUniversalClass(foundS) : 'Reguler'),
+                        kelompok: r.KELOMPOK || 'Belum Di-plot',
+                        pengampu: r.PENGAMPU || '',
+                        level: 'Semua Level',
+                        records: [],
+                        lastRecord: null,
+                        totalSetoran: 0,
+                        maxJuz: 0,
+                        targetSesi: targetObj.targetSesi || '1 Halaman / Sesi',
+                        targetObj: targetObj,
+                        hasSetorToday: false
+                    };
+                }
+
+                santriMap[nis].records.push(r);
+                santriMap[nis].totalSetoran++;
+
+                const j = parseInt(r.JUZ || r.juz || 0);
+                if (j > santriMap[nis].maxJuz) {
+                    santriMap[nis].maxJuz = j;
+                }
+
+                const rDate = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
+                if (rDate === todayStr) {
+                    santriMap[nis].hasSetorToday = true;
+                }
+
+                const tipe = String(r.TIPE_SETORAN || r.tipeSetoran || '');
+                if (tipe.toLowerCase().includes('tahsin') || tipe.toLowerCase().includes('gharib')) {
+                    tahsinCount++;
+                } else {
+                    binnazharCount++;
+                }
+
+                if (!santriMap[nis].lastRecord || new Date(r.TANGGAL || r.tanggal || 0) >= new Date(santriMap[nis].lastRecord.TANGGAL || santriMap[nis].lastRecord.tanggal || 0)) {
+                    santriMap[nis].lastRecord = r;
+                }
+            });
+
+            // Sort each santri's records descending by date
+            Object.values(santriMap).forEach(s => {
+                s.records.sort((a, b) => {
                     const dateA = new Date(a.TANGGAL || a.tanggal || 0).getTime();
                     const dateB = new Date(b.TANGGAL || b.tanggal || 0).getTime();
                     return dateB - dateA;
                 });
+                if (s.records.length > 0) s.lastRecord = s.records[0];
 
-                const lastRecord = sRecords.length > 0 ? sRecords[0] : null;
-                const totalSetoran = sRecords.length;
-
-                // Max Juz reached (0 - 30)
-                let maxJuz = 0;
-                sRecords.forEach(r => {
-                    const j = parseInt(r.JUZ || r.juz || 0);
-                    if (j > maxJuz) maxJuz = j;
-                    const tipe = String(r.TIPE_SETORAN || r.tipeSetoran || '');
-                    if (tipe.toLowerCase().includes('tahsin') || tipe.toLowerCase().includes('gharib')) {
-                        tahsinCount++;
-                    } else {
-                        binnazharCount++;
-                    }
-                });
-
-                if (maxJuz >= 30) {
-                    khatamCount++;
-                }
-                totalJuzSum += maxJuz;
-
-                // Target
-                const targetObj = soroganSantriTargets[nis] || {};
-                const targetSesi = targetObj.targetSesi || '1 Halaman / Sesi';
-
-                // Status hari ini
-                const hasSetorToday = sRecords.some(r => {
-                    const rDate = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
-                    return rDate === todayStr;
-                });
-
-                aggregatedSoroganSantri.push({
-                    nis: nis,
-                    nama: nama,
-                    kelas: kelas,
-                    kelompok: kelompok,
-                    records: sRecords,
-                    lastRecord: lastRecord,
-                    totalSetoran: totalSetoran,
-                    maxJuz: maxJuz,
-                    targetSesi: targetSesi,
-                    targetObj: targetObj,
-                    hasSetorToday: hasSetorToday
-                });
+                if (s.maxJuz >= 30) khatamCount++;
+                totalJuzSum += s.maxJuz;
             });
+
+            aggregatedSoroganSantri = Object.values(santriMap);
 
             // Update Bento Stats Dashboard
             const elKhatam = document.getElementById('sorogan-khatam-count');
@@ -28216,6 +28563,7 @@
             const elBarTh = document.getElementById('sorogan-bar-tahsin');
             if (elBarTh) elBarTh.style.width = tahsinPct + '%';
 
+            populateSoroganFilterDropdowns();
             filterSoroganTable();
         }
 
@@ -28432,49 +28780,25 @@
         // =========================================================================
 
         function openCatatSoroganPanel(nis) {
-            currentSoroganSantriNis = nis || '';
             const panel = document.getElementById('catat-sorogan-panel');
             if (!panel) return;
 
-            // Cari santri
-            let santri = null;
-            if (nis) {
-                santri = allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
-            }
-            if (!santri && allSoroganSantriList.length > 0) {
-                santri = allSoroganSantriList[0];
-                currentSoroganSantriNis = santri.NIS || santri.nis || '';
-            }
-
-            if (santri) {
-                const sNis = santri.NIS || santri.nis || '';
-                const sNama = santri.NAMA_LENGKAP || santri.nama || santri.NAMA || 'Santri';
-                const sKelas = santri.KELAS || santri.kelas || '-';
-                const sKlm = santri.KELOMPOK || santri.kelompok || santri.HALAQAH || 'Kelompok Utama';
-
-                document.getElementById('sorogan-input-santri-id').value = sNis;
-                document.getElementById('sorogan-input-santri-nama').value = sNama;
-                document.getElementById('sorogan-input-santri-kelas').value = sKelas;
-                document.getElementById('sorogan-input-santri-kelompok').value = sKlm;
-
-                document.getElementById('sorogan-form-avatar').innerText = getInitials(sNama);
-                document.getElementById('sorogan-form-nama').innerText = sNama;
-                document.getElementById('sorogan-form-meta').innerText = `NIS: ${sNis} • Kelas: ${sKelas}`;
-                document.getElementById('sorogan-form-badge').innerText = sKlm;
-
-                // Tentukan Juz & Posisi Terakhir
-                const sRecords = allSoroganRecords.filter(r => String(r.NIS || r.nis || '').trim() === String(sNis).trim());
-                if (sRecords.length > 0) {
-                    const lastRec = sRecords[0];
-                    const nextJuz = lastRec.JUZ || lastRec.juz || 1;
-                    const juzSelect = document.getElementById('sorogan-input-juz');
-                    if (juzSelect) juzSelect.value = String(nextJuz);
-                }
-            }
+            populateSoroganFilterDropdowns();
 
             // Set default date & sesi
             const tglInput = document.getElementById('sorogan-input-tanggal');
             if (tglInput && !tglInput.value) tglInput.value = new Date().toISOString().split('T')[0];
+
+            let targetNis = nis;
+            if (!targetNis) {
+                if (currentSoroganSantriNis) {
+                    targetNis = currentSoroganSantriNis;
+                } else if (aggregatedSoroganSantri.length > 0) {
+                    targetNis = aggregatedSoroganSantri[0].nis;
+                }
+            }
+
+            renderSoroganFormSantriOptions(targetNis);
 
             // Reset matrix chip ke Halaman 1
             soroganSelectedPages = [1];
@@ -29118,40 +29442,25 @@
             const modal = document.getElementById('sorogan-target-modal');
             if (!modal) return;
 
-            let santri = null;
-            if (nis) {
-                santri = allSoroganSantriList.find(s => String(s.NIS || s.nis || '').trim() === String(nis).trim());
-            }
-            if (!santri && allSoroganSantriList.length > 0) {
-                santri = allSoroganSantriList[0];
-            }
+            populateSoroganFilterDropdowns();
 
-            if (santri) {
-                const sNis = santri.NIS || santri.nis || '';
-                const sNama = santri.NAMA_LENGKAP || santri.nama || santri.NAMA || 'Santri';
-
-                document.getElementById('sorogan-target-nis').value = sNis;
-                document.getElementById('sorogan-target-nama').value = sNama;
-                document.getElementById('sorogan-target-avatar').innerText = getInitials(sNama);
-                document.getElementById('sorogan-target-santri-name').innerText = sNama;
-                document.getElementById('sorogan-target-santri-sub').innerText = `NIS: ${sNis}`;
-
-                const existingTarget = soroganSantriTargets[sNis] || {};
-                document.getElementById('sorogan-target-sesi-binnazhar').value = existingTarget.targetSesi || '1 Halaman';
-                document.getElementById('sorogan-target-mingguan-binnazhar').value = existingTarget.targetMingguan || '5 Halaman';
-                document.getElementById('sorogan-target-bulanan-binnazhar').value = existingTarget.targetBulanan || '1 Juz';
-
-                document.getElementById('sorogan-target-sesi-tahsin').value = existingTarget.targetTahsinSesi || '1 Halaman';
-                document.getElementById('sorogan-target-mingguan-tahsin').value = existingTarget.targetTahsinMingguan || '3 Halaman';
-                document.getElementById('sorogan-target-bulanan-tahsin').value = existingTarget.targetTahsinBulanan || '0.5 Juz';
+            let targetNis = nis;
+            if (!targetNis) {
+                if (currentSoroganSantriNis) {
+                    targetNis = currentSoroganSantriNis;
+                } else if (aggregatedSoroganSantri.length > 0) {
+                    targetNis = aggregatedSoroganSantri[0].nis;
+                }
             }
 
+            renderSoroganTargetSantriOptions(targetNis);
             modal.classList.remove('hidden');
         }
 
         function saveSantriSoroganTarget(event) {
             if (event) event.preventDefault();
             const btn = document.getElementById('btn-save-sorogan-target');
+            const origText = btn ? btn.innerHTML : '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Target';
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Menyimpan...';
@@ -29168,13 +29477,24 @@
             const targetTahsinMingguan = formData.get('targetTahsinMingguan') || '3 Halaman';
             const targetTahsinBulanan = formData.get('targetTahsinBulanan') || '0.5 Juz';
 
+            if (!nis) {
+                if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                showToast("Pilih santri terlebih dahulu sebelum menyimpan target!", true);
+                return;
+            }
+
+            let isHandled = false;
             function handleTargetSaved() {
+                if (isHandled) return;
+                isHandled = true;
+                clearTimeout(safetyTimeout);
+
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">save</span> Simpan Target';
+                    btn.innerHTML = origText;
                 }
                 document.getElementById('sorogan-target-modal').classList.add('hidden');
-                showToast("Target capaian sorogan santri berhasil disimpan!", true);
+                showToast("Target capaian sorogan santri berhasil disimpan ke database!", false);
 
                 soroganSantriTargets[nis] = {
                     nis: nis,
@@ -29189,26 +29509,48 @@
                 processAndRenderSoroganData();
             }
 
-            const safetyTimeout = setTimeout(handleTargetSaved, 8000);
+            const safetyTimeout = setTimeout(() => {
+                if (isHandled) return;
+                handleTargetSaved();
+            }, 8000);
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run.withSuccessHandler(function () {
-                    clearTimeout(safetyTimeout);
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.hasOwnProperty('success') && !res.success) {
+                        if (isHandled) return;
+                        isHandled = true;
+                        clearTimeout(safetyTimeout);
+                        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                        showToast("Gagal menyimpan target: " + (res.message || 'Error server'), true);
+                        return;
+                    }
                     handleTargetSaved();
-                }).withFailureHandler(function () {
+                }).withFailureHandler(function (err) {
+                    if (isHandled) return;
+                    isHandled = true;
                     clearTimeout(safetyTimeout);
-                    handleTargetSaved();
+                    if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                    showToast("Gagal menyimpan target: " + err, true);
                 }).setSantriSoroganTarget(nis, targetSesi, targetMingguan, targetBulanan, '', 'Halaman', targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri);
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('setSantriSoroganTarget', [nis, targetSesi, targetMingguan, targetBulanan, '', 'Halaman', targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri]).then(function() {
-                    clearTimeout(safetyTimeout);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('setSantriSoroganTarget', [nis, targetSesi, targetMingguan, targetBulanan, '', 'Halaman', targetTahsinSesi, targetTahsinMingguan, targetTahsinBulanan, namaSantri], function (res) {
+                    if (res && res.hasOwnProperty('success') && !res.success) {
+                        if (isHandled) return;
+                        isHandled = true;
+                        clearTimeout(safetyTimeout);
+                        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                        showToast("Gagal menyimpan target: " + (res.message || 'Error server'), true);
+                        return;
+                    }
                     handleTargetSaved();
-                }).catch(function() {
+                }, function (err) {
+                    if (isHandled) return;
+                    isHandled = true;
                     clearTimeout(safetyTimeout);
-                    handleTargetSaved();
+                    if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+                    showToast("Gagal menyimpan target: " + err, true);
                 });
             } else {
-                clearTimeout(safetyTimeout);
                 handleTargetSaved();
             }
         }
@@ -29451,8 +29793,8 @@
             // Auto-persist ke backend
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
 
             showToast(`Perubahan kelompok "${nama}" berhasil disimpan!`, false);
@@ -29497,8 +29839,8 @@
             // Auto-persist ke backend
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
 
             showToast(`Kelompok "${nama}" berhasil ditambahkan!`, false);
@@ -29530,8 +29872,8 @@
             // Auto-persist ke backend
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
 
             showToast(`Kelompok "${namaKlm}" berhasil dihapus.`, false);
@@ -29820,8 +30162,8 @@
                 populateSoroganFilterDropdowns();
                 if (typeof google !== 'undefined' && google.script && google.script.run) {
                     google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-                } else if (typeof callAppsScriptAPI === 'function') {
-                    callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
                 }
             }
         }
@@ -29858,8 +30200,8 @@
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
 
             showToast(`Sesi "${name}" berhasil ditambahkan!`, false);
@@ -29880,8 +30222,8 @@
 
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveSoroganSettings({ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList });
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [{ kelompokList: soroganCustomKelompokList, sesiList: allSoroganSesiList }]);
             }
 
             showToast(`Sesi "${removed[0].name}" berhasil dihapus.`, false);
@@ -29921,11 +30263,11 @@
                     clearTimeout(safetyTimeout);
                     handleSettingsSaved();
                 }).saveSoroganSettings(payload);
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('saveSoroganSettings', [payload]).then(function() {
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveSoroganSettings', [payload], function () {
                     clearTimeout(safetyTimeout);
                     handleSettingsSaved();
-                }).catch(function() {
+                }, function () {
                     clearTimeout(safetyTimeout);
                     handleSettingsSaved();
                 });
