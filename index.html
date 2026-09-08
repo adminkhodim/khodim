@@ -9328,7 +9328,589 @@
                     </div>
                 </div>
 
-                                <!-- D.3. MADRASAH DINIYAH CONTENT (SOROGAN-STYLE SANTRI CENTRIC) -->
+                                <!-- D.2.5. TPQ (TAMAN PENDIDIKAN AL-QUR'AN) CONTENT -->
+                <div id="tpq-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
+                    <!-- Stats Bento Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <!-- Bento 1: Santri Ter-plot -->
+                        <div class="bg-surface border border-outline-variant/50 p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Santri TPQ Ter-plot</span>
+                                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200">
+                                    <span class="material-symbols-outlined text-[20px]">school</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h3 class="text-2xl lg:text-3xl font-black font-display text-on-surface flex items-baseline gap-1.5">
+                                    <span id="tpq-total-santri">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant font-sans">Santri Aktif</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-1">
+                                    <span id="tpq-total-persen" class="font-bold text-teal-700">0%</span> dari master santri
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bento 2: Rata-rata Jilid -->
+                        <div class="bg-surface border border-outline-variant/50 p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Rata-rata Capaian</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200">
+                                    <span class="material-symbols-outlined text-[20px]">auto_stories</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h3 class="text-2xl lg:text-3xl font-black font-display text-on-surface flex items-baseline gap-1.5">
+                                    <span class="text-base font-bold text-amber-800">Jilid</span>
+                                    <span id="tpq-avg-jilid">1.0</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-1">
+                                    Skala jenjang Jilid 1 s.d. Jilid 7
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bento 3: Siap Naik Jilid / Khatam Jilid -->
+                        <div class="bg-surface border border-outline-variant/50 p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Siap Naik Jilid</span>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
+                                    <span class="material-symbols-outlined text-[20px]">verified</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h3 class="text-2xl lg:text-3xl font-black font-display text-on-surface flex items-baseline gap-1.5">
+                                    <span id="tpq-khatam-count">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant font-sans">Santri</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-1">
+                                    Mencapai hal. akhir / siap munaqasyah
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bento 4: Setor Hari Ini -->
+                        <div class="bg-surface border border-outline-variant/50 p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Bimbingan Hari Ini</span>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center border border-indigo-200">
+                                    <span class="material-symbols-outlined text-[20px]">fact_check</span>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <h3 class="text-2xl lg:text-3xl font-black font-display text-on-surface flex items-baseline gap-1.5">
+                                    <span id="tpq-activity-today">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant font-sans">Santri Setor</span>
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-1">
+                                    Aktivitas bimbingan jilid hari ini
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar Terpadu TPQ -->
+                    <div class="bg-surface border border-outline-variant/60 rounded-2xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-3 flex-1">
+                            <!-- Search -->
+                            <div class="relative min-w-[200px] flex-1 sm:max-w-xs">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+                                <input type="text" id="tpq-search-input" oninput="filterTpqTable()" placeholder="Cari santri atau NIS..."
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl pl-9 pr-3.5 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none transition-all">
+                            </div>
+
+                            <!-- Filter Jilid -->
+                            <select id="tpq-filter-jilid" onchange="filterTpqTable()"
+                                class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                <option value="">Semua Jilid</option>
+                                <option value="Jilid 1">Jilid 1</option>
+                                <option value="Jilid 2">Jilid 2</option>
+                                <option value="Jilid 3">Jilid 3</option>
+                                <option value="Jilid 4">Jilid 4</option>
+                                <option value="Jilid 5">Jilid 5</option>
+                                <option value="Jilid 6">Jilid 6</option>
+                                <option value="Jilid 7">Jilid 7 / Tajwid</option>
+                            </select>
+
+                            <!-- Filter Kelompok TPQ -->
+                            <select id="tpq-filter-kelompok" onchange="filterTpqTable()"
+                                class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer max-w-[180px] truncate">
+                                <option value="">Semua Kelompok</option>
+                            </select>
+
+                            <!-- Filter Pengampu -->
+                            <select id="tpq-filter-ustadz" onchange="filterTpqTable()"
+                                class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer max-w-[180px] truncate">
+                                <option value="">Semua Pengampu</option>
+                            </select>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="openTpqKelolaModal('kelompok')"
+                                class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant/60 py-2 px-3 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 active:scale-95">
+                                <span class="material-symbols-outlined text-[17px] text-teal-700">settings</span> Kelola TPQ
+                            </button>
+                            <button onclick="openCatatTpqModal()"
+                                class="bg-[#0f766e] hover:bg-[#0d9488] text-white py-2 px-3.5 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                                <span class="material-symbols-outlined text-[17px]">add_circle</span> Catat Jilid
+                            </button>
+                            <button onclick="exportTpqData()" title="Expor Data TPQ"
+                                class="p-2 border border-outline-variant/60 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-xs transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">download</span>
+                            </button>
+                            <button onclick="printRekapTpq()" title="Cetak Rekap TPQ"
+                                class="p-2 border border-outline-variant/60 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-xs transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">print</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Table: Santri TPQ -->
+                    <div class="bg-surface border border-outline-variant/60 rounded-2xl shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-outline-variant/60 bg-surface-container-low/40 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+                                        <th class="py-3 px-6">Santri & Kelompok TPQ</th>
+                                        <th class="py-3 px-4">Metode & Capaian Jilid</th>
+                                        <th class="py-3 px-4">Bimbingan Terakhir</th>
+                                        <th class="py-3 px-4">Target Sesi</th>
+                                        <th class="py-3 px-4 text-center">Aksi Cepat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tpq-table-body" class="divide-y divide-outline-variant/30 text-xs">
+                                    <!-- Dynamic rows from JavaScript engine -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div class="p-4 border-t border-outline-variant/40 flex items-center justify-between text-xs text-on-surface-variant bg-surface-container-lowest">
+                            <span id="tpq-pagination-info">Menampilkan 0 santri</span>
+                            <div class="flex items-center gap-2">
+                                <button id="tpq-btn-prev" onclick="changeTpqPage(-1)"
+                                    class="px-3 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed">
+                                    Sebelumnya
+                                </button>
+                                <span id="tpq-page-indicator" class="font-bold text-on-surface">Hal 1 / 1</span>
+                                <button id="tpq-btn-next" onclick="changeTpqPage(1)"
+                                    class="px-3 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low disabled:opacity-40 disabled:cursor-not-allowed">
+                                    Selanjutnya
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- MODALS & DRAWERS: TPQ                      -->
+                <!-- ========================================== -->
+
+                <!-- Modal 1: Catat Bimbingan Jilid TPQ -->
+                <div id="modal-tpq-catat" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface rounded-2xl max-w-lg w-full border border-outline-variant/60 shadow-xl overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/40">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200">
+                                    <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-on-surface">Catat Bimbingan Jilid TPQ</h3>
+                                    <p class="text-[11px] text-on-surface-variant">Rekam progres jilid dan kelancaran membaca santri</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeTpqModal('modal-tpq-catat')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-tpq-catat" onsubmit="saveTpqRecordForm(event)" class="p-5 space-y-4 text-xs">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Tanggal</label>
+                                    <input type="date" id="tpq-form-tanggal" required
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Santri</label>
+                                    <select id="tpq-form-santri" required onchange="onTpqFormSantriChange()"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                        <option value="">Pilih Santri...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Metode Kitab</label>
+                                    <select id="tpq-form-metode"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                        <option value="Yanbu'a">Yanbu'a</option>
+                                        <option value="Qiroati">Qiroati</option>
+                                        <option value="Amanati">Amanati</option>
+                                        <option value="Iqro'">Iqro'</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Jilid</label>
+                                    <select id="tpq-form-jilid" required
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-teal-700 focus:border-teal-600 outline-none cursor-pointer">
+                                        <option value="Jilid 1">Jilid 1</option>
+                                        <option value="Jilid 2">Jilid 2</option>
+                                        <option value="Jilid 3">Jilid 3</option>
+                                        <option value="Jilid 4">Jilid 4</option>
+                                        <option value="Jilid 5">Jilid 5</option>
+                                        <option value="Jilid 6">Jilid 6</option>
+                                        <option value="Jilid 7">Jilid 7 / Tajwid</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Halaman</label>
+                                    <input type="text" id="tpq-form-halaman" placeholder="mis: Hal 12" required
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Kelancaran</label>
+                                    <select id="tpq-form-kelancaran"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                        <option value="Lancar">Lancar (Lanjut Hal. Depan)</option>
+                                        <option value="Cukup">Cukup (Bimbingan Tambahan)</option>
+                                        <option value="Mengulang">Mengulang (Perlu Pengulangan)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="font-bold text-on-surface block mb-1">Nilai Fashohah / Makhroj</label>
+                                    <select id="tpq-form-nilai"
+                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                        <option value="A">Mumtaz (A)</option>
+                                        <option value="B+">Jayyid Jiddan (B+)</option>
+                                        <option value="B">Jayyid (B)</option>
+                                        <option value="C">Maqbul (C)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Ustadz Pengampu</label>
+                                <select id="tpq-form-ustadz"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                    <!-- Dynamic options from DB_Pegawai -->
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Catatan Ustadz</label>
+                                <input type="text" id="tpq-form-catatan" placeholder="mis: Harap perhatikan makhraj huruf 'Ain dan Ghain..."
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
+                            </div>
+
+                            <div class="pt-3 border-t border-outline-variant/30 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeTpqModal('modal-tpq-catat')"
+                                    class="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                                    Batal
+                                </button>
+                                <button type="submit"
+                                    class="px-5 py-2 bg-[#0f766e] hover:bg-[#0d9488] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan Setoran
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal 2: Kelola Kelompok & Plotting Santri TPQ (3 Tabs) -->
+                <div id="modal-tpq-kelola" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface rounded-2xl max-w-4xl w-full border border-outline-variant/60 shadow-xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
+                        <!-- Header -->
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/40 shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200">
+                                    <span class="material-symbols-outlined text-[20px]">tune</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-on-surface">Kelola Kelompok & Plotting TPQ</h3>
+                                    <p class="text-[11px] text-on-surface-variant">Manajemen kelompok jilid, alokasi santri, dan metode kitab</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeTpqModal('modal-tpq-kelola')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Tabs Nav -->
+                        <div class="flex border-b border-outline-variant/40 px-5 bg-surface shrink-0 text-xs font-bold">
+                            <button type="button" id="tpq-tab-btn-kelompok" onclick="switchTpqKelolaTab('kelompok')"
+                                class="py-3 px-4 border-b-2 border-teal-700 text-teal-700 flex items-center gap-2 transition-colors">
+                                <span class="material-symbols-outlined text-[17px]">groups</span> 1. Daftar Kelompok TPQ
+                            </button>
+                            <button type="button" id="tpq-tab-btn-plotting" onclick="switchTpqKelolaTab('plotting')"
+                                class="py-3 px-4 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-colors">
+                                <span class="material-symbols-outlined text-[17px]">person_add</span> 2. Plotting Santri TPQ
+                            </button>
+                            <button type="button" id="tpq-tab-btn-metode" onclick="switchTpqKelolaTab('metode')"
+                                class="py-3 px-4 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-colors">
+                                <span class="material-symbols-outlined text-[17px]">menu_book</span> 3. Metode Kitab Jilid
+                            </button>
+                        </div>
+
+                        <!-- Tab Contents -->
+                        <div class="p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+                            <!-- Tab 1: Master Kelompok TPQ -->
+                            <div id="tpq-tab-content-kelompok" class="space-y-4">
+                                <div class="bg-surface-container-low/50 border border-outline-variant/60 rounded-xl p-4">
+                                    <h4 class="font-bold text-xs text-on-surface mb-3 flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px] text-teal-700">add_box</span> Tambah / Edit Kelompok TPQ
+                                    </h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <input type="hidden" id="tpq-kelompok-id">
+                                        <div>
+                                            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Nama Kelompok</label>
+                                            <input type="text" id="tpq-kelompok-nama" placeholder="mis: Yanbu'a Jilid 1"
+                                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-teal-600 outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Metode Kitab</label>
+                                            <select id="tpq-kelompok-metode"
+                                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none">
+                                                <option value="Yanbu'a">Yanbu'a</option>
+                                                <option value="Qiroati">Qiroati</option>
+                                                <option value="Amanati">Amanati</option>
+                                                <option value="Iqro'">Iqro'</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Ustadz Pengampu</label>
+                                            <select id="tpq-kelompok-ustadz"
+                                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-teal-600 outline-none">
+                                                <!-- Dynamic Ustadz -->
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[11px] font-bold text-on-surface-variant block mb-1">Target Capaian</label>
+                                            <input type="text" id="tpq-kelompok-target" placeholder="mis: 1-2 Halaman / Sesi"
+                                                class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs text-on-surface focus:border-teal-600 outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex justify-end gap-2">
+                                        <button type="button" onclick="resetTpqKelompokForm()"
+                                            class="px-3.5 py-1.5 rounded-lg border border-outline-variant/60 text-xs font-semibold hover:bg-surface-container-low">
+                                            Reset
+                                        </button>
+                                        <button type="button" onclick="saveTpqKelompokItem()"
+                                            class="px-4 py-1.5 bg-[#0f766e] hover:bg-[#0d9488] text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                                            <span class="material-symbols-outlined text-[15px]">save</span> Simpan Kelompok
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Tabel Kelompok -->
+                                <div class="border border-outline-variant/60 rounded-xl overflow-hidden">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead class="bg-surface-container-low/60 text-[11px] font-bold uppercase text-on-surface-variant border-b border-outline-variant/60">
+                                            <tr>
+                                                <th class="py-2.5 px-4">Nama Kelompok</th>
+                                                <th class="py-2.5 px-3">Metode</th>
+                                                <th class="py-2.5 px-3">Ustadz Pengampu</th>
+                                                <th class="py-2.5 px-3">Target Sesi</th>
+                                                <th class="py-2.5 px-3 text-center">Jumlah Santri</th>
+                                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tpq-kelompok-table-body" class="divide-y divide-outline-variant/30">
+                                            <!-- Dynamic rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Plotting Santri TPQ -->
+                            <div id="tpq-tab-content-plotting" class="space-y-4 hidden">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-container-low/40 p-3.5 rounded-xl border border-outline-variant/50">
+                                    <div class="flex items-center gap-2.5">
+                                        <label class="text-xs font-bold text-on-surface uppercase tracking-wider">Pilih Kelompok:</label>
+                                        <select id="tpq-plotting-select-kelompok" onchange="onTpqKelompokPlottingSelected()"
+                                            class="bg-surface border border-outline-variant/60 rounded-xl px-3.5 py-1.5 text-xs font-bold text-teal-700 focus:border-teal-600 outline-none cursor-pointer">
+                                            <!-- Dynamic Options -->
+                                        </select>
+                                    </div>
+                                    <button type="button" onclick="openTpqAddSantriModal()"
+                                        class="bg-[#0f766e] hover:bg-[#0d9488] text-white py-2 px-3.5 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                                        <span class="material-symbols-outlined text-[16px]">person_add</span> + Alokasikan Santri
+                                    </button>
+                                </div>
+
+                                <!-- Card Info Kelompok Terpilih -->
+                                <div id="tpq-plotting-card-info" class="p-3 bg-teal-50/60 border border-teal-200 rounded-xl flex items-center justify-between text-xs">
+                                    <div>
+                                        <span class="font-bold text-teal-900 block text-sm" id="tpq-plot-info-nama">Pilih Kelompok</span>
+                                        <span class="text-teal-700 text-[11px]" id="tpq-plot-info-detail">-</span>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-300" id="tpq-plot-info-count">
+                                        0 Santri Ter-plot
+                                    </span>
+                                </div>
+
+                                <!-- Tabel Santri di Kelompok Ini -->
+                                <div class="border border-outline-variant/60 rounded-xl overflow-hidden">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead class="bg-surface-container-low/60 text-[11px] font-bold uppercase text-on-surface-variant border-b border-outline-variant/60">
+                                            <tr>
+                                                <th class="py-2.5 px-4">No</th>
+                                                <th class="py-2.5 px-3">NIS</th>
+                                                <th class="py-2.5 px-4">Nama Santri</th>
+                                                <th class="py-2.5 px-3">Kelas Reguler</th>
+                                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tpq-plotting-table-body" class="divide-y divide-outline-variant/30">
+                                            <!-- Dynamic santri rows in this group -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 3: Pengaturan Metode Kitab -->
+                            <div id="tpq-tab-content-metode" class="space-y-4 hidden">
+                                <div class="p-4 bg-surface border border-outline-variant/60 rounded-xl space-y-3">
+                                    <h4 class="font-bold text-xs text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[17px] text-teal-700">menu_book</span>
+                                        Panduan Kurikulum & Metode Jilid TPQ
+                                    </h4>
+                                    <p class="text-xs text-on-surface-variant leading-relaxed">
+                                        Sistem TPQ mendukung berbagai metode jilid bertingkat yang lazim diterapkan di pesantren. Setiap santri tercatat progres halaman dan kelancarannya pada jilid yang sedang ditempuh.
+                                    </p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
+                                            <strong class="font-bold text-xs text-on-surface block">1. Metode Yanbu'a (7 Jilid)</strong>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Pra-TK/Pemula, Jilid 1, 2, 3, 4, 5, 6 (Gharib), 7 (Tajwid).</p>
+                                        </div>
+                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
+                                            <strong class="font-bold text-xs text-on-surface block">2. Metode Qiroati (6 Jilid)</strong>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 + Materi Juz 27 & Gharib Tajwid.</p>
+                                        </div>
+                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
+                                            <strong class="font-bold text-xs text-on-surface block">3. Metode Amanati (6 Jilid)</strong>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 dengan panduan makharijul huruf berjenjang.</p>
+                                        </div>
+                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
+                                            <strong class="font-bold text-xs text-on-surface block">4. Metode Iqro' (6 Jilid)</strong>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 dasar membaca cepat huruf hijaiyyah.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="p-4 border-t border-outline-variant/40 flex items-center justify-end gap-2 bg-surface-container-low/40 shrink-0">
+                            <button type="button" onclick="closeTpqModal('modal-tpq-kelola')"
+                                class="px-5 py-2 rounded-xl text-xs font-semibold bg-surface border border-outline-variant/60 hover:bg-surface-container-low text-on-surface transition-all">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal 3: Checklist Alokasi Santri ke Kelompok TPQ -->
+                <div id="modal-tpq-add-santri" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface rounded-2xl max-w-xl w-full border border-outline-variant/60 shadow-xl overflow-hidden flex flex-col max-h-[85vh] animate-scale-up">
+                        <div class="p-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/40 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px] text-teal-700">person_add</span>
+                                <h3 class="text-xs font-bold text-on-surface" id="tpq-add-santri-title">Alokasikan Santri ke Kelompok TPQ</h3>
+                            </div>
+                            <button type="button" onclick="closeTpqModal('modal-tpq-add-santri')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-4 space-y-3 flex-1 overflow-y-auto text-xs">
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">search</span>
+                                <input type="text" id="tpq-candidate-search" oninput="renderTpqCandidateList()" placeholder="Cari santri..."
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl pl-9 pr-3 py-1.5 text-xs outline-none focus:border-teal-600">
+                            </div>
+                            <div class="border border-outline-variant/60 rounded-xl overflow-hidden max-h-[350px] overflow-y-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-surface-container-low/60 text-[10.5px] font-bold uppercase text-on-surface-variant sticky top-0 border-b border-outline-variant/60">
+                                        <tr>
+                                            <th class="py-2 px-3 text-center w-8">
+                                                <input type="checkbox" id="tpq-candidate-check-all" onchange="toggleAllTpqCandidates(this)" class="rounded text-teal-700">
+                                            </th>
+                                            <th class="py-2 px-3">NIS</th>
+                                            <th class="py-2 px-3">Nama Santri</th>
+                                            <th class="py-2 px-3">Status Saat Ini</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tpq-candidate-table-body" class="divide-y divide-outline-variant/30">
+                                        <!-- Dynamic candidates -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="p-3 border-t border-outline-variant/40 flex items-center justify-between bg-surface-container-low/40 shrink-0 text-xs">
+                            <span id="tpq-candidate-selected-count" class="text-on-surface-variant font-medium">0 santri dipilih</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="closeTpqModal('modal-tpq-add-santri')" class="px-3 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low font-semibold">
+                                    Batal
+                                </button>
+                                <button type="button" onclick="saveTpqPlottingSelected()"
+                                    class="px-4 py-1.5 bg-[#0f766e] hover:bg-[#0d9488] text-white rounded-lg font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                                    <span class="material-symbols-outlined text-[15px]">check_circle</span> Simpan Alokasi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal 4: Riwayat Setoran Jilid Santri TPQ -->
+                <div id="modal-tpq-riwayat" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface rounded-2xl max-w-2xl w-full border border-outline-variant/60 shadow-xl overflow-hidden flex flex-col max-h-[85vh] animate-scale-up">
+                        <div class="p-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/40 shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200">
+                                    <span class="material-symbols-outlined text-[18px]">history</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xs font-bold text-on-surface" id="tpq-riwayat-title">Riwayat Bimbingan TPQ</h3>
+                                    <p class="text-[11px] text-on-surface-variant" id="tpq-riwayat-subtitle">Timeline setoran jilid santri</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeTpqModal('modal-tpq-riwayat')" class="text-on-surface-variant hover:text-on-surface">
+                                <span class="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-y-auto flex-1 text-xs">
+                            <div class="border border-outline-variant/60 rounded-xl overflow-hidden">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-surface-container-low/60 text-[10.5px] font-bold uppercase text-on-surface-variant border-b border-outline-variant/60">
+                                        <tr>
+                                            <th class="py-2 px-3">Tanggal</th>
+                                            <th class="py-2 px-3">Metode & Jilid</th>
+                                            <th class="py-2 px-3">Halaman</th>
+                                            <th class="py-2 px-3">Kelancaran</th>
+                                            <th class="py-2 px-3">Nilai</th>
+                                            <th class="py-2 px-3">Pengampu & Catatan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tpq-riwayat-table-body" class="divide-y divide-outline-variant/30">
+                                        <!-- Dynamic history rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="p-3 border-t border-outline-variant/40 flex items-center justify-end bg-surface-container-low/40 shrink-0 text-xs">
+                            <button type="button" onclick="closeTpqModal('modal-tpq-riwayat')" class="px-4 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low font-semibold">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- D.3. MADRASAH DINIYAH CONTENT (SOROGAN-STYLE SANTRI CENTRIC) -->
                 <div id="diniyah-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
                     <!-- Stats Bento Grid (Staggered Animation) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -18012,7 +18594,7 @@
             { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
             { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Mutasi & Kenaikan Kelas', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
             { id: 'kepegawaian', icon: 'badge', label: 'Kepegawaian', sub: ['Data Ustadz & Pegawai', 'Jabatan & Struktur Org', 'Absensi Pegawai', 'Cuti & Izin Pegawai', { label: 'Laporan Kepegawaian', isReport: true }] },
-            { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
+            { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'TPQ', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
             { id: 'keuangan', icon: 'payments', label: 'Keuangan', sub: ['Tagihan Santri', 'Uang Saku Santri', 'Donasi & Infaq', 'Penggajian', 'Pengeluaran Operasional', { label: 'Laporan Keuangan', isReport: true }] },
             { id: 'akuntansi', icon: 'account_balance', label: 'Akuntansi', badge: 'PRO', sub: ['Jurnal Umum', 'Buku Besar', { label: 'Laporan Laba Rugi', isReport: true }, { label: 'Neraca Keuangan', isReport: true }, { label: 'Arus Kas', isReport: true }] },
             { id: 'pengumuman', icon: 'campaign', label: 'Pengumuman & Notif', badge: 'BARU', sub: ['Buat Pengumuman', 'Notifikasi ke Wali', 'Template Pesan', { label: 'Riwayat Pemberitahuan', isReport: true }] },
@@ -18048,6 +18630,7 @@
             // Akademik
             'Tahfidz': { icon: 'menu_book', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'Halaqoh Qur\'an', desc: 'Target hafalan juz, setoran ziyadah, dan muroja\'ah harian.' },
             'Sorogan Al-Qur\'an': { icon: 'auto_stories', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Bimbingan Personal', desc: 'Bimbingan makhraj, tajwid, dan kelancaran membaca Al-Qur\'an.' },
+            'TPQ': { icon: 'menu_book', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Jilid & Dasar', desc: 'Bimbingan belajar Al-Qur\'an berjenjang metode Yanbu\'a, Qiroati, Amanati, Iqro\'.' },
             'Madrasah Diniyah': { icon: 'history_edu', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kitab Kuning', desc: 'Kurikulum diniyah, silabus pengajian kitab, dan jadwal fan materi.' },
             'Ujian & Evaluasi': { icon: 'quiz', color: 'amber', bg: 'bg-amber-50 text-amber-700 border-amber-200/60', badge: 'Evaluasi Santri', desc: 'Pelaksanaan ujian semester, imtihan, dan evaluasi berkala.' },
             'Penilaian & Rapor': { icon: 'assignment_turned_in', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Cetak Rapor', desc: 'Kompilasi nilai angka, deskripsi akhlak, dan cetak lembar rapor.' },
@@ -18510,6 +19093,7 @@
             const cutiIzinPegawaiContent = document.getElementById('cuti-izin-pegawai-content');
             const tahfidzContent = document.getElementById('tahfidz-content');
             const soroganContent = document.getElementById('sorogan-content');
+            const tpqContent = document.getElementById('tpq-content');
             const diniyahContent = document.getElementById('diniyah-content');
             const ujianEvaluasiContent = document.getElementById('ujian-evaluasi-content');
             const penilaianRaporContent = document.getElementById('penilaian-rapor-content');
@@ -18561,6 +19145,7 @@
             cutiIzinPegawaiContent.style.display = 'none';
             tahfidzContent.style.display = 'none';
             soroganContent.style.display = 'none';
+            if (tpqContent) tpqContent.style.display = 'none';
             diniyahContent.style.display = 'none';
             ujianEvaluasiContent.style.display = 'none';
             penilaianRaporContent.style.display = 'none';
@@ -18903,6 +19488,22 @@
                     </button>
                     <button onclick="openCatatSoroganPanel()" class="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[20px]">add</span> Catat Sorogan
+                    </button>
+                `;
+            } else if (menuId === 'akademik' && sub === "TPQ") {
+                subtitle.innerHTML = 'Bimbingan Belajar Al-Qur\'an Berjenjang Jilid (Yanbu\'a / Qiroati / Amanati / Iqro\')';
+                if (tpqContent) {
+                    tpqContent.style.display = 'flex';
+                    triggerContentStagger('tpq-content');
+                    loadTpqData();
+                }
+
+                pageActions.innerHTML = `
+                    <button onclick="openTpqKelolaModal('kelompok')" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant/60 py-2 px-3.5 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 active:scale-95">
+                        <span class="material-symbols-outlined text-[18px] text-teal-700">settings</span> Kelola TPQ
+                    </button>
+                    <button onclick="openCatatTpqModal()" class="bg-[#0f766e] hover:bg-[#0d9488] text-white py-2 px-4 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span> Catat Jilid
                     </button>
                 `;
             } else if (menuId === 'akademik' && sub === 'Madrasah Diniyah') {
@@ -22808,7 +23409,7 @@
                 {
                     category: 'Akademik & Diniyah', icon: 'school',
                     // PERBAIKAN ERROR: Menggunakan double quote (" ") agar petik tunggal di Al-Qur'an aman.
-                    subs: ['Tahfidz', "Sorogan Al-Qur'an", 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor']
+                    subs: ['Tahfidz', "Sorogan Al-Qur'an", 'TPQ', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor']
                 },
                 {
                     category: 'Keuangan & Tagihan', icon: 'payments',
@@ -31254,6 +31855,1077 @@
             `);
             printWindow.document.close();
         }
+
+// ==========================================
+// JAVASCRIPT ENGINE: TPQ (TAMAN PENDIDIKAN AL-QUR'AN)
+// ==========================================
+
+let allTpqRecords = [];
+let allTpqKelompokList = [];
+let allTpqUstadzList = [];
+let allTpqSantriData = [];
+let filteredTpqSantri = [];
+let currentTpqPlottingKelompokId = '';
+let currentTpqPage = 1;
+const tpqPageSize = 15;
+
+function loadTpqData() {
+    // 1. Pre-render instan jika master santri sudah tersedia
+    if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+        if (allTpqKelompokList.length === 0) {
+            allTpqKelompokList = [
+                { id: 'KLP-TPQ-01', name: "Yanbu'a Jilid 1-2", nama: "Yanbu'a Jilid 1-2", metode: "Yanbu'a", ustadz: "Ustadzah Laila Luthfiana", target: "1 Halaman / Sesi", keterangan: "Tingkat Dasar", santriNis: [] },
+                { id: 'KLP-TPQ-02', name: "Yanbu'a Jilid 3-4", nama: "Yanbu'a Jilid 3-4", metode: "Yanbu'a", ustadz: "Ustadz Hidayatullah", target: "1-2 Halaman / Sesi", keterangan: "Tingkat Menengah", santriNis: [] },
+                { id: 'KLP-TPQ-03', name: "Yanbu'a Jilid 5-7", nama: "Yanbu'a Jilid 5-7", metode: "Yanbu'a", ustadz: "Ustadz Ulil Abshor", target: "2 Halaman / Sesi", keterangan: "Tingkat Lanjutan", santriNis: [] }
+            ];
+        }
+        processAndRenderTpqData();
+    }
+
+    function applyTpqPayload(data) {
+        if (!data) return;
+        allTpqRecords = Array.isArray(data.records) ? data.records : [];
+        allTpqKelompokList = Array.isArray(data.kelompokList) && data.kelompokList.length > 0 ? data.kelompokList : allTpqKelompokList;
+        if (Array.isArray(data.ustadzList) && data.ustadzList.length > 0) {
+            allTpqUstadzList = data.ustadzList;
+        }
+        processAndRenderTpqData();
+    }
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+            .withSuccessHandler(res => {
+                if (res && res.success && res.data) applyTpqPayload(res.data);
+            })
+            .withFailureHandler(err => console.warn('[TPQ] Backend load error:', err))
+            .getTpqFullData();
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('getTpqFullData', [], function(res) {
+            if (res && res.success && res.data) applyTpqPayload(res.data);
+            else if (res && res.records) applyTpqPayload(res);
+        }, function(err) {
+            console.warn('[TPQ] JSONP load warning:', err);
+        });
+    }
+}
+
+function processAndRenderTpqData() {
+    const santriMaster = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) 
+        ? globalDataSantri 
+        : ((typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList)) ? allTahfidzSantriList : []);
+
+    const santriMap = {};
+    const todayStr = new Date().toISOString().substring(0, 10);
+
+    // 1. Inisialisasi master santri
+    santriMaster.forEach(s => {
+        const nis = getSantriUniversalNis(s);
+        if (!nis) return;
+        const nama = getSantriUniversalName(s, nis);
+        const kelas = getSantriUniversalClass(s);
+        const fotoUrl = s['Foto Profil'] || s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || s['Foto'] || '';
+
+        santriMap[nis] = {
+            nis: nis,
+            nama: nama,
+            foto: fotoUrl,
+            kelas: kelas,
+            kelompok: 'Belum Di-plot',
+            metode: "Yanbu'a",
+            jilid: 'Jilid 1',
+            halaman: '1',
+            pengampu: '',
+            targetSesi: '1 Halaman / Sesi',
+            records: [],
+            lastRecord: null,
+            totalSetoran: 0,
+            maxJilidNum: 1,
+            hasSetorToday: false
+        };
+    });
+
+    // 2. Hubungkan dengan Kelompok TPQ & Plotting Santri
+    allTpqKelompokList.forEach(k => {
+        const kName = k.name || k.nama || '';
+        const kMetode = k.metode || "Yanbu'a";
+        const kPengampu = k.ustadz || k.pengampu || '';
+        const kTarget = k.target || '1 Halaman / Sesi';
+        const arrNis = Array.isArray(k.santriNis) ? k.santriNis : (k.santriNis ? String(k.santriNis).split(',').map(n => n.trim()).filter(Boolean) : []);
+
+        arrNis.forEach(nis => {
+            const nisStr = String(nis).trim();
+            if (!nisStr) return;
+            if (santriMap[nisStr]) {
+                santriMap[nisStr].kelompok = kName;
+                santriMap[nisStr].metode = kMetode;
+                santriMap[nisStr].pengampu = kPengampu;
+                santriMap[nisStr].targetSesi = kTarget;
+            } else {
+                const foundS = findSantriUniversal(nisStr, santriMaster);
+                const sName = getSantriUniversalName(foundS, nisStr);
+                const fUrl = foundS ? (foundS['Foto Profil'] || foundS.FOTO || foundS.foto || foundS.fotoUrl || '') : '';
+                santriMap[nisStr] = {
+                    nis: nisStr,
+                    nama: sName,
+                    foto: fUrl,
+                    kelas: foundS ? getSantriUniversalClass(foundS) : 'Reguler',
+                    kelompok: kName,
+                    metode: kMetode,
+                    jilid: 'Jilid 1',
+                    halaman: '1',
+                    pengampu: kPengampu,
+                    targetSesi: kTarget,
+                    records: [],
+                    lastRecord: null,
+                    totalSetoran: 0,
+                    maxJilidNum: 1,
+                    hasSetorToday: false
+                };
+            }
+        });
+    });
+
+    // 3. Olah riwayat transaksi setoran TPQ
+    let activityTodayCount = 0;
+    allTpqRecords.forEach(r => {
+        const nis = String(r.NIS || r.nis || '').trim();
+        if (!nis) return;
+
+        if (!santriMap[nis]) {
+            const foundS = findSantriUniversal(nis, santriMaster);
+            const sName = (r.NAMA_SANTRI && r.NAMA_SANTRI.trim()) ? r.NAMA_SANTRI.trim() : getSantriUniversalName(foundS, nis);
+            const fUrl = foundS ? (foundS['Foto Profil'] || foundS.FOTO || foundS.foto || foundS.fotoUrl || '') : '';
+            santriMap[nis] = {
+                nis: nis,
+                nama: sName,
+                foto: fUrl,
+                kelas: r.KELAS || (foundS ? getSantriUniversalClass(foundS) : 'Reguler'),
+                kelompok: r.KELOMPOK || 'Belum Di-plot',
+                metode: r.METODE || "Yanbu'a",
+                jilid: r.JILID || 'Jilid 1',
+                halaman: r.HALAMAN || '1',
+                pengampu: r.PENGAMPU || '',
+                targetSesi: '1 Halaman / Sesi',
+                records: [],
+                lastRecord: null,
+                totalSetoran: 0,
+                maxJilidNum: 1,
+                hasSetorToday: false
+            };
+        }
+
+        santriMap[nis].records.push(r);
+        santriMap[nis].totalSetoran++;
+
+        const rTgl = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
+        if (rTgl === todayStr) {
+            santriMap[nis].hasSetorToday = true;
+            activityTodayCount++;
+        }
+
+        const jMatch = String(r.JILID || '').match(/\d+/);
+        const jNum = jMatch ? parseInt(jMatch[0]) : 1;
+        if (jNum > santriMap[nis].maxJilidNum) {
+            santriMap[nis].maxJilidNum = jNum;
+        }
+
+        if (!santriMap[nis].lastRecord || new Date(r.TANGGAL || r.tanggal || 0) >= new Date(santriMap[nis].lastRecord.TANGGAL || santriMap[nis].lastRecord.tanggal || 0)) {
+            santriMap[nis].lastRecord = r;
+            santriMap[nis].jilid = r.JILID || santriMap[nis].jilid;
+            santriMap[nis].halaman = r.HALAMAN || santriMap[nis].halaman;
+            if (r.METODE) santriMap[nis].metode = r.METODE;
+            if (r.PENGAMPU) santriMap[nis].pengampu = r.PENGAMPU;
+        }
+    });
+
+    // 4. KOREKSI KHUSUS: Hanya tampilkan santri yang SUDAH DI-PLOT ke Kelompok TPQ
+    allTpqSantriData = Object.values(santriMap).filter(s => s.kelompok && s.kelompok !== 'Belum Di-plot');
+
+    // 5. Update Bento Stats
+    const totalPlotted = allTpqSantriData.length;
+    const totalMaster = santriMaster.length || 1;
+    const pctPlotted = Math.round((totalPlotted / totalMaster) * 100);
+
+    const elTotal = document.getElementById('tpq-total-santri');
+    if (elTotal) elTotal.textContent = totalPlotted;
+
+    const elTotalPct = document.getElementById('tpq-total-persen');
+    if (elTotalPct) elTotalPct.textContent = pctPlotted + '%';
+
+    let sumJilid = 0;
+    let khatamJilidCount = 0;
+    allTpqSantriData.forEach(s => {
+        sumJilid += s.maxJilidNum;
+        if (s.maxJilidNum >= 6) khatamJilidCount++;
+    });
+    const avgJilid = totalPlotted > 0 ? (sumJilid / totalPlotted).toFixed(1) : '1.0';
+
+    const elAvg = document.getElementById('tpq-avg-jilid');
+    if (elAvg) elAvg.textContent = avgJilid;
+
+    const elKhatam = document.getElementById('tpq-khatam-count');
+    if (elKhatam) elKhatam.textContent = khatamJilidCount;
+
+    const elActToday = document.getElementById('tpq-activity-today');
+    if (elActToday) elActToday.textContent = allTpqSantriData.filter(s => s.hasSetorToday).length;
+
+    populateTpqFilterDropdowns();
+    filterTpqTable();
+}
+
+function populateTpqFilterDropdowns() {
+    // 1. Kelompok Filter
+    const selKel = document.getElementById('tpq-filter-kelompok');
+    if (selKel) {
+        const curVal = selKel.value;
+        let html = '<option value="">Semua Kelompok</option>';
+        allTpqKelompokList.forEach(k => {
+            const kName = k.name || k.nama || k.id;
+            html += `<option value="${escapeHtml(kName)}">${escapeHtml(kName)}</option>`;
+        });
+        selKel.innerHTML = html;
+        if (curVal) selKel.value = curVal;
+    }
+
+    // 2. Pengampu Filter
+    const selUst = document.getElementById('tpq-filter-ustadz');
+    if (selUst) {
+        const curVal = selUst.value;
+        let html = '<option value="">Semua Pengampu</option>';
+        const ustadzSet = new Set(allTpqUstadzList);
+        allTpqKelompokList.forEach(k => {
+            if (k.ustadz) ustadzSet.add(k.ustadz);
+            if (k.pengampu) ustadzSet.add(k.pengampu);
+        });
+        ustadzSet.forEach(u => {
+            if (u) html += `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`;
+        });
+        selUst.innerHTML = html;
+        if (curVal) selUst.value = curVal;
+    }
+
+    // 3. Dropdown Ustadz di Modal Catat & Kelola
+    const formUst = document.getElementById('tpq-form-ustadz');
+    const kelUst = document.getElementById('tpq-kelompok-ustadz');
+    let optUst = '<option value="">Pilih Ustadz Pengampu...</option>';
+    const allUst = Array.from(new Set([...allTpqUstadzList, 'Ustadzah Laila Luthfiana', 'Ustadz Hidayatullah', 'Ustadz Ulil Abshor']));
+    allUst.forEach(u => {
+        if (u) optUst += `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`;
+    });
+    if (formUst) formUst.innerHTML = optUst;
+    if (kelUst) kelUst.innerHTML = optUst;
+
+    // 4. Dropdown Santri di Modal Catat
+    const formSantri = document.getElementById('tpq-form-santri');
+    if (formSantri) {
+        let optS = '<option value="">Pilih Santri TPQ...</option>';
+        allTpqSantriData.forEach(s => {
+            optS += `<option value="${escapeHtml(s.nis)}" data-jilid="${escapeHtml(s.jilid)}" data-metode="${escapeHtml(s.metode)}" data-ustadz="${escapeHtml(s.pengampu)}">${escapeHtml(s.nama)} (${escapeHtml(s.kelompok)})</option>`;
+        });
+        formSantri.innerHTML = optS;
+    }
+}
+
+function filterTpqTable() {
+    const q = (document.getElementById('tpq-search-input')?.value || '').toLowerCase().trim();
+    const fJilid = document.getElementById('tpq-filter-jilid')?.value || '';
+    const fKel = document.getElementById('tpq-filter-kelompok')?.value || '';
+    const fUst = document.getElementById('tpq-filter-ustadz')?.value || '';
+
+    filteredTpqSantri = allTpqSantriData.filter(s => {
+        if (q) {
+            const matchName = s.nama.toLowerCase().includes(q);
+            const matchNis = s.nis.toLowerCase().includes(q);
+            if (!matchName && !matchNis) return false;
+        }
+        if (fJilid && !String(s.jilid).toLowerCase().includes(fJilid.toLowerCase())) return false;
+        if (fKel && s.kelompok !== fKel) return false;
+        if (fUst && s.pengampu !== fUst) return false;
+        return true;
+    });
+
+    currentTpqPage = 1;
+    renderTpqTable();
+}
+
+function renderTpqTable() {
+    const tbody = document.getElementById('tpq-table-body');
+    if (!tbody) return;
+
+    if (filteredTpqSantri.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="py-12 px-6 text-center text-on-surface-variant">
+                    <div class="flex flex-col items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[40px] text-outline-variant">auto_stories</span>
+                        <p class="font-bold text-sm text-on-surface">Tidak Ada Data Santri TPQ</p>
+                        <p class="text-xs text-on-surface-variant max-w-sm">
+                            Tidak ada santri yang sesuai dengan filter, atau belum ada santri yang dialokasikan ke kelompok TPQ.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        updateTpqPagination(0);
+        return;
+    }
+
+    const total = filteredTpqSantri.length;
+    const totalPages = Math.ceil(total / tpqPageSize) || 1;
+    if (currentTpqPage > totalPages) currentTpqPage = totalPages;
+    if (currentTpqPage < 1) currentTpqPage = 1;
+
+    const startIdx = (currentTpqPage - 1) * tpqPageSize;
+    const endIdx = Math.min(startIdx + tpqPageSize, total);
+    const pageData = filteredTpqSantri.slice(startIdx, endIdx);
+
+    let html = '';
+    pageData.forEach(s => {
+        const inisial = getInitials(s.nama);
+        const rec = s.lastRecord;
+        const jilidStr = s.jilid || 'Jilid 1';
+        const halStr = s.halaman ? `Hal. ${s.halaman}` : 'Hal. 1';
+
+        // Estimasi progress bar per jilid (asumsi ~40 hal per jilid)
+        const halNum = parseInt(String(s.halaman || '').replace(/\D+/g, '')) || 1;
+        const pct = Math.min(100, Math.round((halNum / 40) * 100));
+
+        let statusBadge = '-';
+        if (rec) {
+            const st = rec.STATUS_KELANCARAN || rec.statusKelancaran || 'Lancar';
+            let stColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (st.includes('Cukup')) stColor = 'bg-amber-50 text-amber-700 border-amber-200';
+            if (st.includes('Ulang')) stColor = 'bg-rose-50 text-rose-700 border-rose-200';
+            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${stColor}">${escapeHtml(st)}</span>`;
+        }
+
+        html += `
+            <tr class="hover:bg-surface-container-lowest transition-colors">
+                <!-- 1. Santri & Kelompok -->
+                <td class="py-3 px-6">
+                    <div class="flex items-center gap-3">
+                        ${s.foto ? `
+                            <img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-10 h-10 rounded-xl object-cover border border-teal-200 shrink-0 shadow-xs" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs\\\'>${escapeHtml(inisial)}</div>';">
+                        ` : `
+                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                                ${escapeHtml(inisial)}
+                            </div>
+                        `}
+                        <div class="truncate">
+                            <div class="font-bold text-on-surface text-xs truncate flex items-center gap-1.5">
+                                <span>${escapeHtml(s.nama)}</span>
+                                ${s.hasSetorToday ? '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Sudah setor hari ini"></span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="text-[10px] font-mono text-on-surface-variant">NIS: ${escapeHtml(s.nis)}</span>
+                                <span class="px-2 py-0.2 rounded-md text-[9.5px] font-bold bg-teal-50 text-teal-800 border border-teal-200/80 truncate max-w-[120px]">
+                                    ${escapeHtml(s.kelompok)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- 2. Metode & Capaian Jilid -->
+                <td class="py-3 px-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-teal-800 text-xs">${escapeHtml(jilidStr)}</span>
+                            <span class="text-on-surface-variant text-[11px] font-medium">(${escapeHtml(halStr)})</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-24 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                                <div class="h-full bg-teal-600 rounded-full" style="width: ${pct}%;"></div>
+                            </div>
+                            <span class="text-[9.5px] text-on-surface-variant font-mono">${pct}%</span>
+                        </div>
+                        <span class="text-[10px] text-on-surface-variant block">Metode: ${escapeHtml(s.metode)}</span>
+                    </div>
+                </td>
+
+                <!-- 3. Bimbingan Terakhir -->
+                <td class="py-3 px-4">
+                    ${rec ? `
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-on-surface">${escapeHtml(rec.TANGGAL || rec.tanggal || '-')}</span>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-[10.5px] text-on-surface-variant truncate max-w-[160px]">
+                                ${escapeHtml(rec.HALAMAN || '')} &bull; Nilai: <strong class="font-bold text-on-surface">${escapeHtml(rec.NILAI_FASHOHAH || 'A')}</strong>
+                            </p>
+                            ${rec.PENGAMPU ? `<span class="text-[10px] text-on-surface-variant italic truncate block max-w-[160px]">Ustd: ${escapeHtml(rec.PENGAMPU)}</span>` : ''}
+                        </div>
+                    ` : `
+                        <span class="text-[11px] text-on-surface-variant italic">Belum ada catatan</span>
+                    `}
+                </td>
+
+                <!-- 4. Target Sesi -->
+                <td class="py-3 px-4">
+                    <span class="text-xs font-semibold text-on-surface block">${escapeHtml(s.targetSesi || '1 Halaman / Sesi')}</span>
+                    <span class="text-[10.5px] text-on-surface-variant">${s.totalSetoran}x Total Bimbingan</span>
+                </td>
+
+                <!-- 5. Aksi Cepat -->
+                <td class="py-3 px-4 text-center">
+                    <div class="inline-flex items-center gap-1">
+                        <button onclick="openCatatTpqModal('${escapeHtml(s.nis)}')" title="Catat Setoran Jilid"
+                            class="p-1.5 text-teal-700 hover:bg-teal-50 rounded-lg border border-teal-200 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">add_circle</span>
+                        </button>
+                        <button onclick="openTpqRiwayatModal('${escapeHtml(s.nis)}')" title="Lihat Riwayat Jilid"
+                            class="p-1.5 text-on-surface-variant hover:bg-surface-container-low rounded-lg border border-outline-variant/60 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">history</span>
+                        </button>
+                        <button onclick="quickNaikJilidTpq('${escapeHtml(s.nis)}')" title="Uji Kenaikan Jilid"
+                            class="p-1.5 text-amber-700 hover:bg-amber-50 rounded-lg border border-amber-200 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">upgrade</span>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.innerHTML = html;
+    updateTpqPagination(total);
+}
+
+function updateTpqPagination(total) {
+    const totalPages = Math.ceil(total / tpqPageSize) || 1;
+    const startIdx = total === 0 ? 0 : (currentTpqPage - 1) * tpqPageSize + 1;
+    const endIdx = Math.min(startIdx + tpqPageSize - 1, total);
+
+    const infoEl = document.getElementById('tpq-pagination-info');
+    if (infoEl) {
+        infoEl.textContent = total > 0 ? `Menampilkan ${startIdx} - ${endIdx} dari ${total} santri` : 'Menampilkan 0 santri';
+    }
+
+    const indEl = document.getElementById('tpq-page-indicator');
+    if (indEl) indEl.textContent = `Hal ${currentTpqPage} / ${totalPages}`;
+
+    const btnPrev = document.getElementById('tpq-btn-prev');
+    if (btnPrev) btnPrev.disabled = currentTpqPage <= 1;
+
+    const btnNext = document.getElementById('tpq-btn-next');
+    if (btnNext) btnNext.disabled = currentTpqPage >= totalPages;
+}
+
+function changeTpqPage(delta) {
+    currentTpqPage += delta;
+    renderTpqTable();
+}
+
+// ==========================================
+// FORM CATAT BIMBINGAN JILID
+// ==========================================
+
+function openCatatTpqModal(preselectedNis) {
+    const modal = document.getElementById('modal-tpq-catat');
+    if (!modal) return;
+
+    const tglInput = document.getElementById('tpq-form-tanggal');
+    if (tglInput) tglInput.value = new Date().toISOString().substring(0, 10);
+
+    populateTpqFilterDropdowns();
+
+    const santriSel = document.getElementById('tpq-form-santri');
+    if (santriSel && preselectedNis) {
+        santriSel.value = preselectedNis;
+        onTpqFormSantriChange();
+    }
+
+    modal.classList.remove('hidden');
+}
+
+function onTpqFormSantriChange() {
+    const sel = document.getElementById('tpq-form-santri');
+    if (!sel || !sel.value) return;
+
+    const s = allTpqSantriData.find(x => x.nis === sel.value);
+    if (!s) return;
+
+    const jilidSel = document.getElementById('tpq-form-jilid');
+    if (jilidSel && s.jilid) jilidSel.value = s.jilid;
+
+    const metSel = document.getElementById('tpq-form-metode');
+    if (metSel && s.metode) metSel.value = s.metode;
+
+    const ustSel = document.getElementById('tpq-form-ustadz');
+    if (ustSel && s.pengampu) ustSel.value = s.pengampu;
+
+    const halInput = document.getElementById('tpq-form-halaman');
+    if (halInput && s.halaman) {
+        const nextHal = parseInt(String(s.halaman).replace(/\D+/g, '')) + 1 || 1;
+        halInput.value = `Hal. ${nextHal}`;
+    }
+}
+
+function saveTpqRecordForm(e) {
+    e.preventDefault();
+
+    const nis = document.getElementById('tpq-form-santri').value;
+    const tanggal = document.getElementById('tpq-form-tanggal').value;
+    const metode = document.getElementById('tpq-form-metode').value;
+    const jilid = document.getElementById('tpq-form-jilid').value;
+    const halaman = document.getElementById('tpq-form-halaman').value.trim();
+    const statusKel = document.getElementById('tpq-form-kelancaran').value;
+    const nilai = document.getElementById('tpq-form-nilai').value;
+    const ustadz = document.getElementById('tpq-form-ustadz').value;
+    const catatan = document.getElementById('tpq-form-catatan').value.trim();
+
+    if (!nis) {
+        showToast("Mohon pilih santri terlebih dahulu.", false);
+        return;
+    }
+
+    const s = allTpqSantriData.find(x => x.nis === nis);
+    const payload = {
+        id: 'TPQ-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        tanggal: tanggal,
+        nis: nis,
+        nama: s ? s.nama : '',
+        kelas: s ? s.kelas : '',
+        kelompok: s ? s.kelompok : '',
+        metode: metode,
+        jilid: jilid,
+        halaman: halaman,
+        statusKelancaran: statusKel,
+        nilaiFashohah: nilai,
+        pengampu: ustadz,
+        catatan: catatan
+    };
+
+    allTpqRecords.unshift(payload);
+    closeTpqModal('modal-tpq-catat');
+    processAndRenderTpqData();
+    showToast(`Bimbingan TPQ untuk ${payload.nama} (${jilid}, ${halaman}) berhasil disimpan.`, true);
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqRecord(payload);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqRecord', [payload]);
+    }
+}
+
+// ==========================================
+// MODAL KELOLA TPQ (KELOMPOK & PLOTTING)
+// ==========================================
+
+function openTpqKelolaModal(tab) {
+    const modal = document.getElementById('modal-tpq-kelola');
+    if (!modal) return;
+
+    modal.classList.remove('hidden');
+    populateTpqFilterDropdowns();
+    renderTpqKelompokTable();
+    switchTpqKelolaTab(tab || 'kelompok');
+}
+
+function switchTpqKelolaTab(tab) {
+    const tabs = ['kelompok', 'plotting', 'metode'];
+    tabs.forEach(t => {
+        const btn = document.getElementById(`tpq-tab-btn-${t}`);
+        const content = document.getElementById(`tpq-tab-content-${t}`);
+        if (t === tab) {
+            btn?.classList.add('border-teal-700', 'text-teal-700');
+            btn?.classList.remove('border-transparent', 'text-on-surface-variant');
+            content?.classList.remove('hidden');
+        } else {
+            btn?.classList.remove('border-teal-700', 'text-teal-700');
+            btn?.classList.add('border-transparent', 'text-on-surface-variant');
+            content?.classList.add('hidden');
+        }
+    });
+
+    if (tab === 'plotting') {
+        populateTpqPlottingKelompokSelect();
+        renderTpqPlottingView();
+    }
+}
+
+function renderTpqKelompokTable() {
+    const tbody = document.getElementById('tpq-kelompok-table-body');
+    if (!tbody) return;
+
+    if (allTpqKelompokList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-on-surface-variant">Belum ada kelompok TPQ</td></tr>`;
+        return;
+    }
+
+    let html = '';
+    allTpqKelompokList.forEach((k, idx) => {
+        const kName = k.name || k.nama || k.id;
+        const arrNis = Array.isArray(k.santriNis) ? k.santriNis : (k.santriNis ? String(k.santriNis).split(',').map(n => n.trim()).filter(Boolean) : []);
+        html += `
+            <tr class="hover:bg-surface-container-lowest">
+                <td class="py-2.5 px-4 font-bold text-on-surface">${escapeHtml(kName)}</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(k.metode || "Yanbu'a")}</span></td>
+                <td class="py-2.5 px-3 text-on-surface-variant">${escapeHtml(k.ustadz || k.pengampu || '-')}</td>
+                <td class="py-2.5 px-3 text-on-surface-variant">${escapeHtml(k.target || '-')}</td>
+                <td class="py-2.5 px-3 text-center font-bold text-teal-700">${arrNis.length} Santri</td>
+                <td class="py-2.5 px-3 text-center">
+                    <button onclick="editTpqKelompok('${escapeHtml(k.id)}')" class="p-1 text-teal-700 hover:bg-teal-50 rounded" title="Edit">
+                        <span class="material-symbols-outlined text-[16px]">edit</span>
+                    </button>
+                    <button onclick="deleteTpqKelompok('${escapeHtml(k.id)}')" class="p-1 text-rose-700 hover:bg-rose-50 rounded" title="Hapus">
+                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+function saveTpqKelompokItem() {
+    const idInput = document.getElementById('tpq-kelompok-id');
+    const namaInput = document.getElementById('tpq-kelompok-nama');
+    const metodeInput = document.getElementById('tpq-kelompok-metode');
+    const ustadzInput = document.getElementById('tpq-kelompok-ustadz');
+    const targetInput = document.getElementById('tpq-kelompok-target');
+
+    if (!namaInput.value.trim()) {
+        showToast("Mohon masukkan nama kelompok TPQ.", false);
+        return;
+    }
+
+    const id = idInput.value || ('KLP-TPQ-' + String(allTpqKelompokList.length + 1).padStart(2, '0'));
+    const existIdx = allTpqKelompokList.findIndex(x => (x.id || x.ID_KELOMPOK) === id);
+
+    const item = {
+        id: id,
+        name: namaInput.value.trim(),
+        nama: namaInput.value.trim(),
+        metode: metodeInput.value || "Yanbu'a",
+        ustadz: ustadzInput.value || '',
+        pengampu: ustadzInput.value || '',
+        target: targetInput.value.trim() || '1 Halaman / Sesi',
+        keterangan: '',
+        santriNis: existIdx >= 0 ? (allTpqKelompokList[existIdx].santriNis || []) : []
+    };
+
+    if (existIdx >= 0) allTpqKelompokList[existIdx] = item;
+    else allTpqKelompokList.push(item);
+
+    resetTpqKelompokForm();
+    renderTpqKelompokTable();
+    processAndRenderTpqData();
+    showToast("Kelompok TPQ berhasil disimpan.", true);
+
+    const payload = { kelompokList: allTpqKelompokList };
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqSettings(payload);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqSettings', [payload]);
+    }
+}
+
+function editTpqKelompok(id) {
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === id);
+    if (!k) return;
+
+    document.getElementById('tpq-kelompok-id').value = k.id;
+    document.getElementById('tpq-kelompok-nama').value = k.name || k.nama;
+    document.getElementById('tpq-kelompok-metode').value = k.metode || "Yanbu'a";
+    document.getElementById('tpq-kelompok-ustadz').value = k.ustadz || k.pengampu || '';
+    document.getElementById('tpq-kelompok-target').value = k.target || '';
+}
+
+function deleteTpqKelompok(id) {
+    if (!confirm("Hapus kelompok TPQ ini?")) return;
+    allTpqKelompokList = allTpqKelompokList.filter(x => (x.id || x.ID_KELOMPOK) !== id);
+    renderTpqKelompokTable();
+    processAndRenderTpqData();
+    showToast("Kelompok TPQ telah dihapus.", false);
+
+    const payload = { kelompokList: allTpqKelompokList };
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqSettings(payload);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqSettings', [payload]);
+    }
+}
+
+function resetTpqKelompokForm() {
+    document.getElementById('tpq-kelompok-id').value = '';
+    document.getElementById('tpq-kelompok-nama').value = '';
+    document.getElementById('tpq-kelompok-target').value = '';
+}
+
+// ==========================================
+// PLOTTING SANTRI TPQ
+// ==========================================
+
+function populateTpqPlottingKelompokSelect() {
+    const sel = document.getElementById('tpq-plotting-select-kelompok');
+    if (!sel) return;
+
+    let html = '';
+    allTpqKelompokList.forEach(k => {
+        const kId = k.id || k.ID_KELOMPOK;
+        const kName = k.name || k.nama;
+        html += `<option value="${escapeHtml(kId)}">${escapeHtml(kName)} (${escapeHtml(k.metode || "Yanbu'a")})</option>`;
+    });
+    sel.innerHTML = html || '<option value="">Belum ada kelompok</option>';
+    if (currentTpqPlottingKelompokId) sel.value = currentTpqPlottingKelompokId;
+    else if (allTpqKelompokList.length > 0) currentTpqPlottingKelompokId = allTpqKelompokList[0].id;
+}
+
+function onTpqKelompokPlottingSelected() {
+    const sel = document.getElementById('tpq-plotting-select-kelompok');
+    if (sel) currentTpqPlottingKelompokId = sel.value;
+    renderTpqPlottingView();
+}
+
+function renderTpqPlottingView() {
+    const sel = document.getElementById('tpq-plotting-select-kelompok');
+    if (sel && !currentTpqPlottingKelompokId) currentTpqPlottingKelompokId = sel.value;
+
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === currentTpqPlottingKelompokId);
+    const namaEl = document.getElementById('tpq-plot-info-nama');
+    const detailEl = document.getElementById('tpq-plot-info-detail');
+    const countEl = document.getElementById('tpq-plot-info-count');
+    const tbody = document.getElementById('tpq-plotting-table-body');
+
+    if (!k || !tbody) return;
+
+    const arrNis = Array.isArray(k.santriNis) ? k.santriNis : (k.santriNis ? String(k.santriNis).split(',').map(n => n.trim()).filter(Boolean) : []);
+
+    if (namaEl) namaEl.textContent = k.name || k.nama || k.id;
+    if (detailEl) detailEl.textContent = `Metode: ${k.metode || "Yanbu'a"} • Ustadz: ${k.ustadz || k.pengampu || '-'}`;
+    if (countEl) countEl.textContent = `${arrNis.length} Santri Ter-plot`;
+
+    if (arrNis.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-on-surface-variant">Belum ada santri yang dialokasikan ke kelompok ini. Klik tombol '+ Alokasikan Santri' di atas.</td></tr>`;
+        return;
+    }
+
+    const santriMaster = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) ? globalDataSantri : [];
+    let html = '';
+    arrNis.forEach((nis, idx) => {
+        const foundS = findSantriUniversal(nis, santriMaster);
+        const sName = getSantriUniversalName(foundS, nis);
+        const sKelas = foundS ? getSantriUniversalClass(foundS) : '-';
+
+        html += `
+            <tr class="hover:bg-surface-container-lowest">
+                <td class="py-2.5 px-4 font-mono text-on-surface-variant">${idx + 1}</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-on-surface">${escapeHtml(nis)}</td>
+                <td class="py-2.5 px-4 font-bold text-on-surface">${escapeHtml(sName)}</td>
+                <td class="py-2.5 px-3 text-on-surface-variant">${escapeHtml(sKelas)}</td>
+                <td class="py-2.5 px-3 text-center">
+                    <button onclick="removeSantriFromTpqKelompok('${escapeHtml(nis)}', '${escapeHtml(k.id)}')"
+                        class="px-2 py-1 text-rose-700 hover:bg-rose-50 rounded text-xs font-semibold border border-rose-200">
+                        Keluarkan
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+function openTpqAddSantriModal() {
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === currentTpqPlottingKelompokId);
+    if (!k) {
+        showToast("Pilih kelompok TPQ terlebih dahulu.", false);
+        return;
+    }
+
+    const modal = document.getElementById('modal-tpq-add-santri');
+    const title = document.getElementById('tpq-add-santri-title');
+    if (title) title.textContent = `Alokasikan Santri ke ${k.name || k.nama}`;
+
+    modal?.classList.remove('hidden');
+    renderTpqCandidateList();
+}
+
+function renderTpqCandidateList() {
+    const tbody = document.getElementById('tpq-candidate-table-body');
+    const q = (document.getElementById('tpq-candidate-search')?.value || '').toLowerCase().trim();
+    if (!tbody) return;
+
+    const santriMaster = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) ? globalDataSantri : [];
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === currentTpqPlottingKelompokId);
+    const curNisArr = k && Array.isArray(k.santriNis) ? k.santriNis : [];
+
+    let filtered = santriMaster.filter(s => {
+        const nis = getSantriUniversalNis(s);
+        if (!nis) return false;
+        if (curNisArr.includes(nis)) return false; // Sudah di kelompok ini
+        if (q) {
+            const nama = getSantriUniversalName(s, nis).toLowerCase();
+            if (!nama.includes(q) && !nis.toLowerCase().includes(q)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-on-surface-variant">Tidak ada santri yang dapat dialokasikan.</td></tr>`;
+        return;
+    }
+
+    let html = '';
+    filtered.slice(0, 50).forEach(s => {
+        const nis = getSantriUniversalNis(s);
+        const nama = getSantriUniversalName(s, nis);
+
+        // Cari apakah sudah di kelompok lain
+        let statusK = '<span class="text-on-surface-variant font-medium">Belum Di-plot</span>';
+        allTpqKelompokList.forEach(otherK => {
+            const arr = Array.isArray(otherK.santriNis) ? otherK.santriNis : [];
+            if (arr.includes(nis)) {
+                statusK = `<span class="text-amber-800 font-bold">${escapeHtml(otherK.name || otherK.nama)}</span>`;
+            }
+        });
+
+        html += `
+            <tr class="hover:bg-surface-container-lowest">
+                <td class="py-2 px-3 text-center">
+                    <input type="checkbox" name="tpq_candidate_cb" value="${escapeHtml(nis)}" onchange="updateTpqCandidateCount()" class="rounded text-teal-700">
+                </td>
+                <td class="py-2 px-3 font-mono font-bold">${escapeHtml(nis)}</td>
+                <td class="py-2 px-3 font-bold text-on-surface">${escapeHtml(nama)}</td>
+                <td class="py-2 px-3">${statusK}</td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+    updateTpqCandidateCount();
+}
+
+function toggleAllTpqCandidates(masterCb) {
+    const cbs = document.querySelectorAll('input[name="tpq_candidate_cb"]');
+    cbs.forEach(cb => cb.checked = masterCb.checked);
+    updateTpqCandidateCount();
+}
+
+function updateTpqCandidateCount() {
+    const checked = document.querySelectorAll('input[name="tpq_candidate_cb"]:checked');
+    const el = document.getElementById('tpq-candidate-selected-count');
+    if (el) el.textContent = `${checked.length} santri dipilih`;
+}
+
+function saveTpqPlottingSelected() {
+    const checkboxes = document.querySelectorAll('input[name="tpq_candidate_cb"]:checked');
+    if (checkboxes.length === 0) {
+        showToast("Pilih minimal satu santri untuk dialokasikan.", false);
+        return;
+    }
+
+    const newNisList = Array.from(checkboxes).map(cb => cb.value.trim()).filter(Boolean);
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === currentTpqPlottingKelompokId);
+    if (!k) return;
+
+    let existingNis = Array.isArray(k.santriNis) ? k.santriNis.map(n => String(n).trim()) : [];
+    newNisList.forEach(n => {
+        if (!existingNis.includes(n)) existingNis.push(n);
+    });
+    k.santriNis = existingNis;
+
+    // Bersihkan santri dari kelompok lain (eksklusif)
+    allTpqKelompokList.forEach(otherK => {
+        if ((otherK.id || otherK.ID_KELOMPOK) !== currentTpqPlottingKelompokId) {
+            let arr = Array.isArray(otherK.santriNis) ? otherK.santriNis.map(n => String(n).trim()) : [];
+            otherK.santriNis = arr.filter(n => !newNisList.includes(n));
+        }
+    });
+
+    closeTpqModal('modal-tpq-add-santri');
+    renderTpqPlottingView();
+    renderTpqKelompokTable();
+    processAndRenderTpqData();
+    showToast(`Berhasil mengalokasikan ${newNisList.length} santri ke ${k.name || k.nama}.`, true);
+
+    const payloadSettings = { kelompokList: allTpqKelompokList };
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqSettings(payloadSettings);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqSettings', [payloadSettings]);
+    }
+}
+
+function removeSantriFromTpqKelompok(nis, idKelompok) {
+    if (!confirm(`Keluarkan santri NIS: ${nis} dari kelompok ini?`)) return;
+    const k = allTpqKelompokList.find(x => (x.id || x.ID_KELOMPOK) === idKelompok);
+    if (!k) return;
+
+    let existingNis = Array.isArray(k.santriNis) ? k.santriNis.map(n => String(n).trim()) : [];
+    k.santriNis = existingNis.filter(n => n !== String(nis).trim());
+
+    renderTpqPlottingView();
+    renderTpqKelompokTable();
+    processAndRenderTpqData();
+    showToast("Santri berhasil dikeluarkan dari kelompok TPQ.", false);
+
+    const payloadSettings = { kelompokList: allTpqKelompokList };
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqSettings(payloadSettings);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqSettings', [payloadSettings]);
+    }
+}
+
+// ==========================================
+// RIWAYAT & CEPAT NAIK JILID
+// ==========================================
+
+function openTpqRiwayatModal(nis) {
+    const s = allTpqSantriData.find(x => x.nis === nis);
+    const modal = document.getElementById('modal-tpq-riwayat');
+    const title = document.getElementById('tpq-riwayat-title');
+    const sub = document.getElementById('tpq-riwayat-subtitle');
+    const tbody = document.getElementById('tpq-riwayat-table-body');
+
+    if (!modal || !tbody) return;
+
+    if (title) title.textContent = `Riwayat TPQ: ${s ? s.nama : nis}`;
+    if (sub) sub.textContent = `NIS: ${nis} • ${s ? s.kelompok : ''} (${s ? s.metode : ''})`;
+
+    const records = (s && Array.isArray(s.records)) ? s.records : allTpqRecords.filter(r => String(r.NIS || r.nis).trim() === nis);
+
+    if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-on-surface-variant">Belum ada riwayat bimbingan setoran jilid.</td></tr>`;
+    } else {
+        let html = '';
+        records.forEach(r => {
+            html += `
+                <tr class="hover:bg-surface-container-lowest">
+                    <td class="py-2.5 px-3 font-mono">${escapeHtml(r.TANGGAL || r.tanggal || '-')}</td>
+                    <td class="py-2.5 px-3 font-bold text-teal-800">${escapeHtml(r.JILID || r.jilid || '-')}</td>
+                    <td class="py-2.5 px-3 font-bold">${escapeHtml(r.HALAMAN || r.halaman || '-')}</td>
+                    <td class="py-2.5 px-3">${escapeHtml(r.STATUS_KELANCARAN || r.statusKelancaran || 'Lancar')}</td>
+                    <td class="py-2.5 px-3 font-bold">${escapeHtml(r.NILAI_FASHOHAH || r.nilaiFashohah || 'A')}</td>
+                    <td class="py-2.5 px-3 text-on-surface-variant">${escapeHtml(r.CATATAN || r.catatan || '-')}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    modal.classList.remove('hidden');
+}
+
+function quickNaikJilidTpq(nis) {
+    const s = allTpqSantriData.find(x => x.nis === nis);
+    if (!s) return;
+
+    const jMatch = String(s.jilid || '').match(/\d+/);
+    const curJilidNum = jMatch ? parseInt(jMatch[0]) : 1;
+    const nextJilidNum = curJilidNum + 1;
+
+    if (!confirm(`Luluskan ${s.nama} dan naikkan ke Jilid ${nextJilidNum}?`)) return;
+
+    const payload = {
+        id: 'TPQ-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        tanggal: new Date().toISOString().substring(0, 10),
+        nis: s.nis,
+        nama: s.nama,
+        kelas: s.kelas,
+        kelompok: s.kelompok,
+        metode: s.metode,
+        jilid: `Jilid ${nextJilidNum}`,
+        halaman: 'Hal. 1 (Awal)',
+        statusKelancaran: 'Lancar',
+        nilaiFashohah: 'Mumtaz (A)',
+        pengampu: s.pengampu,
+        catatan: `Lulus munaqasyah Jilid ${curJilidNum}. Resmi naik ke Jilid ${nextJilidNum}.`
+    };
+
+    allTpqRecords.unshift(payload);
+    processAndRenderTpqData();
+    showToast(`Alhamdulillah! ${s.nama} resmi naik ke Jilid ${nextJilidNum}.`, true);
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveTpqRecord(payload);
+    } else if (typeof callAppsScriptJSONP === 'function') {
+        callAppsScriptJSONP('saveTpqRecord', [payload]);
+    }
+}
+
+function closeTpqModal(modalId) {
+    const m = document.getElementById(modalId);
+    if (m) m.classList.add('hidden');
+}
+
+function exportTpqData() {
+    if (allTpqSantriData.length === 0) {
+        showToast("Belum ada data santri TPQ untuk diekspor.", false);
+        return;
+    }
+    let csv = 'NIS,Nama,Kelompok,Metode,Jilid Terakhir,Halaman,Pengampu,Target\n';
+    allTpqSantriData.forEach(s => {
+        csv += `"${s.nis}","${s.nama}","${s.kelompok}","${s.metode}","${s.jilid}","${s.halaman}","${s.pengampu}","${s.targetSesi}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Data_Santri_TPQ_${new Date().toISOString().substring(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Data TPQ berhasil diekspor ke CSV.", true);
+}
+
+function printRekapTpq() {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    let rowsHtml = '';
+    allTpqSantriData.forEach((s, i) => {
+        rowsHtml += `
+            <tr>
+                <td style="border:1px solid #ccc; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(s.nis)}</td>
+                <td style="border:1px solid #ccc; padding:6px; font-weight:bold;">${escapeHtml(s.nama)}</td>
+                <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(s.kelompok)}</td>
+                <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(s.metode)}</td>
+                <td style="border:1px solid #ccc; padding:6px; font-weight:bold;">${escapeHtml(s.jilid)} (${escapeHtml(s.halaman)})</td>
+                <td style="border:1px solid #ccc; padding:6px;">${escapeHtml(s.pengampu)}</td>
+            </tr>
+        `;
+    });
+
+    w.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Rekapitulasi Bimbingan Jilid TPQ</title>
+            <style>
+                body { font-family: sans-serif; padding: 20px; color: #333; }
+                h2 { margin-bottom: 4px; }
+                p { font-size: 13px; color: #666; margin-top: 0; }
+                table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
+                th { background-color: #f0fdfa; color: #0f766e; border: 1px solid #ccc; padding: 8px; text-align: left; }
+            </style>
+        </head>
+        <body>
+            <h2>Laporan Rekapitulasi Pembelajaran TPQ</h2>
+            <p>Dicetak pada: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:40px; text-align:center;">No</th>
+                        <th>NIS</th>
+                        <th>Nama Santri</th>
+                        <th>Kelompok</th>
+                        <th>Metode</th>
+                        <th>Capaian Jilid</th>
+                        <th>Ustadz Pengampu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        </body>
+        </html>
+    `);
+    w.document.close();
+    w.print();
+}
+
 
 // =========================================================================
 // JAVASCRIPT ENGINE: MADRASAH DINIYAH (SANTRI-CENTRIC & PLOTTING SUPPORT)

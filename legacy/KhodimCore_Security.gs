@@ -358,6 +358,8 @@ var KhodimSecurity = (function () {
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
                 // Sorogan Al-Qur'an
                 'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord',
+                // TPQ (Taman Pendidikan Al-Qur'an)
+                'getTpqFullData', 'getTpqData', 'getTpqRecords', 'saveTpqSettings', 'saveTpqKelompok', 'saveTpqRecord', 'saveTpqPlotting', 'deleteTpqRecord',
                 // Madrasah Diniyah
                 'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'deleteDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'deleteDiniyahNilai', 'getDiniyahFullSettings', 'saveDiniyahSettings', 'saveDiniyahPlotting', 'saveDiniyahKelas', 'deleteDiniyahKelas', 'saveDiniyahMapel', 'deleteDiniyahMapel'
             ],
@@ -366,6 +368,8 @@ var KhodimSecurity = (function () {
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
                 'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord',
+                // TPQ (Taman Pendidikan Al-Qur'an)
+                'getTpqFullData', 'getTpqData', 'getTpqRecords', 'saveTpqSettings', 'saveTpqKelompok', 'saveTpqRecord', 'saveTpqPlotting', 'deleteTpqRecord',
                 'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'getDiniyahFullSettings', 'saveDiniyahPlotting',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getPelanggaranSantri', 'getPelanggaranList', 'savePelanggaran', 'savePelanggaranSantri', 'getIzinKeluarData', 'getIzinSantriList'
             ],

@@ -552,6 +552,15 @@ function executeSecurePipeline(action, args, payload, e) {
     return saveDiniyahSettings(args && args[0]);
   } else if (action === 'saveDiniyahPlotting') {
     return saveDiniyahPlotting(args && args[0]);
+  // TPQ (Taman Pendidikan Al-Qur'an)
+  } else if (action === 'getTpqFullData' || action === 'getTpqData') {
+    return getTpqFullData();
+  } else if (action === 'saveTpqRecord' || action === 'addTpqRecord') {
+    return saveTpqRecord(args && args[0]);
+  } else if (action === 'saveTpqSettings' || action === 'saveTpqKelompok') {
+    return saveTpqSettings(args && args[0]);
+  } else if (action === 'saveTpqPlotting') {
+    return saveTpqPlotting(args && args[0]);
   } else if (action === 'saveDiniyahKelas') {
     return saveDiniyahKelas(args && args[0]);
   } else if (action === 'deleteDiniyahKelas') {
@@ -5915,6 +5924,258 @@ function saveDiniyahPlotting(payload) {
       }
     }
     return { success: false, message: 'Kelas dengan ID ' + targetKelasId + ' tidak ditemukan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+// ==========================================
+// TPQ (TAMAN PENDIDIKAN AL-QUR'AN - JILID)
+// ==========================================
+
+function ensureTpqSheetsExist(ss) {
+  if (!ss) return;
+
+  // 1. DB_TPQ
+  let sheetTpq = ss.getSheetByName('DB_TPQ');
+  const tpqHeaders = [
+    'ID_RECORD', 'TANGGAL', 'NIS', 'NAMA_SANTRI', 'KELAS', 
+    'KELOMPOK', 'METODE', 'JILID', 'HALAMAN', 'STATUS_KELANCARAN', 
+    'NILAI_FASHOHAH', 'PENGAMPU', 'CATATAN', 'TIMESTAMP'
+  ];
+  if (!sheetTpq) {
+    sheetTpq = ss.insertSheet('DB_TPQ');
+    sheetTpq.getRange(1, 1, 1, tpqHeaders.length).setValues([tpqHeaders]);
+    sheetTpq.getRange(1, 1, 1, tpqHeaders.length).setFontWeight('bold').setBackground('#ccfbf1').setFontColor('#0f766e');
+    sheetTpq.setFrozenRows(1);
+  }
+
+  // 2. DB_TPQ_Kelompok
+  let sheetKelompok = ss.getSheetByName('DB_TPQ_Kelompok');
+  const kelompokHeaders = [
+    'ID_KELOMPOK', 'NAMA_KELOMPOK', 'METODE', 'USTADZ', 'TARGET', 
+    'KETERANGAN', 'DAFTAR_NIS_SANTRI'
+  ];
+  if (!sheetKelompok) {
+    sheetKelompok = ss.insertSheet('DB_TPQ_Kelompok');
+    sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setValues([kelompokHeaders]);
+    sheetKelompok.getRange(1, 1, 1, kelompokHeaders.length).setFontWeight('bold').setBackground('#ccfbf1').setFontColor('#0f766e');
+    sheetKelompok.setFrozenRows(1);
+    
+    const defaultKelompok = [
+      ['KLP-TPQ-01', 'Yanbu\'a Jilid 1-2', 'Yanbu\'a', 'Ustadzah Laila Luthfiana', '1 Halaman / Sesi', 'Tingkat Dasar (Jilid 1-2)', ''],
+      ['KLP-TPQ-02', 'Yanbu\'a Jilid 3-4', 'Yanbu\'a', 'Ustadz Hidayatullah', '1-2 Halaman / Sesi', 'Tingkat Menengah (Jilid 3-4)', ''],
+      ['KLP-TPQ-03', 'Yanbu\'a Jilid 5-7', 'Yanbu\'a', 'Ustadz Ulil Abshor', '2 Halaman / Sesi', 'Tingkat Lanjutan (Jilid 5-7/Tajwid)', '']
+    ];
+    sheetKelompok.getRange(2, 1, defaultKelompok.length, kelompokHeaders.length).setValues(defaultKelompok);
+  }
+}
+
+function getTpqFullData() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    
+    ensureTpqSheetsExist(ss);
+
+    // 1. Data Setoran (DB_TPQ)
+    let records = [];
+    try {
+      let sheetTpq = ss.getSheetByName('DB_TPQ');
+      if (sheetTpq && sheetTpq.getLastRow() > 1) {
+        const data = sheetTpq.getDataRange().getValues();
+        const headers = data[0];
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (var i = 1; i < data.length; i++) {
+          if (!data[i][0] || data[i][0].toString().trim() === '') continue;
+          var obj = {};
+          for (var j = 0; j < headers.length; j++) {
+            var val = data[i][j];
+            if (headers[j] === 'TANGGAL' && val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            obj[headers[j]] = val;
+          }
+          records.push(obj);
+        }
+      }
+    } catch (eR) {
+      console.warn('Read DB_TPQ error: ' + eR);
+    }
+
+    // 2. Data Kelompok TPQ (DB_TPQ_Kelompok)
+    let kelompokList = [];
+    try {
+      let sheetKelompok = ss.getSheetByName('DB_TPQ_Kelompok');
+      if (sheetKelompok && sheetKelompok.getLastRow() > 1) {
+        const data = sheetKelompok.getDataRange().getValues();
+        for (var i = 1; i < data.length; i++) {
+          if (!data[i][0]) continue;
+          const rawNis = String(data[i][6] || '');
+          const santriNis = rawNis ? rawNis.split(',').map(n => String(n || '').trim()).filter(Boolean) : [];
+          kelompokList.push({
+            id: String(data[i][0] || '').trim(),
+            name: String(data[i][1] || '').trim(),
+            nama: String(data[i][1] || '').trim(),
+            metode: String(data[i][2] || 'Yanbu\'a').trim(),
+            ustadz: String(data[i][3] || '').trim(),
+            pengampu: String(data[i][3] || '').trim(),
+            target: String(data[i][4] || '1 Halaman / Sesi').trim(),
+            keterangan: String(data[i][5] || '').trim(),
+            santriNis: santriNis
+          });
+        }
+      }
+    } catch (eK) {
+      console.warn('Read DB_TPQ_Kelompok error: ' + eK);
+    }
+
+    // 3. Data Ustadz & Pegawai (DB_Pegawai)
+    let ustadzList = [];
+    try {
+      let sheetPegawai = ss.getSheetByName('DB_Pegawai');
+      if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
+        const data = sheetPegawai.getDataRange().getValues();
+        for (var i = 1; i < data.length; i++) {
+          const nama = String(data[i][1] || '').trim();
+          if (nama) ustadzList.push(nama);
+        }
+      }
+    } catch (eU) {
+      console.warn('Read DB_Pegawai error: ' + eU);
+    }
+
+    return {
+      success: true,
+      data: {
+        records: records,
+        kelompokList: kelompokList,
+        ustadzList: ustadzList
+      }
+    };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+function saveTpqRecord(payload) {
+  try {
+    if (!payload) return { success: false, message: 'Payload tidak ditemukan.' };
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch(e){}
+    }
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureTpqSheetsExist(ss);
+
+    const sheetTpq = ss.getSheetByName('DB_TPQ');
+    if (!sheetTpq) return { success: false, message: 'Sheet DB_TPQ tidak ditemukan.' };
+
+    const recordId = payload.id || payload.ID_RECORD || ('TPQ-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
+    const tanggal = payload.tanggal || payload.TANGGAL || Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Jakarta', 'yyyy-MM-dd');
+    const nis = String(payload.nis || payload.NIS || '').trim();
+    const nama = String(payload.nama || payload.namaSantri || payload.NAMA_SANTRI || '').trim();
+    const kelas = String(payload.kelas || payload.KELAS || '').trim();
+    const kelompok = String(payload.kelompok || payload.KELOMPOK || '').trim();
+    const metode = String(payload.metode || payload.METODE || 'Yanbu\'a').trim();
+    const jilid = String(payload.jilid || payload.JILID || 'Jilid 1').trim();
+    const halaman = String(payload.halaman || payload.HALAMAN || '').trim();
+    const statusKelancaran = String(payload.statusKelancaran || payload.STATUS_KELANCARAN || 'Lancar').trim();
+    const nilaiFashohah = String(payload.nilaiFashohah || payload.NILAI_FASHOHAH || 'A').trim();
+    const pengampu = String(payload.pengampu || payload.PENGAMPU || '').trim();
+    const catatan = String(payload.catatan || payload.CATATAN || '').trim();
+    const timestamp = new Date();
+
+    const newRow = [
+      recordId, tanggal, nis, nama, kelas,
+      kelompok, metode, jilid, halaman, statusKelancaran,
+      nilaiFashohah, pengampu, catatan, timestamp
+    ];
+
+    sheetTpq.appendRow(newRow);
+    return { success: true, message: 'Data setoran TPQ berhasil dicatat.', data: { id: recordId } };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+function saveTpqSettings(payload) {
+  try {
+    if (!payload) return { success: false, message: 'Payload tidak ditemukan.' };
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch(e){}
+    }
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureTpqSheetsExist(ss);
+
+    if (payload && Array.isArray(payload.kelompokList)) {
+      const sheetKelompok = ss.getSheetByName('DB_TPQ_Kelompok');
+      if (sheetKelompok) {
+        const lastRow = sheetKelompok.getLastRow();
+        if (lastRow > 1) {
+          sheetKelompok.getRange(2, 1, lastRow - 1, sheetKelompok.getLastColumn()).clearContent();
+        }
+        const rows = payload.kelompokList.map((k, idx) => [
+          k.id || ('KLP-TPQ-' + String(idx + 1).padStart(2, '0')),
+          k.name || k.nama || '',
+          k.metode || 'Yanbu\'a',
+          k.ustadz || k.pengampu || '',
+          k.target || '1 Halaman / Sesi',
+          k.keterangan || '',
+          Array.isArray(k.santriNis) ? k.santriNis.join(',') : (k.santriNis || '')
+        ]);
+        if (rows.length > 0) {
+          sheetKelompok.getRange(2, 1, rows.length, 7).setValues(rows);
+        }
+      }
+    }
+
+    return { success: true, message: 'Pengaturan kelompok TPQ berhasil disimpan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+function saveTpqPlotting(payload) {
+  try {
+    if (!payload) return { success: false, message: 'Payload tidak ditemukan.' };
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch(e){}
+    }
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureTpqSheetsExist(ss);
+
+    const sheetKelompok = ss.getSheetByName('DB_TPQ_Kelompok');
+    if (!sheetKelompok) return { success: false, message: 'Sheet DB_TPQ_Kelompok tidak ditemukan.' };
+
+    const targetId = String(payload.idKelompok || payload.id || payload.namaKelompok || '').trim();
+    const nisList = Array.isArray(payload.nisList) ? payload.nisList.map(n => String(n).trim()).filter(Boolean) : [];
+
+    const lastRow = sheetKelompok.getLastRow();
+    if (lastRow > 1) {
+      const data = sheetKelompok.getRange(2, 1, lastRow - 1, 7).getValues();
+      let found = false;
+      for (let i = 0; i < data.length; i++) {
+        const id = String(data[i][0] || '').trim();
+        const nama = String(data[i][1] || '').trim();
+        const isMatch = (targetId && (id === targetId || nama === targetId || id.toLowerCase() === targetId.toLowerCase() || nama.toLowerCase() === targetId.toLowerCase()));
+        if (isMatch) {
+          data[i][6] = nisList.join(',');
+          found = true;
+        } else if (payload.exclusive !== false) {
+          const curNis = String(data[i][6] || '').split(',').map(n => n.trim()).filter(Boolean);
+          const filtered = curNis.filter(n => !nisList.includes(n));
+          data[i][6] = filtered.join(',');
+        }
+      }
+      if (found) {
+        sheetKelompok.getRange(2, 1, data.length, 7).setValues(data);
+        return { success: true, message: 'Plotting santri TPQ berhasil disimpan.', data: { idKelompok: targetId, count: nisList.length } };
+      }
+    }
+    return { success: false, message: 'Kelompok dengan ID ' + targetId + ' tidak ditemukan.' };
   } catch (err) {
     return { success: false, message: err.toString() };
   }
