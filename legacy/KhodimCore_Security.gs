@@ -359,14 +359,14 @@ var KhodimSecurity = (function () {
                 // Sorogan Al-Qur'an
                 'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord',
                 // Madrasah Diniyah
-                'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'deleteDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'deleteDiniyahNilai', 'getDiniyahFullSettings', 'saveDiniyahSettings', 'saveDiniyahKelas', 'deleteDiniyahKelas', 'saveDiniyahMapel', 'deleteDiniyahMapel'
+                'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'deleteDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'deleteDiniyahNilai', 'getDiniyahFullSettings', 'saveDiniyahSettings', 'saveDiniyahPlotting', 'saveDiniyahKelas', 'deleteDiniyahKelas', 'saveDiniyahMapel', 'deleteDiniyahMapel'
             ],
             'USTADZ': [
                 'checkUserSession', 'verifyLogin', 'renewSession', 'getDashboardData',
                 'getSantriList', 'getDataSantri', 'getSantriDetail',
                 'getTahfidzFullData', 'getTahfidzData', 'getTahfidzRecords', 'getTahfidzFullSettings', 'getTahfidzSettings', 'saveTahfidzSettings', 'getHalaqahList', 'saveHalaqah', 'assignSantriToHalaqah', 'setSantriTahfidzTarget', 'getSantriTahfidzTargets', 'addTahfidzRecord', 'saveTahfidzRecord', 'deleteTahfidzRecord', 'getTahfidzSesiList', 'saveTahfidzSesi', 'addOrUpdateTahfidzSesi', 'deleteTahfidzSesi',
                 'getSoroganFullData', 'getSoroganData', 'getSoroganRecords', 'getSoroganFullSettings', 'getSoroganSettings', 'saveSoroganSettings', 'saveSoroganKelompok', 'saveSoroganSesi', 'deleteSoroganSesi', 'getSantriSoroganTargets', 'getSoroganTargets', 'setSantriSoroganTarget', 'addSoroganRecord', 'saveSoroganRecord', 'deleteSoroganRecord',
-                'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'getDiniyahFullSettings',
+                'getDiniyahFullData', 'getDiniyahJadwal', 'saveDiniyahJadwal', 'deleteDiniyahJadwal', 'getDiniyahPresensi', 'saveDiniyahPresensi', 'getDiniyahNilai', 'saveDiniyahNilai', 'getDiniyahFullSettings', 'saveDiniyahPlotting',
                 'getAbsensiData', 'saveBulkAbsensi', 'getJadwalData', 'getPelanggaranData', 'getPelanggaranSantri', 'getPelanggaranList', 'savePelanggaran', 'savePelanggaranSantri', 'getIzinKeluarData', 'getIzinSantriList'
             ],
             'ADMIN_KEUANGAN': [

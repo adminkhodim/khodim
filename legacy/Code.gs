@@ -550,6 +550,8 @@ function executeSecurePipeline(action, args, payload, e) {
     return getDiniyahFullSettings();
   } else if (action === 'saveDiniyahSettings') {
     return saveDiniyahSettings(args && args[0]);
+  } else if (action === 'saveDiniyahPlotting') {
+    return saveDiniyahPlotting(args && args[0]);
   } else if (action === 'saveDiniyahKelas') {
     return saveDiniyahKelas(args && args[0]);
   } else if (action === 'deleteDiniyahKelas') {
@@ -5865,6 +5867,48 @@ function saveDiniyahSettings(payload) {
     }
 
     return { success: true, message: 'Master pengaturan Diniyah berhasil disimpan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan plotting santri ke rombel kelas Diniyah tertentu
+ */
+function saveDiniyahPlotting(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureDiniyahSheetsExist(ss);
+
+    const sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
+    if (!sheetKelas) return { success: false, message: 'Sheet DB_Diniyah_Kelas tidak ditemukan.' };
+
+    const targetKelasId = String(payload.idKelas || payload.id || '').trim();
+    const nisList = Array.isArray(payload.nisList) ? payload.nisList.map(n => String(n).trim()).filter(Boolean) : [];
+
+    const lastRow = sheetKelas.getLastRow();
+    if (lastRow > 1) {
+      const data = sheetKelas.getRange(2, 1, lastRow - 1, 7).getValues();
+      let found = false;
+      for (let i = 0; i < data.length; i++) {
+        const id = String(data[i][0] || '').trim();
+        if (id === targetKelasId) {
+          data[i][6] = nisList.join(',');
+          found = true;
+        } else if (payload.exclusive !== false) {
+          // Secara default: jika santri di-plot ke kelas ini, bersihkan dari kelas lain agar tidak duplikat
+          const curNis = String(data[i][6] || '').split(',').map(n => n.trim()).filter(Boolean);
+          const filtered = curNis.filter(n => !nisList.includes(n));
+          data[i][6] = filtered.join(',');
+        }
+      }
+      if (found) {
+        sheetKelas.getRange(2, 1, data.length, 7).setValues(data);
+        return { success: true, message: 'Plotting santri kelas Diniyah berhasil disimpan.', data: { idKelas: targetKelasId, count: nisList.length } };
+      }
+    }
+    return { success: false, message: 'Kelas dengan ID ' + targetKelasId + ' tidak ditemukan.' };
   } catch (err) {
     return { success: false, message: err.toString() };
   }
