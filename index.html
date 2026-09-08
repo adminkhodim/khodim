@@ -18,6 +18,7 @@
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- SheetJS for Native Excel .xlsx Generation -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -1966,6 +1967,9 @@
                                                 Foto Profil</th>
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
+                                                QR Code</th>
+                                            <th
+                                                class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
                                                 Kategori</th>
                                             <th
                                                 class="py-3.5 px-5 text-[11px] text-on-surface-variant uppercase tracking-widest font-semibold">
@@ -2021,7 +2025,7 @@
                                         class="divide-y divide-outline-variant/30 text-sm text-on-surface">
                                         <!-- Data will be loaded dynamically -->
                                         <tr>
-                                            <td colspan="22" class="py-10 text-center text-on-surface-variant">
+                                            <td colspan="23" class="py-10 text-center text-on-surface-variant">
                                                 <div class="flex flex-col items-center justify-center gap-3">
                                                     <span
                                                         class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
@@ -6024,6 +6028,72 @@
                     </div>
                 </aside>
 
+                <!-- UNIVERSAL MODAL PREVIEW & CETAK QR CODE (SANTRI & PEGAWAI) -->
+                <aside id="modal-qr-preview"
+                    class="hidden fixed inset-0 z-[110] bg-black/50 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
+                    <div class="w-full max-w-[460px] bg-surface-container-lowest border border-outline-variant/60 rounded-3xl flex flex-col shadow-2xl overflow-hidden relative"
+                        onclick="event.stopPropagation()">
+                        
+                        <!-- Header -->
+                        <div class="p-5 border-b border-outline-variant/40 flex justify-between items-center bg-surface-container-low/40">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shadow-xs">
+                                    <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-bold text-on-surface leading-tight" id="modal-qr-title">QR Code Identitas</h3>
+                                    <p class="text-[11px] text-on-surface-variant" id="modal-qr-subtitle">Scan & Verifikasi Digital</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeModal('modal-qr-preview')"
+                                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant hover:text-error transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-6 flex flex-col items-center text-center space-y-4">
+                            <!-- Profile Banner -->
+                            <div class="w-full flex items-center gap-3 p-3 bg-surface-container-low/50 rounded-2xl border border-outline-variant/40 text-left">
+                                <div id="modal-qr-avatar-container" class="shrink-0">
+                                    <!-- Avatar dynamically injected -->
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 id="modal-qr-nama" class="font-bold text-sm text-on-surface truncate">Nama Lengkap</h4>
+                                    <p id="modal-qr-info" class="text-[11px] text-on-surface-variant mt-0.5 truncate">NIS / NIP • Unit / Asrama</p>
+                                </div>
+                                <span id="modal-qr-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">Santri</span>
+                            </div>
+
+                            <!-- QR Canvas Container -->
+                            <div class="p-4 bg-white rounded-2xl shadow-inner border border-outline-variant/40 flex flex-col items-center justify-center relative">
+                                <div id="modal-qr-canvas-box" class="w-[180px] h-[180px] flex items-center justify-center">
+                                    <!-- Canvas will be generated here -->
+                                </div>
+                                <div class="mt-2 text-[10px] font-mono font-bold text-slate-500 tracking-wider flex items-center gap-1">
+                                    <span id="modal-qr-payload-text">2024001</span>
+                                    <button onclick="copyQrPayload()" class="p-1 hover:text-primary transition-colors" title="Salin Kode">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-on-surface-variant max-w-xs">Gunakan QR ini untuk presensi kehadiran, pengecekan izin gerbang, dan akses fasilitas pesantren.</p>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="p-5 border-t border-outline-variant/40 bg-surface-bright flex items-center justify-between gap-2">
+                            <button type="button" onclick="downloadQrImage()"
+                                class="flex-1 py-2.5 px-3 rounded-xl border border-outline-variant/60 hover:bg-surface-container text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs">
+                                <span class="material-symbols-outlined text-[16px]">download</span> Unduh PNG
+                            </button>
+                            <button type="button" onclick="printCurrentIdCard()"
+                                class="flex-1 py-2.5 px-3 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-xs hover:shadow">
+                                <span class="material-symbols-outlined text-[16px]">print</span> Cetak Kartu
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
                 <!-- MODAL INPUT ABSENSI (BULK & SCANNER) -->
                 <aside id="modal-input-absensi"
                     class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm p-4 flex items-center justify-center overflow-hidden transition-opacity">
@@ -7908,6 +7978,7 @@
                                     <thead class="bg-surface-container-low/50 border-b border-outline-variant/40">
                                         <tr>
                                             <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Nama & NIP Pegawai</th>
+                                            <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">QR Code</th>
                                             <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jabatan & Unit</th>
                                             <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Pendidikan & Kontak</th>
                                             <th class="px-6 py-3.5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Status & Kehadiran</th>
@@ -21702,7 +21773,7 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="23" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="24" class="py-10 text-center text-on-surface-variant">Tidak ada data santri yang sesuai kriteria pencarian.</td></tr>`;
                 updatePaginationUI(0, 0);
             } else {
                 let html = '';
@@ -21736,6 +21807,14 @@
                         <td class="py-3.5 px-5 font-semibold text-on-surface group-hover:text-primary transition-colors">${santri['Nama Lengkap'] || '-'}</td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri['Jenis(L/P)'] || '-'}</td>
                         <td class="py-3.5 px-5">${profileHtml}</td>
+                        <td class="py-3.5 px-5" onclick="event.stopPropagation()">
+                            <button type="button" onclick="openQrModal('santri', '${santri['NIS'] || ''}')"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-surface-container hover:bg-primary/10 text-primary border border-outline-variant/60 hover:border-primary/40 text-xs font-semibold shadow-2xs transition-all active:scale-95 group/qr"
+                                title="Buka QR Code Santri">
+                                <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+                                <span class="text-[10px] font-bold">QR</span>
+                            </button>
+                        </td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri['Kategori'] || '-'}</td>
                         <td class="py-3.5 px-5 text-[13px] font-medium">${santri['Asrama/Kamar'] || '-'}</td>
                         <td class="py-3.5 px-5 text-on-surface-variant">${santri["Tingkatan Al-Qur'an"] || '-'}</td>
@@ -26624,7 +26703,7 @@
             if (total === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="px-6 py-12 text-center text-on-surface-variant">
+                        <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">
                             <div class="flex flex-col items-center justify-center gap-2">
                                 <span class="material-symbols-outlined text-outline text-[40px]">person_off</span>
                                 <p class="font-semibold text-sm text-on-surface">Tidak ada data pegawai yang sesuai</p>
@@ -26681,6 +26760,14 @@
                                 <p class="text-[11px] text-on-surface-variant mt-0.5">NIP: ${p.NIP || '-'} &bull; <span class="capitalize text-on-surface-variant font-medium">${p.JENIS_KELAMIN || 'Laki-laki'}</span></p>
                             </div>
                         </div>
+                    </td>
+                    <td class="px-6 py-4" onclick="event.stopPropagation()">
+                        <button type="button" onclick="openQrModal('pegawai', '${p.ID_PEGAWAI}')"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-container hover:bg-primary/10 text-primary border border-outline-variant/60 hover:border-primary/40 text-xs font-semibold shadow-2xs transition-all active:scale-95"
+                            title="Buka QR Code Pegawai">
+                            <span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+                            <span class="text-[10px] font-bold">QR</span>
+                        </button>
                     </td>
                     <td class="px-6 py-4">
                         <p class="font-semibold text-on-surface text-xs">${p.JABATAN || 'Staf Pegawai'}</p>
@@ -27343,6 +27430,213 @@
             link.click();
             document.body.removeChild(link);
             showToast("Data pegawai berhasil diekspor ke CSV", false);
+        }
+
+        // =====================================================================
+        // UNIVERSAL QR CODE GENERATOR & MODAL PREVIEW (SANTRI & PEGAWAI)
+        // =====================================================================
+        let currentQrContext = { type: 'santri', id: '', payload: '', name: '', sub: '', foto: '', role: '' };
+        let activeQrInstance = null;
+
+        function openQrModal(type, id) {
+            let name = '', sub = '', payload = '', foto = '', role = '';
+            
+            if (type === 'santri') {
+                const s = (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []).find(item => String(item['NIS']).trim() === String(id).trim());
+                if (!s) {
+                    showToast('Data santri tidak ditemukan.', false);
+                    return;
+                }
+                name = s['Nama Lengkap'] || '-';
+                sub = `NIS: ${s['NIS'] || '-'} • ${s['Asrama/Kamar'] || s['Tingkatan Formal'] || 'Santri'}`;
+                payload = String(s['NIS'] || id).trim();
+                foto = s['Foto Profil'] || '';
+                role = 'Santri Aktif';
+            } else if (type === 'pegawai') {
+                const p = (typeof allPegawaiList !== 'undefined' ? allPegawaiList : (typeof rawPegawaiData !== 'undefined' ? rawPegawaiData : [])).find(item => String(item.ID_PEGAWAI).trim() === String(id).trim() || String(item.NIP).trim() === String(id).trim());
+                if (!p) {
+                    showToast('Data pegawai tidak ditemukan.', false);
+                    return;
+                }
+                const rawName = p.NAMA_LENGKAP || 'Pegawai';
+                const gelarDepan = p.GELAR_DEPAN ? `${p.GELAR_DEPAN} ` : '';
+                const gelarBelakang = p.GELAR_BELAKANG ? `, ${p.GELAR_BELAKANG}` : '';
+                name = `${gelarDepan}${rawName}${gelarBelakang}`;
+                sub = `NIP: ${p.NIP || '-'} • ${p.JABATAN || 'Pegawai'}`;
+                payload = String(p.NIP || p.ID_PEGAWAI || id).trim();
+                foto = p.FOTO || '';
+                role = p.STATUS_KEPEGAWAIAN || 'Pendidik / Staf';
+            }
+
+            currentQrContext = { type, id, payload, name, sub, foto, role };
+
+            // Update UI Modal
+            const elTitle = document.getElementById('modal-qr-title');
+            const elSubtitle = document.getElementById('modal-qr-subtitle');
+            const elNama = document.getElementById('modal-qr-nama');
+            const elInfo = document.getElementById('modal-qr-info');
+            const elBadge = document.getElementById('modal-qr-badge');
+            const elPayloadText = document.getElementById('modal-qr-payload-text');
+
+            if (elTitle) elTitle.innerText = type === 'santri' ? 'QR Code Santri' : 'QR Code Pegawai';
+            if (elSubtitle) elSubtitle.innerText = `Identitas Digital: ${name}`;
+            if (elNama) elNama.innerText = name;
+            if (elInfo) elInfo.innerText = sub;
+            if (elBadge) elBadge.innerText = type === 'santri' ? 'Santri' : 'Pegawai';
+            if (elPayloadText) elPayloadText.innerText = payload;
+
+            // Avatar
+            const avatarContainer = document.getElementById('modal-qr-avatar-container');
+            if (avatarContainer) {
+                const initials = name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'ID';
+                if (foto && foto.trim().startsWith('http')) {
+                    avatarContainer.innerHTML = `<img src="${foto}" class="w-10 h-10 rounded-xl object-cover shadow-xs border border-outline-variant/40" onerror="this.outerHTML='<div class=\\'w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shadow-xs\\'>${initials}</div>'">`;
+                } else {
+                    avatarContainer.innerHTML = `<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shadow-xs border border-primary/20">${initials}</div>`;
+                }
+            }
+
+            // Render QR Code
+            const qrBox = document.getElementById('modal-qr-canvas-box');
+            if (qrBox) {
+                qrBox.innerHTML = '';
+                try {
+                    if (typeof QRCode !== 'undefined') {
+                        activeQrInstance = new QRCode(qrBox, {
+                            text: payload,
+                            width: 170,
+                            height: 170,
+                            colorDark: "#0B666A",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    } else {
+                        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&color=0B666A&data=${encodeURIComponent(payload)}" alt="QR Code" class="w-[170px] h-[170px] rounded-lg shadow-xs" />`;
+                    }
+                } catch (e) {
+                    console.warn("QR Render fallback:", e);
+                    qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&color=0B666A&data=${encodeURIComponent(payload)}" alt="QR Code" class="w-[170px] h-[170px] rounded-lg shadow-xs" />`;
+                }
+            }
+
+            const modal = document.getElementById('modal-qr-preview');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function copyQrPayload() {
+            if (!currentQrContext.payload) return;
+            navigator.clipboard.writeText(currentQrContext.payload).then(() => {
+                showToast(`Kode "${currentQrContext.payload}" berhasil disalin!`, true);
+            }).catch(() => {
+                showToast(`Kode: ${currentQrContext.payload}`, true);
+            });
+        }
+
+        function downloadQrImage() {
+            const qrBox = document.getElementById('modal-qr-canvas-box');
+            if (!qrBox) return;
+
+            let dataUrl = '';
+            const canvas = qrBox.querySelector('canvas');
+            const img = qrBox.querySelector('img');
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (!dataUrl) {
+                showToast('Gagal mengunduh gambar QR Code.', false);
+                return;
+            }
+
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `QR_${currentQrContext.type.toUpperCase()}_${currentQrContext.payload}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('QR Code berhasil diunduh.', true);
+        }
+
+        function printCurrentIdCard() {
+            if (!currentQrContext.payload) return;
+            const type = currentQrContext.type;
+            const name = currentQrContext.name;
+            const sub = currentQrContext.sub;
+            const payload = currentQrContext.payload;
+            const role = currentQrContext.role;
+            const foto = currentQrContext.foto;
+
+            const printWindow = window.open('', '_blank', 'width=650,height=750');
+            if (!printWindow) {
+                showToast("Pop-up diblokir browser. Izinkan pop-up untuk mencetak kartu.", false);
+                return;
+            }
+
+            const titleHeader = type === 'santri' ? 'KARTU TANDA SANTRI (KTA)' : 'KARTU IDENTITAS PEGAWAI & USTADZ';
+            const initials = name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'ID';
+            const avatarHtml = foto && foto.startsWith('http')
+                ? `<img src="${foto}" style="width:70px; height:85px; object-fit:cover; border-radius:8px; border:2px solid #0B666A;" />`
+                : `<div style="width:70px; height:85px; background:#e6f4f1; color:#0B666A; font-weight:bold; font-size:22px; display:flex; align-items:center; justify-content:center; border-radius:8px; border:2px solid #0B666A;">${initials}</div>`;
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${titleHeader} - ${name}</title>
+                    <style>
+                        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8fafc; padding: 40px; display: flex; flex-direction: column; align-items: center; }
+                        .card-wrapper { width: 340px; height: 500px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #cbd5e1; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+                        .card-header { background: linear-gradient(135deg, #0B666A 0%, #0E5B5B 100%); color: white; padding: 16px 14px; text-align: center; }
+                        .card-header h2 { margin: 0; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; font-weight: 800; }
+                        .card-header p { margin: 3px 0 0; font-size: 10px; opacity: 0.85; }
+                        .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+                        .photo-box { margin-top: 4px; }
+                        .name-box { margin-top: 6px; }
+                        .name-box h3 { margin: 0; font-size: 15px; color: #0f172a; font-weight: 700; }
+                        .name-box p { margin: 2px 0 0; font-size: 11px; color: #64748b; }
+                        .qr-box { margin-top: 8px; padding: 6px; background: white; border: 1px dashed #0B666A; border-radius: 12px; }
+                        .qr-code-img { width: 130px; height: 130px; display: block; }
+                        .card-footer { background: #f1f5f9; padding: 8px 14px; font-size: 9px; color: #64748b; text-align: center; border-top: 1px solid #e2e8f0; }
+                        @media print {
+                            body { background: transparent; padding: 0; }
+                            .no-print { display: none !important; }
+                            .card-wrapper { box-shadow: none; page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="no-print" style="margin-bottom: 20px;">
+                        <button onclick="window.print()" style="padding: 10px 24px; background: #0B666A; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px;">🖨️ Cetak Kartu Sekarang</button>
+                    </div>
+                    <div class="card-wrapper">
+                        <div class="card-header">
+                            <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                            <p>${titleHeader}</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="photo-box">
+                                ${avatarHtml}
+                            </div>
+                            <div class="name-box">
+                                <h3>${name}</h3>
+                                <p>${sub}</p>
+                            </div>
+                            <div class="qr-box">
+                                <img class="qr-code-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0B666A&data=${encodeURIComponent(payload)}" alt="QR" />
+                                <div style="font-family: monospace; font-size: 11px; font-weight: bold; color: #0B666A; margin-top: 4px;">${payload}</div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            Sistem Manajemen Pesantren &bull; KHODIM.COM
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
         }
 
         function submitTambahSantri(event) {
