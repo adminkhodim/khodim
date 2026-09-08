@@ -18390,6 +18390,7 @@
                     </button>
                 `;
                 triggerContentStagger('tahfidz-content');
+                loadTahfidzData();
             } else if (menuId === 'akademik' && sub === "Sorogan Al-Qur'an") {
                 subtitle.innerHTML = 'Bimbingan Bin-Nazhar, Tajwid, dan Kelancaran Membaca Al-Qur\'an.';
                 soroganContent.style.display = 'flex';
@@ -22788,8 +22789,21 @@
                 allTahfidzRecords = Array.isArray(data.records) ? data.records : [];
                 
                 let loadedSantri = Array.isArray(data.santriList) ? data.santriList : [];
-                if (loadedSantri.length === 0 && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
-                    loadedSantri = globalDataSantri;
+                if (loadedSantri.length === 0) {
+                    if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                        loadedSantri = globalDataSantri;
+                    } else if (typeof callAppsScriptJSONP === 'function') {
+                        callAppsScriptJSONP('getDataSantri', [], function (res) {
+                            if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                                globalDataSantri = res.data;
+                                allTahfidzSantriList = res.data;
+                                populateTahfidzSantriDropdown(allTahfidzSantriList);
+                                processAndRenderTahfidzData();
+                            }
+                        }, function (err) {
+                            console.warn("Fallback getDataSantri failed:", err);
+                        });
+                    }
                 }
                 allTahfidzSantriList = loadedSantri;
                 
@@ -27921,8 +27935,21 @@
                 allSoroganRecords = Array.isArray(data.records) ? data.records : [];
                 
                 let loadedSantri = Array.isArray(data.santriList) ? data.santriList : [];
-                if (loadedSantri.length === 0 && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
-                    loadedSantri = globalDataSantri;
+                if (loadedSantri.length === 0) {
+                    if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                        loadedSantri = globalDataSantri;
+                    } else if (typeof callAppsScriptJSONP === 'function') {
+                        callAppsScriptJSONP('getDataSantri', [], function (res) {
+                            if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                                globalDataSantri = res.data;
+                                allSoroganSantriList = res.data;
+                                populateSoroganFilterDropdowns();
+                                processAndRenderSoroganData();
+                            }
+                        }, function (err) {
+                            console.warn("Fallback getDataSantri for Sorogan failed:", err);
+                        });
+                    }
                 }
                 allSoroganSantriList = loadedSantri;
                 
@@ -27955,14 +27982,15 @@
                     console.warn("loadSoroganData failed:", err);
                     applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                 }).getSoroganFullData();
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('getSoroganFullData', []).then(function(res) {
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getSoroganFullData', [], function (res) {
                     if (res && res.success && res.data) {
                         applySoroganPayload(res.data);
                     } else {
                         applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                     }
-                }).catch(function() {
+                }, function (err) {
+                    console.warn("JSONP getSoroganFullData failed:", err);
                     applySoroganPayload({ records: [], santriList: (typeof globalDataSantri !== 'undefined' ? globalDataSantri : []), kelompokList: [], ustadzList: [], sesiList: [], targets: {} });
                 });
             } else {
@@ -28641,11 +28669,12 @@
                     clearTimeout(safetyTimeout);
                     handleSaved();
                 }).addSoroganRecord(record);
-            } else if (typeof callAppsScriptAPI === 'function') {
-                callAppsScriptAPI('addSoroganRecord', [record]).then(function() {
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('addSoroganRecord', [record], function () {
                     clearTimeout(safetyTimeout);
                     handleSaved();
-                }).catch(function() {
+                }, function (err) {
+                    console.warn("JSONP addSoroganRecord failed:", err);
                     clearTimeout(safetyTimeout);
                     handleSaved();
                 });

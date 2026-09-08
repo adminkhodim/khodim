@@ -5006,8 +5006,8 @@ function getSoroganFullSettings() {
         sesiList.push({
           id: String(sData[s][0] || '').trim(),
           name: String(sData[s][1] || '').trim(),
-          waktuMulai: String(sData[s][2] || '05:00').trim(),
-          waktuSelesai: String(sData[s][3] || '06:00').trim(),
+          waktuMulai: formatTimeToHHMM(sData[s][2] || '05:00'),
+          waktuSelesai: formatTimeToHHMM(sData[s][3] || '06:00'),
           keterangan: String(sData[s][4] || '').trim(),
           isActive: sData[s][5] !== false && String(sData[s][5]).toLowerCase() !== 'false'
         });
@@ -5069,8 +5069,8 @@ function saveSoroganSettings(payload) {
         const sRows = payload.sesiList.map((s, idx) => [
           s.id || ('SESI-' + String(idx + 1).padStart(2, '0')),
           s.name || s.nama || '',
-          s.waktuMulai || '05:00',
-          s.waktuSelesai || '06:00',
+          formatTimeToHHMM(s.waktuMulai || '05:00'),
+          formatTimeToHHMM(s.waktuSelesai || '06:00'),
           s.keterangan || '',
           s.isActive !== false ? 'TRUE' : 'FALSE'
         ]);
