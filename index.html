@@ -9665,7 +9665,7 @@
                                                 <th class="py-3 px-4 w-[8%] text-center">No</th>
                                                 <th class="py-3 px-4 w-[18%]">NIS</th>
                                                 <th class="py-3 px-4 w-[34%]">Nama Santri</th>
-                                                <th class="py-3 px-4 w-[24%]">Kategori / Formal</th>
+                                                <th class="py-3 px-4 w-[24%]">Tingkatan Diniyah</th>
                                                 <th class="py-3 px-4 w-[16%] text-center">Aksi</th>
                                             </tr>
                                         </thead>
@@ -31296,6 +31296,22 @@ function getSantriDiniyahKelas(nis) {
     return null;
 }
 
+function getSantriDiniyahTingkat(s) {
+    if (!s) return '-';
+    if (typeof s === 'object') {
+        const val = s['Tingkatan Diniyah'] || s['Tingkat Diniyah'] || s['Diniyah'] || s['tingkatanDiniyah'] || s['tingkatDiniyah'];
+        if (val && String(val).trim() && String(val).trim() !== '-') {
+            return String(val).trim();
+        }
+        const nis = getSantriUniversalNis(s);
+        const kObj = getSantriDiniyahKelas(nis);
+        if (kObj && (kObj.tingkat || kObj.tingkatan)) {
+            return String(kObj.tingkat || kObj.tingkatan).trim();
+        }
+    }
+    return '-';
+}
+
 function loadDiniyahData() {
     // 1. Pre-render instan jika master santri sudah tersedia di memori
     if (!allDiniyahSantriList || allDiniyahSantriList.length === 0) {
@@ -31552,7 +31568,7 @@ function populateDiniyahDropdowns() {
             const nis = getSantriUniversalNis(s);
             const nama = getSantriUniversalName(s, nis);
             const kObj = getSantriDiniyahKelas(nis);
-            const kName = kObj ? (kObj.nama || kObj.name || kObj.id) : (getSantriUniversalClass(s) || '-');
+            const kName = kObj ? (kObj.nama || kObj.name || kObj.id) : (getSantriDiniyahTingkat(s) !== '-' ? getSantriDiniyahTingkat(s) : 'Belum Ter-plot');
             sHtml += `<option value="${escapeHtml(nis)}" data-nama="${escapeHtml(nama)}" data-kelas="${escapeHtml(kName)}">${escapeHtml(nama)} (${escapeHtml(nis)} - ${escapeHtml(kName)})</option>`;
         });
         selNilaiSantri.innerHTML = sHtml;
@@ -31695,7 +31711,7 @@ function renderDiniyahSantriTable() {
         }
 
         // Info Tingkat & Wali Kelas
-        const tingkat = kObj ? (kObj.tingkat || kObj.TINGKAT || '-') : '-';
+        const tingkat = kObj ? (kObj.tingkat || kObj.TINGKAT || '-') : getSantriDiniyahTingkat(s);
         const wali = kObj ? (kObj.waliKelas || kObj.WALI_KELAS || '-') : '-';
 
         // Info Presensi Santri
@@ -32047,7 +32063,7 @@ function renderDiniyahPlottingView() {
     santriNis.forEach((nis, idx) => {
         const s = allDiniyahSantriList.find(item => getSantriUniversalNis(item) === String(nis).trim());
         const nama = s ? getSantriUniversalName(s, nis) : `Santri (${nis})`;
-        const formal = s ? (getSantriUniversalClass(s) || '-') : '-';
+        const formal = s ? getSantriDiniyahTingkat(s) : (k ? (k.tingkat || '-') : '-');
 
         html += `
             <tr class="hover:bg-surface-container-low transition-colors">
@@ -32099,6 +32115,7 @@ function filterDiniyahCandidateSantri() {
     const candidates = allDiniyahSantriList.filter(s => {
         const nis = getSantriUniversalNis(s);
         const nama = getSantriUniversalName(s, nis);
+        const tingkMadin = getSantriDiniyahTingkat(s);
 
         // Jangan tampilkan santri yang SUDAH ada di kelas ini
         if (existingInThisClass.includes(nis)) return false;
@@ -32109,7 +32126,8 @@ function filterDiniyahCandidateSantri() {
         if (query) {
             const matchName = nama.toLowerCase().includes(query);
             const matchNis = nis.toLowerCase().includes(query);
-            if (!matchName && !matchNis) return false;
+            const matchTingkat = tingkMadin.toLowerCase().includes(query);
+            if (!matchName && !matchNis && !matchTingkat) return false;
         }
         return true;
     });
@@ -32126,6 +32144,7 @@ function filterDiniyahCandidateSantri() {
         const nis = getSantriUniversalNis(s);
         const nama = getSantriUniversalName(s, nis);
         const kObj = getSantriDiniyahKelas(nis);
+        const tingkMadin = getSantriDiniyahTingkat(s);
         const curKelasBadge = kObj ? `<span class="text-[10px] text-primary font-semibold">(${escapeHtml(kObj.nama || kObj.name)})</span>` : `<span class="text-[10px] text-amber-700 font-semibold">(Belum di-plot)</span>`;
 
         html += `
@@ -32138,7 +32157,7 @@ function filterDiniyahCandidateSantri() {
                         <span class="text-[10.5px] font-mono text-on-surface-variant">NIS: ${escapeHtml(nis)} ${curKelasBadge}</span>
                     </div>
                 </div>
-                <span class="text-[11px] text-on-surface-variant shrink-0">${escapeHtml(getSantriUniversalClass(s) || '-')}</span>
+                <span class="text-[11px] font-medium text-on-surface-variant shrink-0 bg-surface-container px-2 py-0.5 rounded-md border border-outline-variant/40" title="Tingkatan Diniyah">${escapeHtml(tingkMadin)}</span>
             </label>
         `;
     });
