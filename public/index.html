@@ -20839,7 +20839,8 @@
 
             const santriStr = namaSantri ? `ananda *${namaSantri}*` : 'santri';
             const waliStr = namaWali ? `Bpk/Ibu ${namaWali}` : 'Bapak/Ibu Wali Santri';
-            const pesan = encodeURIComponent(`Assalamu'alaikum Wr. Wb. ${waliStr},\n\nKami dari Pengurus Pondok Pesantren Al-Anwar ingin mengonfirmasikan informasi terkait ${santriStr}.\n\nTerima kasih.\nWassalamu'alaikum Wr. Wb.`);
+            const pesantrenName = typeof getNamaPesantrenCurrent === 'function' ? getNamaPesantrenCurrent() : 'Pondok Pesantren';
+            const pesan = encodeURIComponent(`Assalamu'alaikum Wr. Wb. ${waliStr},\n\nKami dari Pengurus ${pesantrenName} ingin mengonfirmasikan informasi terkait ${santriStr}.\n\nTerima kasih.\nWassalamu'alaikum Wr. Wb.`);
             
             const waUrl = `https://wa.me/${cleanNumber}?text=${pesan}`;
             window.open(waUrl, '_blank');
@@ -27438,6 +27439,28 @@
         let currentQrContext = { type: 'santri', id: '', payload: '', name: '', sub: '', foto: '', role: '' };
         let activeQrInstance = null;
 
+        function getNamaPesantrenCurrent() {
+            if (typeof globalPengaturan !== 'undefined' && globalPengaturan) {
+                const fromPengaturan = globalPengaturan['NAMA_PESANTREN'] || globalPengaturan['nama_pesantren'] || globalPengaturan['NAMA_LEMBAGA'] || globalPengaturan['nama_lembaga'];
+                if (fromPengaturan && String(fromPengaturan).trim()) {
+                    return String(fromPengaturan).trim();
+                }
+            }
+            try {
+                const sess = JSON.parse(sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session') || '{}');
+                const fromSess = sess.nama_lembaga || sess.nama_pesantren || (sess.tenant && sess.tenant.name) || sess.tenant_name;
+                if (fromSess && String(fromSess).trim()) {
+                    return String(fromSess).trim();
+                }
+            } catch (e) {}
+
+            const sidebarEl = document.getElementById('sidebar-tenant-name');
+            if (sidebarEl && sidebarEl.innerText && sidebarEl.innerText.trim() && sidebarEl.innerText.trim() !== 'Khodim.id') {
+                return sidebarEl.innerText.trim();
+            }
+            return 'Pondok Pesantren';
+        }
+
         function openQrModal(type, id) {
             let name = '', sub = '', payload = '', foto = '', role = '';
             
@@ -27519,8 +27542,8 @@
                 }
             }
 
-            const modal = document.getElementById('modal-qr-preview');
-            if (modal) modal.classList.remove('hidden');
+            // Gunakan openModal agar reset inline style display: none dari closeModal
+            openModal('modal-qr-preview');
         }
 
         function copyQrPayload() {
@@ -27568,6 +27591,7 @@
             const payload = currentQrContext.payload;
             const role = currentQrContext.role;
             const foto = currentQrContext.foto;
+            const namaPesantren = getNamaPesantrenCurrent().toUpperCase();
 
             const printWindow = window.open('', '_blank', 'width=650,height=750');
             if (!printWindow) {
@@ -27613,7 +27637,7 @@
                     </div>
                     <div class="card-wrapper">
                         <div class="card-header">
-                            <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                            <h2>${namaPesantren}</h2>
                             <p>${titleHeader}</p>
                         </div>
                         <div class="card-body">
@@ -34515,7 +34539,7 @@
                 </head>
                 <body>
                     <div class="kop">
-                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <h2>${(typeof getNamaPesantrenCurrent === 'function' ? getNamaPesantrenCurrent() : 'Pondok Pesantren').toUpperCase()}</h2>
                         <p>Biro Pengasuhan & Keasramaan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT JALAN & IZIN KELUAR SANTRI</div>
@@ -35393,7 +35417,7 @@
                 </head>
                 <body>
                     <div class="kop">
-                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <h2>${(typeof getNamaPesantrenCurrent === 'function' ? getNamaPesantrenCurrent() : 'Pondok Pesantren').toUpperCase()}</h2>
                         <p>Biro Kedisiplinan, Keamanan & Pengasuhan Santri • Sistem Informasi Khodim.com</p>
                     </div>
                     <div class="title">SURAT PERINGATAN KEDISIPLINAN SANTRI (${spLevel.label})</div>
@@ -36264,7 +36288,7 @@
                 </head>
                 <body>
                     <div class="kop">
-                        <h2>PONDOK PESANTREN AL-ANWAR</h2>
+                        <h2>${(typeof getNamaPesantrenCurrent === 'function' ? getNamaPesantrenCurrent() : 'Pondok Pesantren').toUpperCase()}</h2>
                         <p>Biro Pengasuhan & Penegakan Disiplin Santri • Khodim.com Master UUD</p>
                         <h3 style="margin: 10px 0 0; font-size: 14px; text-decoration: underline;">BUKU SAKU TATA TERTIB, KEDISIPLINAN & ABSENSI SANTRI</h3>
                     </div>
