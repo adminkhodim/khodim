@@ -22604,6 +22604,85 @@
         const tahfidzPageSize = 8;
         let currentActiveTahfidzNis = '';
 
+        // Universal Helper untuk normalisasi identitas santri (Atasi masalah NIS vs Nama)
+        function getSantriUniversalName(s, fallbackNis) {
+            if (!s) return fallbackNis ? ('Santri ' + fallbackNis) : 'Santri';
+            if (typeof s === 'string') {
+                const str = s.trim();
+                if (str && !/^santri\s*\d+$/i.test(str) && str.toLowerCase() !== 'santri') {
+                    return str;
+                }
+            }
+            if (typeof s === 'object') {
+                const name = s['Nama Lengkap'] || s['NAMA_LENGKAP'] || s['nama_lengkap'] || 
+                             s['Nama Santri'] || s['NAMA_SANTRI'] || s['nama_santri'] ||
+                             s['Nama'] || s['NAMA'] || s['nama'] || 
+                             s['namaLengkap'] || s['namaSantri'] || 
+                             s['Name'] || s['NAME'] || s['name'];
+                             
+                if (name && typeof name === 'string' && name.trim() !== '' && !/^santri\s*\d+$/i.test(name.trim()) && name.trim().toLowerCase() !== 'santri') {
+                    return name.trim();
+                }
+            }
+            
+            const nis = fallbackNis || getSantriUniversalNis(s);
+            // Coba cari nama riil di master globalDataSantri jika object yang ada cuma fallback
+            if (nis && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                const found = globalDataSantri.find(g => getSantriUniversalNis(g) === String(nis).trim());
+                if (found) {
+                    const gName = found['Nama Lengkap'] || found['NAMA_LENGKAP'] || found['nama_lengkap'] || 
+                                  found['Nama Santri'] || found['NAMA_SANTRI'] || found['Nama'] || found['NAMA'] || found['nama'];
+                    if (gName && typeof gName === 'string' && gName.trim() !== '' && !/^santri\s*\d+$/i.test(gName.trim()) && gName.trim().toLowerCase() !== 'santri') {
+                        return gName.trim();
+                    }
+                }
+            }
+            
+            return nis ? ('Santri ' + nis) : 'Santri';
+        }
+
+        function getSantriUniversalClass(s) {
+            if (!s) return 'Reguler';
+            if (typeof s === 'object') {
+                const cls = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || 
+                            s['Tingkatan Formal'] || s['Tingkatan Diniyah'] || 
+                            s['KELAS'] || s['kelas'] || s['Kelas'] || 
+                            s['Kategori'] || s['kategori'] || s['KATEGORI'];
+                if (cls && typeof cls === 'string' && cls.trim() !== '') return cls.trim();
+            }
+            return 'Reguler';
+        }
+
+        function getSantriUniversalNis(s) {
+            if (!s) return '';
+            if (typeof s === 'string' || typeof s === 'number') return String(s).trim();
+            const nis = s['NIS'] || s['nis'] || s['Nis'] || s['NIS_SANTRI'] || s['nis_santri'] || s['id'] || s['ID'] || '';
+            return String(nis).trim();
+        }
+
+        function findSantriUniversal(nis, sourceList) {
+            if (!nis) return null;
+            const targetNis = String(nis).trim();
+            
+            if (Array.isArray(sourceList)) {
+                const found = sourceList.find(s => getSantriUniversalNis(s) === targetNis);
+                if (found) return found;
+            }
+            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                const found = globalDataSantri.find(s => getSantriUniversalNis(s) === targetNis);
+                if (found) return found;
+            }
+            if (typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList)) {
+                const found = allTahfidzSantriList.find(s => getSantriUniversalNis(s) === targetNis);
+                if (found) return found;
+            }
+            if (typeof allSoroganSantriList !== 'undefined' && Array.isArray(allSoroganSantriList)) {
+                const found = allSoroganSantriList.find(s => getSantriUniversalNis(s) === targetNis);
+                if (found) return found;
+            }
+            return null;
+        }
+
         function normalizeHalaqahItem(h, idx) {
             if (typeof h === 'object' && h !== null) {
                 const id = h.id || h.ID_HALAQAH || `HLQ-${Date.now()}_${(idx || 0) + 1}`;
@@ -23220,49 +23299,9 @@
             const katNewHalaqah = document.getElementById('tahfidz-select-new-kategori');
             if (katNewHalaqah) {
                 const cur = katNewHalaqah.value;
-                katNewHalaqah.innerHTML = '';
-                categories.forEach(k => {
-                    const opt = document.createElement('option');
-                    opt.value = k;
-                    opt.textContent = k;
-                    katNewHalaqah.appendChild(opt);
-                });
-                if (cur) katNewHalaqah.value = cur;
+                katForm.value = curVal || '';
             }
-
-            // 1. Filter Halaqah di Toolbar Tabel
-            const hFilter = document.getElementById('tahfidz-filter-halaqah');
-            if (hFilter) {
-                const cur = hFilter.value;
-                hFilter.innerHTML = '<option value="">Semua Halaqah</option>';
-                tahfidzCustomHalaqahList.forEach(h => {
-                    const opt = document.createElement('option');
-                    const name = h.nama;
-                    const kat = h.kategori ? ` (${h.kategori})` : '';
-                    opt.value = name;
-                    opt.textContent = `${name}${kat}`;
-                    hFilter.appendChild(opt);
-                });
-                hFilter.value = cur || '';
-            }
-
-            // 2. Filter Halaqah di Form Catat Setoran
-            const hFormFilter = document.getElementById('tahfidz-filter-halaqah-form');
-            if (hFormFilter) {
-                const cur = hFormFilter.value;
-                hFormFilter.innerHTML = '<option value="">-- Semua Halaqah --</option>';
-                tahfidzCustomHalaqahList.forEach(h => {
-                    const opt = document.createElement('option');
-                    const name = h.nama;
-                    opt.value = name;
-                    opt.textContent = name;
-                    hFormFilter.appendChild(opt);
-                });
-                hFormFilter.value = cur || '';
-            }
-
-            // 3. Populate Muhafiz Dropdowns (Modal & Toolbar) dari DB_Tahfidz_Halaqah
-            populateTahfidzMuhafizDropdown();
+            onTahfidzFormKategoriChange();
         }
 
         function onTahfidzKategoriFilterChange() {
@@ -23301,12 +23340,12 @@
 
             // 1. Masukkan master santri terlebih dahulu (Prioritas: Tingkatan Al-Qur'an)
             (allTahfidzSantriList || []).forEach(s => {
-                const nis = String(s['NIS'] || s.nis || '').trim();
+                const nis = getSantriUniversalNis(s);
                 if (!nis) return;
-                const tingkatanQuran = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '-';
+                const tingkatanQuran = getSantriUniversalClass(s);
                 santriMap[nis] = {
                     nis: nis,
-                    nama: s['Nama Lengkap'] || s.nama || ('Santri ' + nis),
+                    nama: getSantriUniversalName(s, nis),
                     kelas: tingkatanQuran,
                     tingkatQuran: tingkatanQuran,
                     kamar: s['Asrama/Kamar'] || s.kamar || '',
@@ -23332,17 +23371,10 @@
                                 santriMap[nisStr].targetCapaian = h.target;
                             }
                         } else {
-                            // Cari di globalDataSantri jika belum masuk
-                            let foundS = null;
-                            if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
-                                foundS = globalDataSantri.find(g => String(g['NIS'] || g.nis || '').trim() === nisStr);
-                            }
-                            if (!foundS && allTahfidzSantriList && Array.isArray(allTahfidzSantriList)) {
-                                foundS = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === nisStr);
-                            }
-
-                            const sName = foundS ? (foundS['Nama Lengkap'] || foundS.nama || ('Santri ' + nisStr)) : ('Santri ' + nisStr);
-                            const sKelas = foundS ? (foundS['Tingkatan Al-Qur\'an'] || foundS['Tingkat Quran'] || foundS['Al-Qur\'an'] || foundS['Tingkatan Formal'] || foundS.kelas || h.kategori || 'Tahfidz') : (h.kategori || 'Tahfidz');
+                            // Cari di master santri jika belum masuk
+                            const foundS = findSantriUniversal(nisStr, allTahfidzSantriList);
+                            const sName = getSantriUniversalName(foundS, nisStr);
+                            const sKelas = foundS ? getSantriUniversalClass(foundS) : (h.kategori || 'Tahfidz');
                             const sKamar = foundS ? (foundS['Asrama/Kamar'] || foundS.kamar || '') : '';
 
                             santriMap[nisStr] = {
@@ -23361,7 +23393,7 @@
                         }
 
                         // Update object master santri jika ada
-                        const targetSantri = (allTahfidzSantriList || []).find(s => String(s['NIS'] || s.nis || '').trim() === nisStr);
+                        const targetSantri = (allTahfidzSantriList || []).find(s => getSantriUniversalNis(s) === nisStr);
                         if (targetSantri) {
                             targetSantri['Halaqah'] = h.nama;
                             targetSantri.halaqah = h.nama;
@@ -23377,11 +23409,13 @@
                 const juz = parseInt(r.JUZ) || 0;
 
                 if (!santriMap[nis]) {
+                    const foundS = findSantriUniversal(nis, allTahfidzSantriList);
+                    const sName = (r.NAMA_SANTRI && r.NAMA_SANTRI.trim() && !/^santri\s*\d+$/i.test(r.NAMA_SANTRI.trim())) ? r.NAMA_SANTRI.trim() : getSantriUniversalName(foundS, nis);
                     santriMap[nis] = {
                         nis: nis,
-                        nama: r.NAMA_SANTRI || ('Santri ' + nis),
-                        kelas: r.KELAS || '',
-                        kamar: '',
+                        nama: sName,
+                        kelas: r.KELAS || (foundS ? getSantriUniversalClass(foundS) : ''),
+                        kamar: foundS ? (foundS['Asrama/Kamar'] || foundS.kamar || '') : '',
                         halaqah: r.HALAQAH || 'Belum Di-plot',
                         targetCapaian: tahfidzSantriTargets[nis] || '1 Halaman / Setor',
                         maxJuz: 0,
@@ -24126,11 +24160,14 @@
                 }
 
                 santriNisList.forEach((nis, idx) => {
-                    const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === String(nis).trim()) || 
-                                   allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim()) || 
-                                   { nis: nis, nama: 'Santri', kelas: '-', maxJuz: 0 };
+                    const nisStr = String(nis || '').trim();
+                    const santri = aggregatedTahfidzSantri.find(s => String(s.nis).trim() === nisStr) || 
+                                   findSantriUniversal(nisStr, allTahfidzSantriList) || 
+                                   { nis: nisStr, nama: ('Santri ' + nisStr), kelas: '-', maxJuz: 0 };
 
-                    const initials = (santri.nama || 'ST').substring(0, 2).toUpperCase();
+                    const displayName = getSantriUniversalName(santri, nisStr);
+                    const displayClass = getSantriUniversalClass(santri);
+                    const initials = (displayName.replace(/^Santri\s+/i, '') || 'ST').substring(0, 2).toUpperCase();
                     const juzCapaian = santri.maxJuz || 0;
 
                     const div = document.createElement('div');
@@ -24141,13 +24178,13 @@
                                 ${initials}
                             </div>
                             <div>
-                                <p class="font-bold text-on-surface text-xs">${santri.nama}</p>
-                                <p class="text-[11px] text-on-surface-variant">NIS: ${santri.nis} &bull; ${santri.kelas || '-'}</p>
+                                <p class="font-bold text-on-surface text-xs">${escapeHtml(displayName)}</p>
+                                <p class="text-[11px] text-on-surface-variant">NIS: ${escapeHtml(nisStr)} &bull; ${escapeHtml(displayClass)}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-lg">Capaian: Juz ${juzCapaian}/30</span>
-                            <button type="button" onclick="removeSantriFromHalaqah('${currentHalaqah.id}', '${santri.nis}')"
+                            <button type="button" onclick="removeSantriFromHalaqah('${currentHalaqah.id}', '${escapeHtml(nisStr)}')"
                                 class="p-1 text-on-surface-variant hover:text-error hover:bg-surface rounded-lg transition-colors" title="Keluarkan dari Halaqah">
                                 <span class="material-symbols-outlined text-[18px]">person_remove</span>
                             </button>
@@ -24162,12 +24199,13 @@
             const h = tahfidzCustomHalaqahList.find(item => item.id === idHalaqah);
             if (!h || !h.santriNis) return;
 
-            const idx = h.santriNis.indexOf(String(nis));
+            const nisStr = String(nis || '').trim();
+            const idx = h.santriNis.findIndex(n => String(n || '').trim() === nisStr);
             if (idx !== -1) {
                 h.santriNis.splice(idx, 1);
                 
                 // Update master santri halaqah
-                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
+                const targetSantri = (allTahfidzSantriList || []).find(s => getSantriUniversalNis(s) === nisStr);
                 if (targetSantri) {
                     targetSantri['Halaqah'] = 'Halaqah Utama';
                     targetSantri.halaqah = 'Halaqah Utama';
@@ -24184,6 +24222,11 @@
             const currentHalaqah = tahfidzCustomHalaqahList.find(h => h.id === currentPlottingHalaqahId);
             if (!currentHalaqah) return;
 
+            // Pastikan master santri terisi
+            if ((!allTahfidzSantriList || allTahfidzSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allTahfidzSantriList = globalDataSantri;
+            }
+
             const sub = document.getElementById('tahfidz-add-santri-sub');
             if (sub) sub.textContent = `${currentHalaqah.nama} • ${currentHalaqah.kategori} (${currentHalaqah.namaMuhafiz})`;
 
@@ -24194,7 +24237,7 @@
                 filterTingkat.innerHTML = '<option value="">Semua Tingkat Al-Qur\'an</option>';
                 const tingkatanSet = new Set();
                 allTahfidzSantriList.forEach(s => {
-                    const t = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'];
+                    const t = getSantriUniversalClass(s);
                     if (t) tingkatanSet.add(t);
                 });
                 if (tingkatanSet.size === 0) {
@@ -24223,8 +24266,15 @@
             const container = document.getElementById('tahfidz-add-santri-checklist-container');
             if (!container) return;
 
+            // Pastikan master santri terisi
+            if ((!allTahfidzSantriList || allTahfidzSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allTahfidzSantriList = globalDataSantri;
+            }
+
             const currentHalaqah = tahfidzCustomHalaqahList.find(h => h.id === currentPlottingHalaqahId);
-            const currentSantriNis = currentHalaqah ? (currentHalaqah.santriNis || []) : [];
+            const currentSantriNis = (currentHalaqah && Array.isArray(currentHalaqah.santriNis)) 
+                ? currentHalaqah.santriNis.map(n => String(n || '').trim()) 
+                : [];
 
             const searchInput = document.getElementById('tahfidz-add-santri-search');
             const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -24234,10 +24284,10 @@
 
             container.innerHTML = '';
 
-            const filtered = allTahfidzSantriList.filter(s => {
-                const nama = String(s['Nama Lengkap'] || s.nama || '').toLowerCase();
-                const nis = String(s['NIS'] || s.nis || '').toLowerCase();
-                const tingkatQuran = String(s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '').toLowerCase();
+            const filtered = (allTahfidzSantriList || []).filter(s => {
+                const nama = getSantriUniversalName(s).toLowerCase();
+                const nis = getSantriUniversalNis(s).toLowerCase();
+                const tingkatQuran = getSantriUniversalClass(s).toLowerCase();
 
                 if (searchVal && !nama.includes(searchVal) && !nis.includes(searchVal)) return false;
                 if (tingkatVal && !tingkatQuran.includes(tingkatVal)) return false;
@@ -24254,17 +24304,20 @@
             }
 
             filtered.forEach(s => {
-                const nis = String(s['NIS'] || s.nis || '');
-                const nama = s['Nama Lengkap'] || s.nama || 'Santri';
-                const tingkatQuran = s['Tingkatan Al-Qur\'an'] || s['Tingkat Quran'] || s['Al-Qur\'an'] || s['Tingkatan Formal'] || s.kelas || '-';
+                const nis = getSantriUniversalNis(s);
+                const nama = getSantriUniversalName(s, nis);
+                const tingkatQuran = getSantriUniversalClass(s);
                 const isAlreadyInThisHalaqah = currentSantriNis.includes(nis);
                 const isSelected = selectedSantriForPlotting.has(nis);
 
                 // Cari apakah sudah terdaftar di halaqah lain
                 let currentHalaqahName = '';
                 tahfidzCustomHalaqahList.forEach(otherH => {
-                    if (otherH.santriNis && otherH.santriNis.includes(nis)) {
-                        currentHalaqahName = otherH.nama;
+                    if (otherH.santriNis && Array.isArray(otherH.santriNis)) {
+                        const hasNis = otherH.santriNis.some(n => String(n || '').trim() === nis);
+                        if (hasNis) {
+                            currentHalaqahName = otherH.nama;
+                        }
                     }
                 });
 
@@ -24293,15 +24346,15 @@
                         <input type="checkbox" ${isAlreadyInThisHalaqah ? 'checked disabled' : isSelected ? 'checked' : ''}
                             class="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer pointer-events-none">
                         <div>
-                            <p class="font-bold text-xs text-on-surface">${nama}</p>
-                            <p class="text-[11px] text-on-surface-variant">NIS: ${nis} &bull; <span class="text-primary font-semibold">${tingkatQuran}</span></p>
+                            <p class="font-bold text-xs text-on-surface">${escapeHtml(nama)}</p>
+                            <p class="text-[11px] text-on-surface-variant">NIS: ${escapeHtml(nis)} &bull; <span class="text-primary font-semibold">${escapeHtml(tingkatQuran)}</span></p>
                         </div>
                     </div>
                     <div>
                         ${isAlreadyInThisHalaqah 
                             ? '<span class="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Sudah di Halaqah Ini</span>'
                             : currentHalaqahName 
-                                ? `<span class="text-[10px] font-semibold text-on-surface-variant bg-surface px-2 py-0.5 rounded-full border border-outline-variant/40">Di ${currentHalaqahName}</span>`
+                                ? `<span class="text-[10px] font-semibold text-on-surface-variant bg-surface px-2 py-0.5 rounded-full border border-outline-variant/40">Di ${escapeHtml(currentHalaqahName)}</span>`
                                 : '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Belum Di-plot</span>'
                         }
                     </div>
@@ -24329,20 +24382,22 @@
             if (!currentHalaqah.santriNis) currentHalaqah.santriNis = [];
 
             selectedSantriForPlotting.forEach(nis => {
+                const nisStr = String(nis).trim();
                 // Lepas dari halaqah lama jika ada
                 tahfidzCustomHalaqahList.forEach(otherH => {
-                    if (otherH.id !== currentHalaqah.id && otherH.santriNis) {
-                        const oldIdx = otherH.santriNis.indexOf(nis);
+                    if (otherH.id !== currentHalaqah.id && otherH.santriNis && Array.isArray(otherH.santriNis)) {
+                        const oldIdx = otherH.santriNis.findIndex(n => String(n || '').trim() === nisStr);
                         if (oldIdx !== -1) otherH.santriNis.splice(oldIdx, 1);
                     }
                 });
 
-                if (!currentHalaqah.santriNis.includes(nis)) {
-                    currentHalaqah.santriNis.push(nis);
+                const exists = currentHalaqah.santriNis.some(n => String(n || '').trim() === nisStr);
+                if (!exists) {
+                    currentHalaqah.santriNis.push(nisStr);
                 }
 
                 // Update master santri halaqah
-                const targetSantri = allTahfidzSantriList.find(s => String(s['NIS'] || s.nis || '').trim() === String(nis).trim());
+                const targetSantri = (allTahfidzSantriList || []).find(s => getSantriUniversalNis(s) === nisStr);
                 if (targetSantri) {
                     targetSantri['Halaqah'] = currentHalaqah.nama;
                     targetSantri.halaqah = currentHalaqah.nama;
@@ -28039,11 +28094,16 @@
 
             const todayStr = new Date().toISOString().substring(0, 10);
 
+            // Fallback allSoroganSantriList ke globalDataSantri jika masih kosong
+            if ((!allSoroganSantriList || allSoroganSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allSoroganSantriList = globalDataSantri;
+            }
+
             allSoroganSantriList.forEach(s => {
-                const nis = String(s.NIS || s.nis || s.ID || s.id || '').trim();
+                const nis = getSantriUniversalNis(s);
                 if (!nis) return;
-                const nama = s.NAMA_LENGKAP || s.nama || s.NAMA || s.namaSantri || 'Santri';
-                const kelas = s.KELAS || s.kelas || s.TINGKAT || s.tingkat || 'Reguler';
+                const nama = getSantriUniversalName(s, nis);
+                const kelas = getSantriUniversalClass(s);
                 const kelompok = s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah || 'Kelompok Utama';
 
                 // Find records for this santri
@@ -29499,9 +29559,10 @@
             if (infoCount) infoCount.innerText = `${santriNisList.length} Santri`;
 
             // Filter santris
-            const mappedSantris = allSoroganSantriList.filter(s => {
-                const nis = String(s.NIS || s.nis || '').trim();
-                return santriNisList.includes(nis);
+            const mappedSantris = santriNisList.map(nis => {
+                const nisStr = String(nis || '').trim();
+                const found = findSantriUniversal(nisStr, allSoroganSantriList);
+                return found || { NIS: nisStr, 'Nama Lengkap': ('Santri ' + nisStr), KELAS: 'Reguler' };
             });
 
             if (mappedSantris.length === 0) {
@@ -29519,9 +29580,9 @@
 
             let tHtml = '';
             mappedSantris.forEach((s, idx) => {
-                const nis = String(s.NIS || s.nis || '');
-                const nama = s.NAMA_LENGKAP || s.nama || s.NAMA || 'Santri';
-                const kelas = s.KELAS || s.kelas || 'Reguler';
+                const nis = getSantriUniversalNis(s);
+                const nama = getSantriUniversalName(s, nis);
+                const kelas = getSantriUniversalClass(s);
 
                 tHtml += `
                     <tr class="hover:bg-surface-container-lowest transition-colors">
@@ -29530,7 +29591,7 @@
                         <td class="py-2.5 px-4 font-bold text-on-surface text-xs">${escapeHtml(nama)}</td>
                         <td class="py-2.5 px-4 text-on-surface-variant text-xs">${escapeHtml(kelas)}</td>
                         <td class="py-2.5 px-4 text-center">
-                            <button type="button" onclick="removeSantriFromSoroganKelompok('${nis}')"
+                            <button type="button" onclick="removeSantriFromSoroganKelompok('${escapeHtml(nis)}')"
                                 class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-error bg-error/10 hover:bg-error/20 transition-colors flex items-center gap-1 mx-auto">
                                 <span class="material-symbols-outlined text-[14px]">person_remove</span> Keluarkan
                             </button>
@@ -29545,8 +29606,9 @@
             const curKelompok = soroganCustomKelompokList.find(k => k.id === currentPlottingSoroganKelompokId);
             if (!curKelompok) return;
 
+            const nisStr = String(nis || '').trim();
             if (Array.isArray(curKelompok.santriNis)) {
-                curKelompok.santriNis = curKelompok.santriNis.filter(n => n !== nis);
+                curKelompok.santriNis = curKelompok.santriNis.filter(n => String(n || '').trim() !== nisStr);
             }
             renderSoroganSantriPlottingView();
             renderSoroganKelompokTable();
@@ -29560,6 +29622,11 @@
                 return;
             }
 
+            // Fallback allSoroganSantriList ke globalDataSantri jika masih kosong
+            if ((!allSoroganSantriList || allSoroganSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allSoroganSantriList = globalDataSantri;
+            }
+
             const targetLabel = document.getElementById('sorogan-add-santri-target-label');
             if (targetLabel) targetLabel.innerText = `Kelompok: ${curKelompok.name || curKelompok.nama} (${curKelompok.level || 'Semua Level'})`;
 
@@ -29568,7 +29635,7 @@
             if (filterKelas) {
                 const kelasSet = new Set();
                 allSoroganSantriList.forEach(s => {
-                    const k = s.KELAS || s.kelas;
+                    const k = getSantriUniversalClass(s);
                     if (k) kelasSet.add(k);
                 });
                 let kHtml = '<option value="">Semua Kelas</option>';
@@ -29591,19 +29658,24 @@
             const filterKelas = document.getElementById('sorogan-add-santri-filter-kelas');
             if (!container) return;
 
+            // Fallback allSoroganSantriList ke globalDataSantri jika masih kosong
+            if ((!allSoroganSantriList || allSoroganSantriList.length === 0) && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                allSoroganSantriList = globalDataSantri;
+            }
+
             const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
-            const fKelas = filterKelas ? filterKelas.value : '';
+            const fKelas = filterKelas ? filterKelas.value.toLowerCase().trim() : '';
 
             const curKelompok = soroganCustomKelompokList.find(k => k.id === currentPlottingSoroganKelompokId) || {};
-            const curNisList = Array.isArray(curKelompok.santriNis) ? curKelompok.santriNis : [];
+            const curNisList = Array.isArray(curKelompok.santriNis) ? curKelompok.santriNis.map(n => String(n || '').trim()) : [];
 
-            let filtered = allSoroganSantriList.filter(s => {
-                const nis = String(s.NIS || s.nis || '').toLowerCase();
-                const nama = String(s.NAMA_LENGKAP || s.nama || s.NAMA || '').toLowerCase();
-                const kelas = String(s.KELAS || s.kelas || '');
+            let filtered = (allSoroganSantriList || []).filter(s => {
+                const nis = getSantriUniversalNis(s).toLowerCase();
+                const nama = getSantriUniversalName(s).toLowerCase();
+                const kelas = getSantriUniversalClass(s);
 
                 const matchQ = !q || nis.includes(q) || nama.includes(q);
-                const matchKelas = !fKelas || kelas === fKelas;
+                const matchKelas = !fKelas || kelas.toLowerCase() === fKelas;
                 return matchQ && matchKelas;
             });
 
@@ -29615,9 +29687,9 @@
 
             let html = '';
             filtered.forEach(s => {
-                const nis = String(s.NIS || s.nis || '');
-                const nama = s.NAMA_LENGKAP || s.nama || s.NAMA || 'Santri';
-                const kelas = s.KELAS || s.kelas || 'Reguler';
+                const nis = getSantriUniversalNis(s);
+                const nama = getSantriUniversalName(s, nis);
+                const kelas = getSantriUniversalClass(s);
                 const isChecked = curNisList.includes(nis);
 
                 html += `
@@ -29655,13 +29727,14 @@
             if (!curKelompok) return;
 
             const cbs = document.querySelectorAll('.sorogan-add-santri-cb:checked');
-            const selectedNis = Array.from(cbs).map(cb => cb.value);
+            const selectedNis = Array.from(cbs).map(cb => String(cb.value).trim());
 
             curKelompok.santriNis = selectedNis;
 
             document.getElementById('sorogan-add-santri-modal').classList.add('hidden');
             renderSoroganSantriPlottingView();
             renderSoroganKelompokTable();
+            processAndRenderSoroganData();
             showToast(`Berhasil mengalokasikan ${selectedNis.length} santri ke kelompok ${curKelompok.name || curKelompok.nama}!`, false);
         }
 
