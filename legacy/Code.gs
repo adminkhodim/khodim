@@ -5341,6 +5341,24 @@ function getSantriSoroganTargets() {
 function ensureDiniyahSheetsExist(ss) {
   if (!ss) return;
 
+  // Baca REF_DINIYAH jika tersedia di DB_Data_Pesantren (Single Source of Truth)
+  let tenantTingkatList = [];
+  try {
+    const sheetPesantren = ss.getSheetByName('DB_Data_Pesantren');
+    if (sheetPesantren) {
+      const pData = sheetPesantren.getDataRange().getValues();
+      for (let r = 0; r < pData.length; r++) {
+        if (String(pData[r][0] || '').trim().toUpperCase() === 'REF_DINIYAH') {
+          const rawVal = String(pData[r][1] || '').trim();
+          if (rawVal) {
+            tenantTingkatList = rawVal.split(',').map(s => String(s || '').trim()).filter(Boolean);
+          }
+          break;
+        }
+      }
+    }
+  } catch (eRef) {}
+
   // 1. DB_Diniyah_Kelas
   let sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
   const kelasHeaders = ['ID_KELAS', 'NAMA_KELAS', 'TINGKAT', 'WALI_KELAS', 'RUANG_KELAS', 'KAPASITAS', 'DAFTAR_NIS_SANTRI'];
@@ -5349,11 +5367,25 @@ function ensureDiniyahSheetsExist(ss) {
     sheetKelas.getRange(1, 1, 1, kelasHeaders.length).setValues([kelasHeaders]);
     sheetKelas.getRange(1, 1, 1, kelasHeaders.length).setFontWeight('bold').setBackground('#e0f2fe').setFontColor('#0369a1');
     sheetKelas.setFrozenRows(1);
-    const defaultKelas = [
-      ['KLS-01', 'Kelas Ula (1)', 'Ula', 'Ust. Ahmad Faiz', 'R. Ibnu Sina', '30', ''],
-      ['KLS-02', 'Kelas Wustho (2)', 'Wustho', 'Ust. M. Rofiq', 'R. Imam Syafi\'i', '30', ''],
-      ['KLS-03', 'Kelas Ulya (3)', 'Ulya', 'KH. Abdul Karim', 'Aula Utama', '35', '']
-    ];
+
+    let defaultKelas = [];
+    if (tenantTingkatList.length > 0) {
+      defaultKelas = tenantTingkatList.map((t, idx) => [
+        'KLS-' + String(idx + 1).padStart(2, '0'),
+        'Kelas ' + t,
+        t,
+        idx === 0 ? 'Ust. Ahmad Faiz' : (idx === 1 ? 'Ust. M. Rofiq' : 'KH. Abdul Karim'),
+        'R. Kelas ' + (idx + 1),
+        '30',
+        ''
+      ]);
+    } else {
+      defaultKelas = [
+        ['KLS-01', 'Kelas Ula (1)', 'Ula', 'Ust. Ahmad Faiz', 'R. Ibnu Sina', '30', ''],
+        ['KLS-02', 'Kelas Wustho (2)', 'Wustho', 'Ust. M. Rofiq', 'R. Imam Syafi\'i', '30', ''],
+        ['KLS-03', 'Kelas Ulya (3)', 'Ulya', 'KH. Abdul Karim', 'Aula Utama', '35', '']
+      ];
+    }
     sheetKelas.getRange(2, 1, defaultKelas.length, kelasHeaders.length).setValues(defaultKelas);
   }
 
@@ -5573,6 +5605,24 @@ function getDiniyahFullData() {
       }
     } catch (ePeg) {}
 
+    // 8. Master Tingkatan Diniyah dari DB_Data_Pesantren (REF_DINIYAH - Single Source of Truth)
+    let refDiniyahList = [];
+    try {
+      const sheetPesantren = ss.getSheetByName('DB_Data_Pesantren');
+      if (sheetPesantren) {
+        const pData = sheetPesantren.getDataRange().getValues();
+        for (let r = 0; r < pData.length; r++) {
+          if (String(pData[r][0] || '').trim().toUpperCase() === 'REF_DINIYAH') {
+            const rawVal = String(pData[r][1] || '').trim();
+            if (rawVal) {
+              refDiniyahList = rawVal.split(',').map(s => String(s || '').trim()).filter(Boolean);
+            }
+            break;
+          }
+        }
+      }
+    } catch (eRef) {}
+
     return {
       success: true,
       data: {
@@ -5582,7 +5632,8 @@ function getDiniyahFullData() {
         presensiList: presensiList,
         nilaiList: nilaiList,
         santriList: santriList,
-        ustadzList: ustadzList
+        ustadzList: ustadzList,
+        refDiniyahList: refDiniyahList
       }
     };
   } catch (err) {

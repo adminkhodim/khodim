@@ -9900,9 +9900,12 @@
                                 <div>
                                     <label class="block text-xs font-bold text-on-surface mb-1">Tingkat *</label>
                                     <select id="diniyah-master-kelas-tingkat" required class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
-                                        <option value="Ula">Ula (Tingkat 1)</option>
-                                        <option value="Wustho">Wustho (Tingkat 2)</option>
-                                        <option value="Ulya">Ulya (Tingkat 3)</option>
+                                        <option value="TA">TA</option>
+                                        <option value="Sifir 1">Sifir 1</option>
+                                        <option value="Wustho 2">Wustho 2</option>
+                                        <option value="Wustho 3">Wustho 3</option>
+                                        <option value="Wustho 4">Wustho 4</option>
+                                        <option value="Ulya 5">Ulya 5</option>
                                     </select>
                                 </div>
                                 <div>
@@ -9955,9 +9958,12 @@
                                     <label class="block text-xs font-bold text-on-surface mb-1">Jenjang Target</label>
                                     <select id="diniyah-master-mapel-tingkat" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
                                         <option value="Semua">Semua Jenjang</option>
-                                        <option value="Ula">Ula</option>
-                                        <option value="Wustho">Wustho</option>
-                                        <option value="Ulya">Ulya</option>
+                                        <option value="TA">TA</option>
+                                        <option value="Sifir 1">Sifir 1</option>
+                                        <option value="Wustho 2">Wustho 2</option>
+                                        <option value="Wustho 3">Wustho 3</option>
+                                        <option value="Wustho 4">Wustho 4</option>
+                                        <option value="Ulya 5">Ulya 5</option>
                                     </select>
                                 </div>
                             </div>
@@ -31124,8 +31130,20 @@
         let allDiniyahPresensi = [];
         let allDiniyahNilai = [];
         let allDiniyahSantriList = [];
+        let allDiniyahTingkatList = []; // Single source of truth dari REF_DINIYAH Data Pesantren
         let activeDiniyahTab = 'jadwal';
         let diniyahAttendanceState = {};
+
+        function getDiniyahTingkatList() {
+            if (Array.isArray(allDiniyahTingkatList) && allDiniyahTingkatList.length > 0) {
+                return allDiniyahTingkatList;
+            }
+            if (typeof globalPengaturan !== 'undefined' && globalPengaturan['REF_DINIYAH']) {
+                const parsed = globalPengaturan['REF_DINIYAH'].split(',').map(s => s.trim()).filter(Boolean);
+                if (parsed.length > 0) return parsed;
+            }
+            return ['TA', 'Sifir 1', 'Wustho 2', 'Wustho 3', 'Wustho 4', 'Ulya 5'];
+        }
 
         function switchDiniyahTab(tabName) {
             activeDiniyahTab = tabName;
@@ -31169,6 +31187,15 @@
                 allDiniyahMapel = Array.isArray(data.mapelList) ? data.mapelList : [];
                 allDiniyahPresensi = Array.isArray(data.presensiList) ? data.presensiList : [];
                 allDiniyahNilai = Array.isArray(data.nilaiList) ? data.nilaiList : [];
+
+                // Baca REF_DINIYAH dari backend Data Pesantren
+                if (Array.isArray(data.refDiniyahList) && data.refDiniyahList.length > 0) {
+                    allDiniyahTingkatList = data.refDiniyahList;
+                } else if (typeof globalPengaturan !== 'undefined' && globalPengaturan['REF_DINIYAH']) {
+                    allDiniyahTingkatList = globalPengaturan['REF_DINIYAH'].split(',').map(s => s.trim()).filter(Boolean);
+                } else {
+                    allDiniyahTingkatList = ['TA', 'Sifir 1', 'Wustho 2', 'Wustho 3', 'Wustho 4', 'Ulya 5'];
+                }
 
                 if (Array.isArray(data.santriList) && data.santriList.length > 0) {
                     allDiniyahSantriList = data.santriList;
@@ -31288,6 +31315,36 @@
             const dateModal = document.getElementById('diniyah-presensi-tanggal');
             if (dateModal && !dateModal.value) {
                 dateModal.value = new Date().toISOString().substring(0, 10);
+            }
+
+            // Dropdown Tingkat di Modal Master Kelas & Mapel (terhubung ke REF_DINIYAH Data Pesantren)
+            const tingkatList = getDiniyahTingkatList();
+            const selMasterKelasTingkat = document.getElementById('diniyah-master-kelas-tingkat');
+            if (selMasterKelasTingkat) {
+                const curVal = selMasterKelasTingkat.value;
+                let tHtml = '';
+                tingkatList.forEach(t => {
+                    tHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`;
+                });
+                selMasterKelasTingkat.innerHTML = tHtml || '<option value="TA">TA</option>';
+                if (curVal && tingkatList.includes(curVal)) {
+                    selMasterKelasTingkat.value = curVal;
+                } else if (tingkatList.length > 0) {
+                    selMasterKelasTingkat.value = tingkatList[0];
+                }
+            }
+
+            const selMasterMapelTingkat = document.getElementById('diniyah-master-mapel-tingkat');
+            if (selMasterMapelTingkat) {
+                const curVal = selMasterMapelTingkat.value || 'Semua';
+                let mtHtml = '<option value="Semua">Semua Jenjang</option>';
+                tingkatList.forEach(t => {
+                    mtHtml += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`;
+                });
+                selMasterMapelTingkat.innerHTML = mtHtml;
+                if (curVal && (curVal === 'Semua' || tingkatList.includes(curVal))) {
+                    selMasterMapelTingkat.value = curVal;
+                }
             }
         }
 
@@ -32040,6 +32097,12 @@
             document.getElementById('diniyah-master-kelas-nama').value = '';
             document.getElementById('diniyah-master-kelas-walikelas').value = '';
             document.getElementById('diniyah-master-kelas-ruang').value = 'R. Kelas';
+            populateDiniyahDropdowns();
+            const selTingkat = document.getElementById('diniyah-master-kelas-tingkat');
+            const tingkatList = getDiniyahTingkatList();
+            if (selTingkat && tingkatList.length > 0) {
+                selTingkat.value = tingkatList[0];
+            }
             document.getElementById('modal-diniyah-kelas').classList.remove('hidden');
         }
 
@@ -32098,6 +32161,9 @@
             document.getElementById('diniyah-master-mapel-fan').value = '';
             document.getElementById('diniyah-master-mapel-kitab').value = '';
             document.getElementById('diniyah-master-mapel-ustadz').value = '';
+            populateDiniyahDropdowns();
+            const selTingkat = document.getElementById('diniyah-master-mapel-tingkat');
+            if (selTingkat) selTingkat.value = 'Semua';
             document.getElementById('modal-diniyah-mapel').classList.remove('hidden');
         }
 
@@ -34342,6 +34408,12 @@
                 if (res && res.success) {
                     showToast(res.message || 'Pengaturan data pesantren berhasil disimpan.', true);
                     globalPengaturan = Object.assign({}, globalPengaturan, data);
+                    if (data['REF_DINIYAH']) {
+                        allDiniyahTingkatList = data['REF_DINIYAH'].split(',').map(s => s.trim()).filter(Boolean);
+                        if (typeof populateDiniyahDropdowns === 'function') {
+                            populateDiniyahDropdowns();
+                        }
+                    }
                     applyGlobalPesantrenBranding(globalPengaturan);
                 } else {
                     showToast('Gagal: ' + ((res && res.message) || 'Terjadi kesalahan.'), false);
