@@ -23878,9 +23878,11 @@
                 const nis = getSantriUniversalNis(s);
                 if (!nis) return;
                 const tingkatanQuran = getSantriUniversalClass(s);
+                const fotoUrl = s['Foto Profil'] || s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || s['Foto'] || '';
                 santriMap[nis] = {
                     nis: nis,
                     nama: getSantriUniversalName(s, nis),
+                    foto: fotoUrl,
                     kelas: tingkatanQuran,
                     tingkatQuran: tingkatanQuran,
                     kamar: s['Asrama/Kamar'] || s.kamar || '',
@@ -23912,9 +23914,11 @@
                             const sKelas = foundS ? getSantriUniversalClass(foundS) : (h.kategori || 'Tahfidz');
                             const sKamar = foundS ? (foundS['Asrama/Kamar'] || foundS.kamar || '') : '';
 
+                            const fUrl = foundS ? (foundS['Foto Profil'] || foundS.FOTO || foundS.foto || foundS.FOTO_SANTRI || foundS.fotoUrl || '') : '';
                             santriMap[nisStr] = {
                                 nis: nisStr,
                                 nama: sName,
+                                foto: fUrl,
                                 kelas: sKelas,
                                 tingkatQuran: sKelas,
                                 kamar: sKamar,
@@ -23972,7 +23976,8 @@
                 }
             });
 
-            aggregatedTahfidzSantri = Object.values(santriMap);
+            // Hanya tampilkan santri yang sudah dimasukkan ke dalam plotting Halaqah Tahfidz
+            aggregatedTahfidzSantri = Object.values(santriMap).filter(s => s.halaqah && s.halaqah !== 'Belum Di-plot');
 
             // Update KPI cards statistik dengan zero-division guard
             let totalJuzSum = 0;
@@ -24293,9 +24298,13 @@
                     <!-- 1. Santri & Halaqah -->
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm shrink-0 shadow-xs">
-                                ${initials}
-                            </div>
+                            ${s.foto ? `
+                                <img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-10 h-10 rounded-2xl object-cover border border-primary/20 shrink-0 shadow-xs" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm shrink-0 shadow-xs\\\'>${initials}</div>';">
+                            ` : `
+                                <div class="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-sm shrink-0 shadow-xs">
+                                    ${initials}
+                                </div>
+                            `}
                             <div class="min-w-0">
                                 <p class="font-bold text-sm text-on-surface truncate">${s.nama}</p>
                                 <p class="text-xs text-on-surface-variant">NIS: ${s.nis} &bull; ${s.kelas}</p>
@@ -29173,12 +29182,14 @@
                 if (!nis) return;
                 const nama = getSantriUniversalName(s, nis);
                 const kelas = getSantriUniversalClass(s);
+                const fotoUrl = s['Foto Profil'] || s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || s['Foto'] || '';
                 const targetObj = soroganSantriTargets[nis] || {};
                 const targetSesi = targetObj.targetSesi || '1 Halaman / Sesi';
 
                 santriMap[nis] = {
                     nis: nis,
                     nama: nama,
+                    foto: fotoUrl,
                     kelas: kelas,
                     kelompok: s.KELOMPOK || s.kelompok || s.HALAQAH || s.halaqah || 'Belum Di-plot',
                     pengampu: s.USTADZ || s.ustadz || s.pengampu || '',
@@ -29219,9 +29230,11 @@
                         const targetObj = soroganSantriTargets[nisStr] || {};
                         const targetSesi = targetObj.targetSesi || kTarget || '1 Halaman / Sesi';
 
+                        const fUrl = foundS ? (foundS['Foto Profil'] || foundS.FOTO || foundS.foto || foundS.FOTO_SANTRI || foundS.fotoUrl || '') : '';
                         santriMap[nisStr] = {
                             nis: nisStr,
                             nama: sName,
+                            foto: fUrl,
                             kelas: sKelas,
                             kelompok: kNama,
                             pengampu: kPengampu,
@@ -29314,7 +29327,8 @@
                 totalJuzSum += s.maxJuz;
             });
 
-            aggregatedSoroganSantri = Object.values(santriMap);
+            // Hanya tampilkan santri yang sudah dimasukkan ke dalam plotting Kelompok Sorogan
+            aggregatedSoroganSantri = Object.values(santriMap).filter(s => s.kelompok && s.kelompok !== 'Belum Di-plot');
 
             // Update Bento Stats Dashboard
             const elKhatam = document.getElementById('sorogan-khatam-count');
@@ -29440,9 +29454,13 @@
                         <!-- Santri & Kelompok -->
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                                    ${escapeHtml(inisial)}
-                                </div>
+                                ${s.foto ? `
+                                    <img src="${escapeHtml(s.foto)}" alt="${escapeHtml(s.nama)}" class="w-10 h-10 rounded-xl object-cover border border-primary/20 shrink-0 shadow-xs" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs\\\'>${escapeHtml(inisial)}</div>';">
+                                ` : `
+                                    <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                                        ${escapeHtml(inisial)}
+                                    </div>
+                                `}
                                 <div class="min-w-0">
                                     <div class="font-bold text-on-surface text-sm truncate flex items-center gap-1.5">
                                         <span>${escapeHtml(s.nama)}</span>
@@ -31698,8 +31716,9 @@ function renderDiniyahSantriTable() {
         const nama = getSantriUniversalName(s, nis);
         const kObj = getSantriDiniyahKelas(nis);
 
-        // Inisial avatar
+        // Inisial & Foto avatar
         const initials = nama.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'ST';
+        const foto = s ? (s['Foto Profil'] || s.FOTO || s.foto || s.FOTO_SANTRI || s.fotoUrl || s.PHOTO_URL || s.photo || s['Foto'] || '') : '';
 
         // Badge Kelas
         let kelasBadge = '';
@@ -31760,9 +31779,13 @@ function renderDiniyahSantriTable() {
             <tr class="hover:bg-surface-container-lowest transition-colors">
                 <td class="px-6 py-3.5">
                     <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                            ${escapeHtml(initials)}
-                        </div>
+                        ${foto ? `
+                            <img src="${escapeHtml(foto)}" alt="${escapeHtml(nama)}" class="w-9 h-9 rounded-xl object-cover border border-primary/20 shrink-0 shadow-2xs" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs\\\'>${escapeHtml(initials)}</div>';">
+                        ` : `
+                            <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                ${escapeHtml(initials)}
+                            </div>
+                        `}
                         <div class="truncate">
                             <strong class="text-on-surface font-bold block text-xs truncate">${escapeHtml(nama)}</strong>
                             <div class="flex items-center gap-1.5 mt-0.5">
