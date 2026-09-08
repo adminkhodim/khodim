@@ -32208,11 +32208,27 @@ function saveDiniyahPlottingSelected() {
     renderDiniyahSantriTable();
     showToast(`Berhasil mengalokasikan ${newNisList.length} santri ke ${k.nama || k.name || k.id}.`, true);
 
-    const payload = { idKelas: currentDiniyahPlottingKelasId, nisList: existingNis, exclusive: true };
+    const payloadSettings = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
+    const payloadPlot = { 
+        idKelas: k.id || currentDiniyahPlottingKelasId, 
+        namaKelas: k.nama || k.name || '',
+        nisList: existingNis, 
+        exclusive: true 
+    };
+
     if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.saveDiniyahPlotting(payload);
+        google.script.run
+            .withSuccessHandler(() => showToast(`Plotting santri tersimpan di spreadsheet (${newNisList.length} santri).`, true))
+            .withFailureHandler((err) => showToast(`Gagal simpan ke server: ${err}`, false))
+            .saveDiniyahSettings(payloadSettings);
     } else if (typeof callAppsScriptJSONP === 'function') {
-        callAppsScriptJSONP('saveDiniyahPlotting', [payload]);
+        callAppsScriptJSONP('saveDiniyahSettings', [payloadSettings], function(res) {
+            console.log('[DINIYAH] saveDiniyahSettings success:', res);
+            showToast(`Plotting santri tersimpan di spreadsheet (${newNisList.length} santri).`, true);
+        }, function(err) {
+            console.error('[DINIYAH] saveDiniyahSettings error:', err);
+            showToast(`Gagal menyimpan plotting ke spreadsheet: ${err}`, false);
+        });
     }
 }
 
@@ -32229,11 +32245,20 @@ function removeSantriFromDiniyahKelas(nis, idKelas) {
     renderDiniyahSantriTable();
     showToast(`Santri berhasil dikeluarkan dari kelas.`, false);
 
-    const payload = { idKelas: idKelas, nisList: k.santriNis, exclusive: false };
+    const payloadSettings = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
     if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.saveDiniyahPlotting(payload);
+        google.script.run
+            .withSuccessHandler(() => showToast(`Santri berhasil dikeluarkan dari kelas.`, true))
+            .withFailureHandler((err) => showToast(`Gagal perbarui data di server: ${err}`, false))
+            .saveDiniyahSettings(payloadSettings);
     } else if (typeof callAppsScriptJSONP === 'function') {
-        callAppsScriptJSONP('saveDiniyahPlotting', [payload]);
+        callAppsScriptJSONP('saveDiniyahSettings', [payloadSettings], function(res) {
+            console.log('[DINIYAH] removeSantri saveDiniyahSettings success:', res);
+            showToast(`Santri berhasil dikeluarkan dari kelas.`, true);
+        }, function(err) {
+            console.error('[DINIYAH] removeSantri saveDiniyahSettings error:', err);
+            showToast(`Gagal memperbarui spreadsheet: ${err}`, false);
+        });
     }
 }
 

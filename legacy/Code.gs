@@ -5877,6 +5877,10 @@ function saveDiniyahSettings(payload) {
  */
 function saveDiniyahPlotting(payload) {
   try {
+    if (!payload) return { success: false, message: 'Payload tidak ditemukan.' };
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch (e) {}
+    }
     const ss = getTenantContextSpreadsheet();
     if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
     ensureDiniyahSheetsExist(ss);
@@ -5884,7 +5888,7 @@ function saveDiniyahPlotting(payload) {
     const sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
     if (!sheetKelas) return { success: false, message: 'Sheet DB_Diniyah_Kelas tidak ditemukan.' };
 
-    const targetKelasId = String(payload.idKelas || payload.id || '').trim();
+    const targetKelasId = String(payload.idKelas || payload.id || payload.namaKelas || '').trim();
     const nisList = Array.isArray(payload.nisList) ? payload.nisList.map(n => String(n).trim()).filter(Boolean) : [];
 
     const lastRow = sheetKelas.getLastRow();
@@ -5893,7 +5897,9 @@ function saveDiniyahPlotting(payload) {
       let found = false;
       for (let i = 0; i < data.length; i++) {
         const id = String(data[i][0] || '').trim();
-        if (id === targetKelasId) {
+        const nama = String(data[i][1] || '').trim();
+        const isMatch = (targetKelasId && (id === targetKelasId || nama === targetKelasId || id.toLowerCase() === targetKelasId.toLowerCase() || nama.toLowerCase() === targetKelasId.toLowerCase()));
+        if (isMatch) {
           data[i][6] = nisList.join(',');
           found = true;
         } else if (payload.exclusive !== false) {
