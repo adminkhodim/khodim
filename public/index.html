@@ -29139,160 +29139,248 @@
                 records = records.filter(r => String(r.TIPE_SETORAN || r.tipeSetoran || '').toLowerCase().includes('tahsin'));
             }
 
-            const targetObj = santri.targetObj || {};
-            const targetSesiPages = parseNumericSoroganTarget(targetObj.targetSesi, 1.0);
-            const targetMingguanPages = parseNumericSoroganTarget(targetObj.targetMingguan, 5.0);
-            const targetBulananPages = parseNumericSoroganTarget(targetObj.targetBulanan, 20.0);
+            const targetObj = soroganSantriTargets[santri.nis] || santri.targetObj || {};
+            let targetSesiText = '1 Halaman';
+            let targetMingguanText = '5 Halaman';
+            let targetBulananText = '1 Juz (20 Halaman)';
 
-            // 1. HARIAN
-            const dailyDate = soroganHistoryModalState.dailyDate;
+            if (soroganHistoryModalState.tipeFilter === 'tahsin') {
+                targetSesiText = targetObj.targetTahsinSesi || '1 Halaman';
+                targetMingguanText = targetObj.targetTahsinMingguan || '3 Halaman';
+                targetBulananText = targetObj.targetTahsinBulanan || '0.5 Juz (10 Halaman)';
+            } else {
+                targetSesiText = targetObj.targetSesi || '1 Halaman';
+                targetMingguanText = targetObj.targetMingguan || '5 Halaman';
+                targetBulananText = targetObj.targetBulanan || '1 Juz (20 Halaman)';
+            }
+
+            const targetSesiPages = parseNumericSoroganTarget(targetSesiText, 1.0);
+            const targetMingguanPages = parseNumericSoroganTarget(targetMingguanText, 5.0);
+            const targetBulananPages = parseNumericSoroganTarget(targetBulananText, 20.0);
+
+            // ================= 1. HARIAN (SESI) =================
+            const dailyDate = soroganHistoryModalState.dailyDate || new Date().toISOString().substring(0, 10);
             const dailyRecords = records.filter(r => String(r.TANGGAL || r.tanggal || '').substring(0, 10) === dailyDate);
             let dailyRealPages = 0;
-            dailyRecords.forEach(r => dailyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
-            const dailyPct = targetSesiPages > 0 ? Math.min(150, Math.round((dailyRealPages / targetSesiPages) * 100)) : 100;
+            dailyRecords.forEach(r => { dailyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman); });
+            const dailyCount = dailyRecords.length;
+            const dailyProgress = targetSesiPages > 0 ? Math.min(100, Math.round((dailyRealPages / targetSesiPages) * 100)) : 0;
             const dailyDeficit = dailyRealPages - targetSesiPages;
 
-            // 2. MINGGUAN (Senin - Minggu)
-            const weekRange = getStartAndEndOfWeek(soroganHistoryModalState.weeklyRefDate);
+            let dailyStatusBadge = '';
+            let dailyRekapText = '';
+            if (dailyCount === 0) {
+                dailyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">Belum Setor</span>';
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: 0 Hal &bull; Status: <strong>Belum ada catatan</strong>`;
+            } else if (dailyRealPages >= targetSesiPages) {
+                dailyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: ${dailyRealPages} Hal (${dailyCount}x Setor) &bull; Status: <strong>Tuntas Optimal</strong>`;
+            } else {
+                const sisa = Math.abs(dailyDeficit).toFixed(1).replace('.0', '');
+                dailyStatusBadge = `<span class="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">${dailyProgress}% Capaian</span>`;
+                dailyRekapText = `Target: ${targetSesiText} &bull; Realita: ${dailyRealPages} Hal &bull; Status: <strong>Kurang ${sisa} Hal</strong>`;
+            }
+
+            // ================= 2. MINGGUAN (PEKAN SENIN-AHAD) =================
+            const weekRange = getStartAndEndOfWeek(soroganHistoryModalState.weeklyRefDate || new Date().toISOString().substring(0, 10));
             const weeklyRecords = records.filter(r => {
                 const d = String(r.TANGGAL || r.tanggal || '').substring(0, 10);
                 return d >= weekRange.startStr && d <= weekRange.endStr;
             });
             let weeklyRealPages = 0;
-            weeklyRecords.forEach(r => weeklyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
-            const weeklyPct = targetMingguanPages > 0 ? Math.min(150, Math.round((weeklyRealPages / targetMingguanPages) * 100)) : 100;
+            weeklyRecords.forEach(r => { weeklyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman); });
+            const weeklyCount = weeklyRecords.length;
+            const weeklyProgress = targetMingguanPages > 0 ? Math.min(100, Math.round((weeklyRealPages / targetMingguanPages) * 100)) : 0;
             const weeklyDeficit = weeklyRealPages - targetMingguanPages;
 
-            // 3. BULANAN (YYYY-MM)
-            const monthlyRef = soroganHistoryModalState.monthlyRefMonth;
+            let weeklyStatusBadge = '';
+            let weeklyRekapText = '';
+            if (weeklyCount === 0) {
+                weeklyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% Pekan Ini</span>';
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: 0 Hal &bull; Status: <strong>Perlu Bimbingan Setoran</strong>`;
+            } else if (weeklyRealPages >= targetMingguanPages) {
+                weeklyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: ${weeklyRealPages} Hal (${weeklyCount}x) &bull; Status: <strong>On-Track / Selesai</strong>`;
+            } else {
+                const sisa = Math.abs(weeklyDeficit).toFixed(1).replace('.0', '');
+                weeklyStatusBadge = `<span class="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">${weeklyProgress}% Capaian</span>`;
+                weeklyRekapText = `Target: ${targetMingguanText} &bull; Realita: ${weeklyRealPages} Hal &bull; Status: <strong>Kurang ${sisa} Halaman</strong>`;
+            }
+
+            // ================= 3. BULANAN =================
+            const monthlyRef = soroganHistoryModalState.monthlyRefMonth || new Date().toISOString().substring(0, 7);
             const monthlyRecords = records.filter(r => String(r.TANGGAL || r.tanggal || '').substring(0, 7) === monthlyRef);
             let monthlyRealPages = 0;
-            monthlyRecords.forEach(r => monthlyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman));
-            const monthlyPct = targetBulananPages > 0 ? Math.min(150, Math.round((monthlyRealPages / targetBulananPages) * 100)) : 100;
+            monthlyRecords.forEach(r => { monthlyRealPages += parseSoroganPageCount(r.AYAT_HALAMAN || r.ayatHalaman); });
+            const monthlyCount = monthlyRecords.length;
+            const monthlyProgress = targetBulananPages > 0 ? Math.min(100, Math.round((monthlyRealPages / targetBulananPages) * 100)) : 0;
             const monthlyDeficit = monthlyRealPages - targetBulananPages;
+
+            let monthlyStatusBadge = '';
+            let monthlyRekapText = '';
+            if (monthlyCount === 0) {
+                monthlyStatusBadge = '<span class="text-[9.5px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0% Bulan Ini</span>';
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: 0 Hal &bull; Status: <strong>Belum ada catatan</strong>`;
+            } else if (monthlyRealPages >= targetBulananPages) {
+                monthlyStatusBadge = '<span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Tuntas (100%)</span>';
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: ${monthlyRealPages} Hal (${monthlyCount}x) &bull; Status: <strong>Tercapai Sempurna</strong>`;
+            } else {
+                const sisa = Math.abs(monthlyDeficit).toFixed(1).replace('.0', '');
+                monthlyStatusBadge = `<span class="text-[9.5px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">${monthlyProgress}% Capaian</span>`;
+                monthlyRekapText = `Target: ${targetBulananText} &bull; Realita: ${monthlyRealPages} Hal &bull; Status: <strong>Sisa ${sisa} Halaman</strong>`;
+            }
+
+            // Quick date helper strings
+            const todayIso = new Date().toISOString().split('T')[0];
+            const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+            const currentMonthIso = new Date().toISOString().substring(0, 7);
 
             container.innerHTML = `
                 <!-- 1. CARD HARIAN -->
-                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[15px]">today</span> 1. Indikator Harian
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${dailyRealPages >= targetSesiPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-                            ${dailyRealPages >= targetSesiPages ? 'Tercapai' : 'Kurang'}
-                        </span>
+                <div class="p-3 bg-surface rounded-2xl border border-sky-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-1 min-w-0">
+                            <span class="text-[11px] font-bold text-sky-900 flex items-center gap-1 shrink-0">
+                                <span class="material-symbols-outlined text-[15px] text-sky-600">calendar_today</span>
+                                1. Indikator Harian
+                            </span>
+                            <div class="shrink-0">${dailyStatusBadge}</div>
+                        </div>
+
+                        <!-- Date Picker & Presets -->
+                        <div class="flex items-center justify-between gap-1 bg-sky-50/70 p-1.5 rounded-xl border border-sky-200/60 min-w-0">
+                            <input type="date" value="${dailyDate}" onchange="setSoroganDailyDate(this.value)"
+                                class="text-[10px] font-semibold text-sky-950 bg-surface border border-sky-200 rounded-lg px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer min-w-0 flex-1">
+                            <div class="flex items-center gap-0.5 shrink-0">
+                                <button type="button" onclick="setSoroganDailyDate('${todayIso}')"
+                                    class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-sky-100 text-sky-900 border border-sky-200/70 transition-all">Hari Ini</button>
+                                <button type="button" onclick="setSoroganDailyDate('${yesterdayIso}')"
+                                    class="px-1.5 py-0.5 text-[9px] font-medium rounded bg-surface hover:bg-sky-100 text-sky-800 border border-sky-200/70 transition-all">Kemarin</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Target:</span>
+                                <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetSesiText}</strong>
+                            </div>
+                            <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Realita:</span>
+                                <strong class="text-sky-700 font-bold text-right text-[10.5px]">${dailyRealPages} Hal (${dailyCount}x Setor)</strong>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Date Picker -->
-                    <div class="flex items-center gap-1.5">
-                        <input type="date" value="${dailyDate}" onchange="setSoroganDailyDate(this.value)"
-                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-on-surface outline-none focus:border-primary">
-                    </div>
-
-                    <!-- Values -->
-                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Realita:</span>
-                            <span class="text-primary">${dailyRealPages} Halaman</span>
+                    <div class="space-y-1.5 mt-auto pt-1">
+                        <div class="w-full bg-sky-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-sky-600 h-full rounded-full transition-all duration-500" style="width: ${dailyProgress}%"></div>
                         </div>
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Target:</span>
-                            <span class="text-on-surface">${targetSesiPages} Halaman</span>
+                        <div class="text-[9.5px] font-medium text-sky-950 bg-sky-50/80 px-2 py-1.5 rounded-lg border border-sky-200/50 leading-snug break-words">
+                            ${dailyRekapText}
                         </div>
-                        <div class="flex justify-between text-[11px] font-bold ${dailyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
-                            <span>${dailyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
-                            <span>${dailyDeficit >= 0 ? '+' : ''}${dailyDeficit.toFixed(1)} Hal</span>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-                        <div class="bg-primary h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, dailyPct)}%"></div>
                     </div>
                 </div>
 
                 <!-- 2. CARD MINGGUAN -->
-                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-[#0369a1] uppercase tracking-wider flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[15px]">date_range</span> 2. Indikator Mingguan
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${weeklyRealPages >= targetMingguanPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-                            ${weeklyRealPages >= targetMingguanPages ? 'Tercapai' : 'Kurang'}
-                        </span>
+                <div class="p-3 bg-surface rounded-2xl border border-teal-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-1 min-w-0">
+                            <span class="text-[11px] font-bold text-teal-900 flex items-center gap-1 shrink-0">
+                                <span class="material-symbols-outlined text-[15px] text-teal-600">calendar_view_week</span>
+                                2. Indikator Mingguan
+                            </span>
+                            <div class="shrink-0">${weeklyStatusBadge}</div>
+                        </div>
+
+                        <!-- Week Controls & Navigation -->
+                        <div class="flex items-center justify-between gap-1 bg-teal-50/70 p-1.5 rounded-xl border border-teal-200/60 min-w-0">
+                            <div class="flex items-center gap-0.5 bg-surface border border-teal-200 rounded-lg px-1 py-0.5 min-w-0 flex-1 justify-between">
+                                <button type="button" onclick="shiftSoroganWeeklyRef(-7)" title="Pekan Sebelumnya"
+                                    class="p-0.5 hover:bg-teal-100 rounded text-teal-900 transition-colors flex items-center shrink-0">
+                                    <span class="material-symbols-outlined text-[13px]">chevron_left</span>
+                                </button>
+                                <span class="text-[9.5px] font-bold text-teal-950 text-center truncate px-0.5" title="${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}">
+                                    ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
+                                </span>
+                                <button type="button" onclick="shiftSoroganWeeklyRef(7)" title="Pekan Berikutnya"
+                                    class="p-0.5 hover:bg-teal-100 rounded text-teal-900 transition-colors flex items-center shrink-0">
+                                    <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="setSoroganWeeklyDate('${todayIso}')"
+                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-teal-100 text-teal-900 border border-teal-200/70 transition-all shrink-0">Pekan Ini</button>
+                        </div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Target:</span>
+                                <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetMingguanText}</strong>
+                            </div>
+                            <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Realita:</span>
+                                <strong class="text-teal-700 font-bold text-right text-[10.5px]">${weeklyRealPages} Hal (${weeklyCount}x Setor)</strong>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Week Nav -->
-                    <div class="flex items-center justify-between bg-surface-container-low rounded-xl p-1">
-                        <button type="button" onclick="shiftSoroganWeeklyRef(-1)" class="p-1 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
-                            <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-                        </button>
-                        <span class="text-[10.5px] font-bold text-on-surface text-center">
-                            ${formatDateIndoShort(weekRange.start)} - ${formatDateIndoShort(weekRange.end)}
-                        </span>
-                        <button type="button" onclick="shiftSoroganWeeklyRef(1)" class="p-1 text-on-surface-variant hover:text-primary rounded-lg transition-colors">
-                            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-                        </button>
-                    </div>
-
-                    <!-- Values -->
-                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Realita:</span>
-                            <span class="text-[#0369a1]">${weeklyRealPages} Halaman</span>
+                    <div class="space-y-1.5 mt-auto pt-1">
+                        <div class="w-full bg-teal-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-teal-600 h-full rounded-full transition-all duration-500" style="width: ${weeklyProgress}%"></div>
                         </div>
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Target:</span>
-                            <span class="text-on-surface">${targetMingguanPages} Halaman</span>
+                        <div class="text-[9.5px] font-medium text-teal-950 bg-teal-50/80 px-2 py-1.5 rounded-lg border border-teal-200/50 leading-snug break-words">
+                            ${weeklyRekapText}
                         </div>
-                        <div class="flex justify-between text-[11px] font-bold ${weeklyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
-                            <span>${weeklyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
-                            <span>${weeklyDeficit >= 0 ? '+' : ''}${weeklyDeficit.toFixed(1)} Hal</span>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-                        <div class="bg-[#0369a1] h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, weeklyPct)}%"></div>
                     </div>
                 </div>
 
                 <!-- 3. CARD BULANAN -->
-                <div class="bg-surface rounded-2xl p-4 border border-outline-variant/50 shadow-xs flex flex-col justify-between space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-secondary uppercase tracking-wider flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[15px]">calendar_month</span> 3. Indikator Bulanan
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${monthlyRealPages >= targetBulananPages ? 'bg-[#f5fff7] text-[#006948] border border-[#85f8c4]' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-                            ${monthlyRealPages >= targetBulananPages ? 'Tercapai' : 'Kurang'}
-                        </span>
+                <div class="p-3 bg-surface rounded-2xl border border-indigo-200/80 shadow-2xs space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-1 min-w-0">
+                            <span class="text-[11px] font-bold text-indigo-900 flex items-center gap-1 shrink-0">
+                                <span class="material-symbols-outlined text-[15px] text-indigo-600">calendar_month</span>
+                                3. Indikator Bulanan
+                            </span>
+                            <div class="shrink-0">${monthlyStatusBadge}</div>
+                        </div>
+
+                        <!-- Month Picker & Navigation -->
+                        <div class="flex items-center justify-between gap-1 bg-indigo-50/70 p-1.5 rounded-xl border border-indigo-200/60 min-w-0">
+                            <div class="flex items-center gap-0.5 bg-surface border border-indigo-200 rounded-lg px-1 py-0.5 min-w-0 flex-1 justify-between">
+                                <button type="button" onclick="shiftSoroganMonthly(-1)" title="Bulan Sebelumnya"
+                                    class="p-0.5 hover:bg-indigo-100 rounded text-indigo-900 transition-colors flex items-center shrink-0">
+                                    <span class="material-symbols-outlined text-[13px]">chevron_left</span>
+                                </button>
+                                <input type="month" value="${monthlyRef}" onchange="setSoroganMonthly(this.value)"
+                                    class="text-[9.5px] font-semibold text-indigo-950 bg-transparent outline-none cursor-pointer text-center w-[85px] max-w-full">
+                                <button type="button" onclick="shiftSoroganMonthly(1)" title="Bulan Berikutnya"
+                                    class="p-0.5 hover:bg-indigo-100 rounded text-indigo-900 transition-colors flex items-center shrink-0">
+                                    <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="setSoroganMonthly('${currentMonthIso}')"
+                                class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-surface hover:bg-indigo-100 text-indigo-900 border border-indigo-200/70 transition-all shrink-0">Bulan Ini</button>
+                        </div>
+
+                        <div class="space-y-1 text-[10.5px]">
+                            <div class="flex justify-between items-start gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Target:</span>
+                                <strong class="text-on-surface font-semibold text-right leading-tight text-[10px] break-words">${targetBulananText}</strong>
+                            </div>
+                            <div class="flex justify-between items-center gap-1 text-on-surface-variant">
+                                <span class="shrink-0 text-[10px]">Realita:</span>
+                                <strong class="text-indigo-700 font-bold text-right text-[10.5px]">${monthlyRealPages} Hal (${monthlyCount}x Setor)</strong>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Month Picker -->
-                    <div class="flex items-center gap-1.5">
-                        <input type="month" value="${monthlyRef}" onchange="setSoroganMonthly(this.value)"
-                            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-on-surface outline-none focus:border-secondary">
-                    </div>
-
-                    <!-- Values -->
-                    <div class="bg-surface-container-low/50 rounded-xl p-2.5 space-y-1">
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Realita:</span>
-                            <span class="text-secondary">${monthlyRealPages} Halaman</span>
+                    <div class="space-y-1.5 mt-auto pt-1">
+                        <div class="w-full bg-indigo-100/60 h-2 rounded-full overflow-hidden">
+                            <div class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: ${monthlyProgress}%"></div>
                         </div>
-                        <div class="flex justify-between text-xs font-bold">
-                            <span class="text-on-surface-variant">Target:</span>
-                            <span class="text-on-surface">${targetBulananPages} Halaman</span>
+                        <div class="text-[9.5px] font-medium text-indigo-950 bg-indigo-50/80 px-2 py-1.5 rounded-lg border border-indigo-200/50 leading-snug break-words">
+                            ${monthlyRekapText}
                         </div>
-                        <div class="flex justify-between text-[11px] font-bold ${monthlyDeficit >= 0 ? 'text-[#006948]' : 'text-error'}">
-                            <span>${monthlyDeficit >= 0 ? 'Surplus:' : 'Defisit:'}</span>
-                            <span>${monthlyDeficit >= 0 ? '+' : ''}${monthlyDeficit.toFixed(1)} Hal</span>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-                        <div class="bg-secondary h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, monthlyPct)}%"></div>
                     </div>
                 </div>
             `;
@@ -29303,10 +29391,22 @@
             renderSoroganHistoryRecap();
         }
 
-        function shiftSoroganWeeklyRef(deltaWeeks) {
-            const current = new Date(soroganHistoryModalState.weeklyRefDate);
-            current.setDate(current.getDate() + (deltaWeeks * 7));
-            soroganHistoryModalState.weeklyRefDate = current.toISOString().substring(0, 10);
+        function shiftSoroganWeeklyRef(deltaDays) {
+            const cur = new Date(soroganHistoryModalState.weeklyRefDate || new Date());
+            cur.setDate(cur.getDate() + deltaDays);
+            soroganHistoryModalState.weeklyRefDate = cur.toISOString().split('T')[0];
+            renderSoroganHistoryRecap();
+        }
+
+        function setSoroganWeeklyDate(dateStr) {
+            soroganHistoryModalState.weeklyRefDate = dateStr;
+            renderSoroganHistoryRecap();
+        }
+
+        function shiftSoroganMonthly(deltaMonths) {
+            const cur = soroganHistoryModalState.monthlyRefMonth ? new Date(soroganHistoryModalState.monthlyRefMonth + '-01') : new Date();
+            cur.setMonth(cur.getMonth() + deltaMonths);
+            soroganHistoryModalState.monthlyRefMonth = cur.toISOString().substring(0, 7);
             renderSoroganHistoryRecap();
         }
 
