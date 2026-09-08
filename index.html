@@ -9330,259 +9330,652 @@
 
                 <!-- D.3. MADRASAH DINIYAH CONTENT -->
                 <div id="diniyah-content" style="display: none;" class="flex-col gap-6 lg:gap-8">
-                    <!-- Academic Overview Cards -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex flex-col relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jumlah
-                                    Kelas Aktif</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
-                                    <span class="material-symbols-outlined text-[20px]">meeting_room</span>
+                    <!-- Academic Overview Cards (Staggered Animation) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                        <!-- Card 1: Total Jadwal / Sesi KBM -->
+                        <div class="dash-anim-item dash-d-1 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jadwal Sesi KBM</span>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">calendar_month</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 relative z-10">
-                                <span class="font-display text-3xl font-bold text-on-surface">42</span>
-                                <span
-                                    class="text-[10px] font-bold text-secondary bg-[#adedd3]/30 px-2 py-0.5 rounded-full border border-[#95d3ba]">+2
-                                    Kelas Baru</span>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="diniyah-stat-jadwal-count" class="font-display text-3xl font-bold text-on-surface">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Sesi / Pekan</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-indigo-700">
+                                    <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                    <span>Aktif Terjadwal</span>
+                                </div>
                             </div>
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-indigo-50/50 rounded-full blur-xl group-hover:scale-125 transition-transform duration-500"></div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex flex-col relative overflow-hidden group">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-4 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Persentase
-                                    Kehadiran</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
-                                    <span class="material-symbols-outlined text-[20px]">fact_check</span>
+
+                        <!-- Card 2: Tingkat Kehadiran KBM -->
+                        <div class="dash-anim-item dash-d-2 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Presensi Kehadiran</span>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">fact_check</span>
                                 </div>
                             </div>
-                            <div class="flex items-baseline gap-2 relative z-10">
-                                <span class="font-display text-3xl font-bold text-on-surface">94.5%</span>
-                                <span class="text-xs font-semibold text-secondary flex items-center"><span
-                                        class="material-symbols-outlined text-[14px]">trending_up</span> Naik
-                                    1.2%</span>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="diniyah-stat-presensi-pct" class="font-display text-3xl font-bold text-emerald-700">0%</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Rata-rata</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-on-surface-variant">
+                                    <span id="diniyah-stat-presensi-count" class="text-emerald-700 font-bold">0</span>
+                                    <span>sesi presensi tercatat</span>
+                                </div>
                             </div>
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-50/50 rounded-full blur-xl group-hover:scale-125 transition-transform duration-500"></div>
                         </div>
-                        <div
-                            class="bg-surface-container-lowest p-6 rounded-2xl shadow-soft border border-outline-variant flex flex-col relative overflow-hidden group border-l-4 border-l-primary">
-                            <div
-                                class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-xl group-hover:bg-primary/10 transition-colors">
-                            </div>
-                            <div class="flex items-center justify-between mb-3 relative z-10">
-                                <span
-                                    class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kurikulum
-                                    Berjalan</span>
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
-                                    <span class="material-symbols-outlined text-[20px]">menu_book</span>
+
+                        <!-- Card 3: Rombel / Kelas Aktif -->
+                        <div class="dash-anim-item dash-d-3 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kelas & Jenjang</span>
+                                <div class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center text-sky-700 shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">meeting_room</span>
                                 </div>
                             </div>
-                            <div class="relative z-10">
-                                <h3 class="font-display text-xl font-bold text-on-surface mb-1">Salaf Terpadu</h3>
-                                <p class="text-xs font-medium text-on-surface-variant">Tahun Ajaran 1445 H / 2023-2024
-                                </p>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="diniyah-stat-kelas-count" class="font-display text-3xl font-bold text-on-surface">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Rombel</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-sky-700">
+                                    <span class="material-symbols-outlined text-[14px]">school</span>
+                                    <span>Ula, Wustho, Ulya</span>
+                                </div>
                             </div>
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sky-50/50 rounded-full blur-xl group-hover:scale-125 transition-transform duration-500"></div>
+                        </div>
+
+                        <!-- Card 4: Kitab Kuning & Mapel -->
+                        <div class="dash-anim-item dash-d-4 bg-surface-container-lowest p-5 rounded-2xl shadow-soft border border-outline-variant flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-all">
+                            <div class="flex items-center justify-between z-10">
+                                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kitab Kuning</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700 shadow-sm">
+                                    <span class="material-symbols-outlined text-[22px]">auto_stories</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 z-10">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="diniyah-stat-mapel-count" class="font-display text-3xl font-bold text-on-surface">0</span>
+                                    <span class="text-xs font-semibold text-on-surface-variant">Kitab / Mapel</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1 text-[11px] font-medium text-amber-800">
+                                    <span class="material-symbols-outlined text-[14px]">menu_book</span>
+                                    <span>Kurikulum Diniyah Salaf</span>
+                                </div>
+                            </div>
+                            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-amber-50/50 rounded-full blur-xl group-hover:scale-125 transition-transform duration-500"></div>
                         </div>
                     </div>
 
-                    <!-- Tabbed Interface & Timetable -->
-                    <div
-                        class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col mt-2">
-                        <!-- Tabs -->
+                    <!-- Tabbed Interface -->
+                    <div class="bg-surface-container-lowest rounded-2xl shadow-soft border border-outline-variant overflow-hidden flex flex-col">
+                        <!-- Navigation Tabs -->
                         <div class="border-b border-outline-variant/50 bg-surface-bright pt-2 px-2">
                             <div class="flex overflow-x-auto gap-2 no-scrollbar px-3">
-                                <button
-                                    class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap flex items-center gap-2"><span
-                                        class="material-symbols-outlined text-[18px]">calendar_month</span> Jadwal
-                                    Pelajaran</button>
-                                <button
-                                    class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2"><span
-                                        class="material-symbols-outlined text-[18px]">how_to_reg</span> Presensi
-                                    Kelas</button>
-                                <button
-                                    class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2"><span
-                                        class="material-symbols-outlined text-[18px]">grade</span> Daftar Nilai
-                                    Kitab</button>
+                                <button id="diniyah-tab-btn-jadwal" onclick="switchDiniyahTab('jadwal')"
+                                    class="px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap flex items-center gap-2 transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">calendar_month</span> Jadwal Pelajaran & KBM
+                                </button>
+                                <button id="diniyah-tab-btn-presensi" onclick="switchDiniyahTab('presensi')"
+                                    class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Presensi & Jurnal Kelas
+                                </button>
+                                <button id="diniyah-tab-btn-nilai" onclick="switchDiniyahTab('nilai')"
+                                    class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">grade</span> Daftar Nilai Kitab
+                                </button>
+                                <button id="diniyah-tab-btn-master" onclick="switchDiniyahTab('master')"
+                                    class="px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]">tune</span> Master Kelas & Kitab
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Table Toolbar -->
-                        <div
-                            class="p-5 border-b border-outline-variant/50 flex flex-col md:flex-row gap-4 justify-between items-center bg-surface">
-                            <div class="flex items-center gap-3 w-full md:w-auto">
-                                <select
-                                    class="w-full md:w-48 bg-surface-container-lowest border border-outline-variant/60 rounded-lg py-2 px-3 text-sm font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                    <option>Kelas Ula (1)</option>
-                                    <option>Kelas Wustho (2)</option>
-                                </select>
-                                <select
-                                    class="w-full md:w-48 bg-surface-container-lowest border border-outline-variant/60 rounded-lg py-2 px-3 text-sm font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
-                                    <option>Semua Tingkat</option>
-                                    <option>Tingkat Ibtidaiyah</option>
-                                </select>
+                        <!-- TAB 1: JADWAL PELAJARAN -->
+                        <div id="diniyah-view-jadwal" class="flex flex-col">
+                            <!-- Table Toolbar -->
+                            <div class="p-4 md:p-5 border-b border-outline-variant/50 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center bg-surface">
+                                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                                    <div class="relative w-full sm:w-64">
+                                        <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-on-surface-variant">search</span>
+                                        <input id="diniyah-search-jadwal" oninput="renderDiniyahJadwalGrid()" type="text" placeholder="Cari kitab, ustadz, ruang..."
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none">
+                                    </div>
+                                    <select id="diniyah-filter-hari" onchange="renderDiniyahJadwalGrid()"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="Semua">Semua Hari</option>
+                                        <option value="Senin">Senin</option>
+                                        <option value="Selasa">Selasa</option>
+                                        <option value="Rabu">Rabu</option>
+                                        <option value="Kamis">Kamis</option>
+                                        <option value="Jum'at">Jum'at</option>
+                                        <option value="Sabtu">Sabtu</option>
+                                        <option value="Ahad">Ahad</option>
+                                    </select>
+                                    <select id="diniyah-filter-kelas" onchange="renderDiniyahJadwalGrid()"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="Semua">Semua Kelas</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openAddDiniyahJadwalModal()" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">add</span> Tambah Jadwal
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-3 text-xs font-semibold text-on-surface-variant">
-                                <span class="flex items-center gap-1.5"><span
-                                        class="w-2.5 h-2.5 rounded-full bg-[#adedd3]"></span> Kelas Reguler</span>
-                                <span class="flex items-center gap-1.5"><span
-                                        class="w-2.5 h-2.5 rounded-full bg-[#ba5551]"></span> Intensif</span>
+
+                            <!-- Jadwal Content Container -->
+                            <div class="p-4 md:p-6 bg-surface-container-lowest/50 min-h-[320px]">
+                                <div id="diniyah-jadwal-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                    <!-- Dynamic Jadwal Cards -->
+                                </div>
+                                <div id="diniyah-jadwal-empty" class="hidden py-16 flex flex-col items-center justify-center text-center">
+                                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                                        <span class="material-symbols-outlined text-[32px]">event_busy</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-on-surface">Belum Ada Jadwal Pelajaran Diniyah</h4>
+                                    <p class="text-xs text-on-surface-variant max-w-sm mt-1 mb-4">Tambahkan jadwal KBM kelas diniyah dengan menekan tombol di bawah.</p>
+                                    <button onclick="openAddDiniyahJadwalModal()" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm hover:shadow transition-all">
+                                        <span class="material-symbols-outlined text-[18px]">add</span> Tambah Jadwal Sekarang
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Timetable Data -->
-                        <div class="overflow-x-auto flex-grow">
-                            <table class="w-full text-left border-collapse min-w-[900px]">
-                                <thead class="bg-surface-container-low border-b border-outline-variant/50">
-                                    <tr>
-                                        <th
-                                            class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-32 border-r border-outline-variant/30">
-                                            Waktu</th>
-                                        <th
-                                            class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Senin</th>
-                                        <th
-                                            class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Selasa</th>
-                                        <th
-                                            class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Rabu</th>
-                                        <th
-                                            class="py-4 px-5 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                                            Kamis</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-outline-variant/30 text-sm">
-                                    <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                        <td
-                                            class="py-4 px-5 font-semibold text-on-surface-variant border-r border-outline-variant/30 align-top">
-                                            <div class="flex flex-col gap-0.5"><span>13:30 - 14:15</span><span
-                                                    class="text-[10px] text-outline font-medium">Ba'da Dzuhur</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-[#f5fff7] border border-[#85f8c4] rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Nahwu Shorof</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-[#006948] flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span> Ust.
-                                                    Ahmad Faiz</span>
-                                                <span
-                                                    class="text-[10px] font-medium text-on-surface-variant flex items-center gap-1 mt-1"><span
-                                                        class="material-symbols-outlined text-[14px]">location_on</span>
-                                                    R. Ibnu Sina</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-surface border border-outline-variant/40 rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Aqidah Akhlaq</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-primary flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span> Ust.
-                                                    M. Rofiq</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-[#fffbf0] border border-[#ffdf99] rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Fathul Qorib</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-[#7a5a00] flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span> KH.
-                                                    Abdul Karim</span>
-                                                <span
-                                                    class="text-[10px] font-medium text-on-surface-variant flex items-center gap-1 mt-1"><span
-                                                        class="material-symbols-outlined text-[14px]">location_on</span>
-                                                    Aula Utama</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-surface border border-outline-variant/40 rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Tarikh Islam</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-primary flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span> Ust.
-                                                    Hasan Bisri</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <!-- Break Row -->
-                                    <tr class="bg-surface-container-low/50">
-                                        <td
-                                            class="py-2.5 px-5 text-[11px] font-bold text-on-surface-variant border-r border-outline-variant/30 text-center">
-                                            15:00 - 15:30</td>
-                                        <td class="py-2.5 px-5 text-center" colspan="4">
-                                            <div
-                                                class="flex items-center justify-center gap-2 text-outline text-xs font-bold uppercase tracking-widest">
-                                                <span class="material-symbols-outlined text-[16px]">mosque</span>
-                                                Istirahat & Sholat Ashar
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-surface-container-lowest transition-colors group">
-                                        <td
-                                            class="py-4 px-5 font-semibold text-on-surface-variant border-r border-outline-variant/30 align-top">
-                                            <div class="flex flex-col gap-0.5"><span>15:30 - 16:30</span><span
-                                                    class="text-[10px] text-outline font-medium">Ba'da Ashar</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-[#fffbf0] border border-[#ffdf99] rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Ta'lim
-                                                    Muta'allim</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-[#7a5a00] flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span> Ust.
-                                                    Mahmud</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top text-center">
-                                            <div
-                                                class="h-full w-full border-2 border-dashed border-outline-variant/40 rounded-xl flex items-center justify-center p-4">
-                                                <span
-                                                    class="text-[11px] font-bold text-outline uppercase tracking-wider">Mandiri/Muthola'ah</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top text-center">
-                                            <div
-                                                class="h-full w-full border-2 border-dashed border-outline-variant/40 rounded-xl flex items-center justify-center p-4">
-                                                <span
-                                                    class="text-[11px] font-bold text-outline uppercase tracking-wider">Kosong</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3 px-3 align-top">
-                                            <div
-                                                class="bg-[#f5fff7] border border-[#85f8c4] rounded-xl p-3 flex flex-col gap-1 hover:shadow-md transition-shadow cursor-pointer">
-                                                <span class="font-semibold text-on-surface text-sm">Hafalan Juz
-                                                    'Amma</span>
-                                                <span
-                                                    class="text-[11px] font-bold text-[#006948] flex items-center gap-1"><span
-                                                        class="material-symbols-outlined text-[14px]">person</span>
-                                                    Ustz. Siti Aisyah</span>
-                                                <span
-                                                    class="text-[10px] font-medium text-on-surface-variant flex items-center gap-1 mt-1"><span
-                                                        class="material-symbols-outlined text-[14px]">location_on</span>
-                                                    Masjid Nabawi</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <!-- TAB 2: PRESENSI & JURNAL KELAS -->
+                        <div id="diniyah-view-presensi" class="hidden flex flex-col">
+                            <!-- Presensi Toolbar -->
+                            <div class="p-4 md:p-5 border-b border-outline-variant/50 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center bg-surface">
+                                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                                    <input id="diniyah-presensi-filter-tanggal" onchange="renderDiniyahPresensiView()" type="date"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                    <select id="diniyah-presensi-filter-kelas" onchange="renderDiniyahPresensiView()"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="Semua">Semua Kelas</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openCatatDiniyahPresensiModal()" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">how_to_reg</span> Catat Presensi & Jurnal
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Presensi Log Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[900px]">
+                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                        <tr>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-12 text-center">No</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-28">Tanggal</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kelas & Mapel</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Ustadz Pengajar</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center">Rekap Kehadiran</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Jurnal Materi Kitab</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="diniyah-presensi-tbody" class="divide-y divide-outline-variant/30 text-xs">
+                                        <!-- Dynamic Presensi Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
+
+                        <!-- TAB 3: DAFTAR NILAI KITAB -->
+                        <div id="diniyah-view-nilai" class="hidden flex flex-col">
+                            <!-- Nilai Toolbar -->
+                            <div class="p-4 md:p-5 border-b border-outline-variant/50 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center bg-surface">
+                                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                                    <div class="relative w-full sm:w-56">
+                                        <span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-on-surface-variant">search</span>
+                                        <input id="diniyah-nilai-search" oninput="renderDiniyahNilaiTable()" type="text" placeholder="Cari santri..."
+                                            class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 pl-9 pr-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none">
+                                    </div>
+                                    <select id="diniyah-nilai-filter-kelas" onchange="onDiniyahNilaiKelasChange()"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="Semua">Semua Kelas</option>
+                                    </select>
+                                    <select id="diniyah-nilai-filter-mapel" onchange="renderDiniyahNilaiTable()"
+                                        class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:ring-1 focus:ring-primary outline-none cursor-pointer">
+                                        <option value="Semua">Semua Kitab / Mapel</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openInputDiniyahNilaiModal()" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">edit_square</span> Input Nilai Santri
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Nilai Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[900px]">
+                                    <thead class="bg-surface-container-low border-b border-outline-variant/50">
+                                        <tr>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider w-12 text-center">No</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Santri</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kelas</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Kitab / Mapel</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center w-24">Nilai Harian</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center w-24">Nilai Ujian</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center w-24">Nilai Akhir</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center w-32">Predikat</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Catatan</th>
+                                            <th class="py-3.5 px-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider text-center w-20">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="diniyah-nilai-tbody" class="divide-y divide-outline-variant/30 text-xs">
+                                        <!-- Dynamic Nilai Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: MASTER PENGATURAN KELAS & KITAB -->
+                        <div id="diniyah-view-master" class="hidden p-4 md:p-6 space-y-6">
+                            <!-- Header Info -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-outline-variant/60">
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-on-surface flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">tune</span> Master Data Madrasah Diniyah
+                                    </h3>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">Kelola kelas, tingkat berjenjang, dan kurikulum kitab kuning rujukan.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openAddDiniyahKelasModal()" class="px-3.5 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-xs font-bold flex items-center gap-1 transition-all">
+                                        <span class="material-symbols-outlined text-[16px]">add</span> + Tambah Kelas
+                                    </button>
+                                    <button onclick="openAddDiniyahMapelModal()" class="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1 transition-all">
+                                        <span class="material-symbols-outlined text-[16px]">add</span> + Tambah Kitab / Mapel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <!-- Master Kelas -->
+                                <div class="bg-surface rounded-2xl border border-outline-variant/60 p-4 space-y-3">
+                                    <h4 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px] text-sky-600">meeting_room</span> Daftar Kelas Diniyah
+                                    </h4>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-left text-xs">
+                                            <thead>
+                                                <tr class="border-b border-outline-variant/40 text-on-surface-variant font-bold text-[10.5px]">
+                                                    <th class="py-2">Kode</th>
+                                                    <th class="py-2">Nama Kelas</th>
+                                                    <th class="py-2">Tingkat</th>
+                                                    <th class="py-2">Wali Kelas</th>
+                                                    <th class="py-2 text-center">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="diniyah-master-kelas-tbody" class="divide-y divide-outline-variant/20">
+                                                <!-- Dynamic Master Kelas -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Master Mapel / Kitab -->
+                                <div class="bg-surface rounded-2xl border border-outline-variant/60 p-4 space-y-3">
+                                    <h4 class="font-bold text-xs uppercase tracking-wider text-on-surface-variant flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px] text-emerald-600">auto_stories</span> Kurikulum Kitab Kuning
+                                    </h4>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-left text-xs">
+                                            <thead>
+                                                <tr class="border-b border-outline-variant/40 text-on-surface-variant font-bold text-[10.5px]">
+                                                    <th class="py-2">Nama Mapel</th>
+                                                    <th class="py-2">Fan Ilmu</th>
+                                                    <th class="py-2">Kitab Rujukan</th>
+                                                    <th class="py-2">Jenjang</th>
+                                                    <th class="py-2 text-center">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="diniyah-master-mapel-tbody" class="divide-y divide-outline-variant/20">
+                                                <!-- Dynamic Master Mapel -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======================================================= -->
+                <!-- MODALS FOR MADRASAH DINIYAH                             -->
+                <!-- ======================================================= -->
+
+                <!-- Modal 1: Tambah/Edit Jadwal Diniyah -->
+                <div id="modal-diniyah-jadwal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+                                </div>
+                                <div>
+                                    <h3 id="modal-diniyah-jadwal-title" class="font-display font-bold text-sm text-on-surface">Tambah Jadwal Pelajaran</h3>
+                                    <p class="text-[11px] text-on-surface-variant">Atur jadwal sesi KBM kelas diniyah.</p>
+                                </div>
+                            </div>
+                            <button onclick="closeDiniyahModal('modal-diniyah-jadwal')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-diniyah-jadwal" onsubmit="saveDiniyahJadwalForm(event)" class="p-5 space-y-3.5">
+                            <input type="hidden" id="diniyah-jadwal-id" name="id">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Hari Pelajaran *</label>
+                                <select id="diniyah-jadwal-hari" name="hari" required class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                    <option value="Senin">Senin</option>
+                                    <option value="Selasa">Selasa</option>
+                                    <option value="Rabu">Rabu</option>
+                                    <option value="Kamis">Kamis</option>
+                                    <option value="Jum'at">Jum'at</option>
+                                    <option value="Sabtu">Sabtu</option>
+                                    <option value="Ahad">Ahad</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Jam / Sesi Pelajaran *</label>
+                                <input type="text" id="diniyah-jadwal-jamsesi" name="jamSesi" required placeholder="Contoh: 13:30 - 14:15"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Kelas *</label>
+                                    <select id="diniyah-jadwal-kelas" name="idKelas" required onchange="onDiniyahJadwalKelasSelect(this.value)"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <!-- Dynamic Options -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Kitab / Mapel *</label>
+                                    <select id="diniyah-jadwal-mapel" name="namaMapel" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <!-- Dynamic Options -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Ustadz Pengajar</label>
+                                <input type="text" id="diniyah-jadwal-ustadz" name="ustadz" placeholder="Contoh: Ust. Ahmad Faiz"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Ruang Kelas</label>
+                                    <input type="text" id="diniyah-jadwal-ruang" name="ruang" placeholder="R. Ibnu Sina"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Status</label>
+                                    <select id="diniyah-jadwal-status" name="isActive" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <option value="true">Aktif</option>
+                                        <option value="false">Nonaktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeDiniyahModal('modal-diniyah-jadwal')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
+                                <button type="submit" id="btn-save-diniyah-jadwal" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-sm transition-all">Simpan Jadwal</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal 2: Catat Presensi & Jurnal Kelas -->
+                <div id="modal-diniyah-presensi" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-on-surface">Catat Presensi & Jurnal Kelas Diniyah</h3>
+                                    <p class="text-[11px] text-on-surface-variant">Absensi kehadiran santri & rangkuman materi kitab yang diajarkan.</p>
+                                </div>
+                            </div>
+                            <button onclick="closeDiniyahModal('modal-diniyah-presensi')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-diniyah-presensi" onsubmit="saveDiniyahPresensiForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Pilih Jadwal / Kelas *</label>
+                                    <select id="diniyah-presensi-jadwal-select" name="idJadwal" required onchange="onDiniyahPresensiJadwalChange(this.value)"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <!-- Dynamic Options -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Tanggal KBM *</label>
+                                    <input type="date" id="diniyah-presensi-tanggal" name="tanggal" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Ustadz Pengampu</label>
+                                    <input type="text" id="diniyah-presensi-ustadz" name="ustadz" placeholder="Nama Ustadz"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Santri Attendance Checklist -->
+                            <div class="bg-surface rounded-xl border border-outline-variant/60 p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px] text-primary">groups</span> Daftar Kehadiran Santri
+                                    </h4>
+                                    <button type="button" onclick="markAllDiniyahAttendance('H')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-[10.5px] transition-colors border border-emerald-200">
+                                        Hadir Semua
+                                    </button>
+                                </div>
+                                <div id="diniyah-presensi-santri-list" class="max-h-56 overflow-y-auto divide-y divide-outline-variant/20 pr-1">
+                                    <!-- Dynamic Santri Attendance Rows -->
+                                </div>
+                            </div>
+
+                            <!-- Jurnal Materi Kitab -->
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Jurnal Materi Kitab (Pokok Bahasan) *</label>
+                                <textarea id="diniyah-presensi-materi" name="jurnalMateri" required rows="3" placeholder="Contoh: Pembahasan Bab I'rab, tanda-tanda Rofa' (Dhommah, Wawu, Alif, Nun) hal. 12-14..."
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-3 text-xs font-semibold text-on-surface focus:border-primary outline-none resize-none"></textarea>
+                            </div>
+
+                            <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeDiniyahModal('modal-diniyah-presensi')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
+                                <button type="submit" id="btn-save-diniyah-presensi" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-sm transition-all">Simpan Presensi</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal 3: Input Nilai Kitab Santri -->
+                <div id="modal-diniyah-nilai" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">grade</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-on-surface">Input Nilai Kitab Santri</h3>
+                                    <p class="text-[11px] text-on-surface-variant">Penilaian harian & imtihan kitab kuning.</p>
+                                </div>
+                            </div>
+                            <button onclick="closeDiniyahModal('modal-diniyah-nilai')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-diniyah-nilai" onsubmit="saveDiniyahNilaiForm(event)" class="p-5 space-y-3.5">
+                            <input type="hidden" id="diniyah-nilai-id" name="id">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Pilih Santri *</label>
+                                <select id="diniyah-nilai-santri" name="nis" required onchange="onDiniyahNilaiSantriSelect(this.value)"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                    <!-- Dynamic Options -->
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Kelas Diniyah</label>
+                                    <input type="text" id="diniyah-nilai-nama-kelas" name="namaKelas" readonly
+                                        class="w-full bg-surface-container-low border border-outline-variant/40 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface-variant outline-none cursor-not-allowed">
+                                    <input type="hidden" id="diniyah-nilai-id-kelas" name="idKelas">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Kitab / Mapel *</label>
+                                    <select id="diniyah-nilai-mapel" name="namaMapel" required
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <!-- Dynamic Options -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Nilai Harian (0-100) *</label>
+                                    <input type="number" id="diniyah-nilai-harian" name="nilaiHarian" required min="0" max="100" step="0.5" value="80" oninput="calculateDiniyahPredikatPreview()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Nilai Ujian / Imtihan *</label>
+                                    <input type="number" id="diniyah-nilai-ujian" name="nilaiUjian" required min="0" max="100" step="0.5" value="85" oninput="calculateDiniyahPredikatPreview()"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Preview Predikat -->
+                            <div class="p-3 bg-surface rounded-xl border border-outline-variant/60 flex items-center justify-between">
+                                <span class="text-xs font-semibold text-on-surface-variant">Nilai Akhir & Predikat:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="diniyah-preview-akhir" class="text-xs font-bold text-on-surface">82.5</span>
+                                    <span id="diniyah-preview-predikat" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Jayyid (B)</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Catatan Perkembangan</label>
+                                <input type="text" id="diniyah-nilai-catatan" name="catatan" placeholder="Contoh: Pemahaman tarkib nahwu sangat baik"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+
+                            <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeDiniyahModal('modal-diniyah-nilai')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
+                                <button type="submit" id="btn-save-diniyah-nilai" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-sm transition-all">Simpan Nilai</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal 4: Tambah/Edit Master Kelas Diniyah -->
+                <div id="modal-diniyah-kelas" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between">
+                            <h3 id="modal-diniyah-kelas-title" class="font-display font-bold text-sm text-on-surface">Tambah Master Kelas Diniyah</h3>
+                            <button onclick="closeDiniyahModal('modal-diniyah-kelas')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-diniyah-kelas" onsubmit="saveDiniyahKelasItem(event)" class="p-5 space-y-3.5">
+                            <input type="hidden" id="diniyah-master-kelas-id">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Nama Kelas *</label>
+                                <input type="text" id="diniyah-master-kelas-nama" required placeholder="Contoh: Kelas Ula (1)"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Tingkat *</label>
+                                    <select id="diniyah-master-kelas-tingkat" required class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <option value="Ula">Ula (Tingkat 1)</option>
+                                        <option value="Wustho">Wustho (Tingkat 2)</option>
+                                        <option value="Ulya">Ulya (Tingkat 3)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Kapasitas Santri</label>
+                                    <input type="number" id="diniyah-master-kelas-kapasitas" value="30" min="1" max="100"
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Wali Kelas</label>
+                                <input type="text" id="diniyah-master-kelas-walikelas" placeholder="Ust. Ahmad Faiz"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Ruangan Kelas</label>
+                                <input type="text" id="diniyah-master-kelas-ruang" placeholder="R. Ibnu Sina"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeDiniyahModal('modal-diniyah-kelas')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-sm transition-all">Simpan Kelas</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Modal 5: Tambah/Edit Master Mapel Diniyah -->
+                <div id="modal-diniyah-mapel" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-xs hidden animate-fade-in">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-up">
+                        <div class="p-5 border-b border-outline-variant/40 flex items-center justify-between">
+                            <h3 id="modal-diniyah-mapel-title" class="font-display font-bold text-sm text-on-surface">Tambah Kitab / Mapel Diniyah</h3>
+                            <button onclick="closeDiniyahModal('modal-diniyah-mapel')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">close</span>
+                            </button>
+                        </div>
+                        <form id="form-diniyah-mapel" onsubmit="saveDiniyahMapelItem(event)" class="p-5 space-y-3.5">
+                            <input type="hidden" id="diniyah-master-mapel-id">
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Nama Mata Pelajaran *</label>
+                                <input type="text" id="diniyah-master-mapel-nama" required placeholder="Contoh: Nahwu Shorof"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Fan Ilmu *</label>
+                                    <input type="text" id="diniyah-master-mapel-fan" required placeholder="Nahwu, Fiqih, Aqidah..."
+                                        class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-on-surface mb-1">Jenjang Target</label>
+                                    <select id="diniyah-master-mapel-tingkat" class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                                        <option value="Semua">Semua Jenjang</option>
+                                        <option value="Ula">Ula</option>
+                                        <option value="Wustho">Wustho</option>
+                                        <option value="Ulya">Ulya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Kitab Rujukan *</label>
+                                <input type="text" id="diniyah-master-mapel-kitab" required placeholder="Contoh: Matan Al-Jurumiyyah"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-on-surface mb-1">Ustadz Pengampu Default</label>
+                                <input type="text" id="diniyah-master-mapel-ustadz" placeholder="Ust. Ahmad Faiz"
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl py-2 px-3 text-xs font-semibold text-on-surface focus:border-primary outline-none">
+                            </div>
+                            <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-end gap-2">
+                                <button type="button" onclick="closeDiniyahModal('modal-diniyah-mapel')" class="px-4 py-2 border border-outline-variant rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container">Batal</button>
+                                <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold shadow-sm transition-all">Simpan Kitab</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
@@ -18385,14 +18778,22 @@
                     </button>
                 `;
             } else if (menuId === 'akademik' && sub === 'Madrasah Diniyah') {
-                subtitle.innerHTML = 'Manajemen kurikulum diniyah, jadwal kelas, dan presensi.';
+                subtitle.innerHTML = 'Manajemen kurikulum salaf, jadwal KBM kitab kuning, presensi, dan penilaian.';
                 diniyahContent.style.display = 'flex';
+                triggerContentStagger('diniyah-content');
+                loadDiniyahData();
 
                 pageActions.innerHTML = `
-                    <button onclick="showToast('Mencetak jadwal pelajaran...', true)" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="exportDiniyahXLSX()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Expor Data
+                    </button>
+                    <button onclick="printJadwalDiniyah()" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">print</span> Cetak Jadwal
                     </button>
-                    <button onclick="showToast('Buka formulir tambah jadwal', false)" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
+                    <button onclick="switchDiniyahTab('master')" class="bg-surface hover:bg-surface-container-low text-on-surface border border-outline-variant px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">tune</span> Master Kelas & Kitab
+                    </button>
+                    <button onclick="openAddDiniyahJadwalModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">add</span> Tambah Jadwal
                     </button>
                 `;
@@ -30706,6 +31107,1113 @@
                             </tr>
                         </thead>
                         <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center; padding:10px;">Tidak ada data santri.</td></tr>'}</tbody>
+                    </table>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+// =========================================================================
+        // JAVASCRIPT ENGINE: MADRASAH DINIYAH
+        // =========================================================================
+
+        let allDiniyahJadwal = [];
+        let allDiniyahKelas = [];
+        let allDiniyahMapel = [];
+        let allDiniyahPresensi = [];
+        let allDiniyahNilai = [];
+        let allDiniyahSantriList = [];
+        let activeDiniyahTab = 'jadwal';
+        let diniyahAttendanceState = {};
+
+        function switchDiniyahTab(tabName) {
+            activeDiniyahTab = tabName;
+            const tabs = ['jadwal', 'presensi', 'nilai', 'master'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`diniyah-tab-btn-${t}`);
+                const view = document.getElementById(`diniyah-view-${t}`);
+                if (t === tabName) {
+                    if (btn) {
+                        btn.className = 'px-4 py-3 text-sm font-semibold text-primary border-b-2 border-primary whitespace-nowrap flex items-center gap-2 transition-all';
+                    }
+                    if (view) view.classList.remove('hidden');
+                } else {
+                    if (btn) {
+                        btn.className = 'px-4 py-3 text-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors rounded-t-lg whitespace-nowrap flex items-center gap-2';
+                    }
+                    if (view) view.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'jadwal') renderDiniyahJadwalGrid();
+            else if (tabName === 'presensi') renderDiniyahPresensiView();
+            else if (tabName === 'nilai') renderDiniyahNilaiTable();
+            else if (tabName === 'master') renderDiniyahMasterSettings();
+        }
+
+        function loadDiniyahData() {
+            // 1. Pre-render instan jika master santri sudah tersedia di memori
+            if (!allDiniyahSantriList || allDiniyahSantriList.length === 0) {
+                if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                    allDiniyahSantriList = globalDataSantri;
+                } else if (typeof allTahfidzSantriList !== 'undefined' && Array.isArray(allTahfidzSantriList) && allTahfidzSantriList.length > 0) {
+                    allDiniyahSantriList = allTahfidzSantriList;
+                }
+            }
+
+            function applyDiniyahPayload(data) {
+                if (!data) return;
+                allDiniyahJadwal = Array.isArray(data.jadwalList) ? data.jadwalList : [];
+                allDiniyahKelas = Array.isArray(data.kelasList) ? data.kelasList : [];
+                allDiniyahMapel = Array.isArray(data.mapelList) ? data.mapelList : [];
+                allDiniyahPresensi = Array.isArray(data.presensiList) ? data.presensiList : [];
+                allDiniyahNilai = Array.isArray(data.nilaiList) ? data.nilaiList : [];
+
+                if (Array.isArray(data.santriList) && data.santriList.length > 0) {
+                    allDiniyahSantriList = data.santriList;
+                } else if (!allDiniyahSantriList || allDiniyahSantriList.length === 0) {
+                    if (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                        allDiniyahSantriList = globalDataSantri;
+                    }
+                }
+
+                populateDiniyahDropdowns();
+                renderDiniyahStats();
+                renderDiniyahJadwalGrid();
+                renderDiniyahPresensiView();
+                renderDiniyahNilaiTable();
+                renderDiniyahMasterSettings();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function (res) {
+                    if (res && res.success && res.data) {
+                        applyDiniyahPayload(res.data);
+                    } else {
+                        applyDiniyahPayload({ jadwalList: [], kelasList: [], mapelList: [], presensiList: [], nilaiList: [], santriList: allDiniyahSantriList });
+                    }
+                }).withFailureHandler(function (err) {
+                    console.warn("loadDiniyahData failed:", err);
+                    applyDiniyahPayload({ jadwalList: [], kelasList: [], mapelList: [], presensiList: [], nilaiList: [], santriList: allDiniyahSantriList });
+                }).getDiniyahFullData();
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('getDiniyahFullData', [], function (res) {
+                    if (res && res.success && res.data) {
+                        applyDiniyahPayload(res.data);
+                    } else {
+                        applyDiniyahPayload({ jadwalList: [], kelasList: [], mapelList: [], presensiList: [], nilaiList: [], santriList: allDiniyahSantriList });
+                    }
+                }, function (err) {
+                    console.warn("JSONP getDiniyahFullData failed:", err);
+                    applyDiniyahPayload({ jadwalList: [], kelasList: [], mapelList: [], presensiList: [], nilaiList: [], santriList: allDiniyahSantriList });
+                });
+            } else {
+                applyDiniyahPayload({ jadwalList: [], kelasList: [], mapelList: [], presensiList: [], nilaiList: [], santriList: allDiniyahSantriList });
+            }
+        }
+
+        function populateDiniyahDropdowns() {
+            // Dropdown filter kelas di Jadwal
+            const selFilterKelas = document.getElementById('diniyah-filter-kelas');
+            const selPresensiKelas = document.getElementById('diniyah-presensi-filter-kelas');
+            const selNilaiKelas = document.getElementById('diniyah-nilai-filter-kelas');
+            const selJadwalKelas = document.getElementById('diniyah-jadwal-kelas');
+
+            let kHtml = '<option value="Semua">Semua Kelas</option>';
+            let kOptOnly = '';
+            allDiniyahKelas.forEach(k => {
+                const kName = k.name || k.nama || k.NAMA_KELAS || k.id;
+                kHtml += `<option value="${escapeHtml(kName)}">${escapeHtml(kName)} (${escapeHtml(k.tingkat || 'Jenjang')})</option>`;
+                kOptOnly += `<option value="${escapeHtml(k.id || kName)}" data-name="${escapeHtml(kName)}">${escapeHtml(kName)}</option>`;
+            });
+
+            if (selFilterKelas) selFilterKelas.innerHTML = kHtml;
+            if (selPresensiKelas) selPresensiKelas.innerHTML = kHtml;
+            if (selNilaiKelas) selNilaiKelas.innerHTML = kHtml;
+            if (selJadwalKelas) selJadwalKelas.innerHTML = kOptOnly || '<option value="KLS-01">Kelas Ula (1)</option>';
+
+            // Dropdown mapel / kitab
+            const selNilaiMapel = document.getElementById('diniyah-nilai-filter-mapel');
+            const selJadwalMapel = document.getElementById('diniyah-jadwal-mapel');
+            const selNilaiModalMapel = document.getElementById('diniyah-nilai-mapel');
+
+            let mHtml = '<option value="Semua">Semua Kitab / Mapel</option>';
+            let mOptOnly = '';
+            allDiniyahMapel.forEach(m => {
+                const mName = m.nama || m.name || m.NAMA_MAPEL || m.id;
+                const mKitab = m.kitab || m.KITAB_RUJUKAN || '';
+                const display = mKitab ? `${mName} - ${mKitab}` : mName;
+                mHtml += `<option value="${escapeHtml(mName)}">${escapeHtml(display)}</option>`;
+                mOptOnly += `<option value="${escapeHtml(mName)}">${escapeHtml(display)}</option>`;
+            });
+
+            if (selNilaiMapel) selNilaiMapel.innerHTML = mHtml;
+            if (selJadwalMapel) selJadwalMapel.innerHTML = mOptOnly || '<option value="Nahwu Shorof">Nahwu Shorof</option>';
+            if (selNilaiModalMapel) selNilaiModalMapel.innerHTML = mOptOnly || '<option value="Nahwu Shorof">Nahwu Shorof</option>';
+
+            // Dropdown jadwal di Modal Presensi
+            const selPresensiJadwal = document.getElementById('diniyah-presensi-jadwal-select');
+            if (selPresensiJadwal) {
+                let jHtml = '<option value="">-- Pilih Jadwal Sesi KBM --</option>';
+                allDiniyahJadwal.forEach(j => {
+                    const id = j.ID_JADWAL || j.id;
+                    const hari = j.HARI || j.hari || 'Hari';
+                    const jam = j.JAM_SESI || j.jamSesi || '';
+                    const kName = j.NAMA_KELAS || j.namaKelas || '';
+                    const mMapel = j.NAMA_MAPEL || j.namaMapel || '';
+                    jHtml += `<option value="${escapeHtml(id)}">${escapeHtml(hari)} (${escapeHtml(jam)}) - ${escapeHtml(kName)}: ${escapeHtml(mMapel)}</option>`;
+                });
+                selPresensiJadwal.innerHTML = jHtml;
+            }
+
+            // Dropdown santri di Modal Nilai
+            const selNilaiSantri = document.getElementById('diniyah-nilai-santri');
+            if (selNilaiSantri) {
+                let sHtml = '<option value="">-- Pilih Santri --</option>';
+                allDiniyahSantriList.forEach(s => {
+                    const nis = getSantriUniversalNis(s);
+                    const nama = getSantriUniversalName(s, nis);
+                    const k = getSantriUniversalClass(s);
+                    sHtml += `<option value="${escapeHtml(nis)}" data-nama="${escapeHtml(nama)}" data-kelas="${escapeHtml(k)}">${escapeHtml(nama)} (${escapeHtml(nis)} - ${escapeHtml(k)})</option>`;
+                });
+                selNilaiSantri.innerHTML = sHtml;
+            }
+
+            // Default date picker presensi filter
+            const dateFilter = document.getElementById('diniyah-presensi-filter-tanggal');
+            if (dateFilter && !dateFilter.value) {
+                dateFilter.value = new Date().toISOString().substring(0, 10);
+            }
+            const dateModal = document.getElementById('diniyah-presensi-tanggal');
+            if (dateModal && !dateModal.value) {
+                dateModal.value = new Date().toISOString().substring(0, 10);
+            }
+        }
+
+        function renderDiniyahStats() {
+            const elJadwalCount = document.getElementById('diniyah-stat-jadwal-count');
+            const elPresensiPct = document.getElementById('diniyah-stat-presensi-pct');
+            const elPresensiCount = document.getElementById('diniyah-stat-presensi-count');
+            const elKelasCount = document.getElementById('diniyah-stat-kelas-count');
+            const elMapelCount = document.getElementById('diniyah-stat-mapel-count');
+
+            if (elJadwalCount) elJadwalCount.innerText = allDiniyahJadwal.length;
+            if (elKelasCount) elKelasCount.innerText = allDiniyahKelas.length;
+            if (elMapelCount) elMapelCount.innerText = allDiniyahMapel.length;
+
+            if (elPresensiCount) elPresensiCount.innerText = allDiniyahPresensi.length;
+
+            let totalHadir = 0;
+            let totalRecords = 0;
+            allDiniyahPresensi.forEach(p => {
+                const h = Number(p.HADIR_COUNT || p.hadirCount || 0);
+                const s = Number(p.SAKIT_COUNT || p.sakitCount || 0);
+                const i = Number(p.IZIN_COUNT || p.izinCount || 0);
+                const g = Number(p.GHAIB_COUNT || p.ghaibCount || 0);
+                const tot = h + s + i + g;
+                if (tot > 0) {
+                    totalHadir += h;
+                    totalRecords += tot;
+                }
+            });
+
+            if (elPresensiPct) {
+                const pct = totalRecords > 0 ? Math.round((totalHadir / totalRecords) * 100) : (allDiniyahPresensi.length > 0 ? 100 : 0);
+                elPresensiPct.innerText = `${pct}%`;
+            }
+        }
+
+        function renderDiniyahJadwalGrid() {
+            const container = document.getElementById('diniyah-jadwal-grid');
+            const emptyEl = document.getElementById('diniyah-jadwal-empty');
+            if (!container) return;
+
+            const fHari = document.getElementById('diniyah-filter-hari')?.value || 'Semua';
+            const fKelas = document.getElementById('diniyah-filter-kelas')?.value || 'Semua';
+            const query = (document.getElementById('diniyah-search-jadwal')?.value || '').toLowerCase().trim();
+
+            const filtered = allDiniyahJadwal.filter(j => {
+                const hari = String(j.HARI || j.hari || '');
+                const kelas = String(j.NAMA_KELAS || j.namaKelas || '');
+                const mapel = String(j.NAMA_MAPEL || j.namaMapel || '').toLowerCase();
+                const ustadz = String(j.USTADZ_PENGAJAR || j.ustadz || '').toLowerCase();
+                const ruang = String(j.RUANG || j.ruang || '').toLowerCase();
+
+                if (fHari !== 'Semua' && hari !== fHari) return false;
+                if (fKelas !== 'Semua' && !kelas.toLowerCase().includes(fKelas.toLowerCase())) return false;
+                if (query) {
+                    const match = mapel.includes(query) || ustadz.includes(query) || ruang.includes(query) || kelas.toLowerCase().includes(query);
+                    if (!match) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyEl) emptyEl.classList.add('hidden');
+
+            let html = '';
+            filtered.forEach(j => {
+                const id = j.ID_JADWAL || j.id || '';
+                const hari = j.HARI || j.hari || 'Senin';
+                const jam = j.JAM_SESI || j.jamSesi || '13:30 - 14:15';
+                const kName = j.NAMA_KELAS || j.namaKelas || 'Kelas Ula';
+                const mapel = j.NAMA_MAPEL || j.namaMapel || 'Mata Pelajaran';
+                const ustadz = j.USTADZ_PENGAJAR || j.ustadz || 'Ustadz Pengajar';
+                const ruang = j.RUANG || j.ruang || 'R. Kelas';
+                const isActive = String(j.IS_ACTIVE || j.isActive).toUpperCase() !== 'FALSE';
+
+                // Look up matching book
+                const foundMapel = allDiniyahMapel.find(m => (m.nama || m.name) === mapel);
+                const kitab = foundMapel ? (foundMapel.kitab || foundMapel.KITAB_RUJUKAN || '') : '';
+
+                html += `
+                    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group relative overflow-hidden">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    ${escapeHtml(hari)} • ${escapeHtml(jam)}
+                                </span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-surface-container text-on-surface-variant'}">
+                                    ${isActive ? 'Aktif' : 'Nonaktif'}
+                                </span>
+                            </div>
+
+                            <div>
+                                <h4 class="font-display font-bold text-sm text-on-surface group-hover:text-primary transition-colors">${escapeHtml(mapel)}</h4>
+                                ${kitab ? `<p class="text-[11px] font-semibold text-amber-800 flex items-center gap-1 mt-0.5"><span class="material-symbols-outlined text-[13px]">menu_book</span> ${escapeHtml(kitab)}</p>` : ''}
+                            </div>
+
+                            <div class="pt-2 border-t border-outline-variant/30 space-y-1 text-xs">
+                                <div class="flex items-center justify-between text-on-surface-variant">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">school</span> Kelas:</span>
+                                    <strong class="text-on-surface font-semibold">${escapeHtml(kName)}</strong>
+                                </div>
+                                <div class="flex items-center justify-between text-on-surface-variant">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">person</span> Ustadz:</span>
+                                    <strong class="text-on-surface font-semibold truncate max-w-[160px]">${escapeHtml(ustadz)}</strong>
+                                </div>
+                                <div class="flex items-center justify-between text-on-surface-variant">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Ruang:</span>
+                                    <strong class="text-on-surface font-semibold">${escapeHtml(ruang)}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 mt-3 border-t border-outline-variant/30 flex items-center justify-between gap-1.5">
+                            <button onclick="openCatatDiniyahPresensiModal('${escapeHtml(id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] flex items-center gap-1 transition-all flex-1 justify-center">
+                                <span class="material-symbols-outlined text-[14px]">how_to_reg</span> Presensi Sesi
+                            </button>
+                            <button onclick="openEditDiniyahJadwalModal('${escapeHtml(id)}')" class="p-1.5 rounded-xl hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Edit Jadwal">
+                                <span class="material-symbols-outlined text-[16px]">edit</span>
+                            </button>
+                            <button onclick="deleteDiniyahJadwalItem('${escapeHtml(id)}')" class="p-1.5 rounded-xl hover:bg-rose-50 text-on-surface-variant hover:text-rose-600 transition-colors" title="Hapus Jadwal">
+                                <span class="material-symbols-outlined text-[16px]">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderDiniyahPresensiView() {
+            const tbody = document.getElementById('diniyah-presensi-tbody');
+            if (!tbody) return;
+
+            const fDate = document.getElementById('diniyah-presensi-filter-tanggal')?.value || '';
+            const fKelas = document.getElementById('diniyah-presensi-filter-kelas')?.value || 'Semua';
+
+            const filtered = allDiniyahPresensi.filter(p => {
+                const tgl = String(p.TANGGAL || p.tanggal || '');
+                const kelas = String(p.NAMA_KELAS || p.namaKelas || p.ID_KELAS || '');
+
+                if (fDate && !tgl.includes(fDate)) return false;
+                if (fKelas !== 'Semua' && !kelas.toLowerCase().includes(fKelas.toLowerCase())) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[32px] text-outline-variant block mb-1">event_busy</span>
+                            <p class="font-semibold text-xs">Belum ada catatan presensi kelas pada tanggal/filter ini.</p>
+                            <button onclick="openCatatDiniyahPresensiModal()" class="mt-2 text-xs text-primary font-bold hover:underline inline-flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">add</span> Catat Presensi Sekarang
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach((p, idx) => {
+                const tgl = p.TANGGAL || p.tanggal || '-';
+                const mapel = p.NAMA_MAPEL || p.namaMapel || '-';
+                const kelas = p.NAMA_KELAS || p.namaKelas || p.ID_KELAS || '-';
+                const ustadz = p.USTADZ || p.ustadz || '-';
+                const hadir = Number(p.HADIR_COUNT || p.hadirCount || 0);
+                const sakit = Number(p.SAKIT_COUNT || p.sakitCount || 0);
+                const izin = Number(p.IZIN_COUNT || p.izinCount || 0);
+                const ghaib = Number(p.GHAIB_COUNT || p.ghaibCount || 0);
+                const materi = p.JURNAL_MATERI || p.jurnalMateri || p.catatanMateri || '-';
+
+                html += `
+                    <tr class="hover:bg-surface-container-lowest transition-colors">
+                        <td class="py-3 px-4 text-center font-bold text-on-surface-variant">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold text-on-surface whitespace-nowrap">${escapeHtml(tgl)}</td>
+                        <td class="py-3 px-4">
+                            <strong class="text-on-surface block">${escapeHtml(mapel)}</strong>
+                            <span class="text-[10px] text-on-surface-variant">${escapeHtml(kelas)}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-on-surface">${escapeHtml(ustadz)}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1 text-[10px] font-bold">
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200" title="Hadir">${hadir} H</span>
+                                ${sakit > 0 ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200" title="Sakit">${sakit} S</span>` : ''}
+                                ${izin > 0 ? `<span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200" title="Izin">${izin} I</span>` : ''}
+                                ${ghaib > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200" title="Alfa">${ghaib} A</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-on-surface-variant max-w-xs truncate" title="${escapeHtml(materi)}">
+                            ${escapeHtml(materi)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function renderDiniyahNilaiTable() {
+            const tbody = document.getElementById('diniyah-nilai-tbody');
+            if (!tbody) return;
+
+            const fKelas = document.getElementById('diniyah-nilai-filter-kelas')?.value || 'Semua';
+            const fMapel = document.getElementById('diniyah-nilai-filter-mapel')?.value || 'Semua';
+            const query = (document.getElementById('diniyah-nilai-search')?.value || '').toLowerCase().trim();
+
+            let rowsToRender = [];
+
+            if (allDiniyahNilai.length > 0) {
+                rowsToRender = allDiniyahNilai.filter(n => {
+                    const nis = String(n.NIS || n.nis || '').toLowerCase();
+                    const nama = String(n.NAMA_SANTRI || n.namaSantri || n.nama || '').toLowerCase();
+                    const kName = String(n.NAMA_KELAS || n.namaKelas || n.ID_KELAS || '');
+                    const mapel = String(n.NAMA_MAPEL || n.namaMapel || '');
+
+                    if (fKelas !== 'Semua' && !kName.toLowerCase().includes(fKelas.toLowerCase())) return false;
+                    if (fMapel !== 'Semua' && mapel !== fMapel) return false;
+                    if (query && !nama.includes(query) && !nis.includes(query)) return false;
+                    return true;
+                });
+            }
+
+            // Jika belum ada nilai di DB_Diniyah_Nilai, tampilkan santri dari master dengan placeholder nilai kosong
+            if (rowsToRender.length === 0 && allDiniyahSantriList.length > 0) {
+                rowsToRender = allDiniyahSantriList.map(s => {
+                    const nis = getSantriUniversalNis(s);
+                    const nama = getSantriUniversalName(s, nis);
+                    const k = getSantriUniversalClass(s);
+                    return {
+                        NIS: nis,
+                        NAMA_SANTRI: nama,
+                        NAMA_KELAS: k,
+                        NAMA_MAPEL: fMapel !== 'Semua' ? fMapel : (allDiniyahMapel[0]?.nama || 'Nahwu Shorof'),
+                        NILAI_HARIAN: '-',
+                        NILAI_UJIAN: '-',
+                        NILAI_AKHIR: '-',
+                        PREDIKAT: 'Belum Dinilai',
+                        CATATAN: ''
+                    };
+                }).filter(r => {
+                    if (fKelas !== 'Semua' && !r.NAMA_KELAS.toLowerCase().includes(fKelas.toLowerCase())) return false;
+                    if (query && !r.NAMA_SANTRI.toLowerCase().includes(query) && !r.NIS.toLowerCase().includes(query)) return false;
+                    return true;
+                });
+            }
+
+            if (rowsToRender.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-12 text-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[32px] text-outline-variant block mb-1">grade</span>
+                            <p class="font-semibold text-xs">Belum ada data nilai santri untuk filter ini.</p>
+                            <button onclick="openInputDiniyahNilaiModal()" class="mt-2 text-xs text-primary font-bold hover:underline inline-flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">add</span> Input Nilai Santri
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            rowsToRender.forEach((n, idx) => {
+                const nis = n.NIS || n.nis || '';
+                const nama = n.NAMA_SANTRI || n.namaSantri || n.nama || '';
+                const kelas = n.NAMA_KELAS || n.namaKelas || n.ID_KELAS || '-';
+                const mapel = n.NAMA_MAPEL || n.namaMapel || '-';
+                const nHarian = n.NILAI_HARIAN !== undefined ? n.NILAI_HARIAN : '-';
+                const nUjian = n.NILAI_UJIAN !== undefined ? n.NILAI_UJIAN : '-';
+                const nAkhir = n.NILAI_AKHIR !== undefined ? n.NILAI_AKHIR : '-';
+                const predikat = n.PREDIKAT || n.predikat || 'Belum Dinilai';
+                const catatan = n.CATATAN || n.catatan || '-';
+
+                let pBadgeClass = 'bg-surface-container text-on-surface-variant';
+                if (predikat.includes('Mumtaz')) pBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                else if (predikat.includes('Jayyid Jiddan')) pBadgeClass = 'bg-teal-50 text-teal-700 border border-teal-200';
+                else if (predikat.includes('Jayyid')) pBadgeClass = 'bg-blue-50 text-blue-700 border border-blue-200';
+                else if (predikat.includes('Maqbul')) pBadgeClass = 'bg-amber-50 text-amber-800 border border-amber-200';
+                else if (predikat.includes('Rasib')) pBadgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
+
+                html += `
+                    <tr class="hover:bg-surface-container-lowest transition-colors">
+                        <td class="py-3 px-4 text-center font-bold text-on-surface-variant">${idx + 1}</td>
+                        <td class="py-3 px-4">
+                            <strong class="text-on-surface font-bold block">${escapeHtml(nama)}</strong>
+                            <span class="text-[10px] font-mono text-on-surface-variant">${escapeHtml(nis)}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-on-surface">${escapeHtml(kelas)}</td>
+                        <td class="py-3 px-4 font-semibold text-primary">${escapeHtml(mapel)}</td>
+                        <td class="py-3 px-4 text-center font-semibold text-on-surface">${nHarian}</td>
+                        <td class="py-3 px-4 text-center font-semibold text-on-surface">${nUjian}</td>
+                        <td class="py-3 px-4 text-center font-bold text-primary">${nAkhir}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-[10.5px] font-bold ${pBadgeClass}">
+                                ${escapeHtml(predikat)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-on-surface-variant text-[11px] max-w-xs truncate" title="${escapeHtml(catatan)}">
+                            ${escapeHtml(catatan)}
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="openInputDiniyahNilaiModal('${escapeHtml(nis)}', '${escapeHtml(mapel)}')" class="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors" title="Input / Edit Nilai">
+                                <span class="material-symbols-outlined text-[16px]">edit_square</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function onDiniyahNilaiKelasChange() {
+            renderDiniyahNilaiTable();
+        }
+
+        function renderDiniyahMasterSettings() {
+            // Render Master Kelas
+            const tbodyKelas = document.getElementById('diniyah-master-kelas-tbody');
+            if (tbodyKelas) {
+                if (allDiniyahKelas.length === 0) {
+                    tbodyKelas.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-on-surface-variant">Belum ada kelas.</td></tr>`;
+                } else {
+                    let kHtml = '';
+                    allDiniyahKelas.forEach(k => {
+                        const id = k.id || k.ID_KELAS || '';
+                        const nama = k.name || k.nama || k.NAMA_KELAS || '';
+                        const tingkat = k.tingkat || k.TINGKAT || 'Ula';
+                        const wali = k.waliKelas || k.WALI_KELAS || '-';
+                        kHtml += `
+                            <tr class="hover:bg-surface-container-low transition-colors">
+                                <td class="py-2.5 font-mono font-bold text-primary">${escapeHtml(id)}</td>
+                                <td class="py-2.5 font-bold text-on-surface">${escapeHtml(nama)}</td>
+                                <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-bold border border-sky-200">${escapeHtml(tingkat)}</span></td>
+                                <td class="py-2.5 text-on-surface-variant">${escapeHtml(wali)}</td>
+                                <td class="py-2.5 text-center">
+                                    <button onclick="deleteDiniyahKelasItem('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-rose-600 rounded transition-colors" title="Hapus Kelas">
+                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    tbodyKelas.innerHTML = kHtml;
+                }
+            }
+
+            // Render Master Mapel
+            const tbodyMapel = document.getElementById('diniyah-master-mapel-tbody');
+            if (tbodyMapel) {
+                if (allDiniyahMapel.length === 0) {
+                    tbodyMapel.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-on-surface-variant">Belum ada kitab/mapel.</td></tr>`;
+                } else {
+                    let mHtml = '';
+                    allDiniyahMapel.forEach(m => {
+                        const id = m.id || m.ID_MAPEL || '';
+                        const nama = m.nama || m.name || m.NAMA_MAPEL || '';
+                        const fan = m.fanIlmu || m.FAN_ILMU || '-';
+                        const kitab = m.kitab || m.KITAB_RUJUKAN || '-';
+                        const tingkat = m.tingkat || m.TINGKAT_TARGET || 'Semua';
+                        mHtml += `
+                            <tr class="hover:bg-surface-container-low transition-colors">
+                                <td class="py-2.5 font-bold text-on-surface">${escapeHtml(nama)}</td>
+                                <td class="py-2.5 text-on-surface-variant">${escapeHtml(fan)}</td>
+                                <td class="py-2.5 font-semibold text-amber-800">${escapeHtml(kitab)}</td>
+                                <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">${escapeHtml(tingkat)}</span></td>
+                                <td class="py-2.5 text-center">
+                                    <button onclick="deleteDiniyahMapelItem('${escapeHtml(id)}')" class="p-1 text-on-surface-variant hover:text-rose-600 rounded transition-colors" title="Hapus Mapel">
+                                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    tbodyMapel.innerHTML = mHtml;
+                }
+            }
+        }
+
+        // ==========================================
+        // MODALS & ACTIONS HANDLERS
+        // ==========================================
+
+        function closeDiniyahModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
+        function openAddDiniyahJadwalModal() {
+            document.getElementById('modal-diniyah-jadwal-title').innerText = 'Tambah Jadwal Pelajaran';
+            document.getElementById('diniyah-jadwal-id').value = '';
+            document.getElementById('diniyah-jadwal-jamsesi').value = '13:30 - 14:15';
+            document.getElementById('diniyah-jadwal-ruang').value = 'R. Kelas';
+            document.getElementById('diniyah-jadwal-ustadz').value = '';
+            document.getElementById('modal-diniyah-jadwal').classList.remove('hidden');
+        }
+
+        function openEditDiniyahJadwalModal(idJadwal) {
+            const j = allDiniyahJadwal.find(x => (x.ID_JADWAL || x.id) === idJadwal);
+            if (!j) return;
+            document.getElementById('modal-diniyah-jadwal-title').innerText = 'Edit Jadwal Pelajaran';
+            document.getElementById('diniyah-jadwal-id').value = idJadwal;
+            document.getElementById('diniyah-jadwal-hari').value = j.HARI || j.hari || 'Senin';
+            document.getElementById('diniyah-jadwal-jamsesi').value = j.JAM_SESI || j.jamSesi || '';
+            document.getElementById('diniyah-jadwal-kelas').value = j.ID_KELAS || j.idKelas || '';
+            document.getElementById('diniyah-jadwal-mapel').value = j.NAMA_MAPEL || j.namaMapel || '';
+            document.getElementById('diniyah-jadwal-ustadz').value = j.USTADZ_PENGAJAR || j.ustadz || '';
+            document.getElementById('diniyah-jadwal-ruang').value = j.RUANG || j.ruang || '';
+            document.getElementById('diniyah-jadwal-status').value = String(j.IS_ACTIVE || j.isActive).toUpperCase() === 'FALSE' ? 'false' : 'true';
+            document.getElementById('modal-diniyah-jadwal').classList.remove('hidden');
+        }
+
+        function onDiniyahJadwalKelasSelect(idKelas) {
+            // Optional auto-select wali kelas as teacher default
+            const k = allDiniyahKelas.find(x => x.id === idKelas);
+            if (k && k.waliKelas && !document.getElementById('diniyah-jadwal-ustadz').value) {
+                document.getElementById('diniyah-jadwal-ustadz').value = k.waliKelas;
+            }
+        }
+
+        function saveDiniyahJadwalForm(event) {
+            if (event) event.preventDefault();
+            const btn = document.getElementById('btn-save-diniyah-jadwal');
+            const orig = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = 'Menyimpan...'; }
+
+            const form = document.getElementById('form-diniyah-jadwal');
+            const formData = new FormData(form);
+
+            const selKelas = document.getElementById('diniyah-jadwal-kelas');
+            const optKelas = selKelas ? selKelas.options[selKelas.selectedIndex] : null;
+            const namaKelas = optKelas ? (optKelas.getAttribute('data-name') || optKelas.text) : '';
+
+            const payload = {
+                id: formData.get('id') || ('JAD-' + Date.now().toString().slice(-4)),
+                hari: formData.get('hari'),
+                jamSesi: formData.get('jamSesi'),
+                idKelas: formData.get('idKelas'),
+                namaKelas: namaKelas,
+                namaMapel: formData.get('namaMapel'),
+                ustadz: formData.get('ustadz'),
+                ruang: formData.get('ruang'),
+                isActive: formData.get('isActive') === 'true'
+            };
+
+            function handleDone() {
+                if (btn) { btn.disabled = false; btn.innerText = orig; }
+                closeDiniyahModal('modal-diniyah-jadwal');
+                showToast("Jadwal pelajaran Diniyah berhasil disimpan!", false);
+                // Update local memory
+                const idx = allDiniyahJadwal.findIndex(x => (x.ID_JADWAL || x.id) === payload.id);
+                if (idx >= 0) allDiniyahJadwal[idx] = payload;
+                else allDiniyahJadwal.push(payload);
+                renderDiniyahStats();
+                renderDiniyahJadwalGrid();
+                populateDiniyahDropdowns();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleDone).withFailureHandler(handleDone).saveDiniyahJadwal(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahJadwal', [payload], handleDone, handleDone);
+            } else {
+                handleDone();
+            }
+        }
+
+        function deleteDiniyahJadwalItem(idJadwal) {
+            if (!confirm("Apakah Anda yakin ingin menghapus jadwal ini?")) return;
+            allDiniyahJadwal = allDiniyahJadwal.filter(x => (x.ID_JADWAL || x.id) !== idJadwal);
+            renderDiniyahStats();
+            renderDiniyahJadwalGrid();
+            populateDiniyahDropdowns();
+            showToast("Jadwal pelajaran berhasil dihapus.", false);
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.deleteDiniyahJadwal(idJadwal);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('deleteDiniyahJadwal', [idJadwal]);
+            }
+        }
+
+        function openCatatDiniyahPresensiModal(idJadwal) {
+            const modal = document.getElementById('modal-diniyah-presensi');
+            if (idJadwal) {
+                document.getElementById('diniyah-presensi-jadwal-select').value = idJadwal;
+                onDiniyahPresensiJadwalChange(idJadwal);
+            } else if (allDiniyahJadwal.length > 0) {
+                const firstId = allDiniyahJadwal[0].ID_JADWAL || allDiniyahJadwal[0].id;
+                document.getElementById('diniyah-presensi-jadwal-select').value = firstId;
+                onDiniyahPresensiJadwalChange(firstId);
+            }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function onDiniyahPresensiJadwalChange(idJadwal) {
+            const j = allDiniyahJadwal.find(x => (x.ID_JADWAL || x.id) === idJadwal);
+            if (j) {
+                document.getElementById('diniyah-presensi-ustadz').value = j.USTADZ_PENGAJAR || j.ustadz || '';
+            }
+
+            // Render santri list for attendance
+            const listEl = document.getElementById('diniyah-presensi-santri-list');
+            if (!listEl) return;
+
+            diniyahAttendanceState = {};
+
+            const kName = j ? (j.NAMA_KELAS || j.namaKelas || '') : '';
+            let targetSantris = allDiniyahSantriList;
+            if (kName) {
+                const filtered = allDiniyahSantriList.filter(s => getSantriUniversalClass(s).toLowerCase().includes(kName.toLowerCase()));
+                if (filtered.length > 0) targetSantris = filtered;
+            }
+
+            if (targetSantris.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-on-surface-variant text-center py-4">Belum ada santri terdaftar di kelas ini.</p>`;
+                return;
+            }
+
+            let html = '';
+            targetSantris.forEach((s, idx) => {
+                const nis = getSantriUniversalNis(s);
+                const nama = getSantriUniversalName(s, nis);
+                diniyahAttendanceState[nis] = 'H'; // Default Hadir
+
+                html += `
+                    <div class="py-2 flex items-center justify-between gap-2">
+                        <div class="truncate flex-1">
+                            <span class="text-xs font-bold text-on-surface block truncate">${idx + 1}. ${escapeHtml(nama)}</span>
+                            <span class="text-[10px] text-on-surface-variant font-mono">NIS: ${escapeHtml(nis)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0 text-[10.5px] font-bold">
+                            <label class="px-2 py-0.5 rounded cursor-pointer transition-colors bg-emerald-100 text-emerald-800" id="lbl-att-${escapeHtml(nis)}-H">
+                                <input type="radio" name="att_${escapeHtml(nis)}" value="H" checked class="hidden" onchange="setDiniyahAtt('${escapeHtml(nis)}', 'H')"> Hadir
+                            </label>
+                            <label class="px-2 py-0.5 rounded cursor-pointer transition-colors bg-surface-container text-on-surface-variant" id="lbl-att-${escapeHtml(nis)}-S">
+                                <input type="radio" name="att_${escapeHtml(nis)}" value="S" class="hidden" onchange="setDiniyahAtt('${escapeHtml(nis)}', 'S')"> Sakit
+                            </label>
+                            <label class="px-2 py-0.5 rounded cursor-pointer transition-colors bg-surface-container text-on-surface-variant" id="lbl-att-${escapeHtml(nis)}-I">
+                                <input type="radio" name="att_${escapeHtml(nis)}" value="I" class="hidden" onchange="setDiniyahAtt('${escapeHtml(nis)}', 'I')"> Izin
+                            </label>
+                            <label class="px-2 py-0.5 rounded cursor-pointer transition-colors bg-surface-container text-on-surface-variant" id="lbl-att-${escapeHtml(nis)}-A">
+                                <input type="radio" name="att_${escapeHtml(nis)}" value="A" class="hidden" onchange="setDiniyahAtt('${escapeHtml(nis)}', 'A')"> Alfa
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        function setDiniyahAtt(nis, val) {
+            diniyahAttendanceState[nis] = val;
+            const statuses = ['H', 'S', 'I', 'A'];
+            statuses.forEach(s => {
+                const el = document.getElementById(`lbl-att-${nis}-${s}`);
+                if (!el) return;
+                if (s === val) {
+                    if (s === 'H') el.className = 'px-2 py-0.5 rounded cursor-pointer transition-colors bg-emerald-100 text-emerald-800 font-bold';
+                    else if (s === 'S') el.className = 'px-2 py-0.5 rounded cursor-pointer transition-colors bg-blue-100 text-blue-800 font-bold';
+                    else if (s === 'I') el.className = 'px-2 py-0.5 rounded cursor-pointer transition-colors bg-purple-100 text-purple-800 font-bold';
+                    else if (s === 'A') el.className = 'px-2 py-0.5 rounded cursor-pointer transition-colors bg-rose-100 text-rose-800 font-bold';
+                } else {
+                    el.className = 'px-2 py-0.5 rounded cursor-pointer transition-colors bg-surface-container text-on-surface-variant';
+                }
+            });
+        }
+
+        function markAllDiniyahAttendance(val) {
+            Object.keys(diniyahAttendanceState).forEach(nis => {
+                setDiniyahAtt(nis, val);
+                const radio = document.querySelector(`input[name="att_${nis}"][value="${val}"]`);
+                if (radio) radio.checked = true;
+            });
+        }
+
+        function saveDiniyahPresensiForm(event) {
+            if (event) event.preventDefault();
+            const btn = document.getElementById('btn-save-diniyah-presensi');
+            const orig = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = 'Menyimpan...'; }
+
+            const form = document.getElementById('form-diniyah-presensi');
+            const formData = new FormData(form);
+            const idJadwal = formData.get('idJadwal');
+            const j = allDiniyahJadwal.find(x => (x.ID_JADWAL || x.id) === idJadwal) || {};
+
+            let h = 0, s = 0, i = 0, g = 0;
+            Object.values(diniyahAttendanceState).forEach(val => {
+                if (val === 'H') h++;
+                else if (val === 'S') s++;
+                else if (val === 'I') i++;
+                else if (val === 'A') g++;
+            });
+
+            const payload = {
+                id: 'PRS-' + Date.now().toString().slice(-4),
+                tanggal: formData.get('tanggal'),
+                idJadwal: idJadwal,
+                idKelas: j.ID_KELAS || j.idKelas || '',
+                namaMapel: j.NAMA_MAPEL || j.namaMapel || '',
+                ustadz: formData.get('ustadz') || j.USTADZ_PENGAJAR || '',
+                hadirCount: h,
+                sakitCount: s,
+                izinCount: i,
+                ghaibCount: g,
+                jurnalMateri: formData.get('jurnalMateri') || '',
+                detailNis: diniyahAttendanceState
+            };
+
+            function handleDone() {
+                if (btn) { btn.disabled = false; btn.innerText = orig; }
+                closeDiniyahModal('modal-diniyah-presensi');
+                showToast("Presensi & Jurnal Kelas Diniyah berhasil disimpan!", false);
+                allDiniyahPresensi.unshift(payload);
+                renderDiniyahStats();
+                renderDiniyahPresensiView();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleDone).withFailureHandler(handleDone).saveDiniyahPresensi(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahPresensi', [payload], handleDone, handleDone);
+            } else {
+                handleDone();
+            }
+        }
+
+        function openInputDiniyahNilaiModal(nis, mapel) {
+            const modal = document.getElementById('modal-diniyah-nilai');
+            if (nis) {
+                document.getElementById('diniyah-nilai-santri').value = nis;
+                onDiniyahNilaiSantriSelect(nis);
+            } else if (allDiniyahSantriList.length > 0) {
+                const firstNis = getSantriUniversalNis(allDiniyahSantriList[0]);
+                document.getElementById('diniyah-nilai-santri').value = firstNis;
+                onDiniyahNilaiSantriSelect(firstNis);
+            }
+            if (mapel) {
+                document.getElementById('diniyah-nilai-mapel').value = mapel;
+            }
+            calculateDiniyahPredikatPreview();
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function onDiniyahNilaiSantriSelect(nis) {
+            const sel = document.getElementById('diniyah-nilai-santri');
+            const opt = sel ? sel.options[sel.selectedIndex] : null;
+            const kName = opt ? opt.getAttribute('data-kelas') : '';
+            document.getElementById('diniyah-nilai-nama-kelas').value = kName || 'Kelas Ula';
+            document.getElementById('diniyah-nilai-id-kelas').value = kName || 'KLS-01';
+        }
+
+        function calculateDiniyahPredikatPreview() {
+            const h = parseFloat(document.getElementById('diniyah-nilai-harian')?.value || 0);
+            const u = parseFloat(document.getElementById('diniyah-nilai-ujian')?.value || 0);
+            const akhir = Math.round(((h + u) / 2) * 10) / 10;
+
+            let p = 'Mumtaz (A)';
+            let bClass = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            if (akhir < 60) {
+                p = 'Rasib (D)';
+                bClass = 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+            } else if (akhir < 75) {
+                p = 'Maqbul (C)';
+                bClass = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            } else if (akhir < 85) {
+                p = 'Jayyid (B)';
+                bClass = 'px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200';
+            } else if (akhir < 92) {
+                p = 'Jayyid Jiddan (B+)';
+                bClass = 'px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200';
+            }
+
+            const elAkhir = document.getElementById('diniyah-preview-akhir');
+            const elPredikat = document.getElementById('diniyah-preview-predikat');
+            if (elAkhir) elAkhir.innerText = akhir;
+            if (elPredikat) {
+                elPredikat.innerText = p;
+                elPredikat.className = bClass;
+            }
+        }
+
+        function saveDiniyahNilaiForm(event) {
+            if (event) event.preventDefault();
+            const btn = document.getElementById('btn-save-diniyah-nilai');
+            const orig = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = 'Menyimpan...'; }
+
+            const form = document.getElementById('form-diniyah-nilai');
+            const formData = new FormData(form);
+
+            const selSantri = document.getElementById('diniyah-nilai-santri');
+            const opt = selSantri ? selSantri.options[selSantri.selectedIndex] : null;
+            const namaSantri = opt ? opt.getAttribute('data-nama') : '';
+
+            const h = parseFloat(formData.get('nilaiHarian') || 0);
+            const u = parseFloat(formData.get('nilaiUjian') || 0);
+            const akhir = Math.round(((h + u) / 2) * 10) / 10;
+
+            let p = 'Mumtaz (A)';
+            if (akhir < 60) p = 'Rasib (D)';
+            else if (akhir < 75) p = 'Maqbul (C)';
+            else if (akhir < 85) p = 'Jayyid (B)';
+            else if (akhir < 92) p = 'Jayyid Jiddan (B+)';
+
+            const payload = {
+                id: formData.get('id') || ('NIL-' + Date.now().toString().slice(-4)),
+                nis: formData.get('nis'),
+                namaSantri: namaSantri,
+                idKelas: formData.get('idKelas'),
+                namaKelas: formData.get('namaKelas'),
+                namaMapel: formData.get('namaMapel'),
+                nilaiHarian: h,
+                nilaiUjian: u,
+                nilaiAkhir: akhir,
+                predikat: p,
+                catatan: formData.get('catatan') || ''
+            };
+
+            function handleDone() {
+                if (btn) { btn.disabled = false; btn.innerText = orig; }
+                closeDiniyahModal('modal-diniyah-nilai');
+                showToast("Nilai kitab santri berhasil disimpan!", false);
+                const idx = allDiniyahNilai.findIndex(x => x.NIS === payload.nis && x.NAMA_MAPEL === payload.namaMapel);
+                if (idx >= 0) allDiniyahNilai[idx] = payload;
+                else allDiniyahNilai.push(payload);
+                renderDiniyahNilaiTable();
+            }
+
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(handleDone).withFailureHandler(handleDone).saveDiniyahNilai(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahNilai', [payload], handleDone, handleDone);
+            } else {
+                handleDone();
+            }
+        }
+
+        function openAddDiniyahKelasModal() {
+            document.getElementById('diniyah-master-kelas-id').value = 'KLS-' + String(allDiniyahKelas.length + 1).padStart(2, '0');
+            document.getElementById('diniyah-master-kelas-nama').value = '';
+            document.getElementById('diniyah-master-kelas-walikelas').value = '';
+            document.getElementById('diniyah-master-kelas-ruang').value = 'R. Kelas';
+            document.getElementById('modal-diniyah-kelas').classList.remove('hidden');
+        }
+
+        function saveDiniyahKelasItem(event) {
+            if (event) event.preventDefault();
+            const id = document.getElementById('diniyah-master-kelas-id').value;
+            const nama = document.getElementById('diniyah-master-kelas-nama').value;
+            const tingkat = document.getElementById('diniyah-master-kelas-tingkat').value;
+            const kapasitas = document.getElementById('diniyah-master-kelas-kapasitas').value;
+            const wali = document.getElementById('diniyah-master-kelas-walikelas').value;
+            const ruang = document.getElementById('diniyah-master-kelas-ruang').value;
+
+            allDiniyahKelas.push({
+                id: id,
+                nama: nama,
+                name: nama,
+                tingkat: tingkat,
+                kapasitas: kapasitas,
+                waliKelas: wali,
+                ruang: ruang
+            });
+
+            closeDiniyahModal('modal-diniyah-kelas');
+            populateDiniyahDropdowns();
+            renderDiniyahStats();
+            renderDiniyahMasterSettings();
+            showToast("Master kelas Diniyah berhasil disimpan.", false);
+
+            const payload = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveDiniyahSettings(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahSettings', [payload]);
+            }
+        }
+
+        function deleteDiniyahKelasItem(idKelas) {
+            if (!confirm("Apakah Anda yakin ingin menghapus kelas ini?")) return;
+            allDiniyahKelas = allDiniyahKelas.filter(k => (k.id || k.ID_KELAS) !== idKelas);
+            populateDiniyahDropdowns();
+            renderDiniyahStats();
+            renderDiniyahMasterSettings();
+            showToast("Kelas Diniyah berhasil dihapus.", false);
+
+            const payload = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveDiniyahSettings(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahSettings', [payload]);
+            }
+        }
+
+        function openAddDiniyahMapelModal() {
+            document.getElementById('diniyah-master-mapel-id').value = 'MP-' + String(allDiniyahMapel.length + 1).padStart(2, '0');
+            document.getElementById('diniyah-master-mapel-nama').value = '';
+            document.getElementById('diniyah-master-mapel-fan').value = '';
+            document.getElementById('diniyah-master-mapel-kitab').value = '';
+            document.getElementById('diniyah-master-mapel-ustadz').value = '';
+            document.getElementById('modal-diniyah-mapel').classList.remove('hidden');
+        }
+
+        function saveDiniyahMapelItem(event) {
+            if (event) event.preventDefault();
+            const id = document.getElementById('diniyah-master-mapel-id').value;
+            const nama = document.getElementById('diniyah-master-mapel-nama').value;
+            const fan = document.getElementById('diniyah-master-mapel-fan').value;
+            const tingkat = document.getElementById('diniyah-master-mapel-tingkat').value;
+            const kitab = document.getElementById('diniyah-master-mapel-kitab').value;
+            const ustadz = document.getElementById('diniyah-master-mapel-ustadz').value;
+
+            allDiniyahMapel.push({
+                id: id,
+                nama: nama,
+                name: nama,
+                fanIlmu: fan,
+                tingkat: tingkat,
+                kitab: kitab,
+                ustadzDefault: ustadz
+            });
+
+            closeDiniyahModal('modal-diniyah-mapel');
+            populateDiniyahDropdowns();
+            renderDiniyahStats();
+            renderDiniyahMasterSettings();
+            showToast("Kitab / Mapel Diniyah berhasil disimpan.", false);
+
+            const payload = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveDiniyahSettings(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahSettings', [payload]);
+            }
+        }
+
+        function deleteDiniyahMapelItem(idMapel) {
+            if (!confirm("Apakah Anda yakin ingin menghapus kitab/mapel ini?")) return;
+            allDiniyahMapel = allDiniyahMapel.filter(m => (m.id || m.ID_MAPEL) !== idMapel);
+            populateDiniyahDropdowns();
+            renderDiniyahStats();
+            renderDiniyahMasterSettings();
+            showToast("Kitab / Mapel Diniyah berhasil dihapus.", false);
+
+            const payload = { kelasList: allDiniyahKelas, mapelList: allDiniyahMapel };
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveDiniyahSettings(payload);
+            } else if (typeof callAppsScriptJSONP === 'function') {
+                callAppsScriptJSONP('saveDiniyahSettings', [payload]);
+            }
+        }
+
+        function exportDiniyahXLSX() {
+            showToast("Menyiapkan ekspor jadwal dan presensi Diniyah...", true);
+            let dataToExport = [];
+            if (allDiniyahJadwal.length > 0) {
+                dataToExport = allDiniyahJadwal.map((j, i) => ({
+                    'No': i + 1,
+                    'ID Jadwal': j.ID_JADWAL || j.id || '',
+                    'Hari': j.HARI || j.hari || '',
+                    'Jam Sesi': j.JAM_SESI || j.jamSesi || '',
+                    'Kelas': j.NAMA_KELAS || j.namaKelas || '',
+                    'Kitab / Mapel': j.NAMA_MAPEL || j.namaMapel || '',
+                    'Ustadz Pengajar': j.USTADZ_PENGAJAR || j.ustadz || '',
+                    'Ruangan': j.RUANG || j.ruang || '',
+                    'Status': j.IS_ACTIVE !== false ? 'Aktif' : 'Nonaktif'
+                }));
+            } else {
+                dataToExport = [
+                    { 'No': 1, 'Hari': 'Senin', 'Jam Sesi': '13:30 - 14:15', 'Kelas': 'Kelas Ula', 'Kitab / Mapel': 'Nahwu Shorof', 'Ustadz Pengajar': 'Ust. Ahmad Faiz', 'Ruangan': 'R. Ibnu Sina' }
+                ];
+            }
+            downloadExcelFile(dataToExport, 'Jadwal Madrasah Diniyah', 'Jadwal_Madrasah_Diniyah_Khodim.xlsx');
+        }
+
+        function printJadwalDiniyah() {
+            let rowsHtml = '';
+            allDiniyahJadwal.forEach((j, idx) => {
+                rowsHtml += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${idx + 1}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${escapeHtml(j.HARI || j.hari || '')}</strong><br><small>${escapeHtml(j.JAM_SESI || j.jamSesi || '')}</small></td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${escapeHtml(j.NAMA_MAPEL || j.namaMapel || '')}</strong></td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(j.NAMA_KELAS || j.namaKelas || '')}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(j.USTADZ_PENGAJAR || j.ustadz || '')}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(j.RUANG || j.ruang || '')}</td>
+                    </tr>
+                `;
+            });
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Jadwal Pelajaran Madrasah Diniyah</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
+                        h2 { margin-bottom: 5px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+                    </style>
+                </head>
+                <body onload="window.print()">
+                    <h2>JADWAL PELAJARAN MADRASAH DINIYAH</h2>
+                    <p style="font-size: 12px; color: #666;">Dicetak pada: ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <table>
+                        <thead>
+                            <tr style="background-color: #e0e7ff; color: #3730a3;">
+                                <th style="padding: 8px; border: 1px solid #ddd;">No</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Hari & Waktu</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Mata Pelajaran / Kitab</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Kelas</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Ustadz Pengajar</th>
+                                <th style="padding: 8px; border: 1px solid #ddd;">Ruang</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center; padding:10px;">Belum ada jadwal.</td></tr>'}</tbody>
                     </table>
                 </body>
                 </html>

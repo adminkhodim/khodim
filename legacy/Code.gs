@@ -523,6 +523,43 @@ function executeSecurePipeline(action, args, payload, e) {
     return deleteSoroganSesi(args && args[0]);
 
   // =========================================================================
+  // --- AKADEMIK / MADRASAH DINIYAH MODULE ACTIONS ROUTING ---
+  // =========================================================================
+  // 14c. Madrasah Diniyah
+  } else if (action === 'getDiniyahFullData') {
+    return getDiniyahFullData();
+  } else if (action === 'getDiniyahJadwal') {
+    return getDiniyahJadwal((args && args[0]) || {});
+  } else if (action === 'saveDiniyahJadwal') {
+    return saveDiniyahJadwal(args && args[0]);
+  } else if (action === 'deleteDiniyahJadwal') {
+    return deleteDiniyahJadwal(args && args[0]);
+  } else if (action === 'getDiniyahPresensi') {
+    return getDiniyahPresensi((args && args[0]) || {});
+  } else if (action === 'saveDiniyahPresensi') {
+    return saveDiniyahPresensi(args && args[0]);
+  } else if (action === 'deleteDiniyahPresensi') {
+    return deleteDiniyahPresensi(args && args[0]);
+  } else if (action === 'getDiniyahNilai') {
+    return getDiniyahNilai((args && args[0]) || {});
+  } else if (action === 'saveDiniyahNilai') {
+    return saveDiniyahNilai(args && args[0]);
+  } else if (action === 'deleteDiniyahNilai') {
+    return deleteDiniyahNilai(args && args[0]);
+  } else if (action === 'getDiniyahFullSettings' || action === 'getDiniyahSettings') {
+    return getDiniyahFullSettings();
+  } else if (action === 'saveDiniyahSettings') {
+    return saveDiniyahSettings(args && args[0]);
+  } else if (action === 'saveDiniyahKelas') {
+    return saveDiniyahKelas(args && args[0]);
+  } else if (action === 'deleteDiniyahKelas') {
+    return deleteDiniyahKelas(args && args[0]);
+  } else if (action === 'saveDiniyahMapel') {
+    return saveDiniyahMapel(args && args[0]);
+  } else if (action === 'deleteDiniyahMapel') {
+    return deleteDiniyahMapel(args && args[0]);
+
+  // =========================================================================
   // --- KEUANGAN & KAS TRANSAKSI MODULE ACTIONS ROUTING ---
   // =========================================================================
   // 15. Keuangan & Kas
@@ -5291,6 +5328,481 @@ function getSantriSoroganTargets() {
     return { success: true, data: targets };
   } catch (e) {
     return { success: false, message: e.toString() };
+  }
+}
+
+// =========================================================================
+// AKADEMIK: MADRASAH DINIYAH (JADWAL, PRESENSI, NILAI KITAB, KELAS & MAPEL)
+// =========================================================================
+
+/**
+ * Memastikan seluruh tabel Madrasah Diniyah terpasang
+ */
+function ensureDiniyahSheetsExist(ss) {
+  if (!ss) return;
+
+  // 1. DB_Diniyah_Kelas
+  let sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
+  const kelasHeaders = ['ID_KELAS', 'NAMA_KELAS', 'TINGKAT', 'WALI_KELAS', 'RUANG_KELAS', 'KAPASITAS', 'DAFTAR_NIS_SANTRI'];
+  if (!sheetKelas) {
+    sheetKelas = ss.insertSheet('DB_Diniyah_Kelas');
+    sheetKelas.getRange(1, 1, 1, kelasHeaders.length).setValues([kelasHeaders]);
+    sheetKelas.getRange(1, 1, 1, kelasHeaders.length).setFontWeight('bold').setBackground('#e0f2fe').setFontColor('#0369a1');
+    sheetKelas.setFrozenRows(1);
+    const defaultKelas = [
+      ['KLS-01', 'Kelas Ula (1)', 'Ula', 'Ust. Ahmad Faiz', 'R. Ibnu Sina', '30', ''],
+      ['KLS-02', 'Kelas Wustho (2)', 'Wustho', 'Ust. M. Rofiq', 'R. Imam Syafi\'i', '30', ''],
+      ['KLS-03', 'Kelas Ulya (3)', 'Ulya', 'KH. Abdul Karim', 'Aula Utama', '35', '']
+    ];
+    sheetKelas.getRange(2, 1, defaultKelas.length, kelasHeaders.length).setValues(defaultKelas);
+  }
+
+  // 2. DB_Diniyah_Mapel
+  let sheetMapel = ss.getSheetByName('DB_Diniyah_Mapel');
+  const mapelHeaders = ['ID_MAPEL', 'NAMA_MAPEL', 'FAN_ILMU', 'TINGKAT_TARGET', 'KITAB_RUJUKAN', 'USTADZ_DEFAULT'];
+  if (!sheetMapel) {
+    sheetMapel = ss.insertSheet('DB_Diniyah_Mapel');
+    sheetMapel.getRange(1, 1, 1, mapelHeaders.length).setValues([mapelHeaders]);
+    sheetMapel.getRange(1, 1, 1, mapelHeaders.length).setFontWeight('bold').setBackground('#f0fdf4').setFontColor('#15803d');
+    sheetMapel.setFrozenRows(1);
+    const defaultMapel = [
+      ['MP-01', 'Nahwu Shorof', 'Nahwu Shorof', 'Ula', 'Matan Al-Jurumiyyah & Amtsilah Tashrifiyah', 'Ust. Ahmad Faiz'],
+      ['MP-02', 'Aqidah Akhlaq', 'Aqidah', 'Ula', 'Tijanud Darori & Aqidatul Awwam', 'Ust. M. Rofiq'],
+      ['MP-03', 'Fathul Qorib', 'Fiqih', 'Wustho', 'Fathul Qorib Al-Mujib', 'KH. Abdul Karim'],
+      ['MP-04', 'Tarikh Islam', 'Tarikh', 'Ula', 'Khulashoh Nurul Yaqin', 'Ust. Hasan Bisri'],
+      ['MP-05', 'Ta\'lim Muta\'allim', 'Akhlaq', 'Ula', 'Ta\'lim Al-Muta\'allim Thoriq At-Ta\'allum', 'Ust. Mahmud'],
+      ['MP-06', 'Hafalan Juz \'Amma', 'Tahfidz', 'Ula', 'Al-Qur\'an Juz 30', 'Ustz. Siti Aisyah']
+    ];
+    sheetMapel.getRange(2, 1, defaultMapel.length, mapelHeaders.length).setValues(defaultMapel);
+  }
+
+  // 3. DB_Diniyah_Jadwal
+  let sheetJadwal = ss.getSheetByName('DB_Diniyah_Jadwal');
+  const jadwalHeaders = ['ID_JADWAL', 'HARI', 'JAM_SESI', 'ID_KELAS', 'NAMA_KELAS', 'NAMA_MAPEL', 'USTADZ_PENGAJAR', 'RUANG', 'IS_ACTIVE'];
+  if (!sheetJadwal) {
+    sheetJadwal = ss.insertSheet('DB_Diniyah_Jadwal');
+    sheetJadwal.getRange(1, 1, 1, jadwalHeaders.length).setValues([jadwalHeaders]);
+    sheetJadwal.getRange(1, 1, 1, jadwalHeaders.length).setFontWeight('bold').setBackground('#fef3c7').setFontColor('#b45309');
+    sheetJadwal.setFrozenRows(1);
+    const defaultJadwal = [
+      ['JAD-01', 'Senin', '13:30 - 14:15', 'KLS-01', 'Kelas Ula (1)', 'Nahwu Shorof', 'Ust. Ahmad Faiz', 'R. Ibnu Sina', 'TRUE'],
+      ['JAD-02', 'Selasa', '13:30 - 14:15', 'KLS-01', 'Kelas Ula (1)', 'Aqidah Akhlaq', 'Ust. M. Rofiq', 'R. Ibnu Sina', 'TRUE'],
+      ['JAD-03', 'Rabu', '13:30 - 14:15', 'KLS-01', 'Kelas Ula (1)', 'Fathul Qorib', 'KH. Abdul Karim', 'Aula Utama', 'TRUE'],
+      ['JAD-04', 'Kamis', '13:30 - 14:15', 'KLS-01', 'Kelas Ula (1)', 'Tarikh Islam', 'Ust. Hasan Bisri', 'R. Ibnu Sina', 'TRUE'],
+      ['JAD-05', 'Senin', '15:30 - 16:30', 'KLS-01', 'Kelas Ula (1)', 'Ta\'lim Muta\'allim', 'Ust. Mahmud', 'R. Ibnu Sina', 'TRUE'],
+      ['JAD-06', 'Kamis', '15:30 - 16:30', 'KLS-01', 'Kelas Ula (1)', 'Hafalan Juz \'Amma', 'Ustz. Siti Aisyah', 'Masjid Nabawi', 'TRUE']
+    ];
+    sheetJadwal.getRange(2, 1, defaultJadwal.length, jadwalHeaders.length).setValues(defaultJadwal);
+  }
+
+  // 4. DB_Diniyah_Presensi
+  let sheetPresensi = ss.getSheetByName('DB_Diniyah_Presensi');
+  const presensiHeaders = ['ID_PRESENSI', 'TANGGAL', 'ID_JADWAL', 'ID_KELAS', 'NAMA_MAPEL', 'USTADZ', 'HADIR_COUNT', 'SAKIT_COUNT', 'IZIN_COUNT', 'GHAIB_COUNT', 'JURNAL_MATERI', 'DETAIL_NIS_JSON'];
+  if (!sheetPresensi) {
+    sheetPresensi = ss.insertSheet('DB_Diniyah_Presensi');
+    sheetPresensi.getRange(1, 1, 1, presensiHeaders.length).setValues([presensiHeaders]);
+    sheetPresensi.getRange(1, 1, 1, presensiHeaders.length).setFontWeight('bold').setBackground('#fdf2f8');
+    sheetPresensi.setFrozenRows(1);
+  }
+
+  // 5. DB_Diniyah_Nilai
+  let sheetNilai = ss.getSheetByName('DB_Diniyah_Nilai');
+  const nilaiHeaders = ['ID_NILAI', 'NIS', 'NAMA_SANTRI', 'ID_KELAS', 'NAMA_KELAS', 'NAMA_MAPEL', 'NILAI_HARIAN', 'NILAI_UJIAN', 'NILAI_AKHIR', 'PREDIKAT', 'CATATAN', 'LAST_UPDATED'];
+  if (!sheetNilai) {
+    sheetNilai = ss.insertSheet('DB_Diniyah_Nilai');
+    sheetNilai.getRange(1, 1, 1, nilaiHeaders.length).setValues([nilaiHeaders]);
+    sheetNilai.getRange(1, 1, 1, nilaiHeaders.length).setFontWeight('bold').setBackground('#f5f3ff');
+    sheetNilai.setFrozenRows(1);
+  }
+}
+
+/**
+ * Single-pass Aggregator untuk Modul Madrasah Diniyah
+ */
+function getDiniyahFullData() {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+
+    ensureDiniyahSheetsExist(ss);
+
+    // 1. Jadwal Pelajaran (DB_Diniyah_Jadwal)
+    let jadwalList = [];
+    try {
+      const sheetJadwal = ss.getSheetByName('DB_Diniyah_Jadwal');
+      if (sheetJadwal && sheetJadwal.getLastRow() > 1) {
+        const data = sheetJadwal.getDataRange().getValues();
+        const headers = data[0];
+        for (let i = 1; i < data.length; i++) {
+          if (!data[i][0]) continue;
+          let obj = {};
+          for (let j = 0; j < headers.length; j++) {
+            obj[headers[j]] = data[i][j];
+          }
+          jadwalList.push(obj);
+        }
+      }
+    } catch (eJ) {
+      console.warn("Read DB_Diniyah_Jadwal error: " + eJ);
+    }
+
+    // 2. Master Kelas (DB_Diniyah_Kelas)
+    let kelasList = [];
+    try {
+      const sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
+      if (sheetKelas && sheetKelas.getLastRow() > 1) {
+        const kData = sheetKelas.getDataRange().getValues();
+        for (let i = 1; i < kData.length; i++) {
+          if (!kData[i][0]) continue;
+          const rawNis = String(kData[i][6] || '');
+          const santriNis = rawNis ? rawNis.split(',').map(n => String(n || '').trim()).filter(Boolean) : [];
+          kelasList.push({
+            id: String(kData[i][0] || '').trim(),
+            name: String(kData[i][1] || '').trim(),
+            nama: String(kData[i][1] || '').trim(),
+            tingkat: String(kData[i][2] || 'Ula').trim(),
+            waliKelas: String(kData[i][3] || '').trim(),
+            ruang: String(kData[i][4] || '').trim(),
+            kapasitas: kData[i][5] || 30,
+            santriNis: santriNis
+          });
+        }
+      }
+    } catch (eK) {
+      console.warn("Read DB_Diniyah_Kelas error: " + eK);
+    }
+
+    // 3. Master Mapel / Kitab (DB_Diniyah_Mapel)
+    let mapelList = [];
+    try {
+      const sheetMapel = ss.getSheetByName('DB_Diniyah_Mapel');
+      if (sheetMapel && sheetMapel.getLastRow() > 1) {
+        const mData = sheetMapel.getDataRange().getValues();
+        for (let i = 1; i < mData.length; i++) {
+          if (!mData[i][0]) continue;
+          mapelList.push({
+            id: String(mData[i][0] || '').trim(),
+            nama: String(mData[i][1] || '').trim(),
+            name: String(mData[i][1] || '').trim(),
+            fanIlmu: String(mData[i][2] || 'Umum').trim(),
+            tingkat: String(mData[i][3] || 'Semua').trim(),
+            kitab: String(mData[i][4] || '').trim(),
+            ustadzDefault: String(mData[i][5] || '').trim()
+          });
+        }
+      }
+    } catch (eM) {
+      console.warn("Read DB_Diniyah_Mapel error: " + eM);
+    }
+
+    // 4. Presensi Hari Ini / Terbaru (DB_Diniyah_Presensi)
+    let presensiList = [];
+    try {
+      const sheetPresensi = ss.getSheetByName('DB_Diniyah_Presensi');
+      if (sheetPresensi && sheetPresensi.getLastRow() > 1) {
+        const pData = sheetPresensi.getDataRange().getValues();
+        const pHeaders = pData[0];
+        const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+        for (let i = 1; i < pData.length; i++) {
+          if (!pData[i][0]) continue;
+          let pObj = {};
+          for (let j = 0; j < pHeaders.length; j++) {
+            let val = pData[i][j];
+            if (pHeaders[j] === 'TANGGAL' && val instanceof Date) {
+              val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+            }
+            pObj[pHeaders[j]] = val;
+          }
+          presensiList.push(pObj);
+        }
+      }
+    } catch (eP) {
+      console.warn("Read DB_Diniyah_Presensi error: " + eP);
+    }
+
+    // 5. Rekap Nilai Kitab (DB_Diniyah_Nilai)
+    let nilaiList = [];
+    try {
+      const sheetNilai = ss.getSheetByName('DB_Diniyah_Nilai');
+      if (sheetNilai && sheetNilai.getLastRow() > 1) {
+        const nData = sheetNilai.getDataRange().getValues();
+        const nHeaders = nData[0];
+        for (let i = 1; i < nData.length; i++) {
+          if (!nData[i][0]) continue;
+          let nObj = {};
+          for (let j = 0; j < nHeaders.length; j++) {
+            nObj[nHeaders[j]] = nData[i][j];
+          }
+          nilaiList.push(nObj);
+        }
+      }
+    } catch (eN) {
+      console.warn("Read DB_Diniyah_Nilai error: " + eN);
+    }
+
+    // 6. Master Santri
+    let santriList = [];
+    try {
+      const resSantri = getDataSantri();
+      if (resSantri && resSantri.success && Array.isArray(resSantri.data)) {
+        santriList = resSantri.data;
+      }
+    } catch (eS) {}
+
+    // 7. Master Ustadz/Pegawai
+    let ustadzList = [];
+    try {
+      const sheetPegawai = ss.getSheetByName('DB_Pegawai');
+      if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
+        const pegData = sheetPegawai.getDataRange().getValues();
+        for (let p = 1; p < pegData.length; p++) {
+          if (!pegData[p][0]) continue;
+          const st = String(pegData[p][12] || 'Aktif').toLowerCase();
+          if (st !== 'non-aktif') {
+            const rawNama = String(pegData[p][2] || '').trim();
+            const gDepan = pegData[p][3] ? (String(pegData[p][3]).trim() + ' ') : '';
+            const gBelakang = pegData[p][4] ? (', ' + String(pegData[p][4]).trim()) : '';
+            const fullNama = `${gDepan}${rawNama}${gBelakang}`.trim();
+            ustadzList.push({
+              id: String(pegData[p][0] || '').trim(),
+              nama: fullNama || rawNama,
+              jabatan: String(pegData[p][7] || 'Pengajar').trim()
+            });
+          }
+        }
+      }
+    } catch (ePeg) {}
+
+    return {
+      success: true,
+      data: {
+        jadwalList: jadwalList,
+        kelasList: kelasList,
+        mapelList: mapelList,
+        presensiList: presensiList,
+        nilaiList: nilaiList,
+        santriList: santriList,
+        ustadzList: ustadzList
+      }
+    };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan entri jadwal pelajaran diniyah baru / update
+ */
+function saveDiniyahJadwal(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureDiniyahSheetsExist(ss);
+
+    const sheet = ss.getSheetByName('DB_Diniyah_Jadwal');
+    if (!sheet) return { success: false, message: 'Sheet DB_Diniyah_Jadwal tidak ditemukan.' };
+
+    const id = payload.id || payload.ID_JADWAL || ('JAD-' + Date.now().toString().slice(-4));
+    const hari = payload.hari || payload.HARI || 'Senin';
+    const jamSesi = payload.jamSesi || payload.JAM_SESI || '13:30 - 14:15';
+    const idKelas = payload.idKelas || payload.ID_KELAS || '';
+    const namaKelas = payload.namaKelas || payload.NAMA_KELAS || '';
+    const namaMapel = payload.namaMapel || payload.NAMA_MAPEL || '';
+    const ustadz = payload.ustadz || payload.USTADZ_PENGAJAR || '';
+    const ruang = payload.ruang || payload.RUANG || 'R. Kelas';
+    const isActive = payload.isActive !== false ? 'TRUE' : 'FALSE';
+
+    const data = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(id).trim()) {
+        rowIdx = i + 1;
+        break;
+      }
+    }
+
+    const rowData = [id, hari, jamSesi, idKelas, namaKelas, namaMapel, ustadz, ruang, isActive];
+
+    if (rowIdx > 0) {
+      sheet.getRange(rowIdx, 1, 1, rowData.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
+    return { success: true, message: 'Jadwal pelajaran berhasil disimpan.', data: { id: id } };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menghapus entri jadwal pelajaran
+ */
+function deleteDiniyahJadwal(idJadwal) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    const sheet = ss.getSheetByName('DB_Diniyah_Jadwal');
+    if (!sheet) return { success: false, message: 'Sheet DB_Diniyah_Jadwal tidak ditemukan.' };
+
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(idJadwal).trim()) {
+        sheet.deleteRow(i + 1);
+        return { success: true, message: 'Jadwal berhasil dihapus.' };
+      }
+    }
+    return { success: false, message: 'Jadwal tidak ditemukan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan catatan presensi kelas diniyah
+ */
+function saveDiniyahPresensi(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureDiniyahSheetsExist(ss);
+
+    const sheet = ss.getSheetByName('DB_Diniyah_Presensi');
+    if (!sheet) return { success: false, message: 'Sheet DB_Diniyah_Presensi tidak ditemukan.' };
+
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const id = payload.id || ('PRS-' + Date.now().toString().slice(-4));
+    const tanggal = payload.tanggal || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    const idJadwal = payload.idJadwal || '';
+    const idKelas = payload.idKelas || '';
+    const namaMapel = payload.namaMapel || '';
+    const ustadz = payload.ustadz || '';
+    const hadir = payload.hadirCount || 0;
+    const sakit = payload.sakitCount || 0;
+    const izin = payload.izinCount || 0;
+    const ghaib = payload.ghaibCount || 0;
+    const materi = payload.jurnalMateri || payload.catatanMateri || '';
+    const detailJson = typeof payload.detailNis === 'object' ? JSON.stringify(payload.detailNis) : (payload.detailNis || '{}');
+
+    sheet.appendRow([id, tanggal, idJadwal, idKelas, namaMapel, ustadz, hadir, sakit, izin, ghaib, materi, detailJson]);
+    return { success: true, message: 'Presensi kelas berhasil dicatat.', data: { id: id } };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan penilaian kitab santri
+ */
+function saveDiniyahNilai(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureDiniyahSheetsExist(ss);
+
+    const sheet = ss.getSheetByName('DB_Diniyah_Nilai');
+    if (!sheet) return { success: false, message: 'Sheet DB_Diniyah_Nilai tidak ditemukan.' };
+
+    const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    const id = payload.id || ('NIL-' + Date.now().toString().slice(-4));
+    const nis = String(payload.nis || '').trim();
+    const nama = payload.namaSantri || '';
+    const idKelas = payload.idKelas || '';
+    const namaKelas = payload.namaKelas || '';
+    const namaMapel = payload.namaMapel || '';
+    const nHarian = parseFloat(payload.nilaiHarian || 0);
+    const nUjian = parseFloat(payload.nilaiUjian || 0);
+    const nAkhir = parseFloat(payload.nilaiAkhir || ((nHarian + nUjian) / 2));
+    
+    let predikat = 'Mumtaz (A)';
+    if (nAkhir < 60) predikat = 'Rasib (D)';
+    else if (nAkhir < 75) predikat = 'Maqbul (C)';
+    else if (nAkhir < 85) predikat = 'Jayyid (B)';
+    else if (nAkhir < 92) predikat = 'Jayyid Jiddan (B+)';
+
+    const catatan = payload.catatan || '';
+    const lastUpdated = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
+
+    const data = sheet.getDataRange().getValues();
+    let rowIdx = -1;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1]).trim() === nis && String(data[i][5]).trim() === namaMapel) {
+        rowIdx = i + 1;
+        break;
+      }
+    }
+
+    const rowData = [id, nis, nama, idKelas, namaKelas, namaMapel, nHarian, nUjian, nAkhir, predikat, catatan, lastUpdated];
+
+    if (rowIdx > 0) {
+      sheet.getRange(rowIdx, 1, 1, rowData.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
+    return { success: true, message: 'Nilai santri berhasil disimpan.', data: { id: id, predikat: predikat } };
+  } catch (err) {
+    return { success: false, message: err.toString() };
+  }
+}
+
+/**
+ * Menyimpan master pengaturan Diniyah (Batch: Kelas & Mapel)
+ */
+function saveDiniyahSettings(payload) {
+  try {
+    const ss = getTenantContextSpreadsheet();
+    if (!ss) return { success: false, message: 'Spreadsheet tenant context tidak ditemukan.' };
+    ensureDiniyahSheetsExist(ss);
+
+    // 1. Simpan Kelas
+    if (payload && Array.isArray(payload.kelasList)) {
+      const sheetKelas = ss.getSheetByName('DB_Diniyah_Kelas');
+      if (sheetKelas) {
+        const lastRow = sheetKelas.getLastRow();
+        if (lastRow > 1) {
+          sheetKelas.getRange(2, 1, lastRow - 1, sheetKelas.getLastColumn()).clearContent();
+        }
+        const rows = payload.kelasList.map((k, idx) => [
+          k.id || ('KLS-' + String(idx + 1).padStart(2, '0')),
+          k.name || k.nama || '',
+          k.tingkat || 'Ula',
+          k.waliKelas || '',
+          k.ruang || 'R. Kelas',
+          k.kapasitas || 30,
+          Array.isArray(k.santriNis) ? k.santriNis.join(',') : (k.santriNis || '')
+        ]);
+        if (rows.length > 0) {
+          sheetKelas.getRange(2, 1, rows.length, 7).setValues(rows);
+        }
+      }
+    }
+
+    // 2. Simpan Mapel
+    if (payload && Array.isArray(payload.mapelList)) {
+      const sheetMapel = ss.getSheetByName('DB_Diniyah_Mapel');
+      if (sheetMapel) {
+        const lastRow = sheetMapel.getLastRow();
+        if (lastRow > 1) {
+          sheetMapel.getRange(2, 1, lastRow - 1, sheetMapel.getLastColumn()).clearContent();
+        }
+        const rows = payload.mapelList.map((m, idx) => [
+          m.id || ('MP-' + String(idx + 1).padStart(2, '0')),
+          m.nama || m.name || '',
+          m.fanIlmu || 'Umum',
+          m.tingkat || 'Semua',
+          m.kitab || '',
+          m.ustadzDefault || ''
+        ]);
+        if (rows.length > 0) {
+          sheetMapel.getRange(2, 1, rows.length, 6).setValues(rows);
+        }
+      }
+    }
+
+    return { success: true, message: 'Master pengaturan Diniyah berhasil disimpan.' };
+  } catch (err) {
+    return { success: false, message: err.toString() };
   }
 }
 
