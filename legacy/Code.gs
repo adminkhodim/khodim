@@ -6035,10 +6035,33 @@ function getTpqFullData() {
     try {
       let sheetPegawai = ss.getSheetByName('DB_Pegawai');
       if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
-        const data = sheetPegawai.getDataRange().getValues();
-        for (var i = 1; i < data.length; i++) {
-          const nama = String(data[i][2] || '').trim();
-          if (nama) ustadzList.push(nama);
+        const pegData = sheetPegawai.getDataRange().getValues();
+        const pHeaders = pegData[0].map(h => String(h || '').trim().toUpperCase());
+        const colId = pHeaders.indexOf('ID_PEGAWAI') !== -1 ? pHeaders.indexOf('ID_PEGAWAI') : 0;
+        const colNama = pHeaders.indexOf('NAMA_LENGKAP') !== -1 ? pHeaders.indexOf('NAMA_LENGKAP') : 2;
+        const colGDepan = pHeaders.indexOf('GELAR_DEPAN') !== -1 ? pHeaders.indexOf('GELAR_DEPAN') : 3;
+        const colGBelakang = pHeaders.indexOf('GELAR_BELAKANG') !== -1 ? pHeaders.indexOf('GELAR_BELAKANG') : 4;
+        const colJabatan = pHeaders.indexOf('JABATAN') !== -1 ? pHeaders.indexOf('JABATAN') : 7;
+        const colStatus = pHeaders.indexOf('STATUS_AKTIF') !== -1 ? pHeaders.indexOf('STATUS_AKTIF') : 12;
+
+        for (var p = 1; p < pegData.length; p++) {
+          if (!pegData[p][colId] && !pegData[p][colNama]) continue;
+          const rawSt = colStatus !== -1 && pegData[p][colStatus] !== undefined && pegData[p][colStatus] !== '' ? String(pegData[p][colStatus]).trim() : 'Aktif';
+          const st = rawSt.toLowerCase();
+          if (st !== 'non-aktif' && st !== 'nonaktif') {
+            const rawNama = String(pegData[p][colNama] || '').trim();
+            const gDepan = colGDepan !== -1 && pegData[p][colGDepan] ? (String(pegData[p][colGDepan]).trim() + ' ') : '';
+            const gBelakang = colGBelakang !== -1 && pegData[p][colGBelakang] ? (', ' + String(pegData[p][colGBelakang]).trim()) : '';
+            const fullNama = `${gDepan}${rawNama}${gBelakang}`.trim();
+            if (fullNama) {
+              ustadzList.push({
+                id: String(pegData[p][colId] || '').trim(),
+                nama: fullNama,
+                rawNama: rawNama,
+                jabatan: colJabatan !== -1 ? String(pegData[p][colJabatan] || 'Pengajar').trim() : 'Pengajar'
+              });
+            }
+          }
         }
       }
     } catch (eU) {
