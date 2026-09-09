@@ -212,6 +212,18 @@ var KhodimSecurity = (function () {
                 };
             }
 
+            // Cek Cache Server (TTL 5 Menit) untuk mengeliminasi pemanggilan SpreadsheetApp pada setiap API call
+            var cacheKey = 'khodim:auth_fresh:' + String(tenantContext.tenantId || '').trim().toLowerCase() + ':' + String(userId || '').trim().toLowerCase();
+            try {
+                var cachedFreshness = CacheService.getScriptCache().get(cacheKey);
+                if (cachedFreshness) {
+                    var parsedFreshness = JSON.parse(cachedFreshness);
+                    if (parsedFreshness && parsedFreshness.status === 'ACTIVE') {
+                        return parsedFreshness;
+                    }
+                }
+            } catch (eC) {}
+
             try {
                 // Read-Only Authorization Lookup ke DB_USERS tenant
                 var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
@@ -288,7 +300,7 @@ var KhodimSecurity = (function () {
                     if (eParts.length > 1) nisSantri = eParts[1].replace(/[^0-9]/g, '').trim();
                 }
 
-                return {
+                var freshResult = {
                     userId: userId,
                     username: namaLengkap || (userCol >= 0 ? matchedRow[userCol] : userId) || userId,
                     namaLengkap: namaLengkap || userId,
@@ -299,6 +311,12 @@ var KhodimSecurity = (function () {
                     status: 'ACTIVE',
                     isFresh: true
                 };
+
+                try {
+                    CacheService.getScriptCache().put(cacheKey, JSON.stringify(freshResult), 300); // 5 menit
+                } catch (eSaveFresh) {}
+
+                return freshResult;
             } catch (err) {
                 if (err.statusCode || (err.message && err.message.indexOf("AUTH_FORBIDDEN") >= 0)) {
                     throw err;

@@ -9794,7 +9794,7 @@
                                         Klik salah satu metode di bawah untuk menetapkan sebagai metode utama yang digunakan di pesantren ini. Pilihan ini akan otomatis dipakai di form Catat Bimbingan.
                                     </p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2" id="tpq-metode-cards-container">
-                                        <div id="tpq-metode-card-yanbua" onclick="selectTpqMetode(&quot;Yanbu'a&quot;)"
+                                        <div id="tpq-metode-card-yanbua" onclick="selectTpqMetode('Yanbua')"
                                             class="p-3.5 border-2 border-teal-600 rounded-xl bg-teal-50/60 cursor-pointer transition-all hover:shadow-md group">
                                             <div class="flex items-center justify-between mb-1">
                                                 <strong class="font-bold text-xs text-teal-900 block">1. Metode Yanbu'a (7 Jilid)</strong>
@@ -9818,7 +9818,7 @@
                                             </div>
                                             <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 dengan panduan makharijul huruf berjenjang.</p>
                                         </div>
-                                        <div id="tpq-metode-card-iqro" onclick="selectTpqMetode(&quot;Iqro'&quot;)"
+                                        <div id="tpq-metode-card-iqro" onclick="selectTpqMetode('Iqro')"
                                             class="p-3.5 border border-outline-variant/50 rounded-xl bg-surface-container-lowest cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group">
                                             <div class="flex items-center justify-between mb-1">
                                                 <strong class="font-bold text-xs text-on-surface block">4. Metode Iqro' (6 Jilid)</strong>
@@ -22855,6 +22855,94 @@
             }
         }
 
+        // =========================================================================
+        // KHODIM CLIENT STORAGE ENGINE (IndexedDB + LocalStorage Fallback)
+        // Solusi performa tinggi: Kapasitas ratusan MB, bebas dari kuota 5MB LocalStorage
+        // =========================================================================
+        const KhodimDataStore = (function () {
+            const DB_NAME = 'khodim_local_db';
+            const DB_VERSION = 1;
+            const STORE_NAME = 'tenant_cache';
+            let dbPromise = null;
+
+            function openDB() {
+                if (!window.indexedDB) return Promise.resolve(null);
+                if (dbPromise) return dbPromise;
+                dbPromise = new Promise((resolve) => {
+                    try {
+                        const req = indexedDB.open(DB_NAME, DB_VERSION);
+                        req.onupgradeneeded = function (e) {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                                db.createObjectStore(STORE_NAME, { keyPath: 'key' });
+                            }
+                        };
+                        req.onsuccess = function (e) {
+                            resolve(e.target.result);
+                        };
+                        req.onerror = function () {
+                            console.warn("[KhodimDataStore] IndexedDB fallback to memory/localStorage.");
+                            resolve(null);
+                        };
+                    } catch (err) {
+                        resolve(null);
+                    }
+                });
+                return dbPromise;
+            }
+
+            return {
+                get: async function (key) {
+                    try {
+                        const db = await openDB();
+                        if (!db) {
+                            const raw = localStorage.getItem(key);
+                            return raw ? JSON.parse(raw) : null;
+                        }
+                        return new Promise((resolve) => {
+                            try {
+                                const tx = db.transaction(STORE_NAME, 'readonly');
+                                const store = tx.objectStore(STORE_NAME);
+                                const req = store.get(key);
+                                req.onsuccess = () => resolve(req.result ? req.result.value : null);
+                                req.onerror = () => resolve(null);
+                            } catch (e) { resolve(null); }
+                        });
+                    } catch (e) { return null; }
+                },
+
+                set: async function (key, value) {
+                    try {
+                        const db = await openDB();
+                        if (!db) {
+                            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+                            return;
+                        }
+                        return new Promise((resolve) => {
+                            try {
+                                const tx = db.transaction(STORE_NAME, 'readwrite');
+                                const store = tx.objectStore(STORE_NAME);
+                                store.put({ key: key, value: value, updatedAt: Date.now() });
+                                tx.oncomplete = () => resolve(true);
+                                tx.onerror = () => resolve(false);
+                            } catch (e) { resolve(false); }
+                        });
+                    } catch (e) { return false; }
+                },
+
+                remove: async function (key) {
+                    try {
+                        const db = await openDB();
+                        if (db) {
+                            const tx = db.transaction(STORE_NAME, 'readwrite');
+                            tx.objectStore(STORE_NAME).delete(key);
+                        }
+                        try { localStorage.removeItem(key); } catch (e) {}
+                    } catch (e) {}
+                }
+            };
+        })();
+
         // --- Render Data Santri Table ---
         let globalDataSantri = [];
         let currentPageSantri = 1;
@@ -23047,101 +23135,102 @@
             applySantriFilter(false);
         }
 
-        function fetchFreshDataSantriSilent(activeTenantId) {
-            if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('getDataSantri', [], function (res) {
-                    const currentTenant = getAuthenticatedTenantId();
-                    if (currentTenant === activeTenantId) {
-                        renderDataSantri(res);
-                    }
-                }, function (err) {});
-            }
-        }
+        let isFetchingDataSantri = false;
 
-        function loadDataSantri(forceRefresh = false) {
+        async function loadDataSantri(forceRefresh = false) {
             const tbody = document.getElementById('data-santri-tbody');
+            const activeTenantId = getAuthenticatedTenantId() || 'default';
+            const cacheKey = 'khodim_santri_' + activeTenantId;
             let hasRenderedFromCache = false;
-            const activeTenantId = getAuthenticatedTenantId();
 
-            // 1. Cek in-memory cache (Hanya jika tenantId valid dan data santri sudah ada)
-            if (!forceRefresh && activeTenantId && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+            // 1. Cek in-memory cache (Seketika: 0ms)
+            if (!forceRefresh && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
                 populateSubFilter();
                 applySantriFilter();
                 hasRenderedFromCache = true;
-            } else if (!forceRefresh && activeTenantId) {
-                // 2. Cek tenant-scoped localStorage cache dengan TTL 15 menit (900.000 ms)
+            }
+
+            // 2. Cek IndexedDB Cache jika in-memory masih kosong
+            let cachedRecord = null;
+            if (!hasRenderedFromCache && !forceRefresh) {
                 try {
-                    const cachedStr = localStorage.getItem('khodim_cache_data_santri_' + activeTenantId);
-                    if (cachedStr) {
-                        const parsed = JSON.parse(cachedStr);
-                        const cacheData = Array.isArray(parsed) ? parsed : (parsed.data || []);
-                        const timestamp = parsed.timestamp || 0;
-                        const ageMs = Date.now() - timestamp;
-                        const TTL_15_MIN = 15 * 60 * 1000;
-                        const BG_SYNC_5_MIN = 5 * 60 * 1000;
-
-                        if (cacheData.length > 0 && (ageMs < TTL_15_MIN || !timestamp)) {
-                            globalDataSantri = cacheData;
-                            populateSubFilter();
-                            applySantriFilter();
-                            hasRenderedFromCache = true;
-
-                            // Background silent auto-sync jika umur cache > 5 menit
-                            if (ageMs > BG_SYNC_5_MIN) {
-                                fetchFreshDataSantriSilent(activeTenantId);
-                            }
+                    cachedRecord = await KhodimDataStore.get(cacheKey);
+                    // Fallback juga ke localStorage jika ada sisa cache lama
+                    if (!cachedRecord) {
+                        const legacyStr = localStorage.getItem('khodim_cache_data_santri_' + activeTenantId);
+                        if (legacyStr) {
+                            const parsedL = JSON.parse(legacyStr);
+                            cachedRecord = parsedL ? { timestamp: parsedL.timestamp, data: Array.isArray(parsedL) ? parsedL : (parsedL.data || []) } : null;
                         }
                     }
-                } catch (e) {
-                    console.warn("Error membaca cache data santri:", e);
+                    if (cachedRecord && Array.isArray(cachedRecord.data) && cachedRecord.data.length > 0) {
+                        globalDataSantri = cachedRecord.data;
+                        populateSubFilter();
+                        applySantriFilter();
+                        hasRenderedFromCache = true;
+                    }
+                } catch (eIDB) {
+                    console.warn("[DataSantri] Error membaca cache IndexedDB:", eIDB);
                 }
             }
 
-            // 3. Jika belum ada cache (kunjungan perdana / pergantian tenant), tampilkan loading state bersih
+            // 3. Jika belum ada cache sama sekali (kunjungan perdana), tampilkan loading spinner
             if (!hasRenderedFromCache && tbody) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="22" class="py-10 text-center text-on-surface-variant">
                             <div class="flex flex-col items-center justify-center gap-3">
                                 <span class="material-symbols-outlined text-[32px] animate-spin text-primary">sync</span>
-                                <p class="font-medium text-sm">Sedang mengambil data...</p>
+                                <p class="font-medium text-sm">Sedang mengambil data santri...</p>
                             </div>
                         </td>
                     </tr>
                 `;
             }
 
-            // 4. Server-Authoritative Revalidation / Fetch
+            // 4. Stale-While-Revalidate:
+            // Jika data sudah berhasil dirender dari cache dan umur cache masih baru (< 3 menit) serta bukan forceRefresh,
+            // tidak perlu trigger request server baru! Menghemat kuota dan menghilangkan lag berpindah menu!
+            const cacheAge = (cachedRecord && cachedRecord.timestamp) ? (Date.now() - cachedRecord.timestamp) : (hasRenderedFromCache ? 1000 : 99999999);
+            const FRESH_TTL_MS = 3 * 60 * 1000; // 3 menit
+            if (hasRenderedFromCache && !forceRefresh && cacheAge < FRESH_TTL_MS) {
+                return;
+            }
+
+            // 5. Deduplikasi pemanggilan server jika request sedang berlangsung
+            if (isFetchingDataSantri) return;
+            isFetchingDataSantri = true;
+
+            function handleSuccess(res) {
+                isFetchingDataSantri = false;
+                renderDataSantri(res, hasRenderedFromCache);
+            }
+
+            function handleFailure(err) {
+                isFetchingDataSantri = false;
+                console.warn("[DataSantri] Gagal memuat data dari server:", err);
+                if (!hasRenderedFromCache && tbody) {
+                    tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
+                }
+            }
+
+            // 6. Server-Authoritative Revalidation
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run
-                    .withSuccessHandler(function (res) {
-                        renderDataSantri(res);
-                    })
-                    .withFailureHandler(function (err) {
-                        console.warn("Gagal mengambil data santri:", err);
-                        if (!hasRenderedFromCache && tbody) {
-                            tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
-                        }
-                    })
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleFailure)
                     .getDataSantri();
             } else if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('getDataSantri', [], function (res) {
-                    renderDataSantri(res);
-                }, function (err) {
-                    console.warn("Gagal mengambil data santri via JSONP:", err);
-                    if (!hasRenderedFromCache && tbody) {
-                        tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-error">Gagal memuat data: ${err}</td></tr>`;
-                    }
-                });
+                callAppsScriptJSONP('getDataSantri', [], handleSuccess, handleFailure);
             } else {
-                console.warn("Koneksi backend tidak tersedia.");
+                isFetchingDataSantri = false;
                 if (!hasRenderedFromCache && tbody) {
                     tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Layanan backend tidak terhubung.</td></tr>`;
                 }
             }
         }
 
-        function renderDataSantri(response) {
+        async function renderDataSantri(response, isSilentRevalidate = false) {
             const tbody = document.getElementById('data-santri-tbody');
             if (!response) return;
 
@@ -23157,26 +23246,40 @@
             } else if (response.result && Array.isArray(response.result)) {
                 data = response.result;
             } else {
-                if (tbody && (!globalDataSantri || globalDataSantri.length === 0)) {
+                if (!isSilentRevalidate && tbody && (!globalDataSantri || globalDataSantri.length === 0)) {
                     tbody.innerHTML = `<tr><td colspan="22" class="py-10 text-center text-on-surface-variant">Tampilan data belum tersedia (${response.message || 'Periksa koneksi'})</td></tr>`;
                 }
                 return;
             }
 
-            globalDataSantri = data;
-
-            // Simpan cache ber-timestamp ke tenant-scoped localStorage untuk loading instan tenant aktif (TTL 15 min)
-            const activeTenantId = getAuthenticatedTenantId();
-            try {
-                if (activeTenantId && data.length > 0) {
-                    localStorage.setItem('khodim_cache_data_santri_' + activeTenantId, JSON.stringify({
+            // Cek jika data identik saat silent revalidation untuk mencegah refresh visual yang tidak perlu
+            if (isSilentRevalidate && Array.isArray(globalDataSantri) && globalDataSantri.length === data.length && data.length > 0) {
+                const sameFirst = globalDataSantri[0] && data[0] && String(globalDataSantri[0].NIS) === String(data[0].NIS);
+                const sameLast = globalDataSantri[globalDataSantri.length - 1] && data[data.length - 1] && String(globalDataSantri[globalDataSantri.length - 1].NIS) === String(data[data.length - 1].NIS);
+                if (sameFirst && sameLast) {
+                    globalDataSantri = data;
+                    const activeTenantId = getAuthenticatedTenantId() || 'default';
+                    KhodimDataStore.set('khodim_santri_' + activeTenantId, {
                         timestamp: Date.now(),
                         tenantId: activeTenantId,
                         data: data
-                    }));
+                    });
+                    return; // Hindari re-render DOM jika data sama persis
                 }
+            }
+
+            globalDataSantri = data;
+
+            // Simpan cache ke IndexedDB (Kapasitas besar, bebas error QuotaExceededError)
+            const activeTenantId = getAuthenticatedTenantId() || 'default';
+            try {
+                KhodimDataStore.set('khodim_santri_' + activeTenantId, {
+                    timestamp: Date.now(),
+                    tenantId: activeTenantId,
+                    data: data
+                });
             } catch (e) {
-                console.warn("Penyimpanan cache data santri penuh:", e);
+                console.warn("[DataSantri] Gagal menyimpan ke KhodimDataStore:", e);
             }
 
             if (globalDataSantri.length === 0) {
@@ -23186,7 +23289,6 @@
                 return;
             }
 
-            // Populate the subfilter if a column was already selected (e.g. on reload)
             populateSubFilter();
             applySantriFilter();
         }
@@ -28895,10 +28997,15 @@
                         globalDataSantri.push(santriData);
                     }
                     
-                    // Simpan perubahan ke tenant-scoped localStorage cache
-                    const activeTenantId = typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : null;
+                    // Simpan perubahan ke tenant-scoped KhodimDataStore & localStorage cache
+                    const activeTenantId = typeof getAuthenticatedTenantId === 'function' ? (getAuthenticatedTenantId() || 'default') : 'default';
                     try {
                         if (activeTenantId && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) {
+                            KhodimDataStore.set('khodim_santri_' + activeTenantId, {
+                                timestamp: Date.now(),
+                                tenantId: activeTenantId,
+                                data: globalDataSantri
+                            });
                             localStorage.setItem('khodim_cache_data_santri_' + activeTenantId, JSON.stringify({
                                 timestamp: Date.now(),
                                 tenantId: activeTenantId,
@@ -33034,7 +33141,10 @@ function quickNaikJilidTpq(nis) {
 }
 
 // Koreksi 3: Fungsi pemilihan metode kitab di Tab 3
-function selectTpqMetode(metode) {
+function selectTpqMetode(metodeInput) {
+    let metode = metodeInput;
+    if (metodeInput === 'Yanbua') metode = "Yanbu'a";
+    if (metodeInput === 'Iqro') metode = "Iqro'";
     selectedTpqMetode = metode;
 
     // Map metode ke card ID

@@ -118,49 +118,84 @@ var KhodimAdapter = (function () {
 
     /**
      * Mengambil sheet berdasarkan nama tabel
+     * @param {string} tableName
+     * @param {boolean} [isMutation=false] Hanya cek/perbaiki header jika operasi tulis (mutasi)
      */
-    GoogleSpreadsheetAdapter.prototype.getSheet = function (tableName) {
+    GoogleSpreadsheetAdapter.prototype.getSheet = function (tableName, isMutation) {
         var ss = this.getSpreadsheet();
         var sheet = ss.getSheetByName(tableName);
-        if (sheet && tableName === 'Data_Santri' && typeof ensureSantriHeaders_ === 'function') {
-            ensureSantriHeaders_(sheet);
-        } else if (sheet && tableName === 'DB_Pegawai' && typeof ensurePegawaiHeaders_ === 'function') {
-            ensurePegawaiHeaders_(sheet);
+        if (isMutation === true) {
+            if (sheet && tableName === 'Data_Santri' && typeof ensureSantriHeaders_ === 'function') {
+                ensureSantriHeaders_(sheet);
+            } else if (sheet && tableName === 'DB_Pegawai' && typeof ensurePegawaiHeaders_ === 'function') {
+                ensurePegawaiHeaders_(sheet);
+            }
         }
         return sheet;
     };
 
     /**
-     * Membaca seluruh baris dari sheet dan mengembalikannya sebagai array objek
+     * Membaca seluruh baris dari sheet dan mengembalikannya sebagai array objek (dengan Server Cache)
      */
     GoogleSpreadsheetAdapter.prototype.findAll = function (tableName, filterFn) {
-        var sheet = this.getSheet(tableName);
-        if (!sheet) return [];
+        var tenantId = (this.tenantContext && this.tenantContext.tenantId) ? this.tenantContext.tenantId : 'default';
+        var cachedRows = null;
+        var isCacheable = (tableName === 'Data_Santri' || tableName === 'DB_Pegawai');
 
-        var values = sheet.getDataRange().getValues();
-        if (values.length <= 1) return [];
+        if (isCacheable) {
+            try {
+                cachedRows = TenantScopedCache.get(tenantId, tableName, 'all_rows');
+            } catch (eC) {}
+        }
 
-        var headers = values[0];
-        var rows = values.slice(1);
-        var results = [];
+        var rowsToFilter = null;
+        if (cachedRows && Array.isArray(cachedRows)) {
+            rowsToFilter = cachedRows;
+        } else {
+            var sheet = this.getSheet(tableName, false);
+            if (!sheet) return [];
 
-        for (var i = 0; i < rows.length; i++) {
-            var row = rows[i];
-            // Abaikan baris kosong
-            var isEmpty = row.every(function (cell) { return cell === '' || cell === null; });
-            if (isEmpty) continue;
+            var values = sheet.getDataRange().getValues();
+            if (values.length <= 1) return [];
 
-            var obj = { _rowIndex: i + 2 }; // baris pada sheet (1-indexed header + 1)
-            for (var h = 0; h < headers.length; h++) {
-                var key = String(headers[h]).trim();
-                obj[key] = row[h];
+            var headers = values[0];
+            var rows = values.slice(1);
+            var rawList = [];
+
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                // Abaikan baris kosong
+                var isEmpty = row.every(function (cell) { return cell === '' || cell === null; });
+                if (isEmpty) continue;
+
+                var obj = { _rowIndex: i + 2 }; // baris pada sheet (1-indexed header + 1)
+                for (var h = 0; h < headers.length; h++) {
+                    var key = String(headers[h]).trim();
+                    obj[key] = row[h];
+                }
+                rawList.push(obj);
             }
 
-            if (!filterFn || filterFn(obj)) {
-                results.push(obj);
+            rowsToFilter = rawList;
+
+            // Simpan ke Cache jika kapasitas per item < 95KB (limit CacheService GAS adalah 100KB per item)
+            if (isCacheable && rawList.length > 0) {
+                try {
+                    var serialized = JSON.stringify(rawList);
+                    if (serialized.length < 95000) {
+                        TenantScopedCache.put(tenantId, tableName, 'all_rows', rawList, 600); // 10 menit
+                    }
+                } catch (eCacheSave) {}
             }
         }
 
+        if (!filterFn) return rowsToFilter;
+        var results = [];
+        for (var f = 0; f < rowsToFilter.length; f++) {
+            if (filterFn(rowsToFilter[f])) {
+                results.push(rowsToFilter[f]);
+            }
+        }
         return results;
     };
 
@@ -220,6 +255,10 @@ var KhodimAdapter = (function () {
             });
 
             sheet.appendRow(newRow);
+            try {
+                var tId = (self.tenantContext && self.tenantContext.tenantId) ? self.tenantContext.tenantId : 'default';
+                TenantScopedCache.remove(tId, tableName, 'all_rows');
+            } catch (eInv) {}
             return rowData;
         });
     };
@@ -230,7 +269,7 @@ var KhodimAdapter = (function () {
     GoogleSpreadsheetAdapter.prototype.update = function (tableName, idColumnName, idValue, updateData) {
         var self = this;
         return ConcurrencyLockService.withLock(function () {
-            var sheet = self.getSheet(tableName);
+            var sheet = self.getSheet(tableName, true);
             if (!sheet) {
                 throw new Error("TABLE_NOT_FOUND: Sheet '" + tableName + "' does not exist.");
             }
@@ -292,6 +331,10 @@ var KhodimAdapter = (function () {
             });
 
             sheet.getRange(targetRowIdx, 1, 1, updatedRow.length).setValues([updatedRow]);
+            try {
+                var tId = (self.tenantContext && self.tenantContext.tenantId) ? self.tenantContext.tenantId : 'default';
+                TenantScopedCache.remove(tId, tableName, 'all_rows');
+            } catch (eInv) {}
             return updateData;
         });
     };
@@ -302,7 +345,7 @@ var KhodimAdapter = (function () {
     GoogleSpreadsheetAdapter.prototype.delete = function (tableName, idColumnName, idValue) {
         var self = this;
         return ConcurrencyLockService.withLock(function () {
-            var sheet = self.getSheet(tableName);
+            var sheet = self.getSheet(tableName, true);
             if (!sheet) return false;
 
             var values = sheet.getDataRange().getValues();
@@ -332,6 +375,10 @@ var KhodimAdapter = (function () {
             for (var i = 1; i < values.length; i++) {
                 if (String(values[i][idColIdx] || '').trim().toLowerCase() === cleanId) {
                     sheet.deleteRow(i + 1);
+                    try {
+                        var tId = (self.tenantContext && self.tenantContext.tenantId) ? self.tenantContext.tenantId : 'default';
+                        TenantScopedCache.remove(tId, tableName, 'all_rows');
+                    } catch (eInv) {}
                     return true;
                 }
             }
@@ -348,7 +395,7 @@ var KhodimAdapter = (function () {
 
         var self = this;
         return ConcurrencyLockService.withLock(function () {
-            var sheet = self.getSheet(tableName);
+            var sheet = self.getSheet(tableName, true);
             if (!sheet) {
                 throw new Error("TABLE_NOT_FOUND: Sheet '" + tableName + "' does not exist.");
             }
@@ -365,6 +412,11 @@ var KhodimAdapter = (function () {
 
             var startRow = sheet.getLastRow() + 1;
             sheet.getRange(startRow, 1, matrix.length, headers.length).setValues(matrix);
+
+            try {
+                var tId = (self.tenantContext && self.tenantContext.tenantId) ? self.tenantContext.tenantId : 'default';
+                TenantScopedCache.remove(tId, tableName, 'all_rows');
+            } catch (eInv) {}
 
             return {
                 inserted: matrix.length,

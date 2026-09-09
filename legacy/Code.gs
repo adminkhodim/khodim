@@ -1640,7 +1640,9 @@ function getDataSantri() {
       return { success: false, message: 'Tab Data_Santri tidak ditemukan.' };
     }
     
-    ensureSantriHeaders_(sheet);
+    if (sheet.getLastRow() <= 1) {
+      ensureSantriHeaders_(sheet);
+    }
     
     const data = sheet.getDataRange().getValues();
     if (data.length <= 1) {
