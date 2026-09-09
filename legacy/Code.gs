@@ -6037,7 +6037,7 @@ function getTpqFullData() {
       if (sheetPegawai && sheetPegawai.getLastRow() > 1) {
         const data = sheetPegawai.getDataRange().getValues();
         for (var i = 1; i < data.length; i++) {
-          const nama = String(data[i][1] || '').trim();
+          const nama = String(data[i][2] || '').trim();
           if (nama) ustadzList.push(nama);
         }
       }

@@ -9525,52 +9525,59 @@
                             </button>
                         </div>
                         <form id="form-tpq-catat" onsubmit="saveTpqRecordForm(event)" class="p-5 space-y-4 text-xs">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="font-bold text-on-surface block mb-1">Tanggal</label>
-                                    <input type="date" id="tpq-form-tanggal" required
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
-                                </div>
-                                <div>
-                                    <label class="font-bold text-on-surface block mb-1">Santri</label>
-                                    <select id="tpq-form-santri" required onchange="onTpqFormSantriChange()"
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
-                                        <option value="">Pilih Santri...</option>
-                                    </select>
-                                </div>
+                            <!-- 1. Tanggal -->
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Tanggal</label>
+                                <input type="date" id="tpq-form-tanggal" required
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
                             </div>
 
-                            <div class="grid grid-cols-3 gap-3">
-                                <div>
-                                    <label class="font-bold text-on-surface block mb-1">Metode Kitab</label>
-                                    <select id="tpq-form-metode"
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
-                                        <option value="Yanbu'a">Yanbu'a</option>
-                                        <option value="Qiroati">Qiroati</option>
-                                        <option value="Amanati">Amanati</option>
-                                        <option value="Iqro'">Iqro'</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="font-bold text-on-surface block mb-1">Jilid</label>
-                                    <select id="tpq-form-jilid" required
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-teal-700 focus:border-teal-600 outline-none cursor-pointer">
-                                        <option value="Jilid 1">Jilid 1</option>
-                                        <option value="Jilid 2">Jilid 2</option>
-                                        <option value="Jilid 3">Jilid 3</option>
-                                        <option value="Jilid 4">Jilid 4</option>
-                                        <option value="Jilid 5">Jilid 5</option>
-                                        <option value="Jilid 6">Jilid 6</option>
-                                        <option value="Jilid 7">Jilid 7 / Tajwid</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="font-bold text-on-surface block mb-1">Halaman</label>
-                                    <input type="text" id="tpq-form-halaman" placeholder="mis: Hal 12" required
-                                        class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
-                                </div>
+                            <!-- 2. Metode Kitab (otomatis dari Kelola TPQ) -->
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Metode Kitab <span class="text-[10px] font-normal text-on-surface-variant">(otomatis dari Kelola TPQ)</span></label>
+                                <select id="tpq-form-metode" disabled
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-teal-700 outline-none cursor-not-allowed opacity-80">
+                                    <option value="Yanbu'a">Yanbu'a</option>
+                                    <option value="Qiroati">Qiroati</option>
+                                    <option value="Amanati">Amanati</option>
+                                    <option value="Iqro'">Iqro'</option>
+                                </select>
+                                <!-- Hidden field agar value tetap terkirim saat disabled -->
+                                <input type="hidden" id="tpq-form-metode-hidden" value="Yanbu'a">
                             </div>
 
+                            <!-- 3. Jilid -->
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Jilid</label>
+                                <select id="tpq-form-jilid" required
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-teal-700 focus:border-teal-600 outline-none cursor-pointer">
+                                    <option value="Jilid 1">Jilid 1</option>
+                                    <option value="Jilid 2">Jilid 2</option>
+                                    <option value="Jilid 3">Jilid 3</option>
+                                    <option value="Jilid 4">Jilid 4</option>
+                                    <option value="Jilid 5">Jilid 5</option>
+                                    <option value="Jilid 6">Jilid 6</option>
+                                    <option value="Jilid 7">Jilid 7 / Tajwid</option>
+                                </select>
+                            </div>
+
+                            <!-- 4. Nama Santri (sesuai Plotting) -->
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Nama Santri <span class="text-[10px] font-normal text-on-surface-variant">(sesuai Plotting TPQ)</span></label>
+                                <select id="tpq-form-santri" required onchange="onTpqFormSantriChange()"
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
+                                    <option value="">Pilih Santri TPQ...</option>
+                                </select>
+                            </div>
+
+                            <!-- 5. Halaman -->
+                            <div>
+                                <label class="font-bold text-on-surface block mb-1">Halaman</label>
+                                <input type="text" id="tpq-form-halaman" placeholder="mis: Hal 12" required
+                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
+                            </div>
+
+                            <!-- 6. Kelancaran & 7. Nilai -->
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="font-bold text-on-surface block mb-1">Kelancaran</label>
@@ -9582,7 +9589,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="font-bold text-on-surface block mb-1">Nilai Fashohah / Makhroj</label>
+                                    <label class="font-bold text-on-surface block mb-1">Nilai</label>
                                     <select id="tpq-form-nilai"
                                         class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-semibold text-on-surface focus:border-teal-600 outline-none cursor-pointer">
                                         <option value="A">Mumtaz (A)</option>
@@ -9593,20 +9600,24 @@
                                 </div>
                             </div>
 
+                            <!-- 8. Ustadz Pembimbing (otomatis dari Plotting) -->
                             <div>
-                                <label class="font-bold text-on-surface block mb-1">Ustadz Pengampu</label>
-                                <select id="tpq-form-ustadz"
-                                    class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none cursor-pointer">
-                                    <!-- Dynamic options from DB_Pegawai -->
+                                <label class="font-bold text-on-surface block mb-1">Ustadz Pembimbing <span class="text-[10px] font-normal text-on-surface-variant">(otomatis dari Plotting)</span></label>
+                                <select id="tpq-form-ustadz" disabled
+                                    class="w-full bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-bold text-teal-700 outline-none cursor-not-allowed opacity-80">
+                                    <!-- Dynamic options from plotting data -->
                                 </select>
+                                <input type="hidden" id="tpq-form-ustadz-hidden" value="">
                             </div>
 
+                            <!-- 9. Catatan -->
                             <div>
-                                <label class="font-bold text-on-surface block mb-1">Catatan Ustadz</label>
+                                <label class="font-bold text-on-surface block mb-1">Catatan</label>
                                 <input type="text" id="tpq-form-catatan" placeholder="mis: Harap perhatikan makhraj huruf 'Ain dan Ghain..."
                                     class="w-full bg-surface border border-outline-variant/60 rounded-xl px-3 py-2 text-xs font-medium text-on-surface focus:border-teal-600 outline-none">
                             </div>
 
+                            <!-- Tombol Simpan (selalu aktif) -->
                             <div class="pt-3 border-t border-outline-variant/30 flex items-center justify-end gap-2">
                                 <button type="button" onclick="closeTpqModal('modal-tpq-catat')"
                                     class="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors">
@@ -9614,7 +9625,7 @@
                                 </button>
                                 <button type="submit"
                                     class="px-5 py-2 bg-[#0f766e] hover:bg-[#0d9488] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95">
-                                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan Setoran
+                                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan
                                 </button>
                             </div>
                         </form>
@@ -9777,28 +9788,48 @@
                                 <div class="p-4 bg-surface border border-outline-variant/60 rounded-xl space-y-3">
                                     <h4 class="font-bold text-xs text-on-surface flex items-center gap-2">
                                         <span class="material-symbols-outlined text-[17px] text-teal-700">menu_book</span>
-                                        Panduan Kurikulum & Metode Jilid TPQ
+                                        Pilih Metode Kitab Jilid TPQ
                                     </h4>
                                     <p class="text-xs text-on-surface-variant leading-relaxed">
-                                        Sistem TPQ mendukung berbagai metode jilid bertingkat yang lazim diterapkan di pesantren. Setiap santri tercatat progres halaman dan kelancarannya pada jilid yang sedang ditempuh.
+                                        Klik salah satu metode di bawah untuk menetapkan sebagai metode utama yang digunakan di pesantren ini. Pilihan ini akan otomatis dipakai di form Catat Bimbingan.
                                     </p>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
-                                            <strong class="font-bold text-xs text-on-surface block">1. Metode Yanbu'a (7 Jilid)</strong>
-                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Pra-TK/Pemula, Jilid 1, 2, 3, 4, 5, 6 (Gharib), 7 (Tajwid).</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2" id="tpq-metode-cards-container">
+                                        <div id="tpq-metode-card-yanbua" onclick="selectTpqMetode(&quot;Yanbu'a&quot;)"
+                                            class="p-3.5 border-2 border-teal-600 rounded-xl bg-teal-50/60 cursor-pointer transition-all hover:shadow-md group">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="font-bold text-xs text-teal-900 block">1. Metode Yanbu'a (7 Jilid)</strong>
+                                                <span class="material-symbols-outlined text-[18px] text-teal-700 tpq-metode-check">check_circle</span>
+                                            </div>
+                                            <p class="text-[11px] text-teal-700 mt-0.5">Pra-TK/Pemula, Jilid 1, 2, 3, 4, 5, 6 (Gharib), 7 (Tajwid).</p>
                                         </div>
-                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
-                                            <strong class="font-bold text-xs text-on-surface block">2. Metode Qiroati (6 Jilid)</strong>
-                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 + Materi Juz 27 & Gharib Tajwid.</p>
+                                        <div id="tpq-metode-card-qiroati" onclick="selectTpqMetode('Qiroati')"
+                                            class="p-3.5 border border-outline-variant/50 rounded-xl bg-surface-container-lowest cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="font-bold text-xs text-on-surface block">2. Metode Qiroati (6 Jilid)</strong>
+                                                <span class="material-symbols-outlined text-[18px] text-outline-variant tpq-metode-check hidden">check_circle</span>
+                                            </div>
+                                            <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 + Materi Juz 27 &amp; Gharib Tajwid.</p>
                                         </div>
-                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
-                                            <strong class="font-bold text-xs text-on-surface block">3. Metode Amanati (6 Jilid)</strong>
+                                        <div id="tpq-metode-card-amanati" onclick="selectTpqMetode('Amanati')"
+                                            class="p-3.5 border border-outline-variant/50 rounded-xl bg-surface-container-lowest cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="font-bold text-xs text-on-surface block">3. Metode Amanati (6 Jilid)</strong>
+                                                <span class="material-symbols-outlined text-[18px] text-outline-variant tpq-metode-check hidden">check_circle</span>
+                                            </div>
                                             <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 dengan panduan makharijul huruf berjenjang.</p>
                                         </div>
-                                        <div class="p-3 border border-outline-variant/50 rounded-xl bg-surface-container-lowest">
-                                            <strong class="font-bold text-xs text-on-surface block">4. Metode Iqro' (6 Jilid)</strong>
+                                        <div id="tpq-metode-card-iqro" onclick="selectTpqMetode(&quot;Iqro'&quot;)"
+                                            class="p-3.5 border border-outline-variant/50 rounded-xl bg-surface-container-lowest cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <strong class="font-bold text-xs text-on-surface block">4. Metode Iqro' (6 Jilid)</strong>
+                                                <span class="material-symbols-outlined text-[18px] text-outline-variant tpq-metode-check hidden">check_circle</span>
+                                            </div>
                                             <p class="text-[11px] text-on-surface-variant mt-0.5">Jilid 1 s.d. 6 dasar membaca cepat huruf hijaiyyah.</p>
                                         </div>
+                                    </div>
+                                    <div class="pt-2 flex items-center gap-2 text-[11px]">
+                                        <span class="material-symbols-outlined text-[14px] text-teal-700">info</span>
+                                        <span class="text-on-surface-variant">Metode yang dipilih: <strong class="text-teal-800" id="tpq-metode-selected-label">Yanbu'a</strong></span>
                                     </div>
                                 </div>
                             </div>
@@ -31868,6 +31899,7 @@ let filteredTpqSantri = [];
 let currentTpqPlottingKelompokId = '';
 let currentTpqPage = 1;
 const tpqPageSize = 15;
+let selectedTpqMetode = "Yanbu'a"; // Koreksi 3: Metode kitab yang dipilih di Tab 3
 
 function loadTpqData() {
     // 1. Pre-render instan jika master santri sudah tersedia
@@ -32330,6 +32362,16 @@ function openCatatTpqModal(preselectedNis) {
 
     populateTpqFilterDropdowns();
 
+    // Koreksi 4: Auto-set Metode Kitab dari pilihan Kelola TPQ (Tab 3)
+    const metSel = document.getElementById('tpq-form-metode');
+    const metHidden = document.getElementById('tpq-form-metode-hidden');
+    if (metSel && selectedTpqMetode) {
+        metSel.value = selectedTpqMetode;
+    }
+    if (metHidden && selectedTpqMetode) {
+        metHidden.value = selectedTpqMetode;
+    }
+
     const santriSel = document.getElementById('tpq-form-santri');
     if (santriSel && preselectedNis) {
         santriSel.value = preselectedNis;
@@ -32349,11 +32391,34 @@ function onTpqFormSantriChange() {
     const jilidSel = document.getElementById('tpq-form-jilid');
     if (jilidSel && s.jilid) jilidSel.value = s.jilid;
 
-    const metSel = document.getElementById('tpq-form-metode');
-    if (metSel && s.metode) metSel.value = s.metode;
-
+    // Koreksi 4: Auto-set Ustadz Pembimbing dari data plotting santri
     const ustSel = document.getElementById('tpq-form-ustadz');
-    if (ustSel && s.pengampu) ustSel.value = s.pengampu;
+    const ustHidden = document.getElementById('tpq-form-ustadz-hidden');
+    if (s.pengampu) {
+        if (ustSel) {
+            // Pastikan option tersedia
+            let optExists = false;
+            for (let i = 0; i < ustSel.options.length; i++) {
+                if (ustSel.options[i].value === s.pengampu) { optExists = true; break; }
+            }
+            if (!optExists) {
+                const opt = document.createElement('option');
+                opt.value = s.pengampu;
+                opt.textContent = s.pengampu;
+                ustSel.appendChild(opt);
+            }
+            ustSel.value = s.pengampu;
+        }
+        if (ustHidden) ustHidden.value = s.pengampu;
+    }
+
+    // Auto-set Metode dari plotting santri (jika berbeda dari global)
+    const metSel = document.getElementById('tpq-form-metode');
+    const metHidden = document.getElementById('tpq-form-metode-hidden');
+    if (s.metode) {
+        if (metSel) metSel.value = s.metode;
+        if (metHidden) metHidden.value = s.metode;
+    }
 
     const halInput = document.getElementById('tpq-form-halaman');
     if (halInput && s.halaman) {
@@ -32367,12 +32432,13 @@ function saveTpqRecordForm(e) {
 
     const nis = document.getElementById('tpq-form-santri').value;
     const tanggal = document.getElementById('tpq-form-tanggal').value;
-    const metode = document.getElementById('tpq-form-metode').value;
+    // Koreksi 4: Baca dari hidden field karena select disabled tidak mengirim value
+    const metode = document.getElementById('tpq-form-metode-hidden')?.value || document.getElementById('tpq-form-metode').value;
     const jilid = document.getElementById('tpq-form-jilid').value;
     const halaman = document.getElementById('tpq-form-halaman').value.trim();
     const statusKel = document.getElementById('tpq-form-kelancaran').value;
     const nilai = document.getElementById('tpq-form-nilai').value;
-    const ustadz = document.getElementById('tpq-form-ustadz').value;
+    const ustadz = document.getElementById('tpq-form-ustadz-hidden')?.value || document.getElementById('tpq-form-ustadz').value;
     const catatan = document.getElementById('tpq-form-catatan').value.trim();
 
     if (!nis) {
@@ -32639,7 +32705,54 @@ function openTpqAddSantriModal() {
     if (title) title.textContent = `Alokasikan Santri ke ${k.name || k.nama}`;
 
     modal?.classList.remove('hidden');
-    renderTpqCandidateList();
+
+    // Koreksi 2: Jika globalDataSantri kosong, fetch dulu dari backend
+    const santriMaster = (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) ? globalDataSantri : [];
+    if (santriMaster.length === 0) {
+        const tbody = document.getElementById('tpq-candidate-table-body');
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-on-surface-variant">
+                <div class="flex flex-col items-center gap-2">
+                    <span class="material-symbols-outlined text-[28px] animate-spin text-teal-700">sync</span>
+                    <p class="font-medium">Memuat data santri dari database...</p>
+                </div>
+            </td></tr>`;
+        }
+
+        function onSantriLoaded(response) {
+            let data = [];
+            if (Array.isArray(response)) data = response;
+            else if (response && response.success && Array.isArray(response.data)) data = response.data;
+            else if (response && response.data && Array.isArray(response.data)) data = response.data;
+            else if (response && response.result && Array.isArray(response.result.data)) data = response.result.data;
+            else if (response && response.result && Array.isArray(response.result)) data = response.result;
+
+            if (data.length > 0) {
+                globalDataSantri = data;
+                processAndRenderTpqData();
+            }
+            renderTpqCandidateList();
+        }
+
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+                .withSuccessHandler(onSantriLoaded)
+                .withFailureHandler(function(err) {
+                    console.warn('[TPQ] Gagal fetch data santri:', err);
+                    renderTpqCandidateList();
+                })
+                .getDataSantri();
+        } else if (typeof callAppsScriptJSONP === 'function') {
+            callAppsScriptJSONP('getDataSantri', [], onSantriLoaded, function(err) {
+                console.warn('[TPQ] JSONP fetch santri error:', err);
+                renderTpqCandidateList();
+            });
+        } else {
+            renderTpqCandidateList();
+        }
+    } else {
+        renderTpqCandidateList();
+    }
 }
 
 function renderTpqCandidateList() {
@@ -32843,6 +32956,57 @@ function quickNaikJilidTpq(nis) {
     } else if (typeof callAppsScriptJSONP === 'function') {
         callAppsScriptJSONP('saveTpqRecord', [payload]);
     }
+}
+
+// Koreksi 3: Fungsi pemilihan metode kitab di Tab 3
+function selectTpqMetode(metode) {
+    selectedTpqMetode = metode;
+
+    // Map metode ke card ID
+    const metodeCardMap = {
+        "Yanbu'a": 'tpq-metode-card-yanbua',
+        'Qiroati': 'tpq-metode-card-qiroati',
+        'Amanati': 'tpq-metode-card-amanati',
+        "Iqro'": 'tpq-metode-card-iqro'
+    };
+
+    // Reset semua card ke state default
+    Object.values(metodeCardMap).forEach(cardId => {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        card.className = 'p-3.5 border border-outline-variant/50 rounded-xl bg-surface-container-lowest cursor-pointer transition-all hover:shadow-md hover:border-teal-400 group';
+        const check = card.querySelector('.tpq-metode-check');
+        if (check) { check.classList.add('hidden'); check.classList.remove('text-teal-700'); check.classList.add('text-outline-variant'); }
+        const strong = card.querySelector('strong');
+        if (strong) { strong.classList.remove('text-teal-900'); strong.classList.add('text-on-surface'); }
+        const p = card.querySelector('p');
+        if (p) { p.classList.remove('text-teal-700'); p.classList.add('text-on-surface-variant'); }
+    });
+
+    // Highlight card terpilih
+    const selectedCardId = metodeCardMap[metode];
+    if (selectedCardId) {
+        const card = document.getElementById(selectedCardId);
+        if (card) {
+            card.className = 'p-3.5 border-2 border-teal-600 rounded-xl bg-teal-50/60 cursor-pointer transition-all hover:shadow-md group';
+            const check = card.querySelector('.tpq-metode-check');
+            if (check) { check.classList.remove('hidden'); check.classList.remove('text-outline-variant'); check.classList.add('text-teal-700'); }
+            const strong = card.querySelector('strong');
+            if (strong) { strong.classList.remove('text-on-surface'); strong.classList.add('text-teal-900'); }
+            const p = card.querySelector('p');
+            if (p) { p.classList.remove('text-on-surface-variant'); p.classList.add('text-teal-700'); }
+        }
+    }
+
+    // Update label
+    const label = document.getElementById('tpq-metode-selected-label');
+    if (label) label.textContent = metode;
+
+    // Update dropdown metode di form Catat Bimbingan
+    const formMetode = document.getElementById('tpq-form-metode');
+    if (formMetode) formMetode.value = metode;
+
+    showToast(`Metode kitab "${metode}" berhasil dipilih.`, true);
 }
 
 function closeTpqModal(modalId) {
