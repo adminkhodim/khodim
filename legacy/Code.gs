@@ -185,15 +185,33 @@ function executeSecurePipeline(action, args, payload, e) {
     var roles = roleRepo.getRolesList(tenantContext);
     return { success: true, data: roles, roles: roles };
   } else if (action === 'saveRolePermissions') {
+    var normRolePerm = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+    if (normRolePerm !== 'SUPERADMIN' && normRolePerm !== 'PLATFORMSUPERADMIN') {
+      var errRolePerm = new Error("FORBIDDEN: Hanya Super Admin Platform dan Super Admin Tenant yang berhak mengubah izin peran.");
+      errRolePerm.statusCode = 403;
+      throw errRolePerm;
+    }
     var roleRepoSave = new KhodimRepository.RoleRepository();
     var roleName = args && args[0];
     var permissions = args && args[1];
     return roleRepoSave.saveRolePermissions(tenantContext, roleName, permissions);
   } else if (action === 'saveRole') {
+    var normRoleCreate = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+    if (normRoleCreate !== 'SUPERADMIN' && normRoleCreate !== 'PLATFORMSUPERADMIN') {
+      var errRoleSave = new Error("FORBIDDEN: Hanya Super Admin Platform dan Super Admin Tenant yang berhak membuat peran baru.");
+      errRoleSave.statusCode = 403;
+      throw errRoleSave;
+    }
     var roleRepoCreate = new KhodimRepository.RoleRepository();
     var rolePayload = args && args[0];
     return roleRepoCreate.saveRole(tenantContext, rolePayload);
   } else if (action === 'deleteRole') {
+    var normRoleDel = String(freshUser.role || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+    if (normRoleDel !== 'SUPERADMIN' && normRoleDel !== 'PLATFORMSUPERADMIN') {
+      var errRoleDel = new Error("FORBIDDEN: Hanya Super Admin Platform dan Super Admin Tenant yang berhak menghapus peran.");
+      errRoleDel.statusCode = 403;
+      throw errRoleDel;
+    }
     var roleRepoDel = new KhodimRepository.RoleRepository();
     var delRoleId = args && args[0];
     return roleRepoDel.deleteRole(tenantContext, delRoleId);

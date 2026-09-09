@@ -18579,19 +18579,29 @@
 
                         return (...args) => {
                             const argsJson = JSON.stringify(args || []);
+                            const isMutation = typeof prop === 'string' && (
+                                prop.startsWith('save') || 
+                                prop.startsWith('add') || 
+                                prop.startsWith('update') || 
+                                prop.startsWith('delete') || 
+                                prop.startsWith('set') || 
+                                prop.startsWith('bayar') ||
+                                prop.startsWith('import') ||
+                                prop.startsWith('upload')
+                            );
                             
-                            // Gunakan JSONP untuk operasi normal (< 2500 chars)
-                            if (argsJson.length < 2500) {
-                                callAppsScriptJSONP(prop, args, successHandler, failureHandler);
-                            } else {
-                                // Gunakan IFrame Post untuk data besar (upload foto base64) bebas hambatan CORS
+                            // Gunakan IFrame Post untuk mutasi data & payload besar bebas hambatan CORS
+                            if (isMutation || argsJson.length >= 2500) {
                                 callAppsScriptPostIframe(prop, args, successHandler, failureHandler);
+                            } else {
+                                // Gunakan JSONP untuk operasi read-only normal (< 2500 chars)
+                                callAppsScriptJSONP(prop, args, successHandler, failureHandler);
                             }
                         };
                     }
                 });
             };
-            window.google = { script: { run: createRunner(null, null) } };
+            window.google = { script: { run: createRunner(null, null) }, __isPolyfill: true };
             console.log("Berjalan di mode Vercel. Polyfill google.script.run (JSONP + IFrame POST) diaktifkan.");
         }
         // --- END POLYFILL ---
@@ -18787,6 +18797,23 @@
 
                         // Akses KHODIM HQ eksklusif untuk akun MASTER_USERS (ROOT-xxx, PLATFORM_SUPERADMIN, SUPPORT_ADMIN)
                         if (role === 'PLATFORM_SUPERADMIN' || role === 'SUPPORT_ADMIN' || userId.startsWith('ROOT-') || email === 'superadmin@khodim.com' || email === 'tech@khodim.com' || email === 'support@khodim.com' || username === 'superadmin') {
+                            return true;
+                        }
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function isCurrentUserSuperAdmin() {
+            if (isPlatformSuperAdmin()) return true;
+            try {
+                const sessionStr = sessionStorage.getItem('khodim_edu_session') || localStorage.getItem('khodim_edu_session');
+                if (sessionStr) {
+                    const parsed = JSON.parse(sessionStr);
+                    if (parsed) {
+                        const role = String(parsed.role || '').toUpperCase().trim().replace(/[\s\-_]+/g, '');
+                        if (role === 'SUPERADMIN' || role === 'PLATFORMSUPERADMIN') {
                             return true;
                         }
                     }
@@ -19755,10 +19782,15 @@
                 subtitle.innerHTML = 'Tentukan tingkat otorisasi dan kontrol keamanan untuk setiap kategori pengguna.';
                 manajemenPeranContent.style.display = 'flex';
 
-                pageActions.innerHTML = `
+                const canEditRoles = typeof isCurrentUserSuperAdmin === 'function' ? isCurrentUserSuperAdmin() : false;
+                pageActions.innerHTML = canEditRoles ? `
                     <button onclick="openTambahRoleModal()" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
                         <span class="material-symbols-outlined text-[18px]">add_moderator</span> Tambah Peran Baru
                     </button>
+                ` : `
+                    <span class="px-3.5 py-2 rounded-xl bg-surface-container border border-outline-variant/50 text-xs font-semibold text-on-surface-variant flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px] text-amber-600">lock</span> Mode Baca (Hanya Super Admin)
+                    </span>
                 `;
 
                 loadRolesData();
@@ -43733,6 +43765,7 @@ function printJadwalDiniyah() {
             container.innerHTML = list.map((r) => {
                 const isSuper = r.roleId === 'SUPERADMIN' || r.roleId === 'SUPER_ADMIN' || (r.permissions && r.permissions.includes('*'));
                 const isSystem = !!r.isSystem;
+                const canEditRoles = typeof isCurrentUserSuperAdmin === 'function' ? isCurrentUserSuperAdmin() : false;
                 const permCount = isSuper ? 'Semua Hak Akses' : `${(r.permissions || []).length} Izin Aktif`;
 
                 let badgeStyle = 'bg-surface-container-high text-on-surface-variant';
@@ -43773,7 +43806,7 @@ function printJadwalDiniyah() {
                                 <span class="${badgeStyle} px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
                                     ${escapeHtml(r.badge || 'Kustom')}
                                 </span>
-                                ${!isSystem ? `
+                                ${(!isSystem && canEditRoles) ? `
                                     <button onclick="deleteRolePermanent('${escapeHtml(r.roleId)}', '${escapeHtml(r.roleName.replace(/'/g, "\\'"))}')" title="Hapus Peran Kustom" class="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
                                         <span class="material-symbols-outlined text-[16px]">delete</span>
                                     </button>
@@ -43792,10 +43825,10 @@ function printJadwalDiniyah() {
                             </p>
                         </div>
                         <div class="mt-auto pt-4 relative z-10">
-                            <button class="w-full py-2.5 rounded-xl border border-primary text-primary text-sm font-semibold hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
+                            <button class="w-full py-2.5 rounded-xl border ${canEditRoles ? 'border-primary text-primary hover:bg-primary/10' : 'border-outline-variant text-on-surface-variant hover:bg-surface-container'} text-sm font-semibold transition-colors flex items-center justify-center gap-2"
                                 onclick="openPermissionModal('${escapeHtml(r.roleId)}')">
-                                <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                Konfigurasi Izin
+                                <span class="material-symbols-outlined text-[18px]">${canEditRoles ? 'admin_panel_settings' : 'visibility'}</span>
+                                ${canEditRoles ? 'Konfigurasi Izin' : 'Lihat Izin (Read-Only)'}
                             </button>
                         </div>
                     </div>
@@ -43818,15 +43851,14 @@ function printJadwalDiniyah() {
                 }
             }
 
-            // 2. Dropdown Filter Tabel Pengguna
-            const selectFilter = document.getElementById('filter-user-role');
+            // 2. Dropdown Filter Peran di Tabel Pengguna
+            const selectFilter = document.getElementById('filter-users-role');
             if (selectFilter) {
                 const currentFilter = selectFilter.value;
-                let filterHtml = `<option value="ALL">Semua Peran (Role)</option>`;
-                filterHtml += list.map(r => {
-                    return `<option value="${escapeHtml(r.roleId)}">${escapeHtml(r.roleName)}</option>`;
-                }).join('');
-                selectFilter.innerHTML = filterHtml;
+                selectFilter.innerHTML = `
+                    <option value="ALL">Semua Peran</option>
+                    ${list.map(r => `<option value="${escapeHtml(r.roleId)}">${escapeHtml(r.roleName)}</option>`).join('')}
+                `;
                 if (currentFilter && (currentFilter === 'ALL' || list.some(r => r.roleId === currentFilter))) {
                     selectFilter.value = currentFilter;
                 }
@@ -43845,30 +43877,62 @@ function printJadwalDiniyah() {
             ) || { roleId: roleIdentifier, roleName: roleIdentifier, permissions: [] };
 
             const isSuper = role.roleId === 'SUPERADMIN' || role.roleId === 'SUPER_ADMIN' || (role.permissions && role.permissions.includes('*'));
+            const canEdit = typeof isCurrentUserSuperAdmin === 'function' ? isCurrentUserSuperAdmin() : false;
 
             const targetInput = document.getElementById('permission-target-role-id');
             const titleEl = document.getElementById('permission-modal-title');
             const subEl = document.getElementById('permission-modal-subtitle');
             if (targetInput) targetInput.value = role.roleId;
-            if (titleEl) titleEl.textContent = `Konfigurasi Izin: ${role.roleName}`;
+            if (titleEl) titleEl.textContent = canEdit ? `Konfigurasi Izin: ${role.roleName}` : `Lihat Izin: ${role.roleName} (Read-Only)`;
             if (subEl) subEl.textContent = `Role ID: ${role.roleId} • ${role.description || ''}`;
 
             const notice = document.getElementById('superadmin-permission-notice');
             if (notice) {
-                if (isSuper) notice.classList.remove('hidden');
-                else notice.classList.add('hidden');
+                if (isSuper) {
+                    notice.classList.remove('hidden');
+                    notice.className = "p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 flex items-center gap-3";
+                    notice.innerHTML = `
+                        <span class="material-symbols-outlined text-purple-600 text-[24px]">verified_user</span>
+                        <div>
+                            <p class="text-xs font-bold">Role Super Admin memiliki Akses Penuh (*)</p>
+                            <p class="text-[11px] text-purple-700">Role ini selalu memiliki izin bypass ke semua modul untuk menjamin kontrol sistem.</p>
+                        </div>
+                    `;
+                } else if (!canEdit) {
+                    notice.classList.remove('hidden');
+                    notice.className = "p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-3";
+                    notice.innerHTML = `
+                        <span class="material-symbols-outlined text-amber-600 text-[24px]">lock</span>
+                        <div>
+                            <p class="text-xs font-bold">Mode Hanya-Baca (Read-Only)</p>
+                            <p class="text-[11px] text-amber-700">Hanya akun Super Admin Platform atau Super Admin Tenant yang berhak mengubah izin peran ini.</p>
+                        </div>
+                    `;
+                } else {
+                    notice.classList.add('hidden');
+                }
             }
 
             const btnSave = document.getElementById('btn-save-permission');
             const btnSelectAll = document.getElementById('btn-select-all-perm');
             const btnClearAll = document.getElementById('btn-clear-all-perm');
 
-            if (isSuper) {
-                if (btnSave) btnSave.disabled = true;
+            if (btnSave) {
+                btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px]">save</span> Simpan Hak Akses`;
+            }
+
+            if (!canEdit || isSuper) {
+                if (btnSave) {
+                    btnSave.disabled = true;
+                    btnSave.style.display = 'none';
+                }
                 if (btnSelectAll) btnSelectAll.style.display = 'none';
                 if (btnClearAll) btnClearAll.style.display = 'none';
             } else {
-                if (btnSave) btnSave.disabled = false;
+                if (btnSave) {
+                    btnSave.disabled = false;
+                    btnSave.style.display = 'inline-flex';
+                }
                 if (btnSelectAll) btnSelectAll.style.display = 'inline';
                 if (btnClearAll) btnClearAll.style.display = 'inline';
             }
@@ -43880,10 +43944,10 @@ function printJadwalDiniyah() {
                 matrixContainer.innerHTML = (window.KHODIM_PERMISSION_DEFINITIONS || []).map(group => {
                     const itemsHtml = group.items.map(item => {
                         const isChecked = isSuper || currentPerms.includes(item.id) || currentPerms.includes('*');
-                        const disabledAttr = isSuper ? 'disabled' : '';
+                        const disabledAttr = (!canEdit || isSuper) ? 'disabled' : '';
 
                         return `
-                            <label class="flex items-start gap-3 p-3 rounded-xl border border-outline-variant/40 bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer select-none">
+                            <label class="flex items-start gap-3 p-3 rounded-xl border border-outline-variant/40 bg-surface-container-low hover:bg-surface-container transition-colors ${canEdit && !isSuper ? 'cursor-pointer' : 'cursor-default opacity-85'} select-none">
                                 <input type="checkbox" name="role_permission_checkbox" value="${escapeHtml(item.id)}" ${isChecked ? 'checked' : ''} ${disabledAttr}
                                     class="mt-0.5 rounded text-primary focus:ring-primary w-4 h-4 border-outline-variant">
                                 <div class="min-w-0 flex-1">
@@ -43909,7 +43973,10 @@ function printJadwalDiniyah() {
             }
 
             const modal = document.getElementById('modal-konfigurasi-izin');
-            if (modal) modal.classList.remove('hidden');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
         }
 
         function closePermissionModal() {
@@ -43940,6 +44007,11 @@ function printJadwalDiniyah() {
         }
 
         function submitPermissionModal() {
+            if (typeof isCurrentUserSuperAdmin === 'function' && !isCurrentUserSuperAdmin()) {
+                showToast('Hanya Super Admin Platform dan Super Admin Tenant yang berhak mengubah hak akses.', false);
+                return;
+            }
+
             const roleId = document.getElementById('permission-target-role-id').value;
             if (!roleId) return;
 
@@ -43968,15 +44040,28 @@ function printJadwalDiniyah() {
             if (!finalPerms.includes('getDashboardData')) finalPerms.push('getDashboardData');
 
             const btnSave = document.getElementById('btn-save-permission');
-            const origHtml = btnSave ? btnSave.innerHTML : '';
+            const origHtml = `<span class="material-symbols-outlined text-[16px]">save</span> Simpan Hak Akses`;
             if (btnSave) {
                 btnSave.disabled = true;
                 btnSave.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Menyimpan...`;
             }
 
+            let isRequestHandled = false;
+            // Watchdog safety timer 25s
+            const watchdogTimer = setTimeout(() => {
+                if (!isRequestHandled) {
+                    isRequestHandled = true;
+                    if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origHtml; }
+                    showToast('Waktu simpan habis (timeout). Silakan periksa koneksi atau sinkronisasi script backend.', false);
+                }
+            }, 25000);
+
             const token = getKhodimSessionToken();
 
             const onSaveSuccess = function (res) {
+                if (isRequestHandled) return;
+                isRequestHandled = true;
+                clearTimeout(watchdogTimer);
                 if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origHtml; }
                 closePermissionModal();
                 showToast(`Hak akses peran ${roleId} berhasil disimpan.`, true);
@@ -43984,18 +44069,22 @@ function printJadwalDiniyah() {
             };
 
             const onSaveError = function (err) {
+                if (isRequestHandled) return;
+                isRequestHandled = true;
+                clearTimeout(watchdogTimer);
                 if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origHtml; }
                 console.error("Gagal menyimpan izin:", err);
                 showToast('Gagal menyimpan izin: ' + err, false);
             };
 
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
+            // Prioritaskan Iframe Form POST untuk operasi mutasi agar bebas batas panjang URL
+            if (typeof callAppsScriptPostIframe === 'function') {
+                callAppsScriptPostIframe('saveRolePermissions', [roleId, finalPerms, token], onSaveSuccess, onSaveError);
+            } else if (typeof google !== 'undefined' && google.script && google.script.run && !window.google.__isPolyfill) {
                 google.script.run
                     .withSuccessHandler(onSaveSuccess)
                     .withFailureHandler(onSaveError)
                     .saveRolePermissions(roleId, finalPerms, token);
-            } else if (typeof callAppsScriptPostIframe === 'function') {
-                callAppsScriptPostIframe('saveRolePermissions', [roleId, finalPerms, token], onSaveSuccess, onSaveError);
             } else {
                 setTimeout(onSaveSuccess, 300);
             }
