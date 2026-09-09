@@ -421,12 +421,30 @@ var KhodimSecurity = (function () {
         },
 
         /**
-         * Validasi hak akses role
+         * Menginvalidasi cache perizinan role tertentu atau seluruh tenant
+         * @param {string} tenantId
+         * @param {string} [roleId]
+         */
+        invalidateRoleCache: function (tenantId, roleId) {
+            try {
+                var cache = CacheService.getScriptCache();
+                var cleanTenant = String(tenantId || 'default').trim().toLowerCase();
+                if (roleId) {
+                    var cleanRole = String(roleId).trim().toUpperCase();
+                    cache.remove('khodim:rbac:' + cleanTenant + ':' + cleanRole);
+                }
+                cache.remove('khodim:rbac:all:' + cleanTenant);
+            } catch (e) {}
+        },
+
+        /**
+         * Validasi hak akses role dengan dukungan dynamic sheet DB_ROLES & Cache
          * @param {string} role
          * @param {string} action
+         * @param {Object} [tenantContext]
          * @returns {boolean}
          */
-        checkPermission: function (role, action) {
+        checkPermission: function (role, action, tenantContext) {
             if (!role || !action) return false;
             var upperRole = String(role).trim().toUpperCase();
             var normRole = upperRole.replace(/[\s\-_]+/g, '');
@@ -434,16 +452,76 @@ var KhodimSecurity = (function () {
             // Superadmin memiliki akses ke semua action
             if (normRole === 'SUPERADMIN' || upperRole === 'SUPERADMIN' || upperRole === 'SUPER_ADMIN' || normRole === 'PLATFORMSUPERADMIN' || upperRole === 'PLATFORM_SUPERADMIN') return true;
 
-            var allowedActions = this.rolePermissions[upperRole] || this.rolePermissions[normRole];
+            var allowedActions = null;
+            var tenantId = (tenantContext && tenantContext.tenantId) ? String(tenantContext.tenantId).trim().toLowerCase() : 'default';
+
+            // 1. Cek Cache Server (ScriptCache) untuk role tenant
+            var cacheKey = 'khodim:rbac:' + tenantId + ':' + upperRole;
+            try {
+                var cachedPerms = CacheService.getScriptCache().get(cacheKey);
+                if (cachedPerms) {
+                    var parsed = JSON.parse(cachedPerms);
+                    if (Array.isArray(parsed)) {
+                        allowedActions = parsed;
+                    }
+                }
+            } catch (eCache) {}
+
+            // 2. Jika tidak ada di cache dan ada tenantContext spreadsheet, ambil dari DB_ROLES sheet
+            if (!allowedActions && tenantContext && tenantContext.spreadsheetId) {
+                try {
+                    var ss = SpreadsheetApp.openById(tenantContext.spreadsheetId);
+                    if (ss) {
+                        var roleSheet = ss.getSheetByName('DB_ROLES');
+                        if (roleSheet && roleSheet.getLastRow() > 1) {
+                            var rData = roleSheet.getDataRange().getValues();
+                            var headers = rData[0].map(function (h) { return String(h).trim().toUpperCase(); });
+                            var idIdx = headers.indexOf('ROLE_ID');
+                            var permIdx = headers.indexOf('PERMISSIONS_JSON');
+
+                            if (idIdx >= 0 && permIdx >= 0) {
+                                for (var r = 1; r < rData.length; r++) {
+                                    var rowRoleId = String(rData[r][idIdx] || '').trim().toUpperCase();
+                                    if (rowRoleId === upperRole || rowRoleId.replace(/[\s\-_]+/g, '') === normRole) {
+                                        var rawJson = rData[r][permIdx];
+                                        if (rawJson) {
+                                            try {
+                                                allowedActions = JSON.parse(rawJson);
+                                            } catch (eParse) {
+                                                allowedActions = String(rawJson).split(',').map(function (s) { return s.trim(); });
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Simpan ke Cache jika ditemukan dari sheet
+                    if (allowedActions && Array.isArray(allowedActions)) {
+                        try {
+                            CacheService.getScriptCache().put(cacheKey, JSON.stringify(allowedActions), 600); // 10 menit
+                        } catch (eSaveC) {}
+                    }
+                } catch (eSheet) {
+                    Logger.log("[checkPermission sheet lookup error]: " + eSheet);
+                }
+            }
+
+            // 3. Fallback ke memori statis bawaan jika belum ada di sheet
             if (!allowedActions) {
-                // Cek pencocokan tanpa underscore
-                for (var key in this.rolePermissions) {
-                    if (key.replace(/[\s\-_]+/g, '') === normRole) {
-                        allowedActions = this.rolePermissions[key];
-                        break;
+                allowedActions = this.rolePermissions[upperRole] || this.rolePermissions[normRole];
+                if (!allowedActions) {
+                    for (var key in this.rolePermissions) {
+                        if (key.replace(/[\s\-_]+/g, '') === normRole) {
+                            allowedActions = this.rolePermissions[key];
+                            break;
+                        }
                     }
                 }
             }
+
             if (!allowedActions) return false;
 
             if (allowedActions.indexOf('*') >= 0 || allowedActions.indexOf(action) >= 0) {

@@ -43208,13 +43208,22 @@ function printJadwalDiniyah() {
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Aktif</span>`
                     : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Nonaktif</span>`;
 
+                const roleMeta = (window.cachedRolesList || []).find(r => 
+                    r.roleId === u.role || 
+                    String(r.roleId).toUpperCase() === String(u.role).toUpperCase() ||
+                    r.roleName === u.role
+                );
                 let roleBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
-                if (u.role === 'SUPER_ADMIN' || u.role === 'SUPERADMIN') roleBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
-                else if (u.role === 'ADMIN_KESANTRIAN') roleBadgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
-                else if (u.role === 'ADMIN_KEUANGAN') roleBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
-                else if (u.role === 'USTADZ') roleBadgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
-                else if (u.role === 'PIMPINAN') roleBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                else if (u.role === 'WALI_SANTRI') roleBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                let roleDisplayName = roleMeta ? roleMeta.roleName : u.role;
+                const cat = (roleMeta && (roleMeta.category || roleMeta.badge)) ? String(roleMeta.category || roleMeta.badge).toUpperCase() : '';
+
+                if (u.role === 'SUPER_ADMIN' || u.role === 'SUPERADMIN' || cat === 'AKSES_PENUH') roleBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                else if (u.role === 'ADMIN_KESANTRIAN' || cat === 'OPERASIONAL') roleBadgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                else if (u.role === 'ADMIN_KEUANGAN' || cat === 'FINANSIAL') roleBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                else if (u.role === 'USTADZ' || cat === 'AKADEMIK') roleBadgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+                else if (u.role === 'PIMPINAN' || cat === 'EKSEKUTIF') roleBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                else if (u.role === 'WALI_SANTRI' || cat === 'EKSTERNAL') roleBadgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                else if (cat === 'KUSTOM' || (roleMeta && !roleMeta.isSystem)) roleBadgeClass = 'bg-teal-50 text-teal-800 border-teal-300';
 
                 const initials = u.namaLengkap.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'U';
 
@@ -43233,7 +43242,7 @@ function printJadwalDiniyah() {
                         </td>
                         <td class="px-5 py-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${roleBadgeClass}">
-                                ${escapeHtml(u.role)}
+                                ${escapeHtml(roleDisplayName)}
                             </span>
                         </td>
                         <td class="px-5 py-4 whitespace-nowrap">
@@ -43502,38 +43511,68 @@ function printJadwalDiniyah() {
                 icon: 'school',
                 items: [
                     { id: 'getSantriList', label: 'Melihat Data & Profil Santri', desc: 'Akses membaca daftar santri dan rincian data kesantrian' },
-                    { id: 'addSantri', label: 'Pendaftaran Santri Baru', desc: 'Izin menambahkan santri baru ke dalam sistem' },
+                    { id: 'addSantri', label: 'Pendaftaran Santri Baru', desc: 'Izin menambahkan santri baru ke dalam database' },
                     { id: 'updateSantri', label: 'Mengubah Data Santri', desc: 'Izin memperbarui informasi biodata & wali santri' },
                     { id: 'deleteSantri', label: 'Menghapus Data Santri', desc: 'Izin menghapus data santri dari database' },
                     { id: 'importSantriBulk', label: 'Import Excel / Massal', desc: 'Izin mengimpor data santri dari file .xlsx' },
-                    { id: 'getMutasiData', label: 'Mutasi & Kenaikan Kelas', desc: 'Izin memproses mutasi dan riwayat akademik santri' }
+                    { id: 'getMutasiData', label: 'Mutasi & Kenaikan Kelas', desc: 'Izin memproses mutasi dan riwayat akademik santri' },
+                    { id: 'getAlumniData', label: 'Database & Mutasi Alumni', desc: 'Akses melihat dan mengelola direktori alumni santri' }
                 ]
             },
             {
-                group: 'Akademik & Pembelajaran',
+                group: 'Akademik, Qur\'an & Pembelajaran',
                 icon: 'menu_book',
                 items: [
-                    { id: 'getTahfidzRecords', label: 'Tahfidz & Setoran Hafalan', desc: 'Akses melihat dan mencatat setoran hafalan Qur\'an' },
+                    { id: 'getTahfidzRecords', label: 'Melihat Setoran Tahfidz', desc: 'Akses melihat catatan hafalan Qur\'an & halaqah' },
+                    { id: 'saveTahfidzRecord', label: 'Mencatat Hafalan Tahfidz', desc: 'Izin menginput setoran ziyadah & murajaah santri' },
+                    { id: 'getSoroganRecords', label: 'Melihat Sorogan Kitab/Qur\'an', desc: 'Akses membaca rekaman kemajuan sorogan santri' },
+                    { id: 'saveSoroganRecord', label: 'Mencatat Bimbingan Sorogan', desc: 'Izin input hasil bimbingan kitab/qur\'an individual' },
+                    { id: 'getTpqRecords', label: 'Melihat Bimbingan TPQ', desc: 'Akses melihat catatan bimbingan kitab jilid TPQ' },
+                    { id: 'saveTpqRecord', label: 'Mencatat Bimbingan & Plotting TPQ', desc: 'Izin input bimbingan TPQ dan plotting santri-ustadz' },
+                    { id: 'getDiniyahFullData', label: 'Madrasah Diniyah & Jadwal', desc: 'Akses jadwal, kelas, dan mapel madrasah diniyah' },
+                    { id: 'saveDiniyahNilai', label: 'Penilaian Rapor Madin', desc: 'Izin mengisi nilai ujian dan rapor diniyah' },
                     { id: 'getAbsensiData', label: 'Presensi & Absensi Santri', desc: 'Akses melihat dan mencatat absensi harian santri' },
                     { id: 'saveBulkAbsensi', label: 'Input Presensi Massal', desc: 'Izin simpan kehadiran seluruh kelas secara cepat' }
                 ]
             },
             {
-                group: 'Perizinan & Tata Tertib',
+                group: 'Kamar, Asrama & PSB',
+                icon: 'apartment',
+                items: [
+                    { id: 'getDataGedung', label: 'Melihat Fasilitas Kamar & Asrama', desc: 'Akses melihat kapasitas kamar dan denah asrama' },
+                    { id: 'assignSantriToRoom', label: 'Plotting Penempatan Kamar', desc: 'Izin menempatkan dan memindahkan kamar santri' },
+                    { id: 'getPSBFullData', label: 'Melihat Data PSB & Pendaftar', desc: 'Akses laporan pendaftaran santri baru' },
+                    { id: 'savePendaftar', label: 'Memproses Pendaftar PSB', desc: 'Izin verifikasi berkas dan seleksi pendaftar baru' }
+                ]
+            },
+            {
+                group: 'Perizinan, Tata Tertib & UKS',
                 icon: 'verified_user',
                 items: [
                     { id: 'getIzinSantriList', label: 'Melihat Rekap Perizinan', desc: 'Akses melihat daftar permohonan izin santri' },
-                    { id: 'approveIzinSantri', label: 'Menyetujui / Menolak Izin', desc: 'Otoritas verifikasi dan persetujuan perizinan perpulangan' },
-                    { id: 'getPelanggaranSantri', label: 'Pelanggaran & Kedisiplinan', desc: 'Akses mencatat dan melihat rekam jejak kedisiplinan' }
+                    { id: 'approveIzinSantri', label: 'Menyetujui / Menolak Izin', desc: 'Otoritas verifikasi dan persetujuan izin perpulangan' },
+                    { id: 'getPelanggaranSantri', label: 'Pelanggaran & Kedisiplinan', desc: 'Akses melihat rekam jejak kedisiplinan santri' },
+                    { id: 'savePelanggaran', label: 'Mencatat Surat Peringatan & Hukuman', desc: 'Izin menginput poin pelanggaran santri' },
+                    { id: 'getKesehatanData', label: 'Rekam Medis & Layanan UKS', desc: 'Akses riwayat sakit dan tindakan medis santri' }
                 ]
             },
             {
                 group: 'Keuangan & Transaksi',
                 icon: 'payments',
                 items: [
-                    { id: 'getKeuanganData', label: 'Melihat Data Keuangan & SPP', desc: 'Akses membaca laporan keuangan dan status pembayaran' },
-                    { id: 'saveTransaksiKeuangan', label: 'Mencatat Pembayaran & Transaksi', desc: 'Izin memproses transaksi pembayaran santri dan kas' },
-                    { id: 'getTagihanList', label: 'Mengelola Tagihan Santri', desc: 'Izin membuat dan mengelola tagihan santri' }
+                    { id: 'getKeuanganData', label: 'Melihat Data Keuangan & Kas', desc: 'Akses membaca laporan kas masuk-keluar & SPP' },
+                    { id: 'saveTransaksiKeuangan', label: 'Mencatat Transaksi & Kas', desc: 'Izin memproses pencatatan transaksi kas' },
+                    { id: 'getTagihanList', label: 'Mengelola Tagihan Santri', desc: 'Izin membuat tagihan bulanan dan tarif SPP' },
+                    { id: 'bayarTagihanSantri', label: 'Menerima Pembayaran SPP', desc: 'Izin memproses pelunasan tagihan santri' }
+                ]
+            },
+            {
+                group: 'Kepegawaian & SDM',
+                icon: 'badge',
+                items: [
+                    { id: 'getPegawaiData', label: 'Melihat Data Pegawai & Guru', desc: 'Akses membaca direktori ustadz dan staf pesantren' },
+                    { id: 'savePegawai', label: 'Menambah & Mengubah Pegawai', desc: 'Izin input biodata, gaji, dan jabatan pegawai' },
+                    { id: 'deletePegawai', label: 'Menghapus Data Pegawai', desc: 'Izin menghapus berkas data pegawai dari database' }
                 ]
             },
             {
@@ -43544,7 +43583,10 @@ function printJadwalDiniyah() {
                     { id: 'saveUser', label: 'Menambah & Mengubah Pengguna', desc: 'Izin membuat akun baru dan mengedit akses staf' },
                     { id: 'deleteUser', label: 'Menonaktifkan / Hapus Pengguna', desc: 'Izin menonaktifkan atau menghapus akun pengguna' },
                     { id: 'getRolesList', label: 'Melihat Manajemen Peran (Role)', desc: 'Akses melihat konfigurasi peran dan izin' },
-                    { id: 'saveRolePermissions', label: 'Mengubah Hak Akses & Peran', desc: 'Otoritas mengonfigurasi matriks keamanan RBAC' }
+                    { id: 'saveRolePermissions', label: 'Mengubah Hak Akses & Peran', desc: 'Otoritas mengonfigurasi matriks keamanan RBAC' },
+                    { id: 'saveRole', label: 'Membuat Peran Kustom Baru', desc: 'Izin mendefinisikan peran kustom baru di sistem' },
+                    { id: 'deleteRole', label: 'Menghapus Peran Kustom', desc: 'Izin menghapus peran kustom non-sistem' },
+                    { id: 'getPengaturan', label: 'Profil Lembaga & Pengaturan', desc: 'Akses mengubah logo, kop surat, dan identitas pesantren' }
                 ]
             }
         ];
@@ -43576,6 +43618,9 @@ function printJadwalDiniyah() {
 
                 renderRolesCards(window.cachedRolesList);
                 syncRoleDropdowns(window.cachedRolesList);
+                if (typeof renderUsersTable === 'function' && Array.isArray(window.cachedUsersList) && window.cachedUsersList.length > 0) {
+                    renderUsersTable(window.cachedUsersList);
+                }
             };
 
             const onRolesError = function (err) {
@@ -43616,9 +43661,16 @@ function printJadwalDiniyah() {
                     roleName: 'Admin Unit',
                     badge: 'Operasional',
                     category: 'OPERASIONAL',
-                    description: 'Mengelola data harian, pendaftaran, dan administrasi umum tanpa akses ke inti sistem.',
+                    description: 'Mengelola data harian kesantrian, absensi, perizinan, dan administrasi umum.',
                     icon: 'person_outline',
-                    permissions: ['getSantriList', 'addSantri', 'updateSantri', 'deleteSantri', 'importSantriBulk', 'getUsersList', 'saveUser', 'deleteUser', 'getRolesList', 'saveRolePermissions', 'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri'],
+                    permissions: [
+                        'getSantriList', 'addSantri', 'updateSantri', 'deleteSantri', 'importSantriBulk', 'getMutasiData', 'getAlumniData',
+                        'getTahfidzRecords', 'saveTahfidzRecord', 'getSoroganRecords', 'saveSoroganRecord', 'getTpqRecords', 'saveTpqRecord', 'saveTpqPlotting', 'getDiniyahFullData', 'saveDiniyahNilai', 'getAbsensiData', 'saveBulkAbsensi',
+                        'getDataGedung', 'assignSantriToRoom', 'getPSBFullData', 'savePendaftar',
+                        'getIzinSantriList', 'approveIzinSantri', 'getPelanggaranSantri', 'savePelanggaran', 'getKesehatanData',
+                        'getPegawaiData', 'savePegawai',
+                        'getUsersList', 'saveUser', 'deleteUser', 'getRolesList', 'saveRolePermissions', 'saveRole', 'deleteRole', 'getPengaturan'
+                    ],
                     isSystem: true
                 },
                 {
@@ -43628,7 +43680,7 @@ function printJadwalDiniyah() {
                     category: 'FINANSIAL',
                     description: 'Fokus pada pengelolaan SPP, donasi, laporan keuangan pesantren, dan pengeluaran.',
                     icon: 'payments',
-                    permissions: ['getSantriList', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList'],
+                    permissions: ['getSantriList', 'getKeuanganData', 'saveTransaksiKeuangan', 'getTagihanList', 'bayarTagihanSantri'],
                     isSystem: true
                 },
                 {
@@ -43636,9 +43688,13 @@ function printJadwalDiniyah() {
                     roleName: 'Ustadz / Pengajar',
                     badge: 'Akademik',
                     category: 'AKADEMIK',
-                    description: 'Akses input nilai rapor, hafalan tahfidz, sorogan, dan absensi kelas santri.',
+                    description: 'Akses input hafalan tahfidz, sorogan, bimbingan TPQ, diniyah, dan absensi kelas santri.',
                     icon: 'menu_book',
-                    permissions: ['getSantriList', 'getTahfidzRecords', 'getAbsensiData', 'saveBulkAbsensi'],
+                    permissions: [
+                        'getSantriList', 'getTahfidzRecords', 'saveTahfidzRecord', 'getSoroganRecords', 'saveSoroganRecord',
+                        'getTpqRecords', 'saveTpqRecord', 'getDiniyahFullData', 'saveDiniyahNilai', 'getAbsensiData', 'saveBulkAbsensi',
+                        'getPelanggaranSantri', 'savePelanggaran', 'getIzinSantriList'
+                    ],
                     isSystem: true
                 },
                 {
@@ -43646,9 +43702,13 @@ function printJadwalDiniyah() {
                     roleName: 'Pimpinan / Pengasuh',
                     badge: 'Eksekutif',
                     category: 'EKSEKUTIF',
-                    description: 'Akses dasbor eksekutif, laporan global, dan perizinan kepulangan santri.',
+                    description: 'Akses dasbor eksekutif, laporan global, dan verifikasi perizinan kepulangan santri.',
                     icon: 'local_police',
-                    permissions: ['getSantriList', 'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri', 'getPelanggaranSantri', 'getKeuanganData'],
+                    permissions: [
+                        'getSantriList', 'getTahfidzRecords', 'getSoroganRecords', 'getTpqRecords', 'getDiniyahFullData',
+                        'getAbsensiData', 'getIzinSantriList', 'approveIzinSantri', 'getPelanggaranSantri', 'getKeuanganData',
+                        'getDataGedung', 'getPSBFullData', 'getPegawaiData', 'getAlumniData', 'getRolesList', 'getPengaturan'
+                    ],
                     isSystem: true
                 },
                 {
@@ -43656,9 +43716,9 @@ function printJadwalDiniyah() {
                     roleName: 'Wali Santri',
                     badge: 'Eksternal',
                     category: 'EKSTERNAL',
-                    description: 'Akses terbatas aplikasi mobile untuk melihat tagihan, nilai, dan rekam jejak anak.',
+                    description: 'Akses terbatas wali santri untuk melihat tagihan, nilai, tahfidz, dan perizinan anak.',
                     icon: 'family_restroom',
-                    permissions: ['getTahfidzRecords', 'getAbsensiData'],
+                    permissions: ['getSantriList', 'getTahfidzRecords', 'getSoroganRecords', 'getDiniyahFullData', 'getAbsensiData', 'getIzinSantriList', 'getTagihanList'],
                     isSystem: true
                 }
             ];
@@ -43773,6 +43833,10 @@ function printJadwalDiniyah() {
             }
         }
 
+        try {
+            syncRoleDropdowns(getDefaultRolesFallback());
+        } catch (eInitRoles) {}
+
         function openPermissionModal(roleIdentifier) {
             const role = (window.cachedRolesList || []).find(r => 
                 r.roleId === roleIdentifier || 
@@ -43879,13 +43943,29 @@ function printJadwalDiniyah() {
             const roleId = document.getElementById('permission-target-role-id').value;
             if (!roleId) return;
 
+            const existingRole = (window.cachedRolesList || []).find(r => r.roleId === roleId);
+            const existingPerms = existingRole && Array.isArray(existingRole.permissions) ? [...existingRole.permissions] : [];
+
+            // Kumpulkan seluruh permission IDs yang ada di UI checkbox matrix
+            const allUiPermIds = new Set();
+            (window.KHODIM_PERMISSION_DEFINITIONS || []).forEach(group => {
+                (group.items || []).forEach(item => allUiPermIds.add(item.id));
+            });
+
+            // Pertahankan permissions existing yang tidak ditampilkan di UI (internal/extended permissions)
+            const preservedPerms = existingPerms.filter(p => !allUiPermIds.has(p));
+
             const selected = [];
             const checkboxes = document.querySelectorAll('input[name="role_permission_checkbox"]:checked');
             checkboxes.forEach(cb => selected.push(cb.value));
 
-            if (!selected.includes('checkUserSession')) selected.push('checkUserSession');
-            if (!selected.includes('verifyLogin')) selected.push('verifyLogin');
-            if (!selected.includes('getDashboardData')) selected.push('getDashboardData');
+            // Gabungkan selected UI + preserved
+            const finalPerms = Array.from(new Set([...selected, ...preservedPerms]));
+
+            if (!finalPerms.includes('checkUserSession')) finalPerms.push('checkUserSession');
+            if (!finalPerms.includes('verifyLogin')) finalPerms.push('verifyLogin');
+            if (!finalPerms.includes('renewSession')) finalPerms.push('renewSession');
+            if (!finalPerms.includes('getDashboardData')) finalPerms.push('getDashboardData');
 
             const btnSave = document.getElementById('btn-save-permission');
             const origHtml = btnSave ? btnSave.innerHTML : '';
@@ -43913,9 +43993,9 @@ function printJadwalDiniyah() {
                 google.script.run
                     .withSuccessHandler(onSaveSuccess)
                     .withFailureHandler(onSaveError)
-                    .saveRolePermissions(roleId, selected, token);
+                    .saveRolePermissions(roleId, finalPerms, token);
             } else if (typeof callAppsScriptPostIframe === 'function') {
-                callAppsScriptPostIframe('saveRolePermissions', [roleId, selected, token], onSaveSuccess, onSaveError);
+                callAppsScriptPostIframe('saveRolePermissions', [roleId, finalPerms, token], onSaveSuccess, onSaveError);
             } else {
                 setTimeout(onSaveSuccess, 300);
             }

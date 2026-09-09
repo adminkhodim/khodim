@@ -89,7 +89,7 @@ function executeSecurePipeline(action, args, payload, e) {
   var freshUser = KhodimSecurity.AuthFreshnessGuard.verifyUserFreshness(tenantContext, tenantContext.userId, tenantContext.role);
 
   // 4. Stage 5: RBAC Guard
-  var isPermitted = KhodimSecurity.RBACGuard.checkPermission(freshUser.role, action);
+  var isPermitted = KhodimSecurity.RBACGuard.checkPermission(freshUser.role, action, tenantContext);
   if (!isPermitted) {
     var errRbac = new Error("FORBIDDEN: Insufficient permissions for role '" + freshUser.role + "' on action '" + action + "'.");
     errRbac.statusCode = 403;
@@ -9294,6 +9294,14 @@ function getRolesList(sessionToken) {
 
 function saveRolePermissions(roleName, permissions, sessionToken) {
   return executeSecurePipeline('saveRolePermissions', [roleName, permissions], { sessionToken: sessionToken });
+}
+
+function saveRole(rolePayload, sessionToken) {
+  return executeSecurePipeline('saveRole', [rolePayload], { sessionToken: sessionToken });
+}
+
+function deleteRole(roleId, sessionToken) {
+  return executeSecurePipeline('deleteRole', [roleId], { sessionToken: sessionToken });
 }
 
 function provisionNewTenant(registrationData, sessionToken) {

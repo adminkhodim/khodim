@@ -760,6 +760,11 @@ var KhodimRepository = (function () {
 
         KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'SAVE_ROLE_PERMISSIONS', cleanRole, { permissions: permissionsArray });
 
+        if (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard && typeof KhodimSecurity.RBACGuard.invalidateRoleCache === 'function') {
+            var tId = (tenantContext && tenantContext.tenantId) ? tenantContext.tenantId : 'default';
+            KhodimSecurity.RBACGuard.invalidateRoleCache(tId, cleanRole);
+        }
+
         return {
             success: true,
             roleName: cleanRole,
@@ -813,6 +818,11 @@ var KhodimRepository = (function () {
 
         KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'CREATE_CUSTOM_ROLE', roleId, roleData);
 
+        if (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard && typeof KhodimSecurity.RBACGuard.invalidateRoleCache === 'function') {
+            var tId = (tenantContext && tenantContext.tenantId) ? tenantContext.tenantId : 'default';
+            KhodimSecurity.RBACGuard.invalidateRoleCache(tId, roleId);
+        }
+
         return {
             success: true,
             role: {
@@ -859,6 +869,11 @@ var KhodimRepository = (function () {
 
         delete KhodimSecurity.RBACGuard.rolePermissions[cleanId];
         KhodimAdapter.StructuredLogger.logAudit(tenantContext, 'DELETE_CUSTOM_ROLE', cleanId, { deleted: true });
+
+        if (typeof KhodimSecurity !== 'undefined' && KhodimSecurity.RBACGuard && typeof KhodimSecurity.RBACGuard.invalidateRoleCache === 'function') {
+            var tId = (tenantContext && tenantContext.tenantId) ? tenantContext.tenantId : 'default';
+            KhodimSecurity.RBACGuard.invalidateRoleCache(tId, cleanId);
+        }
 
         return {
             success: true,
