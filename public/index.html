@@ -17629,9 +17629,13 @@
             const STORAGE_KEY_URL = 'khodim_supabase_url';
             const STORAGE_KEY_KEY = 'khodim_supabase_anon_key';
 
+            const DEFAULT_SUPABASE_URL = 'https://kdrfolnhbpnlptrrcpki.supabase.co';
+            const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcmZvbG5oYnBubHB0cnJjcGtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0MDI0MTIsImV4cCI6MjA5OTk3ODQxMn0.lMai61iGufIDrxww02CJLorNLIm7HCvDMQJaobMroMk';
+            const DEFAULT_TENANT_ID = '00000000-0000-0000-0000-000000000001';
+
             function getConfig() {
-                const url = localStorage.getItem(STORAGE_KEY_URL) || (typeof window.__KHODIM_SUPABASE_URL !== 'undefined' ? window.__KHODIM_SUPABASE_URL : '');
-                const key = localStorage.getItem(STORAGE_KEY_KEY) || (typeof window.__KHODIM_SUPABASE_KEY !== 'undefined' ? window.__KHODIM_SUPABASE_KEY : '');
+                const url = localStorage.getItem(STORAGE_KEY_URL) || (typeof window.__KHODIM_SUPABASE_URL !== 'undefined' ? window.__KHODIM_SUPABASE_URL : DEFAULT_SUPABASE_URL);
+                const key = localStorage.getItem(STORAGE_KEY_KEY) || (typeof window.__KHODIM_SUPABASE_KEY !== 'undefined' ? window.__KHODIM_SUPABASE_KEY : DEFAULT_SUPABASE_ANON_KEY);
                 return { url: (url || '').trim(), key: (key || '').trim() };
             }
 
@@ -17642,7 +17646,7 @@
                     const saved = localStorage.getItem('khodim_tenant_id');
                     if (saved) return saved;
                 } catch (e) {}
-                return (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+                return (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || DEFAULT_TENANT_ID;
             }
 
             function init(customUrl, customKey, customTenantId) {
