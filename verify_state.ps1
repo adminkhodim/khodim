@@ -28,15 +28,15 @@ for ($i = $lines.Count - 5; $i -lt $lines.Count; $i++) {
 # Verify structural fixes still intact
 $mainOpen = 0; $mainClose = 0
 $toastDup = 0
-$roleMatrix = $false
+$manajemenPeran = $false
 foreach ($l in $lines) {
     if ($l -match '<main\b') { $mainOpen++ }
     if ($l -match '</main>') { $mainClose++ }
     if ($l -match 'id="toast-container"') { $toastDup++ }
-    if ($l -match "roleMatrixContent\.style\.display = 'none'") { $roleMatrix = $true }
+    if ($l -match "manajemenPeranContent\.style\.display = 'none'") { $manajemenPeran = $true }
 }
 Write-Output ""
 Write-Output "=== Structural Verification ==="
 Write-Output "<main> tags: $mainOpen open, $mainClose close (should be 1/1)"
 Write-Output "toast-container count: $toastDup (should be 1)"
-Write-Output "roleMatrixContent in hide: $roleMatrix (should be True)"
+Write-Output "manajemenPeranContent in hide: $manajemenPeran (should be True)"
