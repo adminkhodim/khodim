@@ -200,6 +200,23 @@ CREATE POLICY p_buildings_select_transition ON public.buildings
     FOR SELECT TO anon
     USING (tenant_id = public.current_tenant_id());
 
+-- F. employees, roles & user_accounts (Read-Only pendukung Kepegawaian & Otorisasi)
+DROP POLICY IF EXISTS p_employees_select_transition ON public.employees;
+CREATE POLICY p_employees_select_transition ON public.employees
+    FOR SELECT TO anon
+    USING (tenant_id = public.current_tenant_id());
+
+DROP POLICY IF EXISTS p_roles_select_transition ON public.roles;
+CREATE POLICY p_roles_select_transition ON public.roles
+    FOR SELECT TO anon
+    USING (tenant_id IS NULL OR tenant_id = public.current_tenant_id());
+
+DROP POLICY IF EXISTS p_user_accounts_select_transition ON public.user_accounts;
+CREATE POLICY p_user_accounts_select_transition ON public.user_accounts
+    FOR SELECT TO anon
+    USING (tenant_id = public.current_tenant_id());
+
 -- =============================================================================
 -- SELESAI: 20260914000000_khodim_auth_bridge.sql
 -- =============================================================================
+
