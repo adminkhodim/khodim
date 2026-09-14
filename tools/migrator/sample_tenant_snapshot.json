@@ -1,0 +1,529 @@
+{
+  "formatVersion": "1.1.0",
+  "exportedAt": "2026-09-14T03:30:00.000Z",
+  "tenantId": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+  "tenantName": "Pondok Pesantren Al-Khidmah Modern",
+  "metadata": {
+    "ID_LEMBAGA": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+    "NAMA_PESANTREN": "Pondok Pesantren Al-Khidmah Modern",
+    "PENGASUH": "KH. Abdullah Munir",
+    "ALAMAT": "Jl. Pesantren No. 45, Cirebon, Jawa Barat",
+    "TELEPON": "0231-889977",
+    "EMAIL": "sekretariat@alkhidmah.ponpes.id",
+    "NSPP": "510032090012"
+  },
+  "sheets": {
+    "users": [
+      {
+        "USER_ID": "USR-1001",
+        "NAMA_LENGKAP": "Ust. Rahmat Hidayat, M.Pd",
+        "EMAIL": "rahmat@alkhidmah.ponpes.id",
+        "USERNAME": "admin_rahmat",
+        "PASSWORD": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ROLE": "SUPERADMIN",
+        "JABATAN": "Kepala Sekretariat & Admin IT",
+        "NO_WA": "081234567890",
+        "STATUS": "ACTIVE"
+      },
+      {
+        "USER_ID": "USR-1002",
+        "NAMA_LENGKAP": "Ust. Ahmad Fauzi, S.Pd.I",
+        "EMAIL": "fauzi@alkhidmah.ponpes.id",
+        "USERNAME": "ustadz_fauzi",
+        "PASSWORD": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ROLE": "GURU_TAHFIDZ",
+        "JABATAN": "Koordinator Tahfidz Al-Qur'an",
+        "NO_WA": "081398765432",
+        "STATUS": "ACTIVE"
+      }
+    ],
+    "roles": [
+      {
+        "ROLE_ID": "SUPERADMIN",
+        "ROLE_NAME": "Super Administrator",
+        "DESCRIPTION": "Akses penuh seluruh modul sistem.",
+        "BADGE": "Sistem",
+        "CATEGORY": "UTAMA",
+        "ICON": "admin_panel_settings",
+        "PERMISSIONS_JSON": "[\"*\"]",
+        "IS_SYSTEM": true
+      },
+      {
+        "ROLE_ID": "GURU_TAHFIDZ",
+        "ROLE_NAME": "Asatidz Tahfidz",
+        "DESCRIPTION": "Pencatatan setoran hafalan, mutabaah, dan halaqah.",
+        "BADGE": "Sistem",
+        "CATEGORY": "AKADEMIK",
+        "ICON": "menu_book",
+        "PERMISSIONS_JSON": "[\"getTahfidzData\", \"addTahfidzRecord\"]",
+        "IS_SYSTEM": true
+      }
+    ],
+    "gedung": [
+      {
+        "ID_GEDUNG": "GDG-01",
+        "NAMA_GEDUNG": "Gedung Al-Faruq (Putra)",
+        "TIPE": "Asrama Putra",
+        "JUMLAH_LANTAI": 2,
+        "STATUS": "Aktif"
+      },
+      {
+        "ID_GEDUNG": "GDG-02",
+        "NAMA_GEDUNG": "Gedung Khadijah (Putri)",
+        "TIPE": "Asrama Putri",
+        "JUMLAH_LANTAI": 2,
+        "STATUS": "Aktif"
+      }
+    ],
+    "kamar": [
+      {
+        "ID_KAMAR": "KMR-101",
+        "ID_GEDUNG": "GDG-01",
+        "NAMA_KAMAR": "Kamar Abu Bakar",
+        "LANTAI": 1,
+        "TIPE_KAMAR": "Reguler",
+        "KAPASITAS": 8,
+        "STATUS": "Tersedia"
+      },
+      {
+        "ID_KAMAR": "KMR-102",
+        "ID_GEDUNG": "GDG-01",
+        "NAMA_KAMAR": "Kamar Umar bin Khattab",
+        "LANTAI": 1,
+        "TIPE_KAMAR": "Reguler",
+        "KAPASITAS": 8,
+        "STATUS": "Tersedia"
+      },
+      {
+        "ID_KAMAR": "KMR-201",
+        "ID_GEDUNG": "GDG-02",
+        "NAMA_KAMAR": "Kamar Aisyah",
+        "LANTAI": 1,
+        "TIPE_KAMAR": "Reguler",
+        "KAPASITAS": 8,
+        "STATUS": "Tersedia"
+      }
+    ],
+    "pegawai": [
+      {
+        "ID_PEGAWAI": "PEG-01",
+        "NIP": "PEG-19880101-01",
+        "NAMA_LENGKAP": "Ust. Ahmad Fauzi, S.Pd.I",
+        "GELAR_DEPAN": "Ust.",
+        "GELAR_BELAKANG": "S.Pd.I",
+        "JENIS_KELAMIN": "L",
+        "STATUS_KEPEGAWAIAN": "Tetap",
+        "JABATAN": "Guru Tahfidz",
+        "UNIT_KERJA": "Madrasah Tahfidz",
+        "PENDIDIKAN_TERAKHIR": "S1 Pendidikan Agama Islam",
+        "NO_HP_WA": "081398765432",
+        "EMAIL": "fauzi@alkhidmah.ponpes.id",
+        "STATUS_AKTIF": "Aktif",
+        "TANGGAL_MASUK": "2020-07-15",
+        "ESTIMASI_GAJI": 4500000
+      },
+      {
+        "ID_PEGAWAI": "PEG-02",
+        "NIP": "PEG-19920510-02",
+        "NAMA_LENGKAP": "Ustadzah Fatimah Az-Zahra, S.Ag",
+        "GELAR_DEPAN": "Ustdzh.",
+        "GELAR_BELAKANG": "S.Ag",
+        "JENIS_KELAMIN": "P",
+        "STATUS_KEPEGAWAIAN": "Tetap",
+        "JABATAN": "Wali Asrama Putri",
+        "UNIT_KERJA": "Kesantrian Putri",
+        "PENDIDIKAN_TERAKHIR": "S1 Ilmu Al-Qur'an",
+        "NO_HP_WA": "081277665544",
+        "EMAIL": "fatimah@alkhidmah.ponpes.id",
+        "STATUS_AKTIF": "Aktif",
+        "TANGGAL_MASUK": "2021-08-01",
+        "ESTIMASI_GAJI": 4200000
+      }
+    ],
+    "santri": [
+      {
+        "NIS": "2024001",
+        "NIK": "3209123456780001",
+        "Nama Lengkap": "Muhammad Zaid Al-Faqih",
+        "Jenis(L/P)": "L",
+        "Foto Profil": "https://example.com/avatar/zaid.jpg",
+        "Kategori": "Mukim",
+        "Asrama/Kamar": "Kamar Abu Bakar",
+        "Tingkatan Al-Qur'an": "Juz 3",
+        "Tingkatan Diniyah": "Wustha 1",
+        "Tingkatan Formal": "Kelas 7 SMP",
+        "Tahun Masuk": "2024",
+        "Tempat Lahir": "Cirebon",
+        "Tanggal Lahir": "2012-05-14",
+        "Jalan RT/RW": "Jl. Mawar No. 12 RT 02/05",
+        "Desa/Kelurahan": "Karyamulya",
+        "Kecamatan": "Kesambi",
+        "Kab/Kota": "Kota Cirebon",
+        "Provinsi": "Jawa Barat",
+        "Nama Wali": "H. Bambang Prasetyo",
+        "Nomor WA Wali": "081211223344",
+        "Status": "Aktif"
+      },
+      {
+        "NIS": "2024002",
+        "NIK": "3209123456780002",
+        "Nama Lengkap": "Abdullah Azzam Pratama",
+        "Jenis(L/P)": "L",
+        "Foto Profil": "",
+        "Kategori": "Mukim",
+        "Asrama/Kamar": "Kamar Umar bin Khattab",
+        "Tingkatan Al-Qur'an": "Juz 5",
+        "Tingkatan Diniyah": "Wustha 1",
+        "Tingkatan Formal": "Kelas 7 SMP",
+        "Tahun Masuk": "2024",
+        "Tempat Lahir": "Indramayu",
+        "Tanggal Lahir": "2012-08-20",
+        "Jalan RT/RW": "Desa Jatibarang RT 01/02",
+        "Desa/Kelurahan": "Jatibarang",
+        "Kecamatan": "Jatibarang",
+        "Kab/Kota": "Kab. Indramayu",
+        "Provinsi": "Jawa Barat",
+        "Nama Wali": "H. Bambang Prasetyo",
+        "Nomor WA Wali": "081211223344",
+        "Status": "Aktif"
+      },
+      {
+        "NIS": "2024003",
+        "NIK": "3209123456780003",
+        "Nama Lengkap": "Siti Aisyah Humaira",
+        "Jenis(L/P)": "P",
+        "Foto Profil": "",
+        "Kategori": "Mukim",
+        "Asrama/Kamar": "Kamar Aisyah",
+        "Tingkatan Al-Qur'an": "Juz 1",
+        "Tingkatan Diniyah": "Ula 2",
+        "Tingkatan Formal": "Kelas 8 MTs",
+        "Tahun Masuk": "2023",
+        "Tempat Lahir": "Kuningan",
+        "Tanggal Lahir": "2011-11-09",
+        "Jalan RT/RW": "Jl. Siliwangi No. 88",
+        "Desa/Kelurahan": "Purwawinangun",
+        "Kecamatan": "Kuningan",
+        "Kab/Kota": "Kab. Kuningan",
+        "Provinsi": "Jawa Barat",
+        "Nama Wali": "Drs. Hendra Setiawan",
+        "Nomor WA Wali": "081322446688",
+        "Status": "Aktif"
+      }
+    ],
+    "tahfidzSesi": [
+      {
+        "ID_SESI": "SESI-01",
+        "NAMA_SESI": "Halaqah Subuh",
+        "JENIS_SESI": "Setoran Baru",
+        "JAM_MULAI": "05:15",
+        "JAM_SELESAI": "06:30",
+        "HARI_AKTIF": "Senin,Selasa,Rabu,Kamis,Sabtu,Ahad",
+        "STATUS_AKTIF": "Aktif",
+        "URUTAN": 1
+      },
+      {
+        "ID_SESI": "SESI-02",
+        "NAMA_SESI": "Halaqah Ashar (Muraja'ah)",
+        "JENIS_SESI": "Muraja'ah",
+        "JAM_MULAI": "16:00",
+        "JAM_SELESAI": "17:15",
+        "HARI_AKTIF": "Senin,Selasa,Rabu,Kamis,Sabtu,Ahad",
+        "STATUS_AKTIF": "Aktif",
+        "URUTAN": 2
+      }
+    ],
+    "tahfidzHalaqah": [
+      {
+        "ID_HALAQAH": "HLQ-01",
+        "NAMA_HALAQAH": "Halaqah Imam Al-Jazari",
+        "KATEGORI": "Reguler Putra",
+        "ID_MUHAFIZ": "PEG-19880101-01",
+        "NAMA_MUHAFIZ": "Ust. Ahmad Fauzi, S.Pd.I",
+        "TARGET_PROGRAM": "Target 5 Juz / Tahun",
+        "DAFTAR_NIS_SANTRI": "2024001,2024002"
+      }
+    ],
+    "tahfidzTarget": [
+      {
+        "NIS": "2024001",
+        "NAMA_SANTRI": "Muhammad Zaid Al-Faqih",
+        "TARGET_CAPAIAN": "Juz 30 (Lulus Mutqin)",
+        "DEADLINE_TARGET": "2026-12-31"
+      }
+    ],
+    "tahfidzRecords": [
+      {
+        "ID_RECORD": "REC-TH-001",
+        "TANGGAL": "2026-09-12",
+        "WAKTU_SESI": "Halaqah Subuh",
+        "NIS": "2024001",
+        "NAMA_SANTRI": "Muhammad Zaid Al-Faqih",
+        "KELAS": "Kelas 7 SMP",
+        "HALAQAH": "Halaqah Imam Al-Jazari",
+        "JUZ": "Juz 30",
+        "SURAH": "An-Naba'",
+        "AYAT_HALAMAN": "Ayat 1-20",
+        "TIPE_SETORAN": "Ziyadah",
+        "STATUS_KELANCARAN": "Lancar",
+        "NILAI_TAJWID": "A",
+        "MUHAFIZ": "Ust. Ahmad Fauzi, S.Pd.I",
+        "CATATAN": "Makharijul huruf sangat fasih, lanjutkan ayat 21-40."
+      }
+    ],
+    "peraturan": [
+      {
+        "ID_PERATURAN": "REG-01",
+        "PASAL": "Pasal 4 Ayat 1",
+        "DESKRIPSI_PELANGGARAN": "Terlambat shalat berjamaah di masjid lebih dari 5 menit tanpa uzur syar'i",
+        "KATEGORI": "Ringan",
+        "POIN_PELANGGARAN": 5,
+        "SANKSI_DEFAULT": "Teguran lisan dan membaca istighfar 100x",
+        "STATUS": "Aktif"
+      }
+    ],
+    "ambangSP": [
+      {
+        "TINGKAT_SP": "Peringatan 1",
+        "AMBANG_POIN_MIN": 25,
+        "AMBANG_POIN_MAX": 50,
+        "TINDAKAN_DEFAULT": "Pemanggilan santri dan surat peringatan pertama ke wali santri",
+        "STATUS": "Aktif"
+      }
+    ],
+    "pelanggaran": [
+      {
+        "ID_PELANGGARAN": "PLG-001",
+        "TANGGAL": "2026-09-10",
+        "NIS": "2024002",
+        "NAMA_SANTRI": "Abdullah Azzam Pratama",
+        "KAMAR_ASRAMA": "Kamar Umar bin Khattab",
+        "JENIS_PELANGGARAN": "Terlambat shalat berjamaah di masjid",
+        "KATEGORI": "Ringan",
+        "POIN": 5,
+        "SANKSI": "Membaca Al-Qur'an 1 juz di serambi masjid",
+        "STATUS_SANKSI": "Selesai Dijalankan",
+        "PETUGAS": "Ust. Rahmat Hidayat",
+        "CATATAN": "Telah menjalankan sanksi dengan baik."
+      }
+    ],
+    "perizinan": [
+      {
+        "ID_IZIN": "IZN-001",
+        "NIS": "2024001",
+        "NAMA_SANTRI": "Muhammad Zaid Al-Faqih",
+        "KAMAR_ASRAMA": "Kamar Abu Bakar",
+        "KEPERLUAN": "Menghadiri pernikahan saudara kandung",
+        "TANGGAL_KELUAR": "2026-09-15 08:00",
+        "TANGGAL_KEMBALI": "2026-09-16 17:00",
+        "STATUS_APPROVAL": "Disetujui",
+        "STATUS_PERJALANAN": "Menunggu Berangkat",
+        "APPROVER": "KH. Abdullah Munir",
+        "WAKTU_CHECKOUT": "",
+        "WAKTU_CHECKIN": "",
+        "CATATAN": "Wajib kembali tepat waktu sebelum maghrib."
+      }
+    ],
+    "kesehatan": [
+      {
+        "ID_PEMERIKSAAN": "MED-001",
+        "TANGGAL": "2026-09-11",
+        "NIS": "2024003",
+        "NAMA_SANTRI": "Siti Aisyah Humaira",
+        "KELUHAN": "Demam ringan dan pusing",
+        "DIAGNOSA": "Flu dan kelelahan",
+        "TINDAKAN": "Istirahat di poskestren 1 hari",
+        "OBAT": "Paracetamol 500mg, Vitamin C",
+        "TENAGA_MEDIS": "dr. Nurul Huda",
+        "STATUS": "Sembuh",
+        "CATATAN": "Sudah kembali beraktivitas normal."
+      }
+    ],
+    "mutasi": [
+      {
+        "ID_MUTASI": "MUT-001",
+        "TANGGAL": "2026-07-15",
+        "NIS": "2024003",
+        "NAMA_SANTRI": "Siti Aisyah Humaira",
+        "JENIS_MUTASI": "Kenaikan Kelas",
+        "DARI_KELAS": "Ula 1",
+        "KE_KELAS": "Ula 2",
+        "ALASAN": "Lulus ujian evaluasi semester genap",
+        "STATUS": "Disetujui",
+        "OPERATOR": "Admin Kesantrian"
+      }
+    ],
+    "jadwalKegiatan": [
+      {
+        "ID_JADWAL": "JADWAL-01",
+        "TIPE": "Ibadah",
+        "NAMA_KEGIATAN": "Shalat Subuh Berjamaah",
+        "KATEGORI": "Wajib",
+        "HARI": "Setiap Hari",
+        "TANGGAL": "",
+        "WAKTU_MULAI": "04:30",
+        "WAKTU_SELESAI": "05:15",
+        "LOKASI": "Masjid Jami' Al-Khidmah",
+        "PJ": "Bagian Keagamaan",
+        "DESKRIPSI": "Seluruh santri mukim wajib berada di shaf 10 menit sebelum adzan."
+      }
+    ],
+    "masterAbsensi": [
+      {
+        "ID_MASTER_ABSENSI": "ABS-M-01",
+        "KODE_KEGIATAN": "SHALAT_SUBUH",
+        "NAMA_KEGIATAN": "Shalat Subuh Berjamaah",
+        "KATEGORI": "Ibadah",
+        "HARI": "Setiap Hari",
+        "WAKTU_MULAI": "04:30",
+        "WAKTU_SELESAI": "05:15",
+        "STATUS": "Aktif"
+      }
+    ],
+    "absensiSantri": [
+      {
+        "ID": "ABS-REC-001",
+        "Tanggal": "2026-09-14",
+        "Waktu": "04:45",
+        "NIS": "2024001",
+        "Nama": "Muhammad Zaid Al-Faqih",
+        "Kelas/Kamar": "Kamar Abu Bakar",
+        "Kategori": "Ibadah",
+        "Kegiatan": "Shalat Subuh Berjamaah",
+        "Status": "Hadir",
+        "Keterangan": "Tepat waktu"
+      }
+    ],
+    "psbGelombang": [
+      {
+        "ID Gelombang": "PSB-2026-G1",
+        "Nama Gelombang": "Gelombang 1 Reguler 2026/2027",
+        "Kategori": "Santri Baru",
+        "Tanggal Buka": "2026-01-01",
+        "Tanggal Tutup": "2026-03-31",
+        "Target Kuota": 100,
+        "Status": "Ditutup"
+      }
+    ],
+    "psbPendaftar": [
+      {
+        "No_Pendaftaran": "REG-2026-001",
+        "Gelombang": "Gelombang 1 Reguler 2026/2027",
+        "Kategori_Pendaftaran": "SMP",
+        "Jalur": "Reguler",
+        "NISN": "0123456789",
+        "NIK": "3209123456780001",
+        "Nama_Lengkap": "Muhammad Zaid Al-Faqih",
+        "Jenis_Kelamin": "L",
+        "Tempat_Lahir": "Cirebon",
+        "Tanggal_Lahir": "2012-05-14",
+        "Alamat": "Jl. Mawar No. 12",
+        "Asal_Sekolah": "SD IT Al-Hikmah",
+        "Nama_Ayah": "H. Bambang Prasetyo",
+        "Pekerjaan_Ayah": "Wiraswasta",
+        "Nama_Ibu": "Hj. Ratna Sari",
+        "Pekerjaan_Ibu": "Guru",
+        "No_WA": "081211223344",
+        "Nilai_Tes_Alquran": 92,
+        "Nilai_Tes_Akademik": 88,
+        "Status_Kelulusan": "Lulus",
+        "Status_Verifikasi": "Terverifikasi",
+        "Status_Berkas": "Lengkap",
+        "Catatan_Admin": "Diterima di Asrama Putra",
+        "Foto_Pendaftar": "https://example.com/avatar/zaid.jpg"
+      }
+    ],
+    "alumni": [
+      {
+        "ID_ALUMNI": "ALM-2024-001",
+        "NIS": "2020050",
+        "NAMA_LENGKAP": "Faris Ramadhan",
+        "JENIS_KELAMIN": "L",
+        "TAHUN_LULUS": 2024,
+        "ANGKATAN": "Angkatan 8",
+        "STATUS_ALUMNI": "Kuliah",
+        "KAMPUS_INSTANSI": "Universitas Al-Azhar Kairo",
+        "NO_WA": "081299887766",
+        "EMAIL": "faris.ramadhan@example.com",
+        "ALAMAT": "Kairo, Mesir"
+      }
+    ],
+    "legalisirAlumni": [
+      {
+        "ID_LEGALISIR": "LEG-001",
+        "ID_ALUMNI": "ALM-2024-001",
+        "NAMA_ALUMNI": "Faris Ramadhan",
+        "DOKUMEN": "Ijazah Pesantren & Syahadah Tahfidz",
+        "JUMLAH_LEMBAR": 5,
+        "STATUS": "Selesai",
+        "TANGGAL_AJUAN": "2026-08-10",
+        "TANGGAL_SELESAI": "2026-08-12"
+      }
+    ],
+    "transaksiKas": [
+      {
+        "ID": "KAS-2026-001",
+        "Tanggal": "2026-09-01",
+        "Kategori": "Pemasukan",
+        "Akun": "Syahriah / SPP Santri",
+        "Nominal": 750000,
+        "Keterangan": "SPP Santri Muhammad Zaid Bulan September 2026",
+        "Metode": "Transfer Bank BSI",
+        "PJ": "Bendahara Pesantren"
+      }
+    ],
+    "auditLogs": [
+      {
+        "LOG_ID": "LOG-001",
+        "TIMESTAMP": "2026-09-14T03:00:00.000Z",
+        "TENANT_ID": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+        "USER_ID": "USR-1001",
+        "ACTION": "UPDATE_STUDENT_STATUS",
+        "TARGET_ID": "2024001",
+        "DETAILS_JSON": "{\"status\": \"Aktif\", \"reason\": \"Pendaftaran ulang semester baru\"}",
+        "IP_ADDRESS": "192.168.1.10"
+      }
+    ],
+    "securityAlerts": [
+      {
+        "ALERT_ID": "SEC-001",
+        "TIMESTAMP": "2026-09-12T10:15:00.000Z",
+        "TENANT_ID": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+        "USER_ID": "USR-1001",
+        "SEVERITY": "LOW",
+        "EVENT_TYPE": "AUTH_LOGIN_SUCCESS",
+        "DETAILS_JSON": "{\"client\": \"Chrome 128 / Windows\", \"device\": \"Desktop\"}",
+        "STATUS": "RESOLVED"
+      }
+    ]
+  },
+  "summary": {
+    "users": 2,
+    "roles": 2,
+    "gedung": 2,
+    "kamar": 3,
+    "pegawai": 2,
+    "santri": 3,
+    "tahfidzSesi": 2,
+    "tahfidzHalaqah": 1,
+    "tahfidzTarget": 1,
+    "tahfidzRecords": 1,
+    "peraturan": 1,
+    "ambangSP": 1,
+    "pelanggaran": 1,
+    "perizinan": 1,
+    "kesehatan": 1,
+    "mutasi": 1,
+    "jadwalKegiatan": 1,
+    "masterAbsensi": 1,
+    "absensiSantri": 1,
+    "psbGelombang": 1,
+    "psbPendaftar": 1,
+    "alumni": 1,
+    "legalisirAlumni": 1,
+    "transaksiKas": 1,
+    "auditLogs": 1,
+    "securityAlerts": 1,
+    "totalRecords": 31
+  }
+}
