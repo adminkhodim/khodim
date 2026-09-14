@@ -17624,6 +17624,7 @@
         const KhodimSupabase = (function () {
             let client = null;
             let isInitialized = false;
+            let currentTenantId = '';
 
             const STORAGE_KEY_URL = 'khodim_supabase_url';
             const STORAGE_KEY_KEY = 'khodim_supabase_anon_key';
@@ -17634,15 +17635,39 @@
                 return { url: (url || '').trim(), key: (key || '').trim() };
             }
 
-            function init(customUrl, customKey) {
+            function resolveTenantId(preferredId) {
+                if (preferredId) return preferredId;
+                if (currentTenantId) return currentTenantId;
                 try {
+                    const saved = localStorage.getItem('khodim_tenant_id');
+                    if (saved) return saved;
+                } catch (e) {}
+                return (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+            }
+
+            function init(customUrl, customKey, customTenantId) {
+                try {
+                    if (customTenantId) currentTenantId = String(customTenantId).trim();
+                    if (!currentTenantId) {
+                        try { currentTenantId = localStorage.getItem('khodim_tenant_id') || ''; } catch (e) {}
+                    }
                     const conf = (customUrl && customKey) ? { url: customUrl.trim(), key: customKey.trim() } : getConfig();
                     if (conf.url && conf.key && typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
                         client = supabase.createClient(conf.url, conf.key, {
-                            auth: { persistSession: true, autoRefreshToken: true }
+                            auth: {
+                                persistSession: true,
+                                autoRefreshToken: true,
+                                detectSessionInUrl: true
+                            },
+                            global: {
+                                headers: {
+                                    'x-khodim-tenant-id': currentTenantId || ''
+                                }
+                            },
+                            db: { schema: 'public' }
                         });
                         isInitialized = true;
-                        console.log("[KhodimSupabase] Client berhasil diinisialisasi untuk Hybrid Mode.");
+                        console.log("[KhodimSupabase] Client siap untuk Hybrid Mode. Tenant Context: " + (currentTenantId || '(global/unscoped)'));
                         return true;
                     }
                 } catch (e) {
@@ -17663,6 +17688,22 @@
             function getClient() {
                 if (!client) init();
                 return client;
+            }
+
+            function setTenantId(tenantId) {
+                if (!tenantId) return;
+                currentTenantId = String(tenantId).trim();
+                try {
+                    localStorage.setItem('khodim_tenant_id', currentTenantId);
+                } catch (e) {}
+                const conf = getConfig();
+                if (conf.url && conf.key) {
+                    init(conf.url, conf.key, currentTenantId);
+                }
+            }
+
+            function getTenantId() {
+                return currentTenantId || resolveTenantId();
             }
 
             function configure(url, key) {
@@ -17694,8 +17735,53 @@
                 }
             }
 
-            function resolveTenantId(preferredId) {
-                return preferredId || (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+            // --- TAHAP 4: AUTH BRIDGE METHODS ---
+            async function signIn(email, password) {
+                if (!isReady()) return { success: false, message: 'Client Supabase belum siap' };
+                try {
+                    const { data, error } = await client.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+                    if (error) {
+                        console.warn("[KhodimSupabase] Supabase Auth signIn:", error.message);
+                        return { success: false, message: error.message };
+                    }
+                    console.log("[KhodimSupabase] Supabase Auth sesi aktif untuk user:", (data.user && data.user.email) || email);
+                    return { success: true, session: data.session, user: data.user };
+                } catch (err) {
+                    return { success: false, message: err.message || String(err) };
+                }
+            }
+
+            async function signOut() {
+                if (!client) return;
+                try {
+                    await client.auth.signOut();
+                    console.log("[KhodimSupabase] Supabase Auth sesi telah diakhiri.");
+                } catch (e) {
+                    console.warn("[KhodimSupabase] Supabase Auth signOut:", e);
+                }
+            }
+
+            async function getSession() {
+                if (!client) return null;
+                try {
+                    const { data } = await client.auth.getSession();
+                    return data ? data.session : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function getUser() {
+                if (!client) return null;
+                try {
+                    const { data } = await client.auth.getUser();
+                    return data ? data.user : null;
+                } catch (e) {
+                    return null;
+                }
             }
 
             // 1. DIRECT FETCH: DATA SANTRI (PostgreSQL v1.1 students table with santri fallback)
@@ -17923,7 +18009,13 @@
                 fetchSantri,
                 fetchAbsensi,
                 fetchTahfidz,
-                getConfig
+                getConfig,
+                setTenantId,
+                getTenantId,
+                signIn,
+                signOut,
+                getSession,
+                getUser
             };
         })();
 
@@ -20668,6 +20760,11 @@
                 return;
             }
 
+            // Injeksi header tenant aktif ke adapter Supabase
+            if (typeof KhodimSupabase !== 'undefined' && typeof KhodimSupabase.setTenantId === 'function') {
+                KhodimSupabase.setTenantId(tenantId);
+            }
+
             const submitBtn = document.querySelector('#login-view button[type="submit"]');
             const origHtml = submitBtn ? submitBtn.innerHTML : '';
             if (submitBtn) {
@@ -20693,7 +20790,20 @@
                         try {
                             localStorage.setItem('khodim_tenant_id', tenantIdToSave);
                         } catch (err) {}
+                        if (typeof KhodimSupabase !== 'undefined' && typeof KhodimSupabase.setTenantId === 'function') {
+                            KhodimSupabase.setTenantId(tenantIdToSave);
+                        }
                     }
+
+                    // TAHAP 4 AUTH BRIDGE: Sinkronkan login ke Supabase Auth jika client aktif
+                    if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady() && typeof KhodimSupabase.signIn === 'function') {
+                        KhodimSupabase.signIn(email, password).then(authRes => {
+                            if (authRes && authRes.success) {
+                                console.log("[LOGIN] Sesi Supabase Auth berhasil terhubung untuk RLS PostgreSQL.");
+                            }
+                        }).catch(e => console.warn("[LOGIN] Supabase Auth bridge silent notice:", e));
+                    }
+
                     applyUserProfile(userObj);
 
                     const loginView = document.getElementById('login-view');
@@ -21151,6 +21261,9 @@
 
         // --- FUNGSI TAMBAHAN: Logout Aplikasi (SPA Bulletproof Reset) ---
         function logoutApp() {
+            if (typeof KhodimSupabase !== 'undefined' && typeof KhodimSupabase.signOut === 'function') {
+                KhodimSupabase.signOut().catch(() => {});
+            }
             resetClientAppState();
             clearKhodimSession();
             hideLoginError();
