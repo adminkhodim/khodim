@@ -21,6 +21,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- SheetJS for Native Excel .xlsx Generation -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Supabase JS Client for PostgreSQL Hybrid Connection -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
     <!-- Custom Tailwind Configuration from DESIGN.md -->
@@ -14432,6 +14434,74 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Supabase Hybrid Connection Management Card -->
+                    <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-soft flex flex-col gap-5 mt-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant/40 pb-5">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-primary border border-emerald-200 flex items-center justify-center shadow-inner">
+                                    <span class="material-symbols-outlined text-[26px]">cloud_sync</span>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-display text-base font-bold text-on-surface">Konektivitas Cloud Database Supabase</h3>
+                                        <span id="supabase-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-semibold border border-outline-variant">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                                            <span id="supabase-status-text">Mengecek Status...</span>
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-on-surface-variant font-medium mt-0.5">Akselerasi instan pembacaan data santri, absensi harian, dan setoran tahfidz langsung dari PostgreSQL Supabase dengan fallback Google Sheets otomatis.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="testSupabaseConnectionUI()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface flex items-center gap-1.5 transition-all active:scale-95">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">speed</span> Uji Latensi
+                                </button>
+                                <button type="button" onclick="saveSupabaseConfigUI()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary-container text-white flex items-center gap-1.5 shadow-sm transition-all active:scale-95">
+                                    <span class="material-symbols-outlined text-[16px]">save</span> Simpan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Input fields -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="supabase-url-input" class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Project URL Supabase</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant text-[18px]">link</span>
+                                    <input type="text" id="supabase-url-input" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-mono">
+                                </div>
+                                <p class="text-[10px] text-on-surface-variant/80 mt-1">Ditemukan di Project Settings &gt; API &gt; Project URL</p>
+                            </div>
+
+                            <div>
+                                <label for="supabase-key-input" class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Anon Public Key (API Key)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline-variant text-[18px]">key</span>
+                                    <input type="password" id="supabase-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none font-mono">
+                                </div>
+                                <p class="text-[10px] text-on-surface-variant/80 mt-1">Gunakan key berlabel <code>anon public</code> (aman untuk client via RLS)</p>
+                            </div>
+                        </div>
+
+                        <!-- Live Accelerated Modules Indicator -->
+                        <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-on-surface">Modul Terakselerasi Langsung (Tahap 3)</h4>
+                                    <p class="text-[11px] text-on-surface-variant">Data Santri (Profil/Kamar/Kelas) • Absensi Harian • Setoran & Halaqah Tahfidz</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="resetSupabaseConfigUI()" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+                                    Reset ke Google Sheets
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="supabase-test-result" style="display: none;" class="mt-1 p-3.5 rounded-xl text-xs flex items-center gap-2"></div>
+                    </div>
                 </div>
 
                 
@@ -17550,6 +17620,404 @@
             localStorage.removeItem('khodim_edu_session');
         }
 
+        // --- HYBRID CLOUD ADAPTER (SUPABASE POSTGRESQL + GOOGLE APPS SCRIPT FALLBACK) ---
+        const KhodimSupabase = (function () {
+            let client = null;
+            let isInitialized = false;
+
+            const STORAGE_KEY_URL = 'khodim_supabase_url';
+            const STORAGE_KEY_KEY = 'khodim_supabase_anon_key';
+
+            function getConfig() {
+                const url = localStorage.getItem(STORAGE_KEY_URL) || (typeof window.__KHODIM_SUPABASE_URL !== 'undefined' ? window.__KHODIM_SUPABASE_URL : '');
+                const key = localStorage.getItem(STORAGE_KEY_KEY) || (typeof window.__KHODIM_SUPABASE_KEY !== 'undefined' ? window.__KHODIM_SUPABASE_KEY : '');
+                return { url: (url || '').trim(), key: (key || '').trim() };
+            }
+
+            function init(customUrl, customKey) {
+                try {
+                    const conf = (customUrl && customKey) ? { url: customUrl.trim(), key: customKey.trim() } : getConfig();
+                    if (conf.url && conf.key && typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
+                        client = supabase.createClient(conf.url, conf.key, {
+                            auth: { persistSession: true, autoRefreshToken: true }
+                        });
+                        isInitialized = true;
+                        console.log("[KhodimSupabase] Client berhasil diinisialisasi untuk Hybrid Mode.");
+                        return true;
+                    }
+                } catch (e) {
+                    console.warn("[KhodimSupabase] Inisialisasi gagal:", e);
+                }
+                client = null;
+                isInitialized = false;
+                return false;
+            }
+
+            function isReady() {
+                if (!isInitialized || !client) {
+                    return init();
+                }
+                return !!client;
+            }
+
+            function getClient() {
+                if (!client) init();
+                return client;
+            }
+
+            function configure(url, key) {
+                if (url && key) {
+                    localStorage.setItem(STORAGE_KEY_URL, url.trim());
+                    localStorage.setItem(STORAGE_KEY_KEY, key.trim());
+                    return init(url.trim(), key.trim());
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_URL);
+                    localStorage.removeItem(STORAGE_KEY_KEY);
+                    client = null;
+                    isInitialized = false;
+                    return false;
+                }
+            }
+
+            async function testConnection() {
+                if (!isReady()) return { success: false, message: 'Client Supabase belum siap (URL / Anon Key kosong).' };
+                try {
+                    const start = performance.now();
+                    const { data, error } = await client.from('tenants').select('id, name').limit(1);
+                    const latency = Math.round(performance.now() - start);
+                    if (error) {
+                        return { success: false, message: error.message, code: error.code, latency };
+                    }
+                    return { success: true, latency, data };
+                } catch (err) {
+                    return { success: false, message: err.message || String(err) };
+                }
+            }
+
+            function resolveTenantId(preferredId) {
+                return preferredId || (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+            }
+
+            // 1. DIRECT FETCH: DATA SANTRI (PostgreSQL v1.1 students table with santri fallback)
+            async function fetchSantri(tenantId) {
+                if (!isReady()) throw new Error('Supabase client not ready');
+                const tid = resolveTenantId(tenantId);
+
+                let data = null;
+                let res = await client
+                    .from('students')
+                    .select('id, nis, nisn, full_name, nickname, gender, pob, dob, student_category, address_street, current_status, created_at')
+                    .eq('tenant_id', tid)
+                    .order('full_name', { ascending: true });
+
+                if (!res.error && res.data) {
+                    data = res.data;
+                } else {
+                    // Fallback to legacy view / table 'santri'
+                    const fallbackRes = await client
+                        .from('santri')
+                        .select('*, classes:class_id(name), rooms:room_id(name)')
+                        .eq('tenant_id', tid)
+                        .order('full_name', { ascending: true });
+                    if (fallbackRes.error) throw (res.error || fallbackRes.error);
+                    data = fallbackRes.data || [];
+                }
+
+                if (!data) return { success: true, data: [] };
+
+                const mapped = data.map(s => {
+                    const className = (s.classes && s.classes.name) || s.class_name || s.tingkatan_formal || '';
+                    const roomName = (s.rooms && s.rooms.name) || s.room_name || s.asrama_kamar || '';
+                    const genderLabel = s.gender === 'L' ? 'Laki-laki' : (s.gender === 'P' ? 'Perempuan' : (s.gender || ''));
+                    const birthDateStr = s.dob ? (typeof s.dob === 'string' ? s.dob.split('T')[0] : s.dob) : (s.birth_date ? s.birth_date.split('T')[0] : '');
+                    const joinedDateStr = s.created_at ? (typeof s.created_at === 'string' ? s.created_at.split('T')[0] : s.created_at) : (s.joined_at ? s.joined_at.split('T')[0] : '');
+
+                    return {
+                        'ID': s.id,
+                        'UUID': s.id,
+                        'NIS': s.nis || '',
+                        'NISN': s.nisn || '',
+                        'Nama Lengkap': s.full_name || '',
+                        'Nama': s.full_name || '',
+                        'Jenis Kelamin': genderLabel,
+                        'Tempat Lahir': s.pob || s.birth_place || '',
+                        'Tanggal Lahir': birthDateStr,
+                        'Tingkatan Formal': className,
+                        'Kelas Formal': className,
+                        'Kelas': className,
+                        'Asrama/Kamar': roomName,
+                        'Kamar': roomName,
+                        'Asrama': roomName,
+                        'Status Santri': s.current_status || s.status || 'Aktif',
+                        'Status': s.current_status || s.status || 'Aktif',
+                        'Nama Ayah': s.father_name || '',
+                        'Nama Ibu': s.mother_name || '',
+                        'Nomor Telepon Orang Tua': s.parent_phone || '',
+                        'No HP Wali': s.parent_phone || '',
+                        'Alamat': s.address_street || s.address || '',
+                        'Tanggal Masuk': joinedDateStr,
+                        'Foto': s.avatar_media_ref || s.photo_url || '',
+                        'Halaqah': s.halaqah_name || '',
+                        'Catatan': s.notes || ''
+                    };
+                });
+
+                return { success: true, data: mapped };
+            }
+
+            // 2. DIRECT FETCH: ABSENSI HARIAN (student_attendances with attendance fallback)
+            async function fetchAbsensi(tenantId, dateStr) {
+                if (!isReady()) throw new Error('Supabase client not ready');
+                const tid = resolveTenantId(tenantId);
+
+                let data = null;
+                let primaryQuery = client
+                    .from('student_attendances')
+                    .select('id, attendance_date, attendance_time, status, notes, student:students(id, nis, full_name, gender)')
+                    .eq('tenant_id', tid);
+
+                if (dateStr) {
+                    primaryQuery = primaryQuery.eq('attendance_date', dateStr);
+                } else {
+                    primaryQuery = primaryQuery.order('attendance_date', { ascending: false }).limit(500);
+                }
+
+                let res = await primaryQuery;
+                if (!res.error && res.data) {
+                    data = res.data;
+                } else {
+                    // Fallback to legacy 'attendance' table
+                    let fbQuery = client
+                        .from('attendance')
+                        .select('*, santri:santri_id(nis, full_name, gender)')
+                        .eq('tenant_id', tid);
+
+                    if (dateStr) {
+                        fbQuery = fbQuery.eq('date', dateStr);
+                    } else {
+                        fbQuery = fbQuery.order('date', { ascending: false }).limit(500);
+                    }
+
+                    const fbRes = await fbQuery;
+                    if (fbRes.error) throw (res.error || fbRes.error);
+                    data = fbRes.data || [];
+                }
+
+                if (!data) return { success: true, data: [] };
+
+                const mapped = data.map(a => {
+                    const studentObj = a.student || a.santri || {};
+                    const dateVal = a.attendance_date || a.date || '';
+                    const dateFormatted = typeof dateVal === 'string' ? dateVal.split('T')[0] : dateVal;
+
+                    return {
+                        'ID': a.id,
+                        'UUID': a.id,
+                        'Tanggal': dateFormatted,
+                        'NIS': studentObj.nis || a.santri_nis || '',
+                        'Nama Santri': studentObj.full_name || a.santri_name || '',
+                        'Status Kehadiran': a.status || 'HADIR',
+                        'Status': a.status || 'HADIR',
+                        'Sesi': a.attendance_time ? 'Pukul ' + a.attendance_time.substring(0, 5) : (a.session || a.category || 'Rutin'),
+                        'Keterangan': a.notes || '',
+                        'Waktu Scan': a.created_at || a.scanned_at || '',
+                        'Tipe': a.type || 'Santri'
+                    };
+                });
+
+                return { success: true, data: mapped };
+            }
+
+            // 3. DIRECT FETCH: SETORAN TAHFIDZ (tahfidz_recordings with tahfidz_records fallback)
+            async function fetchTahfidz(tenantId) {
+                if (!isReady()) throw new Error('Supabase client not ready');
+                const tid = resolveTenantId(tenantId);
+
+                let recordsData = null;
+                let recRes = await client
+                    .from('tahfidz_recordings')
+                    .select('id, student_id, recording_date, recording_type, surah_number, surah_name, verse_start, verse_end, juz_number, fluency_status, notes, student:students(nis, full_name)')
+                    .eq('tenant_id', tid)
+                    .order('recording_date', { ascending: false })
+                    .limit(500);
+
+                if (!recRes.error && recRes.data) {
+                    recordsData = recRes.data;
+                } else {
+                    // Fallback to legacy 'tahfidz_records'
+                    const fbRecRes = await client
+                        .from('tahfidz_records')
+                        .select('*, santri:santri_id(nis, full_name)')
+                        .eq('tenant_id', tid)
+                        .order('date', { ascending: false })
+                        .limit(500);
+                    recordsData = fbRecRes.data || [];
+                }
+
+                let halaqahData = [];
+                const hRes = await client
+                    .from('tahfidz_halaqahs')
+                    .select('id, halaqah_name, halaqah_code, gender_type, status')
+                    .eq('tenant_id', tid);
+
+                if (!hRes.error && hRes.data) {
+                    halaqahData = hRes.data;
+                } else {
+                    const fbHRes = await client
+                        .from('halaqah')
+                        .select('*')
+                        .eq('tenant_id', tid);
+                    halaqahData = fbHRes.data || [];
+                }
+
+                const records = (recordsData || []).map(r => {
+                    const studentObj = r.student || r.santri || {};
+                    const recDate = r.recording_date || r.date || '';
+                    const dateFormatted = typeof recDate === 'string' ? recDate.split('T')[0] : recDate;
+
+                    return {
+                        'ID': r.id,
+                        'UUID': r.id,
+                        'Tanggal': dateFormatted,
+                        'NIS': studentObj.nis || r.santri_nis || '',
+                        'Nama': studentObj.full_name || r.santri_name || '',
+                        'Jenis Setoran': r.recording_type || r.submission_type || 'ZIYADAH',
+                        'Surat Mulai': r.surah_name ? `${r.surah_name} (${r.surah_number || ''})` : (r.surah_start || ''),
+                        'Ayat Mulai': r.verse_start || '',
+                        'Surat Selesai': r.surah_name || r.surah_end || '',
+                        'Ayat Selesai': r.verse_end || '',
+                        'Juz': r.juz_number || r.juz || '',
+                        'Nilai': r.grade || 'A',
+                        'Kelancaran': r.fluency_status || r.fluency || 'Lancar',
+                        'Tajwid': r.tajweed || 'Baik',
+                        'Catatan / Evaluasi': r.notes || '',
+                        'Ustadz / Penyimak': r.examiner_name || ''
+                    };
+                });
+
+                const halaqahList = halaqahData.map(h => ({
+                    'ID': h.id,
+                    'Nama Halaqah': h.halaqah_name || h.name || '',
+                    'Ustadz': h.teacher_name || '',
+                    'Kategori': h.category || 'Tahfidz'
+                }));
+
+                return {
+                    success: true,
+                    data: {
+                        records: records,
+                        santriList: (typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri) && globalDataSantri.length > 0) ? globalDataSantri : [],
+                        halaqahList: halaqahList,
+                        targets: {},
+                        categories: ['ZIYADAH', 'MUROJAAH', 'UJIAN', 'Tasmi']
+                    }
+                };
+            }
+
+            return {
+                init,
+                isReady,
+                getClient,
+                configure,
+                testConnection,
+                fetchSantri,
+                fetchAbsensi,
+                fetchTahfidz,
+                getConfig
+            };
+        })();
+
+        // --- SUPABASE CONFIGURATION UI CONTROLLER ---
+        function initSupabaseSettingsUI() {
+            if (typeof KhodimSupabase === 'undefined') return;
+            const config = KhodimSupabase.getConfig();
+            const urlInput = document.getElementById('supabase-url-input');
+            const keyInput = document.getElementById('supabase-key-input');
+            const statusBadge = document.getElementById('supabase-status-badge');
+            const statusText = document.getElementById('supabase-status-text');
+
+            if (urlInput && !urlInput.value) urlInput.value = config.url || '';
+            if (keyInput && !keyInput.value) keyInput.value = config.key || '';
+
+            if (statusBadge && statusText) {
+                if (KhodimSupabase.isReady()) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-300';
+                    statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> <span id="supabase-status-text">Aktif (PostgreSQL)</span>';
+                } else {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-semibold border border-outline-variant';
+                    statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> <span id="supabase-status-text">Fallback Google Sheets</span>';
+                }
+            }
+        }
+
+        async function testSupabaseConnectionUI() {
+            if (typeof KhodimSupabase === 'undefined') return;
+            const urlInput = document.getElementById('supabase-url-input');
+            const keyInput = document.getElementById('supabase-key-input');
+            const resultBox = document.getElementById('supabase-test-result');
+            const url = urlInput ? urlInput.value.trim() : '';
+            const key = keyInput ? keyInput.value.trim() : '';
+
+            if (!url || !key) {
+                showToast("Masukkan Project URL dan Anon Key terlebih dahulu.", false);
+                return;
+            }
+
+            if (resultBox) {
+                resultBox.className = 'mt-1 p-3.5 rounded-xl bg-surface-container-high text-xs text-on-surface flex items-center gap-2';
+                resultBox.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin text-primary">sync</span> Menghubungkan ke Supabase PostgreSQL...';
+                resultBox.style.display = 'flex';
+            }
+
+            KhodimSupabase.init(url, key);
+            const res = await KhodimSupabase.testConnection();
+
+            if (res.success) {
+                if (resultBox) {
+                    resultBox.className = 'mt-1 p-3.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs flex items-center gap-2';
+                    resultBox.innerHTML = `<span class="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span> <span><strong>Koneksi Berhasil!</strong> Latensi respons: <strong>${res.latency} ms</strong>. Query PostgreSQL berjalan sempurna.</span>`;
+                }
+                initSupabaseSettingsUI();
+                showToast(`Koneksi Supabase Sukses (${res.latency} ms)!`, true);
+            } else {
+                if (resultBox) {
+                    resultBox.className = 'mt-1 p-3.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs flex items-center gap-2';
+                    resultBox.innerHTML = `<span class="material-symbols-outlined text-[18px] text-amber-600">info</span> <span>Respons: <strong>${res.message || 'Error'}</strong> (Koneksi SDK valid. Pastikan RLS mengizinkan select).</span>`;
+                }
+                showToast("Respons Supabase: " + (res.message || 'Periksa URL / Key'), false);
+            }
+        }
+
+        function saveSupabaseConfigUI() {
+            if (typeof KhodimSupabase === 'undefined') return;
+            const urlInput = document.getElementById('supabase-url-input');
+            const keyInput = document.getElementById('supabase-key-input');
+            const url = urlInput ? urlInput.value.trim() : '';
+            const key = keyInput ? keyInput.value.trim() : '';
+
+            if (!url || !key) {
+                showToast("Mohon isi Project URL dan Anon Key.", false);
+                return;
+            }
+
+            KhodimSupabase.configure(url, key);
+            initSupabaseSettingsUI();
+            showToast("Konfigurasi Supabase berhasil disimpan!", true);
+        }
+
+        function resetSupabaseConfigUI() {
+            if (typeof KhodimSupabase === 'undefined') return;
+            KhodimSupabase.configure('', '');
+            const urlInput = document.getElementById('supabase-url-input');
+            const keyInput = document.getElementById('supabase-key-input');
+            if (urlInput) urlInput.value = '';
+            if (keyInput) keyInput.value = '';
+            initSupabaseSettingsUI();
+            const resultBox = document.getElementById('supabase-test-result');
+            if (resultBox) resultBox.style.display = 'none';
+            showToast("Mode hybrid dinonaktifkan. Kembali ke Google Sheets.", true);
+        }
+
         /**
          * Centralized Client State Reset (Cross-Tenant Isolation)
          * Membersihkan seluruh in-memory state, storage cache, DOM table/cards, dan routing
@@ -19837,6 +20305,7 @@
             } else if (menuId === 'pengaturan' && sub === 'Backup & Keamanan') {
                 subtitle.innerHTML = 'Kelola integritas data pesantren melalui pencadangan otomatis dan protokol keamanan berlapis.';
                 backupKeamananContent.style.display = 'flex';
+                if (typeof initSupabaseSettingsUI === 'function') initSupabaseSettingsUI();
 
                 pageActions.innerHTML = `
                     <button onclick="showToast('Memulai proses pencadangan database manual...', true)" class="bg-primary hover:bg-primary-container text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0">
@@ -21012,20 +21481,54 @@
         }
 
         function fetchAbsensiFromBackend() {
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res.success) {
-                        globalAbsensi = res.data || [];
-                        applyAbsensiFilters();
-                    } else {
-                        showToast("Gagal memuat data absensi: " + res.message, false);
-                    }
-                })
-                .withFailureHandler(err => {
-                    showToast("Gagal memuat data absensi dari server.", false);
-                    console.error(err);
-                })
-                .getAbsensiData();
+            const handleSuccess = res => {
+                if (res && res.success) {
+                    globalAbsensi = res.data || [];
+                    applyAbsensiFilters();
+                } else if (Array.isArray(res)) {
+                    globalAbsensi = res;
+                    applyAbsensiFilters();
+                } else {
+                    showToast("Gagal memuat data absensi: " + (res && res.message), false);
+                }
+            };
+
+            const handleFailure = err => {
+                showToast("Gagal memuat data absensi dari server.", false);
+                console.error("[Absensi] Error:", err);
+            };
+
+            const activeTenantId = (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'default';
+
+            // 1. Coba baca dari Supabase PostgreSQL secara instan jika adapter siap
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.fetchAbsensi(activeTenantId)
+                    .then(res => {
+                        console.log("[Absensi] Data berhasil dimuat via Supabase PostgreSQL.");
+                        handleSuccess(res);
+                    })
+                    .catch(supaErr => {
+                        console.warn("[Absensi] Query Supabase gagal, beralih ke Google Apps Script:", supaErr);
+                        dispatchAppsScript();
+                    });
+                return;
+            }
+
+            // 2. Fallback Google Apps Script / JSONP
+            dispatchAppsScript();
+
+            function dispatchAppsScript() {
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run
+                        .withSuccessHandler(handleSuccess)
+                        .withFailureHandler(handleFailure)
+                        .getAbsensiData();
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('getAbsensiData', [], handleSuccess, handleFailure);
+                } else {
+                    handleFailure("Layanan backend tidak terhubung.");
+                }
+            }
         }
 
         function populateAbsensiFilters() {
@@ -23246,7 +23749,20 @@
                 }
             }
 
-            // 6. Server-Authoritative Revalidation
+            // 6. Server-Authoritative Revalidation (Supabase First -> Fallback to Apps Script)
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                try {
+                    const supaRes = await KhodimSupabase.fetchSantri(activeTenantId);
+                    if (supaRes && supaRes.success && Array.isArray(supaRes.data) && supaRes.data.length > 0) {
+                        console.log("[DataSantri] Berhasil memuat data santri via Supabase PostgreSQL (" + supaRes.data.length + " santri).");
+                        handleSuccess(supaRes);
+                        return;
+                    }
+                } catch (supaErr) {
+                    console.warn("[DataSantri] Query Supabase gagal, fallback ke Google Apps Script:", supaErr);
+                }
+            }
+
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run
                     .withSuccessHandler(handleSuccess)
@@ -24118,31 +24634,55 @@
                 processAndRenderTahfidzData();
             }
 
-            // Panggil endpoint batch getTahfidzFullData()
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run.withSuccessHandler(function (response) {
-                    if (response && response.success && response.data) {
-                        applyTahfidzPayload(response.data);
-                    } else {
+            const activeTenantId = (typeof getAuthenticatedTenantId === 'function' ? getAuthenticatedTenantId() : '') || 'default';
+
+            // 1. Coba baca data Tahfidz langsung dari Supabase jika adapter siap
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.fetchTahfidz(activeTenantId)
+                    .then(response => {
+                        if (response && response.success && response.data) {
+                            console.log("[Tahfidz] Data berhasil dimuat via Supabase PostgreSQL (" + (response.data.records ? response.data.records.length : 0) + " setoran).");
+                            applyTahfidzPayload(response.data);
+                        } else {
+                            dispatchTahfidzFallback();
+                        }
+                    })
+                    .catch(supaErr => {
+                        console.warn("[Tahfidz] Query Supabase gagal, beralih ke Google Apps Script:", supaErr);
+                        dispatchTahfidzFallback();
+                    });
+                return;
+            }
+
+            // 2. Fallback Google Apps Script / JSONP
+            dispatchTahfidzFallback();
+
+            function dispatchTahfidzFallback() {
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.withSuccessHandler(function (response) {
+                        if (response && response.success && response.data) {
+                            applyTahfidzPayload(response.data);
+                        } else {
+                            applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
+                        }
+                    }).withFailureHandler(function (err) {
+                        console.warn("GAS getTahfidzFullData failed: ", err);
                         applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
-                    }
-                }).withFailureHandler(function (err) {
-                    console.warn("GAS getTahfidzFullData failed: ", err);
-                    applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
-                }).getTahfidzFullData();
-            } else if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('getTahfidzFullData', [], function (response) {
-                    if (response && response.success && response.data) {
-                        applyTahfidzPayload(response.data);
-                    } else {
+                    }).getTahfidzFullData();
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('getTahfidzFullData', [], function (response) {
+                        if (response && response.success && response.data) {
+                            applyTahfidzPayload(response.data);
+                        } else {
+                            applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
+                        }
+                    }, function (err) {
+                        console.warn("JSONP getTahfidzFullData failed: ", err);
                         applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
-                    }
-                }, function (err) {
-                    console.warn("JSONP getTahfidzFullData failed: ", err);
+                    });
+                } else {
                     applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
-                });
-            } else {
-                applyTahfidzPayload({ records: [], santriList: (allTahfidzSantriList.length > 0 ? allTahfidzSantriList : (typeof globalDataSantri !== 'undefined' ? globalDataSantri : [])), halaqahList: [], targets: {} });
+                }
             }
         }
 
