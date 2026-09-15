@@ -1,0 +1,237 @@
+{
+  "snapshot_version": "1.0.0",
+  "project_ref": "kdrfolnhbpnlptrrcpki",
+  "environment": "STAGING",
+  "generated_at": "2026-09-15T03:32:26.426Z",
+  "tables": {
+    "tenants": {
+      "record_count": 1,
+      "file_name": "tables/tenants.json",
+      "sha256": "7e4feaa6dd4246118e0020bc3aecd00ae1785e69326abac60777ad23418dc9c3"
+    },
+    "user_identities": {
+      "record_count": 0,
+      "file_name": "tables/user_identities.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "permissions": {
+      "record_count": 0,
+      "file_name": "tables/permissions.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "tenant_profiles": {
+      "record_count": 1,
+      "file_name": "tables/tenant_profiles.json",
+      "sha256": "a92472f4d3a71bcfe30ccd0d1c04aadbcc8f07fa6b731b7981faa28fd31b7919"
+    },
+    "user_accounts": {
+      "record_count": 56,
+      "file_name": "tables/user_accounts.json",
+      "sha256": "87b7b42097a6072e10ecb80a128aaeec8942c5ea7e092025df20970ea1b78a09"
+    },
+    "roles": {
+      "record_count": 8,
+      "file_name": "tables/roles.json",
+      "sha256": "620d4f11fe8d1bae36c5a95e02f6cfb24a7aff45e407fc949badf6b9b3529439"
+    },
+    "academic_periods": {
+      "record_count": 1,
+      "file_name": "tables/academic_periods.json",
+      "sha256": "27121e7e9e4b8dc96e8be253a51500338cac4ae8cfa5e1859ee3a16c335d636b"
+    },
+    "students": {
+      "record_count": 43,
+      "file_name": "tables/students.json",
+      "sha256": "199dc48805a8d094609b69ddb55f71cce2e1db8f24a7f75edabd87b152ac01a0"
+    },
+    "guardians": {
+      "record_count": 44,
+      "file_name": "tables/guardians.json",
+      "sha256": "9bc9ff063d9ae85374fd0de4e428d41d134a838bce7bd393a5fd2c1550c60e72"
+    },
+    "buildings": {
+      "record_count": 9,
+      "file_name": "tables/buildings.json",
+      "sha256": "bb3152d242cef2f2362ffa7f85713533a2fb5e726a77ae58d0798202c0fa896a"
+    },
+    "admission_waves": {
+      "record_count": 0,
+      "file_name": "tables/admission_waves.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "employees": {
+      "record_count": 14,
+      "file_name": "tables/employees.json",
+      "sha256": "ab35a0eb443d0109a77ed80d93f30d54e113e487d0aeaf779b9db4e90e984fcf"
+    },
+    "regulations": {
+      "record_count": 11,
+      "file_name": "tables/regulations.json",
+      "sha256": "91fac95cbdd7721c2f99ca8788fc8bfc60abe6489de530845e5c53da93d1a3e3"
+    },
+    "sanction_thresholds": {
+      "record_count": 4,
+      "file_name": "tables/sanction_thresholds.json",
+      "sha256": "42070fd411f152a5b9034c81e55c5546b6ac7b5b1e16e0744efc83f12d34d1bd"
+    },
+    "attendance_policies": {
+      "record_count": 7,
+      "file_name": "tables/attendance_policies.json",
+      "sha256": "0a97992522a263c7d424b50e86a8438b7cda6251fcb33960e730fac83f504ac4"
+    },
+    "tahfidz_session_configs": {
+      "record_count": 4,
+      "file_name": "tables/tahfidz_session_configs.json",
+      "sha256": "97636df2d3adceadc538c224c13017c3ceda66c505de06825401ab6d41b09997"
+    },
+    "notification_templates": {
+      "record_count": 0,
+      "file_name": "tables/notification_templates.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "audit_logs": {
+      "record_count": 0,
+      "file_name": "tables/audit_logs.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "security_alerts": {
+      "record_count": 0,
+      "file_name": "tables/security_alerts.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "role_permissions": {
+      "record_count": 0,
+      "file_name": "tables/role_permissions.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "tenant_memberships": {
+      "record_count": 56,
+      "file_name": "tables/tenant_memberships.json",
+      "sha256": "ea58965db76ac289e238adbcb2a1c4bc03048ef1c95164aba8a55f99c975d54d"
+    },
+    "session_boundaries": {
+      "record_count": 0,
+      "file_name": "tables/session_boundaries.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "student_guardians": {
+      "record_count": 46,
+      "file_name": "tables/student_guardians.json",
+      "sha256": "098479a1d9fccde4cbfa8f4cd402fb78c76ccef957c34ff910186cde1870e2f6"
+    },
+    "rooms": {
+      "record_count": 10,
+      "file_name": "tables/rooms.json",
+      "sha256": "720cc691f0fc57537fe59798a42f5dce829bfcff7afb79f6d81dab729019f223"
+    },
+    "student_mutations": {
+      "record_count": 0,
+      "file_name": "tables/student_mutations.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "admission_applicants": {
+      "record_count": 0,
+      "file_name": "tables/admission_applicants.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "alumni_profiles": {
+      "record_count": 0,
+      "file_name": "tables/alumni_profiles.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "employee_user_links": {
+      "record_count": 12,
+      "file_name": "tables/employee_user_links.json",
+      "sha256": "ee606cde67b746f260172a46cf49ba4b4c94f90fb03170adced724e10c3327ad"
+    },
+    "student_violations": {
+      "record_count": 2,
+      "file_name": "tables/student_violations.json",
+      "sha256": "47ea9bd4705d61934637c2d620d1c30e32e01eb0d13a21d1d1a717f038c84cff"
+    },
+    "student_permissions": {
+      "record_count": 0,
+      "file_name": "tables/student_permissions.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "student_health_records": {
+      "record_count": 1,
+      "file_name": "tables/student_health_records.json",
+      "sha256": "9fad2c53b402f31ced13a59d9c571766994cdbedf594be4a8fdac6479530d9b8"
+    },
+    "activity_schedules": {
+      "record_count": 0,
+      "file_name": "tables/activity_schedules.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "tahfidz_halaqahs": {
+      "record_count": 6,
+      "file_name": "tables/tahfidz_halaqahs.json",
+      "sha256": "e5b0689689fdb68a68a9146104fa40402d872e424102144523df8caf72ca0261"
+    },
+    "tahfidz_targets": {
+      "record_count": 2,
+      "file_name": "tables/tahfidz_targets.json",
+      "sha256": "e95042bd8dea158a5f16cbbe7129cc50128e0e8ceeee87f5e2c61665135a3583"
+    },
+    "billing_invoices": {
+      "record_count": 3,
+      "file_name": "tables/billing_invoices.json",
+      "sha256": "2b5548ec6e6dca2e26cebeb4580958da4e9a079601189c5bebe459e5c85eaf7f"
+    },
+    "announcements": {
+      "record_count": 0,
+      "file_name": "tables/announcements.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "notification_messages": {
+      "record_count": 0,
+      "file_name": "tables/notification_messages.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "guardian_user_links": {
+      "record_count": 42,
+      "file_name": "tables/guardian_user_links.json",
+      "sha256": "aa551f6d90dad8b7984158ee22c5df08f4324f909ff51a7032d4cf9cd7cc24b5"
+    },
+    "student_room_assignments": {
+      "record_count": 46,
+      "file_name": "tables/student_room_assignments.json",
+      "sha256": "529760b93a8d1675f236f78b8f51c7328d4692b168b06472eeb0a330e5c67231"
+    },
+    "alumni_legalizations": {
+      "record_count": 0,
+      "file_name": "tables/alumni_legalizations.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "student_attendances": {
+      "record_count": 11,
+      "file_name": "tables/student_attendances.json",
+      "sha256": "042b618de584fa3af6fd4a779286a57d65351e6d1d61be5ffb923f764e8cc51e"
+    },
+    "tahfidz_halaqah_members": {
+      "record_count": 32,
+      "file_name": "tables/tahfidz_halaqah_members.json",
+      "sha256": "0f66ea86cf598b90fbc111bdf9d92068e587f937c19bd7660b0ba9ff9861e5e0"
+    },
+    "tahfidz_recordings": {
+      "record_count": 5,
+      "file_name": "tables/tahfidz_recordings.json",
+      "sha256": "053bec1ec3fdc85f195fcb40bbe7f9df57f04182f01754f7ef1702ee905e060d"
+    },
+    "billing_payments": {
+      "record_count": 0,
+      "file_name": "tables/billing_payments.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "cash_transactions": {
+      "record_count": 0,
+      "file_name": "tables/cash_transactions.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "total_tables": 45,
+  "total_records": 477,
+  "package_sha256": "42c58e2c946126a7ba13219fc5738963ab081158f2a441d83b008080f527ea5b",
+  "schema_metadata": "schema_metadata.json"
+}

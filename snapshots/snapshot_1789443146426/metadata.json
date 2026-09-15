@@ -1,0 +1,13 @@
+{
+  "snapshot_id": "snapshot_1789443146426",
+  "project_ref": "kdrfolnhbpnlptrrcpki",
+  "environment": "STAGING",
+  "status": "COMPLETE",
+  "mode": "REMOTE_AUTHORIZED_READONLY",
+  "tables_count": 45,
+  "records_count": 477,
+  "package_sha256": "42c58e2c946126a7ba13219fc5738963ab081158f2a441d83b008080f527ea5b",
+  "created_at": "2026-09-15T03:32:26.426Z",
+  "auth_users_count": 0,
+  "foreign_keys_count": 236
+}

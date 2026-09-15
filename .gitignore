@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# KHODIM.id — SNAPSHOT ARCHIVE PRIVACY PROTECTION (FDR-G3-GB-01)
+# Ignore all raw snapshot table data containing PII / Sensitive Health Data
+snapshots/**/tables/
+snapshots/**/*.json.gz
+snapshots/**/*.zip
+
+# Whitelist ONLY non-sensitive verification and structural metadata
+!snapshots/**/manifest.json
+!snapshots/**/metadata.json
+!snapshots/**/schema_metadata.json

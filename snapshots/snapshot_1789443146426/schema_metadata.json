@@ -1,0 +1,1696 @@
+{
+  "auth_users_count": 0,
+  "foreign_keys_count": 236,
+  "foreign_keys": [
+    {
+      "table_name": "tenant_profiles",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_profiles_tenant"
+    },
+    {
+      "table_name": "user_accounts",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_user_accounts_tenant"
+    },
+    {
+      "table_name": "user_accounts",
+      "column_name": "identity_id",
+      "foreign_table_name": "user_identities",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_user_accounts_identity"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_audit_logs_tenant"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "actor_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_audit_logs_actor"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "actor_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_audit_logs_actor"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_audit_logs_actor"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_audit_logs_actor"
+    },
+    {
+      "table_name": "security_alerts",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_security_alerts_tenant"
+    },
+    {
+      "table_name": "security_alerts",
+      "column_name": "resolved_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_security_alerts_resolver"
+    },
+    {
+      "table_name": "security_alerts",
+      "column_name": "resolved_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_security_alerts_resolver"
+    },
+    {
+      "table_name": "security_alerts",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_security_alerts_resolver"
+    },
+    {
+      "table_name": "security_alerts",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_security_alerts_resolver"
+    },
+    {
+      "table_name": "roles",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_roles_tenant"
+    },
+    {
+      "table_name": "role_permissions",
+      "column_name": "role_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_role_permissions_role"
+    },
+    {
+      "table_name": "role_permissions",
+      "column_name": "permission_code",
+      "foreign_table_name": "permissions",
+      "foreign_column_name": "code",
+      "constraint_name": "fk_role_permissions_perm"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_tenant"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_user"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tenant_memberships_user"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_user"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tenant_memberships_user"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "assigned_role_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_role_exist"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "assigned_role_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_role_scope"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "assigned_role_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tenant_memberships_role_scope"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "assigned_role_tenant_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tenant_memberships_role_scope"
+    },
+    {
+      "table_name": "tenant_memberships",
+      "column_name": "assigned_role_tenant_id",
+      "foreign_table_name": "roles",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tenant_memberships_role_scope"
+    },
+    {
+      "table_name": "session_boundaries",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_session_boundaries_tenant"
+    },
+    {
+      "table_name": "session_boundaries",
+      "column_name": "user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_session_boundaries_user"
+    },
+    {
+      "table_name": "session_boundaries",
+      "column_name": "user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_session_boundaries_user"
+    },
+    {
+      "table_name": "session_boundaries",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_session_boundaries_user"
+    },
+    {
+      "table_name": "session_boundaries",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_session_boundaries_user"
+    },
+    {
+      "table_name": "academic_periods",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_academic_periods_tenant"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "assigned_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_by"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "assigned_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_by"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_by"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_by"
+    },
+    {
+      "table_name": "students",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_students_tenant"
+    },
+    {
+      "table_name": "guardians",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_guardians_tenant"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_guardians_student"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_guardians_student"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_guardians_student"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_guardians_student"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "guardian_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_guardians_guardian"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "guardian_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_guardians_guardian"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "tenant_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_guardians_guardian"
+    },
+    {
+      "table_name": "student_guardians",
+      "column_name": "tenant_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_guardians_guardian"
+    },
+    {
+      "table_name": "activity_schedules",
+      "column_name": "pic_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_activity_schedules_pic"
+    },
+    {
+      "table_name": "activity_schedules",
+      "column_name": "pic_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_activity_schedules_pic"
+    },
+    {
+      "table_name": "activity_schedules",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_activity_schedules_pic"
+    },
+    {
+      "table_name": "activity_schedules",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_activity_schedules_pic"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_notification_messages_tenant"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "template_id",
+      "foreign_table_name": "notification_templates",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_notification_messages_tpl_exist"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "template_id",
+      "foreign_table_name": "notification_templates",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_notification_messages_tpl_scope"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "template_id",
+      "foreign_table_name": "notification_templates",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_notification_messages_tpl_scope"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "template_tenant_id",
+      "foreign_table_name": "notification_templates",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_notification_messages_tpl_scope"
+    },
+    {
+      "table_name": "notification_messages",
+      "column_name": "template_tenant_id",
+      "foreign_table_name": "notification_templates",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_notification_messages_tpl_scope"
+    },
+    {
+      "table_name": "buildings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_buildings_tenant"
+    },
+    {
+      "table_name": "rooms",
+      "column_name": "building_id",
+      "foreign_table_name": "buildings",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_rooms_building"
+    },
+    {
+      "table_name": "rooms",
+      "column_name": "building_id",
+      "foreign_table_name": "buildings",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_rooms_building"
+    },
+    {
+      "table_name": "rooms",
+      "column_name": "tenant_id",
+      "foreign_table_name": "buildings",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_rooms_building"
+    },
+    {
+      "table_name": "rooms",
+      "column_name": "tenant_id",
+      "foreign_table_name": "buildings",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_rooms_building"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_student"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_student"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_student"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_student"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "room_id",
+      "foreign_table_name": "rooms",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_room"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "room_id",
+      "foreign_table_name": "rooms",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_room"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "rooms",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_room"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "rooms",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_room"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_period"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_period"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_room_assign_period"
+    },
+    {
+      "table_name": "student_room_assignments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_room_assign_period"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_mutations_student"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_mutations_student"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_mutations_student"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_mutations_student"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "authorized_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_mutations_auth_by"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "authorized_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_mutations_auth_by"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_mutations_auth_by"
+    },
+    {
+      "table_name": "student_mutations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_mutations_auth_by"
+    },
+    {
+      "table_name": "admission_waves",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_admission_waves_tenant"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "muhafiz_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "muhafiz_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_muhafiz"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "guardian_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_guardian_user_links_guardian"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "guardian_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_guardian_user_links_guardian"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_guardian_user_links_guardian"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "guardians",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_guardian_user_links_guardian"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "wave_id",
+      "foreign_table_name": "admission_waves",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_admission_applicants_wave"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "wave_id",
+      "foreign_table_name": "admission_waves",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_admission_applicants_wave"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "tenant_id",
+      "foreign_table_name": "admission_waves",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_admission_applicants_wave"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "tenant_id",
+      "foreign_table_name": "admission_waves",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_admission_applicants_wave"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "enrolled_student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_admission_applicants_student"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "enrolled_student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_admission_applicants_student"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_admission_applicants_student"
+    },
+    {
+      "table_name": "admission_applicants",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_admission_applicants_student"
+    },
+    {
+      "table_name": "alumni_profiles",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_alumni_profiles_student"
+    },
+    {
+      "table_name": "alumni_profiles",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_alumni_profiles_student"
+    },
+    {
+      "table_name": "alumni_profiles",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_alumni_profiles_student"
+    },
+    {
+      "table_name": "alumni_profiles",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_alumni_profiles_student"
+    },
+    {
+      "table_name": "alumni_legalizations",
+      "column_name": "alumni_profile_id",
+      "foreign_table_name": "alumni_profiles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_alumni_legalizations_profile"
+    },
+    {
+      "table_name": "alumni_legalizations",
+      "column_name": "alumni_profile_id",
+      "foreign_table_name": "alumni_profiles",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_alumni_legalizations_profile"
+    },
+    {
+      "table_name": "alumni_legalizations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "alumni_profiles",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_alumni_legalizations_profile"
+    },
+    {
+      "table_name": "alumni_legalizations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "alumni_profiles",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_alumni_legalizations_profile"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_cash_transactions_tenant"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "related_payment_id",
+      "foreign_table_name": "billing_payments",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_cash_transactions_payment"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "related_payment_id",
+      "foreign_table_name": "billing_payments",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_cash_transactions_payment"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "billing_payments",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_cash_transactions_payment"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "billing_payments",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_cash_transactions_payment"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "recorded_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_cash_transactions_recorder"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "recorded_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_cash_transactions_recorder"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_cash_transactions_recorder"
+    },
+    {
+      "table_name": "cash_transactions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_cash_transactions_recorder"
+    },
+    {
+      "table_name": "employees",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_employees_tenant"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_employee_user_links_employee"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_employee_user_links_employee"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_employee_user_links_employee"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_employee_user_links_employee"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "user_account_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_employee_user_links_user"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "user_account_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_employee_user_links_user"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_employee_user_links_user"
+    },
+    {
+      "table_name": "employee_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_employee_user_links_user"
+    },
+    {
+      "table_name": "regulations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_regulations_tenant"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "user_account_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_guardian_user_links_user"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "user_account_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_guardian_user_links_user"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_guardian_user_links_user"
+    },
+    {
+      "table_name": "guardian_user_links",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_guardian_user_links_user"
+    },
+    {
+      "table_name": "sanction_thresholds",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_sanction_thresholds_tenant"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_student"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_student"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_student"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_student"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "regulation_id",
+      "foreign_table_name": "regulations",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_regulation"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "regulation_id",
+      "foreign_table_name": "regulations",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_regulation"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "regulations",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_regulation"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "regulations",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_regulation"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "evaluated_threshold_id",
+      "foreign_table_name": "sanction_thresholds",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_threshold"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "evaluated_threshold_id",
+      "foreign_table_name": "sanction_thresholds",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_threshold"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "sanction_thresholds",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_threshold"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "sanction_thresholds",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_threshold"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "reported_by",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_reporter"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "reported_by",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_reporter"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_violations_reporter"
+    },
+    {
+      "table_name": "student_violations",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_violations_reporter"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_permissions_student"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_permissions_student"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_permissions_student"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_permissions_student"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "approved_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_permissions_approver"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "approved_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_permissions_approver"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_permissions_approver"
+    },
+    {
+      "table_name": "student_permissions",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_permissions_approver"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_health_records_student"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_health_records_student"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_health_records_student"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_health_records_student"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "medical_officer_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_health_records_medic"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "medical_officer_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_health_records_medic"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_health_records_medic"
+    },
+    {
+      "table_name": "student_health_records",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_health_records_medic"
+    },
+    {
+      "table_name": "activity_schedules",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_activity_schedules_tenant"
+    },
+    {
+      "table_name": "attendance_policies",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_attendance_policies_tenant"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_student"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_student"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_student"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_student"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "policy_id",
+      "foreign_table_name": "attendance_policies",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_policy"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "policy_id",
+      "foreign_table_name": "attendance_policies",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_policy"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "attendance_policies",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_policy"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "attendance_policies",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_policy"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "schedule_id",
+      "foreign_table_name": "activity_schedules",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_schedule"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "schedule_id",
+      "foreign_table_name": "activity_schedules",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_schedule"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "activity_schedules",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_schedule"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "activity_schedules",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_schedule"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "scanned_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_scanner"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "scanned_by",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_scanner"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_student_attendances_scanner"
+    },
+    {
+      "table_name": "student_attendances",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_student_attendances_scanner"
+    },
+    {
+      "table_name": "tahfidz_session_configs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_session_configs_tenant"
+    },
+    {
+      "table_name": "tahfidz_halaqahs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqahs_tenant"
+    },
+    {
+      "table_name": "tahfidz_halaqahs",
+      "column_name": "muhafiz_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqahs_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_halaqahs",
+      "column_name": "muhafiz_employee_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqahs_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_halaqahs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqahs_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_halaqahs",
+      "column_name": "tenant_id",
+      "foreign_table_name": "employees",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqahs_muhafiz"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "halaqah_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqah_members_halaqah"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "halaqah_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqah_members_halaqah"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqah_members_halaqah"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqah_members_halaqah"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqah_members_student"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqah_members_student"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_halaqah_members_student"
+    },
+    {
+      "table_name": "tahfidz_halaqah_members",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_halaqah_members_student"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_targets_student"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_targets_student"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_targets_student"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_targets_student"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_targets_period"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_targets_period"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_targets_period"
+    },
+    {
+      "table_name": "tahfidz_targets",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_targets_period"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_student"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_student"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_student"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_student"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "session_config_id",
+      "foreign_table_name": "tahfidz_session_configs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_session"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "session_config_id",
+      "foreign_table_name": "tahfidz_session_configs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_session"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_session_configs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_session"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_session_configs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_session"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "halaqah_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_halaqah"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "halaqah_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_halaqah"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_tahfidz_recordings_halaqah"
+    },
+    {
+      "table_name": "tahfidz_recordings",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tahfidz_halaqahs",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_tahfidz_recordings_halaqah"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_invoices_student"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "student_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_invoices_student"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_invoices_student"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "tenant_id",
+      "foreign_table_name": "students",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_invoices_student"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_invoices_period"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "academic_period_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_invoices_period"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_invoices_period"
+    },
+    {
+      "table_name": "billing_invoices",
+      "column_name": "tenant_id",
+      "foreign_table_name": "academic_periods",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_invoices_period"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "invoice_id",
+      "foreign_table_name": "billing_invoices",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_payments_invoice"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "invoice_id",
+      "foreign_table_name": "billing_invoices",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_payments_invoice"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "billing_invoices",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_payments_invoice"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "billing_invoices",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_payments_invoice"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "cashier_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_payments_cashier"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "cashier_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_payments_cashier"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_billing_payments_cashier"
+    },
+    {
+      "table_name": "billing_payments",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_billing_payments_cashier"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_announcements_tenant"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "author_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_announcements_author"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "author_user_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_announcements_author"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_announcements_author"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "tenant_id",
+      "foreign_table_name": "user_accounts",
+      "foreign_column_name": "tenant_id",
+      "constraint_name": "fk_announcements_author"
+    },
+    {
+      "table_name": "notification_templates",
+      "column_name": "tenant_id",
+      "foreign_table_name": "tenants",
+      "foreign_column_name": "id",
+      "constraint_name": "fk_notification_templates_tenant"
+    }
+  ],
+  "timestamp_boundaries": {
+    "user_accounts": {
+      "min_ts": "2026-09-14 12:58:38.812596+00",
+      "max_ts": "2026-09-14 12:58:38.812596+00"
+    },
+    "students": {
+      "min_ts": "2026-09-14 05:48:45.662226+00",
+      "max_ts": "2026-09-14 10:40:09.298836+00"
+    },
+    "guardians": {
+      "min_ts": "2026-09-14 05:48:45.662226+00",
+      "max_ts": "2026-09-14 10:40:09.298836+00"
+    },
+    "regulations": {
+      "min_ts": "2026-09-14 13:13:41.774795+00",
+      "max_ts": "2026-09-14 13:13:41.774795+00"
+    },
+    "sanction_thresholds": {
+      "min_ts": "2026-09-14 13:13:41.774795+00",
+      "max_ts": "2026-09-14 13:13:41.774795+00"
+    },
+    "student_violations": {
+      "min_ts": "2026-09-14 13:13:41.774795+00",
+      "max_ts": "2026-09-14 13:13:41.774795+00"
+    },
+    "student_health_records": {
+      "min_ts": "2026-09-14 13:20:13.393607+00",
+      "max_ts": "2026-09-14 13:20:13.393607+00"
+    },
+    "student_attendances": {
+      "min_ts": "2026-09-14 05:48:45.662226+00",
+      "max_ts": "2026-09-14 13:17:43.238544+00"
+    },
+    "tahfidz_recordings": {
+      "min_ts": "2026-09-14 05:48:45.662226+00",
+      "max_ts": "2026-09-14 13:07:04.362845+00"
+    }
+  }
+}
