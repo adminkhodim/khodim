@@ -842,11 +842,11 @@ function doGet(e) {
   // Default: Kembalikan tampilan HTML
   // Multi-Tenant SaaS Routing:
   var page = (e && e.parameter && e.parameter.page) ? String(e.parameter.page).toLowerCase() : 'landing';
-  var targetFile = (page === 'app' || page === 'dashboard') ? 'index' : 'landing';
+  var targetFile = (page === 'app' || page === 'dashboard') ? 'app' : 'index';
   var template = HtmlService.createTemplateFromFile(targetFile);
   
   return template.evaluate()
-    .setTitle(targetFile === 'index' ? 'Khodim.com - Dashboard Manajemen Pesantren' : 'Khodim.com — Ekosistem Digital Pesantren')
+    .setTitle(targetFile === 'app' ? 'Khodim.com - Dashboard Manajemen Pesantren' : 'Khodim.com — Ekosistem Digital Pesantren')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
