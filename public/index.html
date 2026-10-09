@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" dir="ltr">
 <head>
   <meta charset="UTF-8">
@@ -1070,6 +1070,26 @@
   <!-- ================================================================= -->
   <script>
     // ===================================================================
+    // Auto-Redirect Query (?page=app / ?page=dashboard) on Web Server
+    // ===================================================================
+    (function checkPageQuery() {
+      try {
+        const isGAS = window.location.hostname.includes('script.google.com') || window.location.hostname.includes('googleusercontent.com');
+        if (!isGAS && window.location.search) {
+          const params = new URLSearchParams(window.location.search);
+          const page = params.get('page');
+          if (page === 'app' || page === 'dashboard' || page === 'login') {
+            if (window.location.protocol === 'file:') {
+              window.location.replace('app.html');
+            } else {
+              window.location.replace('/app');
+            }
+          }
+        }
+      } catch (err) {}
+    })();
+
+    // ===================================================================
     // Module Showcase Data
     // ===================================================================
     const MODULES = [
@@ -1239,19 +1259,24 @@
     }
 
     // ===================================================================
-    // Dashboard Navigation (Smart Route: Local index.html vs Apps Script ?page=app)
+    // Dashboard Navigation (Smart Route: Local app.html vs Web /app vs Apps Script ?page=app)
     // ===================================================================
     function handleDashboardNav(e) {
       if (e) e.preventDefault();
-      // Jika diakses lokal (file:// atau path yang berakhiran .html)
-      if (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) {
-        window.location.href = 'index.html';
-      } else {
-        // Lingkungan Google Apps Script atau live web server
+      // 1. Lingkungan Google Apps Script
+      if (window.location.hostname.includes('script.google.com') || window.location.hostname.includes('googleusercontent.com')) {
         const url = new URL(window.location.href);
         url.searchParams.set('page', 'app');
         window.location.href = url.toString();
+        return;
       }
+      // 2. Lingkungan file lokal (offline)
+      if (window.location.protocol === 'file:' || (window.location.pathname && window.location.pathname.endsWith('.html') && !window.location.host)) {
+        window.location.href = 'app.html';
+        return;
+      }
+      // 3. Lingkungan Live Web Server (Vercel / domain khodim.com)
+      window.location.href = '/app';
     }
   </script>
 </body>
