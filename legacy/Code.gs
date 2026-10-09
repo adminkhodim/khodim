@@ -840,10 +840,13 @@ function doGet(e) {
   }
 
   // Default: Kembalikan tampilan HTML
-  var template = HtmlService.createTemplateFromFile('index');
+  // Multi-Tenant SaaS Routing:
+  var page = (e && e.parameter && e.parameter.page) ? String(e.parameter.page).toLowerCase() : 'landing';
+  var targetFile = (page === 'app' || page === 'dashboard') ? 'index' : 'landing';
+  var template = HtmlService.createTemplateFromFile(targetFile);
   
   return template.evaluate()
-    .setTitle('Khodim - Dashboard')
+    .setTitle(targetFile === 'index' ? 'Khodim.com - Dashboard Manajemen Pesantren' : 'Khodim.com — Ekosistem Digital Pesantren')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

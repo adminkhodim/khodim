@@ -1,0 +1,1258 @@
+﻿<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khodim.com — Sistem Informasi Manajemen Pesantren Modern</title>
+  <meta name="description" content="Ekosistem tata kelola dan manajemen operasional pesantren modern: mutaba'ah tahfidz, presensi asrama, keuangan SPP, data santri, dan portal wali.">
+  <meta name="theme-color" content="#031710">
+  <meta property="og:title" content="Khodim.com — Ekosistem Pesantren Digital">
+  <meta property="og:description" content="Satu platform terpadu untuk mutaba'ah tahfidz, keuangan SPP, presensi asrama, dan portal wali santri.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <style>
+    /* ================================================================= */
+    /* RESET & BASE                                                       */
+    /* ================================================================= */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #031710;
+      color: #ffffff;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; padding: 0; }
+    img { max-width: 100%; display: block; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* ================================================================= */
+    /* DESIGN TOKENS                                                      */
+    /* ================================================================= */
+    :root {
+      --bg-deep: #031710;
+      --bg-card: rgba(7, 46, 32, 0.75);
+      --bg-card-light: rgba(7, 46, 32, 0.55);
+      --bg-footer: #02120b;
+      --emerald-500: #10b981;
+      --emerald-400: #34d399;
+      --emerald-300: #6ee7b7;
+      --emerald-200: #a7f3d0;
+      --emerald-100: #d1fae5;
+      --sage: #a7cfba;
+      --sage-dark: #8db7a1;
+      --sage-muted: #739b85;
+      --border-glass: rgba(52, 211, 153, 0.25);
+      --border-glass-strong: rgba(52, 211, 153, 0.35);
+      --blue-400: #93c5fd;
+      --blue-500: #3b82f6;
+      --amber-300: #fcd34d;
+      --amber-400: #fbbf24;
+      --purple-300: #d8b4fe;
+      --purple-400: #c084fc;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --radius-full: 999px;
+      --container: 1280px;
+      --shadow-card: 0 15px 35px -10px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 16px rgba(16, 185, 129, 0.35);
+      --shadow-strong: 0 20px 45px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(16, 185, 129, 0.1);
+    }
+
+    /* ================================================================= */
+    /* UTILITY                                                            */
+    /* ================================================================= */
+    .container { max-width: var(--container); margin: 0 auto; padding: 0 1.5rem; }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--emerald-400); margin-bottom: 0.75rem;
+    }
+    .section-heading {
+      font-size: clamp(2rem, 3.8vw, 2.75rem); font-weight: 800;
+      color: #fff; margin-bottom: 1.25rem; line-height: 1.2; letter-spacing: -0.025em;
+    }
+    .section-desc {
+      color: var(--sage); font-size: 1.05rem; line-height: 1.7;
+      max-width: 640px; margin: 0 auto 2.5rem;
+    }
+    .section-title-wrap { text-align: center; margin-bottom: 3.5rem; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+
+    /* ================================================================= */
+    /* ANIMATIONS                                                         */
+    /* ================================================================= */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 10px var(--emerald-500), 0 0 18px var(--emerald-500); } 50% { box-shadow: 0 0 4px var(--emerald-500), 0 0 8px var(--emerald-500); } }
+    @keyframes slideWord { 0% { opacity: 0; transform: translateY(14px); } 10% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-14px); } }
+    .fade-in { animation: fadeInUp 0.6s ease forwards; }
+
+    /* ================================================================= */
+    /* NAVBAR                                                             */
+    /* ================================================================= */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(3, 23, 16, 0.88);
+      border-bottom: 1px solid var(--border-glass);
+    }
+    .navbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 72px; gap: 1rem;
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+    .navbar-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--emerald-500) 0%, #059669 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.25rem; box-shadow: var(--shadow-glow);
+    }
+    .navbar-title { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.03em; line-height: 1.1; }
+    .navbar-title .dot { color: var(--emerald-400); }
+    .navbar-subtitle { font-size: 0.65rem; color: var(--emerald-300); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+    .navbar-nav { display: flex; align-items: center; gap: 1.75rem; }
+    .navbar-nav a { font-size: 0.875rem; font-weight: 500; color: var(--sage); transition: color 0.2s; }
+    .navbar-nav a:hover { color: #fff; }
+    .navbar-actions { display: flex; align-items: center; gap: 0.875rem; }
+    .btn-login {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; color: #fff; border: 1px solid var(--border-glass-strong);
+      border-radius: var(--radius-sm); padding: 0.5rem 1rem;
+      font-size: 0.825rem; font-weight: 600; transition: all 0.2s;
+    }
+    .btn-login:hover { background: rgba(7, 46, 32, 0.8); border-color: var(--emerald-500); }
+    .btn-demo-nav {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--emerald-500); color: var(--bg-deep);
+      border-radius: var(--radius-sm); padding: 0.5rem 1.15rem;
+      font-size: 0.825rem; font-weight: 700; box-shadow: var(--shadow-glow); transition: all 0.2s;
+    }
+    .btn-demo-nav:hover { background: var(--emerald-400); transform: translateY(-1px); }
+
+    /* Mobile nav */
+    .navbar-toggle { display: none; color: var(--sage); font-size: 1.5rem; padding: 0.25rem; }
+    @media (max-width: 900px) {
+      .navbar-nav, .navbar-actions .btn-login { display: none; }
+      .navbar-toggle { display: block; }
+    }
+
+    /* ================================================================= */
+    /* HERO                                                               */
+    /* ================================================================= */
+    .hero {
+      position: relative; padding: 4.5rem 0 5.5rem; overflow: hidden;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(16,185,129,0.16) 0%, transparent 60%),
+        radial-gradient(circle at 85% 35%, rgba(6,95,70,0.25) 0%, transparent 50%),
+        radial-gradient(circle at 10% 70%, rgba(4,120,87,0.18) 0%, transparent 50%);
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(52,211,153,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(52,211,153,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3.5rem; align-items: center; position: relative; z-index: 1;
+    }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    /* Hero Left */
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 0.625rem;
+      padding: 0.4rem 1rem; background: rgba(7, 46, 32, 0.85);
+      border: 1px solid var(--border-glass-strong); border-radius: var(--radius-full);
+      font-size: 0.8125rem; font-weight: 600; color: var(--emerald-300);
+      margin-bottom: 1.75rem; box-shadow: 0 0 20px rgba(16,185,129,0.15);
+      backdrop-filter: blur(8px);
+    }
+    .hero-pill-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-500);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    .hero-headline {
+      font-size: clamp(2.35rem, 5.2vw, 3.85rem); font-weight: 800;
+      line-height: 1.15; letter-spacing: -0.035em; margin: 0;
+    }
+    .hero-rotating {
+      display: inline-block; margin-top: 0.45rem;
+      background: var(--emerald-500); color: var(--bg-deep);
+      padding: 0.15rem 0.85rem; border-radius: var(--radius-md);
+      box-shadow: 0 0 35px rgba(16,185,129,0.45);
+      font-weight: 900; font-size: clamp(2.1rem, 4.8vw, 3.4rem);
+      transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+      animation: slideWord 2.8s ease-in-out infinite;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.15rem); color: var(--sage);
+      line-height: 1.68; margin: 1.5rem 0 2.25rem; max-width: 540px;
+    }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 2.5rem; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.9rem 1.85rem; background: var(--emerald-500); color: var(--bg-deep);
+      font-weight: 700; font-size: 0.95rem; border-radius: var(--radius-md);
+      box-shadow: 0 8px 25px -4px rgba(16,185,129,0.55); transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--emerald-400); transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.9rem 1.75rem; background: #fff; color: var(--bg-deep);
+      font-weight: 700; font-size: 0.95rem; border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25); transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: #f1f5f9; transform: translateY(-2px); }
+    .hero-trust {
+      display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.8125rem;
+      color: var(--sage-dark); font-weight: 600; padding-top: 1.25rem;
+      border-top: 1px solid rgba(52,211,153,0.15);
+    }
+    .hero-trust-item { display: flex; align-items: center; gap: 0.4rem; }
+    .hero-trust-item .ico { color: var(--emerald-500); }
+
+    /* Social Proof Toast */
+    .social-toast {
+      display: inline-flex; align-items: center; gap: 0.625rem;
+      margin-top: 1.5rem; padding: 0.5rem 0.875rem;
+      background: rgba(7,46,32,0.75); border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--emerald-100);
+      backdrop-filter: blur(8px); transition: opacity 0.3s;
+    }
+    .social-toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald-400); }
+
+    /* Hero Right — Module Showcase */
+    .module-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+    .module-pill {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.625rem 0.75rem; background: rgba(7,46,32,0.65); color: var(--sage);
+      border: 1px solid rgba(52,211,153,0.2); border-radius: 12px;
+      font-size: 0.78rem; font-weight: 600; text-align: left;
+      transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .module-pill:hover { background: rgba(7,46,32,0.95); color: #fff; }
+    .module-pill.active {
+      background: var(--emerald-500); color: var(--bg-deep); font-weight: 800;
+      border-color: var(--emerald-500); box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+    }
+    .module-pill .material-symbols-outlined { font-size: 16px; }
+    @media (max-width: 480px) { .module-pills { grid-template-columns: repeat(2, 1fr); } }
+
+    .showcase-card {
+      background: var(--bg-card); border: 1.5px solid var(--border-glass-strong);
+      border-radius: var(--radius-xl); padding: 2rem;
+      box-shadow: var(--shadow-strong); backdrop-filter: blur(16px);
+      position: relative; overflow: hidden; transition: all 0.3s;
+    }
+    .showcase-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .showcase-icon-wrap {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.4);
+      display: flex; align-items: center; justify-content: center; color: var(--emerald-400);
+    }
+    .showcase-badge {
+      padding: 0.3rem 0.75rem; border-radius: var(--radius-full);
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(52,211,153,0.3);
+      color: var(--emerald-300); font-size: 0.72rem; font-weight: 700;
+    }
+    .showcase-cat { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--emerald-400); }
+    .showcase-name { font-size: 1.25rem; font-weight: 800; margin: 0; }
+    .showcase-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .showcase-desc { font-size: 0.875rem; color: var(--sage); line-height: 1.6; margin-bottom: 1.5rem; }
+    .showcase-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
+      background: rgba(3,23,16,0.75); border: 1px solid rgba(52,211,153,0.2);
+      border-radius: 16px; padding: 1rem; margin-bottom: 1.25rem;
+    }
+    .showcase-metrics .label { display: block; font-size: 0.6875rem; color: var(--emerald-300); text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+    .showcase-metrics .val { font-size: 0.85rem; font-weight: 700; }
+    .showcase-highlight {
+      display: flex; align-items: center; gap: 0.625rem;
+      padding: 0.75rem 1rem; background: rgba(16,185,129,0.12);
+      border: 1px solid var(--border-glass); border-radius: 12px;
+      font-size: 0.8125rem; color: var(--emerald-100);
+    }
+    .showcase-highlight .material-symbols-outlined { font-size: 18px; color: var(--emerald-400); }
+
+    /* ================================================================= */
+    /* METRIC CARDS                                                       */
+    /* ================================================================= */
+    .metrics-section { background: var(--bg-deep); padding-bottom: 4.5rem; position: relative; z-index: 2; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .metric-card {
+      padding: 1.75rem 1.5rem; background: var(--bg-card);
+      border: 1px solid rgba(52,211,153,0.28); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card); backdrop-filter: blur(16px);
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .metric-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-strong); }
+    .metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .metric-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    }
+    .metric-tag {
+      font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-full);
+      font-weight: 700; font-family: 'Courier New', monospace;
+    }
+    .metric-value { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+    .metric-label { font-size: 0.95rem; font-weight: 800; margin-top: 0.5rem; }
+    .metric-desc { font-size: 0.8rem; color: var(--sage); margin-top: 0.25rem; line-height: 1.5; }
+    .trust-strip {
+      padding: 1.15rem 1.75rem; background: var(--bg-card-light);
+      border: 1px solid rgba(52,211,153,0.2); border-radius: 16px;
+      display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;
+      gap: 1rem; font-size: 0.8125rem; color: var(--sage); font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+    .trust-strip-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .trust-strip-item .check { color: var(--emerald-500); }
+
+    /* ================================================================= */
+    /* BENTO FEATURES                                                     */
+    /* ================================================================= */
+    .features-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); }
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 900px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .bento-grid { grid-template-columns: 1fr; } }
+    .bento-card {
+      padding: 2rem 1.75rem; background: var(--bg-card);
+      border: 1px solid var(--border-glass); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card); backdrop-filter: blur(12px);
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .bento-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-strong); border-color: var(--border-glass-strong); }
+    .bento-card.span-2 { grid-column: span 2; }
+    @media (max-width: 600px) { .bento-card.span-2 { grid-column: span 1; } }
+    .bento-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem; font-size: 1.5rem;
+    }
+    .bento-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.65rem; }
+    .bento-card p { font-size: 0.9rem; color: var(--sage); line-height: 1.65; }
+
+    /* ================================================================= */
+    /* SECURITY SECTION                                                   */
+    /* ================================================================= */
+    .security-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); background: rgba(7,46,32,0.35); }
+    .security-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
+    @media (max-width: 900px) { .security-grid { grid-template-columns: 1fr; } }
+    .security-check { display: flex; gap: 0.85rem; align-items: flex-start; }
+    .security-check .check-icon { color: var(--emerald-500); font-size: 1.25rem; line-height: 1; flex-shrink: 0; }
+    .security-check strong { color: #fff; font-size: 0.95rem; }
+    .security-check p { font-size: 0.875rem; color: var(--sage); margin-top: 0.25rem; }
+    .security-shield {
+      padding: 2.5rem; border-radius: var(--radius-xl);
+      border: 1.5px solid var(--border-glass-strong);
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.18) 0%, rgba(3,23,16,0.95) 100%);
+      box-shadow: var(--shadow-strong); backdrop-filter: blur(16px);
+    }
+    .layer-card {
+      padding: 1rem 1.25rem; background: rgba(3,23,16,0.85);
+      border-radius: var(--radius-md); border: 1px solid var(--border-glass);
+    }
+    .layer-card p { color: var(--sage); font-size: 0.8rem; margin-top: 0.35rem; line-height: 1.5; }
+
+    /* ================================================================= */
+    /* ONBOARDING STEPS                                                   */
+    /* ================================================================= */
+    .onboarding-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+    .step-card {
+      padding: 2.5rem 2rem; text-align: center; background: rgba(7,46,32,0.7);
+      border: 1px solid var(--border-glass); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card); backdrop-filter: blur(12px);
+    }
+    .step-number {
+      width: 50px; height: 50px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.35rem; margin: 0 auto 1.5rem;
+    }
+    .step-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .step-card p { font-size: 0.9rem; color: var(--sage); line-height: 1.65; }
+
+    /* ================================================================= */
+    /* PRICING                                                            */
+    /* ================================================================= */
+    .pricing-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); background: rgba(7,46,32,0.35); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; align-items: stretch; }
+    .pricing-card {
+      display: flex; flex-direction: column; padding: 2.5rem 2rem;
+      background: var(--bg-card); border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px); position: relative; transition: all 0.3s;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-strong); }
+    .pricing-card.featured {
+      border: 2px solid var(--emerald-500);
+      box-shadow: var(--shadow-strong), 0 0 40px rgba(16,185,129,0.15);
+    }
+    .pricing-card .tier-tag {
+      align-self: flex-start; margin-bottom: 1.25rem; padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700;
+    }
+    .pricing-card h3 { font-size: 1.65rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+    .pricing-card .tier-desc { color: var(--sage); font-size: 0.9rem; margin-bottom: 1.75rem; line-height: 1.6; }
+    .pricing-card .price { font-size: 1.85rem; font-weight: 900; margin-bottom: 1.75rem; }
+    .pricing-card ul { display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.9rem; margin-bottom: 2.5rem; flex: 1; }
+    .pricing-card li .check { margin-right: 6px; }
+    .btn-tier {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.85rem 1.5rem; border-radius: var(--radius-md);
+      font-weight: 700; font-size: 0.9rem; transition: all 0.2s;
+    }
+    .btn-tier:hover { transform: translateY(-2px); }
+    .btn-tier-outline { background: rgba(255,255,255,0.1); border: 1px solid rgba(52,211,153,0.3); color: #fff; }
+    .btn-tier-primary { background: var(--emerald-500); color: var(--bg-deep); box-shadow: 0 8px 25px -4px rgba(16,185,129,0.55); font-weight: 800; padding: 0.95rem 1.75rem; font-size: 0.95rem; }
+    .recommended-badge {
+      position: absolute; top: -14px; right: 24px;
+      padding: 0.4rem 1rem; font-size: 0.75rem; font-weight: 800;
+      border-radius: var(--radius-full); background: var(--emerald-500);
+      color: var(--bg-deep); box-shadow: 0 0 20px rgba(16,185,129,0.6);
+      letter-spacing: 0.04em;
+    }
+
+    /* ================================================================= */
+    /* DEMO FORM SECTION                                                  */
+    /* ================================================================= */
+    .demo-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); position: relative; }
+    .demo-glow {
+      position: absolute; bottom: 10%; left: 5%;
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, rgba(3,23,16,0) 70%);
+      filter: blur(50px); pointer-events: none;
+    }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; position: relative; z-index: 1; }
+    @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } }
+    .trust-point { display: flex; gap: 1rem; align-items: flex-start; }
+    .trust-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .trust-point strong { color: #fff; font-size: 0.95rem; }
+    .trust-point p { font-size: 0.875rem; color: var(--sage); margin-top: 0.2rem; line-height: 1.5; }
+    .testimonial-card {
+      padding: 1.5rem; background: rgba(7,46,32,0.65);
+      border: 1px solid var(--border-glass); border-radius: 16px;
+      backdrop-filter: blur(12px); margin-bottom: 1.75rem;
+    }
+    .stars { color: var(--amber-400); font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .testimonial-card .quote { color: var(--emerald-100); font-size: 0.9rem; font-style: italic; line-height: 1.6; margin-bottom: 0.75rem; }
+    .testimonial-card .author { font-size: 0.8rem; font-weight: 700; }
+    .wa-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--emerald-400); font-weight: 700; font-size: 0.85rem; }
+    .wa-link:hover { color: var(--emerald-300); }
+
+    /* Form Card */
+    .form-card {
+      padding: 2.5rem; background: var(--bg-card);
+      border: 1.5px solid var(--border-glass-strong); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-strong); backdrop-filter: blur(16px);
+    }
+    .form-card h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .form-card .form-desc { font-size: 0.875rem; color: var(--sage); margin-bottom: 2rem; line-height: 1.5; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--emerald-300); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.75rem 1rem; background: rgba(3,23,16,0.8);
+      border: 1px solid var(--border-glass); border-radius: var(--radius-sm);
+      color: #fff; font-size: 0.9rem; font-family: inherit; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--sage-muted); }
+    .form-group select { appearance: none; cursor: pointer; }
+    .form-group select option { background: var(--bg-deep); color: #fff; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .btn-submit {
+      width: 100%; padding: 1rem; background: var(--emerald-500); color: var(--bg-deep);
+      border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 8px 25px -4px rgba(16,185,129,0.55); transition: all 0.2s;
+    }
+    .btn-submit:hover { background: var(--emerald-400); transform: translateY(-2px); }
+    .form-note { font-size: 0.78rem; color: var(--sage-muted); margin-top: 1rem; text-align: center; line-height: 1.5; }
+
+    /* ================================================================= */
+    /* FAQ                                                                */
+    /* ================================================================= */
+    .faq-section { padding: 6.5rem 0; border-top: 1px solid rgba(52,211,153,0.18); background: rgba(7,46,32,0.35); }
+    .faq-item {
+      padding: 1.5rem 1.75rem; background: var(--bg-card);
+      border: 1px solid var(--border-glass); border-radius: var(--radius-lg);
+      transition: all 0.2s; cursor: pointer;
+    }
+    .faq-item:hover { border-color: var(--border-glass-strong); }
+    .faq-item h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .faq-item p { font-size: 0.9rem; color: var(--sage); line-height: 1.65; }
+
+    /* ================================================================= */
+    /* FOOTER                                                             */
+    /* ================================================================= */
+    .footer {
+      border-top: 1px solid rgba(52,211,153,0.18);
+      background: var(--bg-footer); padding: 5rem 0 2.5rem; position: relative; z-index: 10;
+    }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 3rem; margin-bottom: 4rem; }
+    .footer h4 {
+      font-size: 0.8125rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--emerald-400); margin-bottom: 1.25rem;
+    }
+    .footer ul { display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.875rem; color: var(--sage); }
+    .footer-rls {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 0.85rem; border-radius: 8px;
+      background: rgba(16,185,129,0.12); border: 1px solid var(--border-glass);
+      font-size: 0.75rem; font-weight: 600; color: var(--emerald-300);
+    }
+    .footer-bar {
+      padding-top: 2.5rem; border-top: 1px solid rgba(52,211,153,0.15);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; font-size: 0.8125rem; color: var(--sage-muted);
+    }
+    .footer-brand { font-size: 0.875rem; color: var(--sage); line-height: 1.68; margin-bottom: 1.5rem; }
+    .footer-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.65rem 1rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s; margin-bottom: 0.5rem; width: 100%;
+    }
+    .footer-btn-outline { background: rgba(7,46,32,0.7); border: 1px solid rgba(52,211,153,0.3); color: #fff; }
+    .footer-btn-primary { background: var(--emerald-500); color: var(--bg-deep); font-weight: 700; box-shadow: var(--shadow-glow); }
+  </style>
+</head>
+<body>
+
+  <!-- ================================================================= -->
+  <!-- NAVBAR                                                             -->
+  <!-- ================================================================= -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="#top" class="navbar-brand">
+        <div class="navbar-logo">K</div>
+        <div>
+          <span class="navbar-title">KHODIM<span class="dot">.com</span></span>
+          <span class="navbar-subtitle">Ekosistem Pesantren</span>
+        </div>
+      </a>
+      <nav class="navbar-nav">
+        <a href="#fitur">Fitur Utama</a>
+        <a href="#modul">Modul Terintegrasi</a>
+        <a href="#keamanan">Keamanan</a>
+        <a href="#paket">Pilihan Paket</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="navbar-actions">
+        <button class="navbar-toggle" onclick="document.querySelector('.navbar-nav').classList.toggle('show')" aria-label="Menu">☰</button>
+        <a href="/app" onclick="handleDashboardNav(event)" class="btn-login">Masuk Platform</a>
+        <a href="#demo-form" class="btn-demo-nav">Minta Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================================================================= -->
+    <!-- 1. HERO SECTION                                                   -->
+    <!-- ================================================================= -->
+    <section class="hero">
+      <div class="hero-grid-bg"></div>
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left Column -->
+          <div class="fade-in">
+            <div class="hero-pill">
+              <span class="hero-pill-dot"></span>
+              <span>KHODIM.COM &bull; EKOSISTEM PESANTREN DIGITAL</span>
+            </div>
+            <h1 class="hero-headline">
+              Satu Ekosistem<br>Terpadu Untuk<br>
+              <span class="hero-rotating" id="rotating-word">Mutaba'ah Tahfidz</span>
+            </h1>
+            <p class="hero-sub">
+              Transformasi tata kelola operasional pesantren modern secara menyeluruh:
+              pencatatan setoran Al-Qur'an, otomasi tagihan SPP &amp; kas, presensi asrama 24 jam,
+              hingga transparansi informasi untuk wali santri dalam satu platform cloud multi-tenant aman.
+            </p>
+            <div class="hero-cta">
+              <a href="#demo-form" class="btn-primary">
+                <span>Minta Akses Demo</span>
+                <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+              </a>
+              <a href="#fitur" class="btn-secondary">
+                <span>Pelajari Modul</span>
+                <span style="font-family:monospace;font-weight:800">&lt;/&gt;</span>
+              </a>
+            </div>
+            <div class="hero-trust">
+              <div class="hero-trust-item"><span class="ico">🛡️</span> Isolasi Multi-Tenant RLS</div>
+              <div class="hero-trust-item"><span class="ico">⚡</span> PostgreSQL Bank-Grade</div>
+              <div class="hero-trust-item"><span class="ico">📱</span> Ramah Smartphone Asatidz</div>
+            </div>
+            <div class="social-toast" id="social-toast">
+              <span class="social-toast-dot"></span>
+              <span><strong>Aktivitas:</strong> <span id="social-text">PP Asnawiyyah menyelesaikan alokasi kamar asrama santri baru</span></span>
+              <span style="color:var(--emerald-300);opacity:0.75" id="social-time">• 28m lalu</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Module Showcase -->
+          <div class="fade-in" style="animation-delay:0.15s">
+            <div class="module-pills" id="module-pills">
+              <button class="module-pill active" data-idx="0"><span class="material-symbols-outlined">menu_book</span><span>Tahfidz</span></button>
+              <button class="module-pill" data-idx="1"><span class="material-symbols-outlined">payments</span><span>SPP & Kas</span></button>
+              <button class="module-pill" data-idx="2"><span class="material-symbols-outlined">badge</span><span>Buku Induk</span></button>
+              <button class="module-pill" data-idx="3"><span class="material-symbols-outlined">hotel</span><span>Asrama</span></button>
+              <button class="module-pill" data-idx="4"><span class="material-symbols-outlined">groups</span><span>Kepegawaian</span></button>
+              <button class="module-pill" data-idx="5"><span class="material-symbols-outlined">family_restroom</span><span>Portal Wali</span></button>
+            </div>
+            <div class="showcase-card" id="showcase-card">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- PLATFORM METRICS & TRUST STRIP                                    -->
+    <!-- ================================================================= -->
+    <section class="metrics-section">
+      <div class="container">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <div class="metric-icon" style="background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.35);color:var(--emerald-400)">🛡️</div>
+              <span class="metric-tag" style="background:rgba(16,185,129,0.2);color:var(--emerald-300)">RLS ENFORCED</span>
+            </div>
+            <div class="metric-value" style="color:var(--emerald-400)">100%</div>
+            <div class="metric-label">Isolasi Multi-Tenant</div>
+            <div class="metric-desc">Data antar-pesantren terpisah secara logis pada level PostgreSQL</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <div class="metric-icon" style="background:rgba(110,231,183,0.2);border:1px solid rgba(110,231,183,0.35);color:var(--emerald-300)">⚡</div>
+              <span class="metric-tag" style="background:rgba(110,231,183,0.2);color:var(--emerald-200)">AUTO-SYNCED</span>
+            </div>
+            <div class="metric-value" style="color:var(--emerald-300)">6 Modul</div>
+            <div class="metric-label">Terintegrasi Real-time</div>
+            <div class="metric-desc">Santri, Tahfidz, SPP, Presensi, Asrama &amp; Portal Mandiri Wali</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <div class="metric-icon" style="background:rgba(167,243,208,0.2);border:1px solid rgba(167,243,208,0.35);color:var(--emerald-200)">🕌</div>
+              <span class="metric-tag" style="background:rgba(167,243,208,0.2);color:var(--emerald-100)">24/7 MONITOR</span>
+            </div>
+            <div class="metric-value" style="color:var(--emerald-200)">24 Jam</div>
+            <div class="metric-label">Siklus Pesantren</div>
+            <div class="metric-desc">Pengawasan sholat 5 waktu di masjid, KBM &amp; apel malam santri</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <div class="metric-icon" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.35);color:var(--amber-300)">🔒</div>
+              <span class="metric-tag" style="background:rgba(251,191,36,0.2);color:#fde68a">ENTERPRISE</span>
+            </div>
+            <div class="metric-value" style="color:var(--amber-300)">Bank-Grade</div>
+            <div class="metric-label">Keamanan &amp; Audit Trail</div>
+            <div class="metric-desc">Enkripsi sesi HTTP-Only &amp; rekam jejak perubahan data permanen</div>
+          </div>
+        </div>
+        <div class="trust-strip">
+          <span class="trust-strip-item"><span class="check">✓</span> Database PostgreSQL Dedicated</span>
+          <span class="trust-strip-item"><span class="check">✓</span> Backup Cloud Otomatis Harian</span>
+          <span class="trust-strip-item"><span class="check">✓</span> Dukungan Subdomain Mandiri</span>
+          <span class="trust-strip-item"><span class="check">✓</span> Antarmuka Responsif Ringan di HP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 2. BENTO FEATURES GRID                                            -->
+    <!-- ================================================================= -->
+    <section class="features-section" id="fitur">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-tag">Dirancang Khusus untuk Ekosistem Pesantren</span>
+          <h2 class="section-heading">Semua yang Dibutuhkan Pondok Pesantren Modern</h2>
+          <p class="section-desc">Modul-modul terintegrasi yang memahami siklus kehidupan asrama, halaqah tahfidz, administrasi santri, dan transparansi informasi wali.</p>
+        </div>
+        <div class="bento-grid">
+          <div class="bento-card span-2">
+            <div class="bento-icon" style="background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.35);color:var(--emerald-400)">
+              <span class="material-symbols-outlined">menu_book</span>
+            </div>
+            <h3>Mutaba'ah Tahfidz Al-Qur'an</h3>
+            <p>Catat ziyadah dan muroja'ah per juz, surat, dan ayat secara real-time di smartphone asatidz. Mendukung metode Yanbu'a, Tilawati, dan kustom. Riwayat capaian santri langsung tersedia untuk wali.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.35);color:var(--blue-400)">
+              <span class="material-symbols-outlined">payments</span>
+            </div>
+            <h3>Keuangan SPP &amp; Buku Kas</h3>
+            <p>Generate ribuan tagihan bulanan 1-klik. Pencatatan pembayaran otomatis mencetak slip kwitansi resmi dengan audit trail lengkap.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.35);color:var(--amber-300)">
+              <span class="material-symbols-outlined">badge</span>
+            </div>
+            <h3>Buku Induk Santri</h3>
+            <p>23 kolom biodata terpadu dengan QR Code identitas terenkripsi. Import data massal via template Excel/CSV khusus.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon" style="background:rgba(167,243,208,0.2);border:1px solid rgba(167,243,208,0.35);color:var(--emerald-200)">
+              <span class="material-symbols-outlined">hotel</span>
+            </div>
+            <h3>Kamar &amp; Asrama 24 Jam</h3>
+            <p>Pemetaan gedung dan kapasitas kamar santri, kontrol izin keluar-masuk pesantren, hingga pemantauan presensi sholat jamaah lima waktu.</p>
+          </div>
+          <div class="bento-card span-2">
+            <div class="bento-icon" style="background:rgba(192,132,252,0.2);border:1px solid rgba(192,132,252,0.35);color:var(--purple-300)">
+              <span class="material-symbols-outlined">family_restroom</span>
+            </div>
+            <h3>Portal Wali Santri</h3>
+            <p>Wali santri memantau capaian tahfidz, riwayat pembayaran SPP, status kesehatan di poskestren, dan perizinan langsung dari gadget. Meningkatkan kepercayaan dan transparansi pondok pesantren.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-icon" style="background:rgba(244,114,182,0.2);border:1px solid rgba(244,114,182,0.35);color:#f9a8d4">
+              <span class="material-symbols-outlined">groups</span>
+            </div>
+            <h3>Kepegawaian &amp; SDM</h3>
+            <p>Data induk guru dan staf, penugasan wali halaqah / wali kelas, serta pencatatan hak akses peran (RBAC) yang terisolasi aman.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 3. KEAMANAN MULTI-TENANT                                          -->
+    <!-- ================================================================= -->
+    <section class="security-section" id="keamanan">
+      <div class="container">
+        <div class="security-grid">
+          <div>
+            <span class="section-tag">Arsitektur Keamanan Teruji</span>
+            <h2 class="section-heading">Keamanan Data Santri &amp; Keuangan Pesantren Adalah Amanah Utama</h2>
+            <p style="color:var(--sage);font-size:1.05rem;line-height:1.7;margin-bottom:2rem">
+              Setiap pesantren yang bergabung dengan Khodim.com mendapatkan partisi data logis yang terisolasi penuh. Akses database dilindungi oleh kebijakan ketat di level mesin PostgreSQL (<em>Row-Level Security</em>), sehingga tidak ada celah bagi pengguna pesantren A melihat data pesantren B.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:1.25rem">
+              <div class="security-check">
+                <div class="check-icon">✓</div>
+                <div>
+                  <strong>Zero Cross-Tenant Leakage:</strong>
+                  <p>Setiap kueri database secara otomatis dibatasi oleh <code>tenant_id</code> terverifikasi via Supabase Auth server session.</p>
+                </div>
+              </div>
+              <div class="security-check">
+                <div class="check-icon">✓</div>
+                <div>
+                  <strong>Role-Based Access Control (RBAC):</strong>
+                  <p>Hak akses terbagi spesifik: Pimpinan, Pengasuh, Ustadz Tahfidz, Bendahara SPP, Staf, dan Wali Santri.</p>
+                </div>
+              </div>
+              <div class="security-check">
+                <div class="check-icon">✓</div>
+                <div>
+                  <strong>Audit Trail Tercatat Otomatis:</strong>
+                  <p>Setiap perubahan transaksi keuangan dan data santri terekam dalam log audit forensik permanen.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="security-shield">
+            <div style="font-size:0.78rem;color:var(--emerald-400);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Kepatuhan Standar Industri</div>
+            <h3 style="font-size:1.5rem;font-weight:800;margin-bottom:1.75rem;letter-spacing:-0.02em">Model Perlindungan Bertingkat</h3>
+            <div style="display:flex;flex-direction:column;gap:1rem;font-size:0.875rem">
+              <div class="layer-card">
+                <span style="color:var(--blue-400);font-weight:700">Lapisan 1: Enkripsi Sesi HTTP-Only</span>
+                <p>Token autentikasi disimpan aman di server cookies dan tidak dapat diakses skrip berbahaya peramban.</p>
+              </div>
+              <div class="layer-card">
+                <span style="color:var(--emerald-400);font-weight:700">Lapisan 2: Multi-Tenant Resolver</span>
+                <p>Validasi keanggotaan aktif tenant diproses via RPC PostgreSQL sebelum data apapun dapat ditarik.</p>
+              </div>
+              <div class="layer-card">
+                <span style="color:var(--amber-400);font-weight:700">Lapisan 3: Row Level Security (RLS)</span>
+                <p>Firewall bawaan PostgreSQL database menolak secara instan setiap akses yang tidak berwenang.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 4. ALUR ONBOARDING                                                -->
+    <!-- ================================================================= -->
+    <section class="onboarding-section" id="modul">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-tag">Mudah &amp; Didampingi Penuh</span>
+          <h2 class="section-heading">Tiga Langkah Memulai Digitalisasi Pesantren Anda</h2>
+          <p class="section-desc">Kami memahami kesibukan asatidz dan pengurus. Tim Khodim.com mendampingi proses setup dari awal hingga sistem berjalan lancar.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number" style="background:rgba(16,185,129,0.2);color:var(--emerald-400);border:1.5px solid var(--emerald-500);box-shadow:0 0 16px rgba(16,185,129,0.3)">1</div>
+            <h3>Pengajuan Demo &amp; Diskusi</h3>
+            <p>Isi formulir singkat di bawah. Tim kami akan menyiapkan akses sandbox uji coba sesuai profil dan jumlah santri pondok Anda.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number" style="background:rgba(59,130,246,0.2);color:var(--blue-400);border:1.5px solid var(--blue-500);box-shadow:0 0 16px rgba(59,130,246,0.3)">2</div>
+            <h3>Migrasi Data Didampingi</h3>
+            <p>Data santri dari spreadsheet atau pembukuan lama dibantu migrasinya dengan rapi oleh tim teknis kami tanpa risiko kehilangan riwayat.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number" style="background:rgba(216,180,254,0.2);color:var(--purple-300);border:1.5px solid var(--purple-400);box-shadow:0 0 16px rgba(192,132,252,0.3)">3</div>
+            <h3>Pelatihan Singkat &amp; Go-Live</h3>
+            <p>Pelatihan praktis untuk admin dan asatidz pengampu. Sistem langsung siap dipakai untuk setoran tahfidz, presensi, dan penerbitan SPP.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 5. PILIHAN PAKET TENANT                                           -->
+    <!-- ================================================================= -->
+    <section class="pricing-section" id="paket">
+      <div class="container">
+        <div class="section-title-wrap">
+          <span class="section-tag">Transparan &amp; Fleksibel</span>
+          <h2 class="section-heading">Pilihan Paket Sesuai Skala Pesantren</h2>
+          <p class="section-desc">Mulai dari pesantren rintisan hingga yayasan besar dengan ribuan santri. Biaya langganan terjangkau untuk kemaslahatan umat.</p>
+        </div>
+        <div class="pricing-grid">
+          <!-- Tier 1 -->
+          <div class="pricing-card">
+            <span class="tier-tag" style="background:rgba(255,255,255,0.1);color:#e2e8f0">Community</span>
+            <h3>Pesantren Rintisan / TPQ</h3>
+            <p class="tier-desc">Cocok untuk lembaga tahfidz atau pondok baru dengan kapasitas santri terbatas.</p>
+            <div class="price">Khidmat Peduli</div>
+            <ul style="color:var(--emerald-100)">
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Maksimal 100 Data Santri</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Modul Tahfidz &amp; Halaqah Dasar</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Presensi Harian Santri</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Dukungan Komunitas</li>
+            </ul>
+            <a href="#demo-form" class="btn-tier btn-tier-outline">Pilih Paket Community</a>
+          </div>
+          <!-- Tier 2: Featured -->
+          <div class="pricing-card featured">
+            <div class="recommended-badge">PALING DIREKOMENDASIKAN</div>
+            <span class="tier-tag" style="background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.4);color:var(--emerald-300)">Pesantren Modern</span>
+            <h3>Operasional Penuh</h3>
+            <p class="tier-desc">Solusi komprehensif bagi pondok pesantren aktif yang ingin tata kelola rapi &amp; transparan.</p>
+            <div class="price" style="color:var(--emerald-400)">Investasi Berkah</div>
+            <ul>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Santri Tidak Terbatas</li>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Seluruh 6 Modul Lengkap Aktif</li>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Billing SPP &amp; Buku Kas Pesantren</li>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Portal Mandiri Wali Santri</li>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Backup Database Terjadwal Harian</li>
+              <li><span class="check" style="color:var(--emerald-400)">✓</span> Pendampingan Setup &amp; Training Penuh</li>
+            </ul>
+            <a href="#demo-form" class="btn-tier btn-tier-primary">Ajukan Akses Demo Lengkap</a>
+          </div>
+          <!-- Tier 3 -->
+          <div class="pricing-card">
+            <span class="tier-tag" style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--blue-400)">Yayasan / Konsorsium</span>
+            <h3>Multi-Kampus Pesantren</h3>
+            <p class="tier-desc">Untuk yayasan dengan beberapa cabang pondok putra/putri atau lembaga pendidikan terpadu.</p>
+            <div class="price">Kustom Terpadu</div>
+            <ul style="color:var(--emerald-100)">
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Multi-Tenant / Cabang dalam 1 Akun Pimpinan</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Custom Subdomain / Domain Pesantren Sendiri</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Dedicated Database &amp; Prioritas SLA</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Integrasi Khusus Payment Gateway</li>
+              <li><span class="check" style="color:var(--emerald-500)">✓</span> Dukungan Teknis Prioritas 24/7</li>
+            </ul>
+            <a href="#demo-form" class="btn-tier btn-tier-outline">Konsultasi Solusi Yayasan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 6. FORMULIR PERMINTAAN DEMO                                       -->
+    <!-- ================================================================= -->
+    <section class="demo-section" id="demo-form">
+      <div class="demo-glow"></div>
+      <div class="container">
+        <div class="demo-grid">
+          <!-- Left: Trust Guarantees -->
+          <div>
+            <span class="section-tag">Akses Sandbox Gratis</span>
+            <h2 class="section-heading">Uji Coba Khodim.com untuk Pondok Pesantren Anda</h2>
+            <p style="color:var(--sage);font-size:1.05rem;line-height:1.7;margin-bottom:2.25rem">
+              Dapatkan akun demo khusus dengan data simulasi santri dan pembukuan riil yang siap Anda uji bersama jajaran asatidz dan pengurus yayasan.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2.5rem">
+              <div class="trust-point">
+                <div class="trust-icon" style="background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.35);color:var(--emerald-400)">✓</div>
+                <div>
+                  <strong>100% Gratis &amp; Tanpa Syarat Kartu Kredit:</strong>
+                  <p>Eksplorasi seluruh 6 modul aktif tanpa batasan fitur dan tanpa ikatan kontrak berlangganan.</p>
+                </div>
+              </div>
+              <div class="trust-point">
+                <div class="trust-icon" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.35);color:var(--blue-400)">📦</div>
+                <div>
+                  <strong>Data Simulasi Santri Siap Pakai:</strong>
+                  <p>Langsung siap uji: pencatatan setoran tahfidz juz 30, absensi sholat asrama, hingga cetak invoice SPP.</p>
+                </div>
+              </div>
+              <div class="trust-point">
+                <div class="trust-icon" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.35);color:var(--amber-300)">👨‍🏫</div>
+                <div>
+                  <strong>Pendampingan Online Interaktif:</strong>
+                  <p>Tim ahli kami siap mendampingi sesi temu virtual (Zoom/Meet) untuk konsultasi implementasi pondok Anda.</p>
+                </div>
+              </div>
+              <div class="trust-point">
+                <div class="trust-icon" style="background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.35);color:var(--emerald-400)">🔒</div>
+                <div>
+                  <strong>Privasi Data Pesantren Terjamin:</strong>
+                  <p>Dilindungi isolasi arsitektur multi-tenant dengan enkripsi PostgreSQL Row-Level Security (RLS).</p>
+                </div>
+              </div>
+            </div>
+            <div class="testimonial-card">
+              <div class="stars">★★★★★</div>
+              <p class="quote">"Satu-satunya sistem pesantren yang benar-benar paham alur asrama dan setoran tahfidz. Sangat meringankan tugas asatidz dan menenangkan wali santri."</p>
+              <div class="author">K.H. Ahmad Fauzan, M.Pd. — Pengasuh Pondok Pesantren</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span style="font-size:0.85rem;color:var(--sage)">Butuh konsultasi instan?</span>
+              <a href="https://wa.me/6281190008432?text=Assalamu'alaikum%20Tim%20Khodim.com,%20saya%20ingin%20konsultasi%20seputar%20sistem%20manajemen%20pesantren." target="_blank" rel="noopener noreferrer" class="wa-link">
+                💬 Chat WhatsApp Tim Kami →
+              </a>
+            </div>
+          </div>
+          <!-- Right: Form -->
+          <div class="form-card">
+            <h3>Formulir Permintaan Demo</h3>
+            <p class="form-desc">Lengkapi data singkat di bawah ini. Tim kami akan menghubungi Anda dalam waktu 1×24 jam.</p>
+            <form id="demo-request-form" onsubmit="handleDemoSubmit(event)">
+              <div class="form-group">
+                <label for="nama">Nama Lengkap Penanggung Jawab</label>
+                <input type="text" id="nama" name="nama" placeholder="Ustadz / Ustadzah / Pengurus..." required>
+              </div>
+              <div class="form-group">
+                <label for="pesantren">Nama Pesantren / Lembaga</label>
+                <input type="text" id="pesantren" name="pesantren" placeholder="PP Al-Hikmah / TPQ Ar-Rahman..." required>
+              </div>
+              <div class="form-group">
+                <label for="whatsapp">Nomor WhatsApp Aktif</label>
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="08xxxxxxxxxx" required>
+              </div>
+              <div class="form-group">
+                <label for="jumlah">Estimasi Jumlah Santri</label>
+                <select id="jumlah" name="jumlah">
+                  <option value="">— Pilih Rentang —</option>
+                  <option value="< 100">Kurang dari 100 santri</option>
+                  <option value="100-300">100 – 300 santri</option>
+                  <option value="300-700">300 – 700 santri</option>
+                  <option value="700+">Lebih dari 700 santri</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pesan">Catatan / Kebutuhan Khusus (Opsional)</label>
+                <textarea id="pesan" name="pesan" placeholder="Misalnya: Kami membutuhkan modul tahfidz dan SPP terlebih dahulu..."></textarea>
+              </div>
+              <button type="submit" class="btn-submit">Ajukan Permintaan Demo Gratis</button>
+              <div class="form-note">
+                🔒 Data Anda hanya digunakan untuk kepentingan komunikasi demo dan dijaga kerahasiaannya.
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 7. FAQ                                                            -->
+    <!-- ================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container" style="max-width:860px">
+        <div class="section-title-wrap">
+          <span class="section-tag">Tanya Jawab</span>
+          <h2 class="section-heading">Pertanyaan yang Sering Diajukan</h2>
+          <p class="section-desc">Hal-hal penting seputar implementasi Khodim.com di lingkungan pondok pesantren.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="faq-item">
+            <h3>Apakah data santri dan keuangan pesantren kami aman dan terpisah dari pesantren lain?</h3>
+            <p>Sangat aman. Khodim.com menerapkan arsitektur <em>Multi-Tenant dengan Row-Level Security (RLS)</em> berbasis PostgreSQL. Setiap data santri, setoran tahfidz, dan catatan keuangan terkunci secara kriptografis pada identitas tenant pondok Anda.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Bagaimana jika saat ini kami masih memakai buku catatan manual atau file Excel?</h3>
+            <p>Anda tidak perlu khawatir. Tim teknis Khodim.com menyediakan format template spreadsheet dan membantu mengimpor master data santri, wali, kamar asrama, dan pegawai secara terstruktur ke dalam sistem.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Apakah asatidz dan pengurus pondok memerlukan perangkat komputer khusus?</h3>
+            <p>Tidak perlu. Khodim.com dibangun dengan teknologi modern berbasis web yang responsif. Asatidz dapat mencatat setoran tahfidz dan absensi langsung dari ponsel pintar (smartphone), tablet, maupun laptop.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Apakah wali santri bisa langsung melihat perkembangan hafalan anaknya?</h3>
+            <p>Ya. Pesantren dapat mengaktifkan akses Portal Wali Santri. Orang tua cukup login untuk melihat rekap setoran juz/surah anak, kehadiran sholat, riwayat izin keluar pondok, serta status tagihan SPP secara transparan.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Berapa lama proses persiapan hingga pondok kami bisa menggunakannya secara resmi?</h3>
+            <p>Setelah data santri diverifikasi, proses aktivasi sistem dan pelatihan awal pengurus biasanya memakan waktu antara 1 hingga 3 hari kerja.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- FOOTER                                                             -->
+  <!-- ================================================================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.25rem">
+            <div class="navbar-logo" style="width:36px;height:36px;font-size:1.2rem">K</div>
+            <span style="font-weight:800;font-size:1.35rem;letter-spacing:-0.03em">KHODIM<span style="color:var(--emerald-400)">.com</span></span>
+          </div>
+          <p class="footer-brand">
+            Sistem Informasi Manajemen Pesantren terpadu berbasis cloud dengan arsitektur multi-tenant modern. Menjaga privasi data santri dan efisiensi operasional pondok.
+          </p>
+          <div class="footer-rls">🛡️ Row-Level Security Enforced</div>
+        </div>
+        <div>
+          <h4>Modul Pesantren</h4>
+          <ul>
+            <li>Mutaba'ah Tahfidz Al-Qur'an</li>
+            <li>Presensi KBM &amp; Sholat Jamaah</li>
+            <li>Keuangan, SPP &amp; Buku Kas</li>
+            <li>Manajemen Santri &amp; Kamar Asrama</li>
+            <li>Portal Monitoring Wali Santri</li>
+            <li>Kedisiplinan &amp; Perizinan Santri</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Infrastruktur &amp; Keamanan</h4>
+          <ul>
+            <li>Isolasi Fisik Multi-Tenant PostgreSQL</li>
+            <li>Audit Trail Perubahan Data Lengkap</li>
+            <li>Otentikasi Aman Supabase Auth</li>
+            <li>Dukungan Subdomain Pesantren</li>
+            <li>Pencadangan Data Otomatis Harian</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Akses Cepat</h4>
+          <div style="display:flex;flex-direction:column;gap:0.875rem">
+            <a href="/app" onclick="handleDashboardNav(event)" class="footer-btn footer-btn-outline">Login Akun Staf / Pengurus</a>
+            <a href="#demo-form" class="footer-btn footer-btn-primary">Permohonan Akses Demo</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <div>&copy; 2026 Khodim.com. Hak Cipta Dilindungi Undang-Undang.</div>
+        <div>Dedikasi untuk Kemajuan Tata Kelola Pesantren &amp; Lembaga Islam Indonesia.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================= -->
+  <!-- JAVASCRIPT                                                         -->
+  <!-- ================================================================= -->
+  <script>
+    // ===================================================================
+    // Module Showcase Data
+    // ===================================================================
+    const MODULES = [
+      {
+        id: 'tahfidz', name: "Mutaba'ah Tahfidz", icon: 'menu_book',
+        category: "Akademik Al-Qur'an", title: 'Halaqah & Setoran Ziyadah Harian',
+        desc: "Catat ziyadah dan muroja'ah per juz, surat, dan ayat secara realtime di smartphone asatidz. Riwayat capaian santri langsung terkirim ke wali.",
+        metrics: [{ label: 'Metode', val: "Yanbu'a / Tilawati" }, { label: 'Kelulusan Juz', val: 'Target 30 Juz' }, { label: 'Laporan Wali', val: 'Otomatis' }],
+        highlight: 'Dukungan input cepat ponsel tanpa lag saat halaqah shubuh & maghrib.',
+      },
+      {
+        id: 'keuangan', name: 'Keuangan & SPP Massal', icon: 'payments',
+        category: 'Manajemen Kas', title: 'Penagihan Massal & Slip Kwitansi',
+        desc: 'Generate ribuan tagihan bulanan dalam 1 klik. Pencatatan pembayaran tunai/transfer otomatis mencetak slip kwitansi resmi dengan nomor seri unik.',
+        metrics: [{ label: 'Generate Tagihan', val: '1-Klik Massal' }, { label: 'Audit Trail', val: 'Terekam Rinci' }, { label: 'Cetak Kwitansi', val: 'Thermal / A4' }],
+        highlight: 'Pos tagihan terpisah rapi: SPP Bulanan, Uang Gedung, Uang Makan & Kitab.',
+      },
+      {
+        id: 'santri', name: 'Buku Induk Santri', icon: 'badge',
+        category: 'Database Pusat', title: '23 Kolom Biodata Terpadu & QR Code',
+        desc: 'Pengelolaan data santri lengkap mencakup NIK, NIS, asal wilayah, kamar asrama, hingga kontak wali dengan QR Code identitas terenkripsi.',
+        metrics: [{ label: 'Standardisasi', val: '23 Kolom Resmi' }, { label: 'Import Excel', val: 'Template Khusus' }, { label: 'Kartu Santri', val: 'QR Identitas' }],
+        highlight: 'Preview cepat data santri mengambang (in-place) tanpa perlu muat ulang halaman.',
+      },
+      {
+        id: 'asrama', name: 'Kamar & Asrama 24 Jam', icon: 'hotel',
+        category: 'Ketertiban Santri', title: 'Siklus Kehidupan Asrama Terpantau',
+        desc: 'Pemetaan gedung dan kapasitas kamar santri, kontrol izin keluar masuk pesantren, hingga pemantauan presensi sholat jamaah lima waktu.',
+        metrics: [{ label: 'Kapasitas Kamar', val: 'Realtime Slot' }, { label: 'Izin Santri', val: 'Tracking Digital' }, { label: 'Sholat Jamaah', val: '5 Waktu' }],
+        highlight: 'Mencegah kamar melebihi kapasitas dan memantau status kepulangan santri.',
+      },
+      {
+        id: 'pegawai', name: 'Kepegawaian & SDM', icon: 'groups',
+        category: 'Struktur Lembaga', title: 'Manajemen Asatidz & Karyawan',
+        desc: 'Data induk guru dan staf, penugasan wali halaqah / wali kelas, serta pencatatan hak akses peran (RBAC) yang terisolasi aman.',
+        metrics: [{ label: 'Peran Multi-Level', val: 'RBAC Strict' }, { label: 'Penugasan Guru', val: 'Fleksibel' }, { label: 'Keamanan Akun', val: 'Enterprise' }],
+        highlight: 'Setiap ustadz hanya dapat melihat data santri yang berada dalam asuhannya.',
+      },
+      {
+        id: 'wali', name: 'Portal Wali Santri', icon: 'family_restroom',
+        category: 'Keterbukaan Informasi', title: 'Akses Perkembangan Anak dari Rumah',
+        desc: 'Wali santri dapat memantau capaian tahfidz, riwayat pembayaran SPP, status kesehatan di poskestren, dan perizinan langsung dari gadget.',
+        metrics: [{ label: 'Transparansi', val: '100% Terbuka' }, { label: 'Notifikasi', val: 'WhatsApp Ready' }, { label: 'Kemudahan Akses', val: 'Tanpa Instalasi' }],
+        highlight: 'Meningkatkan kepercayaan wali santri kepada kredibilitas pondok pesantren.',
+      },
+    ];
+
+    // ===================================================================
+    // Rotating Hero Word
+    // ===================================================================
+    const ROTATING_WORDS = [
+      "Mutaba'ah Tahfidz", 'Keuangan & SPP', 'Administrasi Santri',
+      'Presensi Asatidz', 'Kamar & Asrama', 'Portal Wali Santri',
+    ];
+    let wordIdx = 0;
+    const rotatingEl = document.getElementById('rotating-word');
+    setInterval(() => {
+      wordIdx = (wordIdx + 1) % ROTATING_WORDS.length;
+      rotatingEl.style.opacity = '0';
+      rotatingEl.style.transform = 'translateY(-14px)';
+      setTimeout(() => {
+        rotatingEl.textContent = ROTATING_WORDS[wordIdx];
+        rotatingEl.style.opacity = '1';
+        rotatingEl.style.transform = 'translateY(0)';
+      }, 200);
+    }, 2800);
+
+    // ===================================================================
+    // Social Proof Toast
+    // ===================================================================
+    const SOCIAL_PROOFS = [
+      { text: 'PP Al-Khidmah Modern mencatat 42 setoran tahfidz pagi ini', time: '5m lalu' },
+      { text: 'PP Darul Hikmah menerbitkan invoice SPP massal untuk 320 santri', time: '12m lalu' },
+      { text: 'PP Asnawiyyah menyelesaikan alokasi kamar asrama santri baru', time: '28m lalu' },
+      { text: 'PP Al-Ikhlas mengaktifkan modul presensi asatidz', time: '40m lalu' },
+    ];
+    let socialIdx = 0;
+    const socialText = document.getElementById('social-text');
+    const socialTime = document.getElementById('social-time');
+    setInterval(() => {
+      socialIdx = (socialIdx + 1) % SOCIAL_PROOFS.length;
+      const toast = document.getElementById('social-toast');
+      toast.style.opacity = '0';
+      setTimeout(() => {
+        socialText.textContent = SOCIAL_PROOFS[socialIdx].text;
+        socialTime.textContent = '• ' + SOCIAL_PROOFS[socialIdx].time;
+        toast.style.opacity = '1';
+      }, 250);
+    }, 5500);
+
+    // ===================================================================
+    // Module Showcase Interactive
+    // ===================================================================
+    let activeModuleIdx = 0;
+    function renderShowcase(idx) {
+      const m = MODULES[idx];
+      const card = document.getElementById('showcase-card');
+      card.innerHTML = `
+        <div class="showcase-header">
+          <div style="display:flex;align-items:center;gap:0.75rem">
+            <div class="showcase-icon-wrap">
+              <span class="material-symbols-outlined" style="font-size:24px">${m.icon}</span>
+            </div>
+            <div>
+              <span class="showcase-cat">${m.category}</span>
+              <h3 class="showcase-name">${m.name}</h3>
+            </div>
+          </div>
+          <span class="showcase-badge">MODUL AKTIF</span>
+        </div>
+        <h4 class="showcase-title">${m.title}</h4>
+        <p class="showcase-desc">${m.desc}</p>
+        <div class="showcase-metrics">
+          ${m.metrics.map(met => `<div><span class="label">${met.label}</span><span class="val">${met.val}</span></div>`).join('')}
+        </div>
+        <div class="showcase-highlight">
+          <span class="material-symbols-outlined">verified</span>
+          <span>${m.highlight}</span>
+        </div>
+      `;
+      // Update pills
+      document.querySelectorAll('.module-pill').forEach((pill, i) => {
+        pill.classList.toggle('active', i === idx);
+      });
+    }
+    renderShowcase(0);
+    document.getElementById('module-pills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.module-pill');
+      if (!pill) return;
+      const idx = parseInt(pill.dataset.idx, 10);
+      if (!isNaN(idx)) {
+        activeModuleIdx = idx;
+        renderShowcase(idx);
+      }
+    });
+
+    // ===================================================================
+    // Demo Form Submission (WhatsApp Redirect)
+    // ===================================================================
+    function handleDemoSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const nama = form.nama.value.trim();
+      const pesantren = form.pesantren.value.trim();
+      const wa = form.whatsapp.value.trim();
+      const jumlah = form.jumlah.value;
+      const pesan = form.pesan.value.trim();
+
+      let msg = `Assalamu'alaikum Tim Khodim.com,\n\n`;
+      msg += `Saya *${nama}* dari *${pesantren}* ingin mengajukan permintaan demo.\n`;
+      if (jumlah) msg += `Estimasi santri: ${jumlah}\n`;
+      msg += `No. WA: ${wa}\n`;
+      if (pesan) msg += `\nCatatan: ${pesan}`;
+      msg += `\n\nMohon info lebih lanjut. Jazakumullahu khairan.`;
+
+      const encoded = encodeURIComponent(msg);
+      window.open(`https://wa.me/6281190008432?text=${encoded}`, '_blank');
+
+      // Visual feedback
+      const btn = form.querySelector('.btn-submit');
+      btn.textContent = '✓ Terkirim via WhatsApp!';
+      btn.style.background = '#059669';
+      setTimeout(() => {
+        btn.textContent = 'Ajukan Permintaan Demo Gratis';
+        btn.style.background = '';
+      }, 3000);
+    }
+
+    // ===================================================================
+    // Dashboard Navigation (Smart Route: Local index.html vs Apps Script ?page=app)
+    // ===================================================================
+    function handleDashboardNav(e) {
+      if (e) e.preventDefault();
+      // Jika diakses lokal (file:// atau path yang berakhiran .html)
+      if (window.location.protocol === 'file:' || window.location.pathname.endsWith('.html')) {
+        window.location.href = 'index.html';
+      } else {
+        // Lingkungan Google Apps Script atau live web server
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', 'app');
+        window.location.href = url.toString();
+      }
+    }
+  </script>
+</body>
+</html>

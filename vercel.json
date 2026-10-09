@@ -1,5 +1,18 @@
 {
+  "cleanUrls": true,
   "rewrites": [
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/app.html"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
