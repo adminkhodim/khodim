@@ -18007,6 +18007,98 @@
                 };
             }
 
+            // 4. DIRECT MUTATION: PRESENSI HARIAN (student_attendances with Hybrid GAS Fallback)
+            async function recordBulkAbsensi(records, tenantId) {
+                if (!isReady()) return { success: false, fallback: true, message: 'Supabase client not ready' };
+                const tid = resolveTenantId(tenantId);
+                try {
+                    const mappedRows = [];
+                    for (const r of (records || [])) {
+                        const nis = r.NIS || r.nis;
+                        let studentId = r.student_id || r.id_santri;
+                        if (!studentId && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                            const found = globalDataSantri.find(s => String(s.NIS || s.nis) === String(nis));
+                            if (found && (found.UUID || found.ID)) studentId = found.UUID || found.ID;
+                        }
+                        if (studentId) {
+                            mappedRows.push({
+                                tenant_id: tid,
+                                student_id: studentId,
+                                attendance_date: r.Tanggal || r.date || new Date().toISOString().split('T')[0],
+                                attendance_time: r.Waktu || r.time || (new Date().toTimeString().split(' ')[0]),
+                                status: (r.Status || r.status || 'HADIR').toUpperCase(),
+                                notes: r.Keterangan || r.notes || (r.Kegiatan || '')
+                            });
+                        }
+                    }
+
+                    if (mappedRows.length === 0) {
+                        return { success: false, fallback: true, message: 'Tidak dapat memetakan ID santri untuk Supabase' };
+                    }
+
+                    const { data, error } = await client
+                        .from('student_attendances')
+                        .insert(mappedRows)
+                        .select('id');
+
+                    if (error) {
+                        console.warn("[KhodimSupabase] Direct insert student_attendances gagal, fallback ke GAS:", error.message);
+                        return { success: false, fallback: true, error: error.message };
+                    }
+
+                    return { success: true, count: mappedRows.length, data: data };
+                } catch (err) {
+                    console.warn("[KhodimSupabase] Exception saat insert absensi:", err);
+                    return { success: false, fallback: true, error: String(err) };
+                }
+            }
+
+            // 5. DIRECT MUTATION: SETORAN TAHFIDZ (tahfidz_recordings with Hybrid GAS Fallback)
+            async function recordTahfidz(record, tenantId) {
+                if (!isReady()) return { success: false, fallback: true, message: 'Supabase client not ready' };
+                const tid = resolveTenantId(tenantId);
+                try {
+                    const nis = record.nis || record.NIS;
+                    let studentId = record.student_id;
+                    if (!studentId && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                        const found = globalDataSantri.find(s => String(s.NIS || s.nis) === String(nis));
+                        if (found && (found.UUID || found.ID)) studentId = found.UUID || found.ID;
+                    }
+
+                    const recDate = record.tanggal || new Date().toISOString().split('T')[0];
+                    const rawType = (record.tipeSetoran || 'ZIYADAH').toUpperCase();
+                    const recordingType = rawType.includes('MURA') ? 'MURAJAAH' : (rawType.includes('TASMI') || rawType.includes('UJIAN') ? 'UJIAN' : 'ZIYADAH');
+                    const rawFluency = (record.statusKelancaran || 'Lancar').toLowerCase();
+                    const fluencyStatus = rawFluency.includes('mumtaz') || rawFluency.includes('sangat') ? 'MUMTAZ' : (rawFluency.includes('dhoif') || rawFluency.includes('ulang') ? 'DHOIF' : 'JAYYID');
+
+                    const row = {
+                        tenant_id: tid,
+                        recording_date: recDate,
+                        recording_type: recordingType,
+                        surah_name: record.surah || '',
+                        juz_number: parseInt(record.juz) || 1,
+                        fluency_status: fluencyStatus,
+                        notes: `[Nilai: ${record.nilaiTajwid || 'A'}, Muhafiz: ${record.muhafiz || '-'}] ${record.catatan || ''}`.trim()
+                    };
+                    if (studentId) row.student_id = studentId;
+
+                    const { data, error } = await client
+                        .from('tahfidz_recordings')
+                        .insert([row])
+                        .select('id');
+
+                    if (error) {
+                        console.warn("[KhodimSupabase] Direct insert tahfidz_recordings gagal, fallback ke GAS:", error.message);
+                        return { success: false, fallback: true, error: error.message };
+                    }
+
+                    return { success: true, data: data && data[0] };
+                } catch (err) {
+                    console.warn("[KhodimSupabase] Exception saat insert tahfidz:", err);
+                    return { success: false, fallback: true, error: String(err) };
+                }
+            }
+
             return {
                 init,
                 isReady,
@@ -18016,6 +18108,8 @@
                 fetchSantri,
                 fetchAbsensi,
                 fetchTahfidz,
+                recordBulkAbsensi,
+                recordTahfidz,
                 getConfig,
                 setTenantId,
                 getTenantId,
@@ -22380,21 +22474,38 @@
 
             showToast("Menyimpan data presensi...", true);
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    if (res.success) {
-                        showToast(res.message, true);
+            const saveViaGAS = () => {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res.success) {
+                            showToast(res.message, true);
+                            closeInputAbsensiModal();
+                            fetchAbsensiFromBackend();
+                        } else {
+                            showToast("Gagal menyimpan: " + res.message, false);
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        showToast("Gagal menyimpan data ke server.", false);
+                        console.error(err);
+                    })
+                    .saveBulkAbsensi(records);
+            };
+
+            // Hybrid write acceleration: Prioritaskan simpan cepat ke Supabase Cloud
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.recordBulkAbsensi(records).then(res => {
+                    if (res && res.success) {
+                        showToast("Presensi berhasil disimpan ke Cloud Database (" + res.count + " data)!", true);
                         closeInputAbsensiModal();
                         fetchAbsensiFromBackend();
                     } else {
-                        showToast("Gagal menyimpan: " + res.message, false);
+                        saveViaGAS();
                     }
-                })
-                .withFailureHandler(err => {
-                    showToast("Gagal menyimpan data ke server.", false);
-                    console.error(err);
-                })
-                .saveBulkAbsensi(records);
+                }).catch(() => saveViaGAS());
+            } else {
+                saveViaGAS();
+            }
         }
 
         function exportAbsensiReport() {
@@ -28288,47 +28399,62 @@
                 processAndRenderTahfidzData();
             }
 
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run.withSuccessHandler(function (response) {
-                    if (response && response.success) {
-                        handleFinishSuccess(response.data ? response.data.id : null);
-                    } else {
+            const saveViaGAS = () => {
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.withSuccessHandler(function (response) {
+                        if (response && response.success) {
+                            handleFinishSuccess(response.data ? response.data.id : null);
+                        } else {
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.disabled = false;
+                            }
+                            showToast("Gagal menyimpan setoran: " + (response ? response.message : 'Unknown error'), true);
+                        }
+                    }).withFailureHandler(function (err) {
                         if (submitBtn) {
                             submitBtn.innerHTML = originalText;
                             submitBtn.disabled = false;
                         }
-                        showToast("Gagal menyimpan setoran: " + (response ? response.message : 'Unknown error'), true);
-                    }
-                }).withFailureHandler(function (err) {
-                    if (submitBtn) {
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.disabled = false;
-                    }
-                    showToast("Gagal menyimpan setoran: " + err, true);
-                }).addTahfidzRecord(record);
-            } else if (typeof callAppsScriptJSONP === 'function') {
-                callAppsScriptJSONP('addTahfidzRecord', [record], function (response) {
-                    if (response && response.success) {
-                        handleFinishSuccess(response.data ? response.data.id : null);
-                    } else {
+                        showToast("Gagal menyimpan setoran: " + err, true);
+                    }).addTahfidzRecord(record);
+                } else if (typeof callAppsScriptJSONP === 'function') {
+                    callAppsScriptJSONP('addTahfidzRecord', [record], function (response) {
+                        if (response && response.success) {
+                            handleFinishSuccess(response.data ? response.data.id : null);
+                        } else {
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.disabled = false;
+                            }
+                            showToast("Gagal menyimpan setoran: " + (response ? response.message : 'Unknown error'), true);
+                        }
+                    }, function (err) {
                         if (submitBtn) {
                             submitBtn.innerHTML = originalText;
                             submitBtn.disabled = false;
                         }
-                        showToast("Gagal menyimpan setoran: " + (response ? response.message : 'Unknown error'), true);
+                        showToast("Gagal menyimpan setoran: " + err, true);
+                    });
+                } else {
+                    // Standalone local preview fallback
+                    setTimeout(() => {
+                        handleFinishSuccess(`TF-LOC-${Date.now()}`);
+                    }, 400);
+                }
+            };
+
+            // Hybrid write acceleration: Prioritaskan simpan cepat ke Supabase Cloud
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.recordTahfidz(record).then(res => {
+                    if (res && res.success) {
+                        handleFinishSuccess(res.data ? res.data.id : null);
+                    } else {
+                        saveViaGAS();
                     }
-                }, function (err) {
-                    if (submitBtn) {
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.disabled = false;
-                    }
-                    showToast("Gagal menyimpan setoran: " + err, true);
-                });
+                }).catch(() => saveViaGAS());
             } else {
-                // Standalone local preview fallback
-                setTimeout(() => {
-                    handleFinishSuccess(`TF-LOC-${Date.now()}`);
-                }, 400);
+                saveViaGAS();
             }
         }
 

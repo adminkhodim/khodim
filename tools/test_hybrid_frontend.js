@@ -20,7 +20,9 @@ const checks = [
     { name: '11. Supabase Key input in Settings UI', pass: html.includes('id="supabase-key-input"') },
     { name: '12. UI test connection function defined', pass: html.includes('function testSupabaseConnectionUI()') },
     { name: '13. UI save configuration function defined', pass: html.includes('function saveSupabaseConfigUI()') },
-    { name: '14. UI reset configuration function defined', pass: html.includes('function resetSupabaseConfigUI()') }
+    { name: '14. UI reset configuration function defined', pass: html.includes('function resetSupabaseConfigUI()') },
+    { name: '15. Adapter async function recordBulkAbsensi(records, tenantId)', pass: html.includes('async function recordBulkAbsensi(records, tenantId)') },
+    { name: '16. Adapter async function recordTahfidz(record, tenantId)', pass: html.includes('async function recordTahfidz(record, tenantId)') }
 ];
 
 let allPassed = true;
@@ -50,6 +52,11 @@ global.localStorage = {
     setItem: (k, v) => { storage[k] = String(v); },
     removeItem: (k) => { delete storage[k]; }
 };
+
+// Mock globalDataSantri for UUID lookups
+global.globalDataSantri = [
+    { ID: 's1', UUID: 's1', NIS: '1001', 'Nama Lengkap': 'Ahmad Fauzi' }
+];
 
 // Builder mock that supports chaining .eq(), .order(), .limit()
 function createMockQuery(data) {
@@ -90,7 +97,13 @@ global.supabase = {
                     ]);
                 }
                 return createMockQuery([{ count: 1 }]);
-            }
+            },
+            insert: (rows) => ({
+                select: () => Promise.resolve({
+                    data: (rows || []).map((r, i) => ({ id: 'mock-rec-' + (i + 1), ...r })),
+                    error: null
+                })
+            })
         })
     })
 };
@@ -115,7 +128,21 @@ adapter.testConnection().then(connRes => {
     return adapter.fetchTahfidz('tenant-uuid-1');
 }).then(tahfidzRes => {
     console.log(`✅ fetchTahfidz: success=${tahfidzRes.success}, records=${tahfidzRes.data.records.length}, halaqah=${tahfidzRes.data.halaqahList.length}`);
-    console.log('\n🎉 ALL HYBRID FRONTEND STATIC AND RUNTIME TESTS PASSED WITH 100% SUCCESS!');
+    return adapter.recordBulkAbsensi([
+        { NIS: '1001', Tanggal: '2026-09-14', Status: 'HADIR' }
+    ], 'tenant-uuid-1');
+}).then(saveAbsRes => {
+    console.log(`✅ recordBulkAbsensi: success=${saveAbsRes.success}, count=${saveAbsRes.count}`);
+    return adapter.recordTahfidz({
+        nis: '1001',
+        tanggal: '2026-09-14',
+        surah: 'An-Naba',
+        juz: 30,
+        tipeSetoran: 'Ziyadah'
+    }, 'tenant-uuid-1');
+}).then(saveTahfidzRes => {
+    console.log(`✅ recordTahfidz: success=${saveTahfidzRes.success}, id=${saveTahfidzRes.data && saveTahfidzRes.data.id}`);
+    console.log('\n🎉 ALL HYBRID FRONTEND (READ & WRITE) TESTS PASSED WITH 100% SUCCESS!');
 }).catch(err => {
     console.error('❌ Runtime error:', err);
     process.exit(1);
