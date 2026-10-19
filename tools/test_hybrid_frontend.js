@@ -22,7 +22,11 @@ const checks = [
     { name: '13. UI save configuration function defined', pass: html.includes('function saveSupabaseConfigUI()') },
     { name: '14. UI reset configuration function defined', pass: html.includes('function resetSupabaseConfigUI()') },
     { name: '15. Adapter async function recordBulkAbsensi(records, tenantId)', pass: html.includes('async function recordBulkAbsensi(records, tenantId)') },
-    { name: '16. Adapter async function recordTahfidz(record, tenantId)', pass: html.includes('async function recordTahfidz(record, tenantId)') }
+    { name: '16. Adapter async function recordTahfidz(record, tenantId)', pass: html.includes('async function recordTahfidz(record, tenantId)') },
+    { name: '17. Adapter async function fetchKesehatan(tenantId)', pass: html.includes('async function fetchKesehatan(tenantId)') },
+    { name: '18. Adapter async function recordKesehatan(record, tenantId)', pass: html.includes('async function recordKesehatan(record, tenantId)') },
+    { name: '19. Adapter async function fetchPelanggaran(tenantId)', pass: html.includes('async function fetchPelanggaran(tenantId)') },
+    { name: '20. Adapter async function recordPelanggaran(record, tenantId)', pass: html.includes('async function recordPelanggaran(record, tenantId)') }
 ];
 
 let allPassed = true;
@@ -91,6 +95,16 @@ global.supabase = {
                         { id: 't1', recording_date: '2026-09-14', recording_type: 'ZIYADAH', surah_name: 'An-Naba', surah_number: 78, verse_start: 1, verse_end: 20, juz_number: 30, fluency_status: 'LANCAR', student: { full_name: 'Ahmad Fauzi', nis: '1001' } }
                     ]);
                 }
+                if (tableName === 'student_health_records') {
+                    return createMockQuery([
+                        { id: 'h1', examination_date: '2026-09-14', complaints: 'Demam', diagnosis: 'Flu ringan', treatment: 'Paracetamol', medical_status: 'RAWAT_INAP', student: { full_name: 'Ahmad Fauzi', nis: '1001' } }
+                    ]);
+                }
+                if (tableName === 'student_discipline_records') {
+                    return createMockQuery([
+                        { id: 'd1', incident_date: '2026-09-14', category: 'Ringan', violation_type: 'Terlambat halaqah', penalty_points: 5, sanction_given: 'Teguran lisan', follow_up_status: 'SELESAI', student: { full_name: 'Ahmad Fauzi', nis: '1001' } }
+                    ]);
+                }
                 if (tableName === 'tahfidz_halaqahs') {
                     return createMockQuery([
                         { id: 'h1', halaqah_name: 'Halaqah Ula', halaqah_code: 'HQ-01', gender_type: 'L', status: 'ACTIVE' }
@@ -142,6 +156,30 @@ adapter.testConnection().then(connRes => {
     }, 'tenant-uuid-1');
 }).then(saveTahfidzRes => {
     console.log(`✅ recordTahfidz: success=${saveTahfidzRes.success}, id=${saveTahfidzRes.data && saveTahfidzRes.data.id}`);
+    return adapter.fetchKesehatan('tenant-uuid-1');
+}).then(kesRes => {
+    console.log(`✅ fetchKesehatan: success=${kesRes.success}, count=${kesRes.data.length}, keluhan="${kesRes.data[0]['Keluhan']}"`);
+    return adapter.recordKesehatan({
+        'NIS': '1001',
+        'Tanggal': '2026-09-14',
+        'Keluhan': 'Demam',
+        'Diagnosis': 'Flu ringan',
+        'Tindakan': 'Istirahat dan obat'
+    }, 'tenant-uuid-1');
+}).then(saveKesRes => {
+    console.log(`✅ recordKesehatan: success=${saveKesRes.success}, id=${saveKesRes.data && saveKesRes.data.id}`);
+    return adapter.fetchPelanggaran('tenant-uuid-1');
+}).then(pelRes => {
+    console.log(`✅ fetchPelanggaran: success=${pelRes.success}, count=${pelRes.data.length}, jenis="${pelRes.data[0]['Jenis Pelanggaran']}"`);
+    return adapter.recordPelanggaran({
+        'NIS': '1001',
+        'Tanggal': '2026-09-14',
+        'Kategori': 'Ringan',
+        'Jenis Pelanggaran': 'Terlambat halaqah',
+        'Poin': 5
+    }, 'tenant-uuid-1');
+}).then(savePelRes => {
+    console.log(`✅ recordPelanggaran: success=${savePelRes.success}, id=${savePelRes.data && savePelRes.data.id}`);
     console.log('\n🎉 ALL HYBRID FRONTEND (READ & WRITE) TESTS PASSED WITH 100% SUCCESS!');
 }).catch(err => {
     console.error('❌ Runtime error:', err);

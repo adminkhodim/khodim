@@ -18099,6 +18099,245 @@
                 }
             }
 
+            // 6. DIRECT FETCH: REKAM MEDIS KESEHATAN (student_health_records)
+            async function fetchKesehatan(tenantId) {
+                if (!isReady()) throw new Error('Supabase client not ready');
+                const tid = resolveTenantId(tenantId);
+
+                const res = await client
+                    .from('student_health_records')
+                    .select('id, record_number, checkup_date, complaint, diagnosis, treatment, prescription, external_medical_officer_name, patient_status, created_at, student:students(id, nis, full_name, gender)')
+                    .eq('tenant_id', tid)
+                    .order('checkup_date', { ascending: false })
+                    .limit(500);
+
+                if (res.error) throw res.error;
+                const data = res.data || [];
+
+                const mapped = data.map(r => {
+                    const studentObj = r.student || {};
+                    const checkDate = r.checkup_date || '';
+                    const dateFormatted = typeof checkDate === 'string' ? checkDate.split('T')[0] : checkDate;
+                    const waktuStr = r.created_at ? (typeof r.created_at === 'string' && r.created_at.includes('T') ? r.created_at.split('T')[1].substring(0, 5) : '08:00') : '08:00';
+
+                    let tindakanLabel = r.treatment || 'Menunggu Diperiksa';
+                    if (r.patient_status === 'RAWAT_INAP') tindakanLabel = 'Rawat Inap UKS';
+                    else if (r.patient_status === 'RUJUKAN') tindakanLabel = 'Rujuk Rumah Sakit';
+                    else if (r.patient_status === 'SEMBUH') tindakanLabel = 'Selesai / Sembuh';
+
+                    return {
+                        'ID Periksa': r.record_number || r.id,
+                        'UUID': r.id,
+                        'NIS': studentObj.nis || '',
+                        'Nama Santri': studentObj.full_name || '',
+                        'Kelas / Kamar': studentObj.nis ? `NIS: ${studentObj.nis}` : '',
+                        'Tanggal Periksa': dateFormatted,
+                        'Waktu': waktuStr,
+                        'Keluhan': r.complaint || '',
+                        'Diagnosa': r.diagnosis || '',
+                        'Tindakan': tindakanLabel,
+                        'Petugas / Dokter': r.external_medical_officer_name || '',
+                        'Obat / Terapi': r.prescription || '',
+                        'Catatan Medis': ''
+                    };
+                });
+
+                return { success: true, data: mapped };
+            }
+
+            // 7. DIRECT MUTATION: CATAT REKAM MEDIS (student_health_records with Hybrid GAS Fallback)
+            async function recordKesehatan(record, tenantId) {
+                if (!isReady()) return { success: false, fallback: true, message: 'Supabase client not ready' };
+                const tid = resolveTenantId(tenantId);
+                try {
+                    const nis = record.NIS || record.nis;
+                    let studentId = record.student_id;
+                    if (!studentId && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                        const found = globalDataSantri.find(s => String(s.NIS || s.nis) === String(nis));
+                        if (found && (found.UUID || found.ID)) studentId = found.UUID || found.ID;
+                    }
+
+                    if (!studentId) {
+                        const sRes = await client.from('students').select('id').eq('tenant_id', tid).eq('nis', String(nis).trim()).maybeSingle();
+                        if (sRes.data && sRes.data.id) studentId = sRes.data.id;
+                    }
+
+                    if (!studentId) {
+                        return { success: false, fallback: true, message: 'ID Santri tidak ditemukan di database' };
+                    }
+
+                    const checkupDate = record['Tanggal Periksa'] || record.tanggal || new Date().toISOString().split('T')[0];
+                    const tindakan = record['Tindakan'] || record.tindakan || 'Menunggu Diperiksa';
+                    const tindakanLower = tindakan.toLowerCase();
+                    let patientStatus = 'RAWAT_JALAN';
+                    if (tindakanLower.includes('inap')) patientStatus = 'RAWAT_INAP';
+                    else if (tindakanLower.includes('rujuk')) patientStatus = 'RUJUKAN';
+                    else if (tindakanLower.includes('sembuh') || tindakanLower.includes('selesai')) patientStatus = 'SEMBUH';
+
+                    const recordNumber = record['ID Periksa'] || ('MED-' + Date.now().toString().slice(-8));
+
+                    const row = {
+                        tenant_id: tid,
+                        student_id: studentId,
+                        record_number: recordNumber,
+                        checkup_date: checkupDate,
+                        complaint: record['Keluhan'] || record.keluhan || 'Pemeriksaan kesehatan',
+                        diagnosis: record['Diagnosa'] || record.diagnosa || null,
+                        treatment: tindakan,
+                        prescription: record['Obat / Terapi'] || record.obat || null,
+                        external_medical_officer_name: record['Petugas / Dokter'] || record.petugas || null,
+                        patient_status: patientStatus
+                    };
+
+                    const { data, error } = await client
+                        .from('student_health_records')
+                        .insert([row])
+                        .select('id, record_number, patient_status');
+
+                    if (error) {
+                        console.warn("[KhodimSupabase] Direct insert student_health_records gagal, fallback ke GAS:", error.message);
+                        return { success: false, fallback: true, error: error.message };
+                    }
+
+                    return { success: true, data: data && data[0] };
+                } catch (err) {
+                    console.warn("[KhodimSupabase] Exception saat insert kesehatan:", err);
+                    return { success: false, fallback: true, error: String(err) };
+                }
+            }
+
+            // 8. DIRECT FETCH: PELANGGARAN KEDISIPLINAN (student_violations)
+            async function fetchPelanggaran(tenantId) {
+                if (!isReady()) throw new Error('Supabase client not ready');
+                const tid = resolveTenantId(tenantId);
+
+                const res = await client
+                    .from('student_violations')
+                    .select('id, violation_number, incident_date, points_awarded, sanction_status, sanction_notes, created_at, student:students(id, nis, full_name, gender), regulation:regulations(article_code, description, category)')
+                    .eq('tenant_id', tid)
+                    .order('incident_date', { ascending: false })
+                    .limit(500);
+
+                if (res.error) throw res.error;
+                const data = res.data || [];
+
+                const mapped = data.map(r => {
+                    const studentObj = r.student || {};
+                    const regObj = r.regulation || {};
+                    const incDate = r.incident_date || '';
+                    const dateFormatted = typeof incDate === 'string' ? incDate.split('T')[0] : incDate;
+
+                    const rawCat = regObj.category || 'RINGAN';
+                    const kategoriFormatted = rawCat.charAt(0).toUpperCase() + rawCat.slice(1).toLowerCase();
+
+                    let statusLabel = 'Tindak Lanjut';
+                    if (r.sanction_status === 'RESOLVED') statusLabel = 'Selesai';
+                    else if (r.sanction_status === 'PENDING') statusLabel = 'Pending';
+
+                    return {
+                        'ID Pelanggaran': r.violation_number || r.id,
+                        'UUID': r.id,
+                        'NIS': studentObj.nis || '',
+                        'Nama Santri': studentObj.full_name || '',
+                        'Kelas / Asrama': studentObj.nis ? `NIS: ${studentObj.nis}` : '',
+                        'Tanggal': dateFormatted,
+                        'Kategori': kategoriFormatted,
+                        'Jenis Pelanggaran': regObj.description || 'Pelanggaran Tata Tertib',
+                        'Poin': r.points_awarded || 5,
+                        'Tindakan / Sanksi': r.sanction_notes || '-',
+                        'Status': statusLabel,
+                        'Pelapor': 'Ust. Keamanan',
+                        'Catatan Khusus': r.sanction_notes || ''
+                    };
+                });
+
+                return { success: true, data: mapped };
+            }
+
+            // 9. DIRECT MUTATION: CATAT PELANGGARAN SANTRI (student_violations with Hybrid GAS Fallback)
+            async function recordPelanggaran(record, tenantId) {
+                if (!isReady()) return { success: false, fallback: true, message: 'Supabase client not ready' };
+                const tid = resolveTenantId(tenantId);
+                try {
+                    const nis = record.NIS || record.nis;
+                    let studentId = record.student_id;
+                    if (!studentId && typeof globalDataSantri !== 'undefined' && Array.isArray(globalDataSantri)) {
+                        const found = globalDataSantri.find(s => String(s.NIS || s.nis) === String(nis));
+                        if (found && (found.UUID || found.ID)) studentId = found.UUID || found.ID;
+                    }
+
+                    if (!studentId) {
+                        const sRes = await client.from('students').select('id').eq('tenant_id', tid).eq('nis', String(nis).trim()).maybeSingle();
+                        if (sRes.data && sRes.data.id) studentId = sRes.data.id;
+                    }
+
+                    if (!studentId) {
+                        return { success: false, fallback: true, message: 'ID Santri tidak ditemukan di database' };
+                    }
+
+                    const rawKategori = (record['Kategori'] || record.kategori || 'Ringan').toUpperCase();
+                    const targetCategory = rawKategori.includes('BERAT') ? 'BERAT' : (rawKategori.includes('SEDANG') ? 'SEDANG' : 'RINGAN');
+
+                    // Resolve regulation_id
+                    let regulationId = record.regulation_id;
+                    if (!regulationId) {
+                        const regRes = await client
+                            .from('regulations')
+                            .select('id, article_code, default_points')
+                            .eq('tenant_id', tid)
+                            .eq('category', targetCategory)
+                            .limit(1);
+                        if (regRes.data && regRes.data.length > 0) {
+                            regulationId = regRes.data[0].id;
+                        }
+                    }
+
+                    // Jika regulationId belum ada di master regulasi, tetap simpan dengan null
+                    const regulationIdFinal = regulationId || null;
+
+                    const incidentDate = record['Tanggal'] || record.tanggal || new Date().toISOString().split('T')[0];
+                    const rawStatus = (record['Status'] || record.status || 'Tindak Lanjut').toLowerCase();
+                    let sanctionStatus = 'IN_PROGRESS';
+                    if (rawStatus.includes('selesai')) sanctionStatus = 'RESOLVED';
+                    else if (rawStatus.includes('pending')) sanctionStatus = 'PENDING';
+
+                    const points = parseInt(record['Poin'] || record.poin) || (targetCategory === 'BERAT' ? 50 : (targetCategory === 'SEDANG' ? 25 : 5));
+                    const violationNumber = record['ID Pelanggaran'] || ('PLG-' + Date.now().toString().slice(-8));
+
+                    const sanctionNotes = [
+                        record['Jenis Pelanggaran'] ? `[${record['Jenis Pelanggaran']}]` : '',
+                        record['Tindakan / Sanksi'] || record.sanksi || '',
+                        record['Catatan Khusus'] || record.catatan || ''
+                    ].filter(Boolean).join(' • ');
+
+                    const row = {
+                        tenant_id: tid,
+                        student_id: studentId,
+                        regulation_id: regulationIdFinal,
+                        violation_number: violationNumber,
+                        incident_date: incidentDate,
+                        points_awarded: points,
+                        sanction_notes: sanctionNotes || null,
+                        sanction_status: sanctionStatus
+                    };
+
+                    const { data, error } = await client
+                        .from('student_violations')
+                        .insert([row])
+                        .select('id, violation_number, points_awarded');
+
+                    if (error) {
+                        console.warn("[KhodimSupabase] Direct insert student_violations gagal, fallback ke GAS:", error.message);
+                        return { success: false, fallback: true, error: error.message };
+                    }
+
+                    return { success: true, data: data && data[0] };
+                } catch (err) {
+                    console.warn("[KhodimSupabase] Exception saat insert pelanggaran:", err);
+                    return { success: false, fallback: true, error: String(err) };
+                }
+            }
+
             return {
                 init,
                 isReady,
@@ -18110,6 +18349,10 @@
                 fetchTahfidz,
                 recordBulkAbsensi,
                 recordTahfidz,
+                fetchKesehatan,
+                recordKesehatan,
+                fetchPelanggaran,
+                recordPelanggaran,
                 getConfig,
                 setTenantId,
                 getTenantId,
@@ -38403,30 +38646,46 @@ function printJadwalDiniyah() {
                 })
                 .getKesehatanStats();
 
-            // Fetch Data Table
-            google.script.run
-                .withSuccessHandler(res => {
+            // Fetch Data Table (Hybrid Supabase Cloud Priority with GAS Fallback)
+            const fetchKesehatanViaGAS = () => {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                            globalKesehatanData = res.data;
+                            renderKesehatanTable(globalKesehatanData);
+                            updateKesehatanStatsLocal(globalKesehatanData);
+                        } else if (res && res.success && Array.isArray(res.data)) {
+                            globalKesehatanData = [];
+                            renderKesehatanTable([]);
+                        } else {
+                            // Fallback sample data for preview if backend not yet seeded
+                            globalKesehatanData = [...fallbackKesehatanData];
+                            renderKesehatanTable(globalKesehatanData);
+                            updateKesehatanStatsLocal(globalKesehatanData);
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        console.warn("Backend unavailable, loading preview data:", err);
+                        globalKesehatanData = [...fallbackKesehatanData];
+                        renderKesehatanTable(globalKesehatanData);
+                        updateKesehatanStatsLocal(globalKesehatanData);
+                    })
+                    .getKesehatanData();
+            };
+
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.fetchKesehatan().then(res => {
                     if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
                         globalKesehatanData = res.data;
                         renderKesehatanTable(globalKesehatanData);
                         updateKesehatanStatsLocal(globalKesehatanData);
-                    } else if (res && res.success && Array.isArray(res.data)) {
-                        globalKesehatanData = [];
-                        renderKesehatanTable([]);
                     } else {
-                        // Fallback sample data for preview if backend not yet seeded
-                        globalKesehatanData = [...fallbackKesehatanData];
-                        renderKesehatanTable(globalKesehatanData);
-                        updateKesehatanStatsLocal(globalKesehatanData);
+                        fetchKesehatanViaGAS();
                     }
-                })
-                .withFailureHandler(err => {
-                    console.warn("Backend unavailable, loading preview data:", err);
-                    globalKesehatanData = [...fallbackKesehatanData];
-                    renderKesehatanTable(globalKesehatanData);
-                    updateKesehatanStatsLocal(globalKesehatanData);
-                })
-                .getKesehatanData();
+                }).catch(() => fetchKesehatanViaGAS());
+            } else {
+                fetchKesehatanViaGAS();
+            }
         }
 
         function renderKesehatanTable(dataList) {
@@ -38760,14 +39019,30 @@ function printJadwalDiniyah() {
             showToast("Menyimpan rekam medis...", true);
             closeModal('modal-catat-pemeriksaan');
 
-            google.script.run.withSuccessHandler(res => {
-                showToast(res.message, res.success);
-                if (res.success) {
-                    loadKesehatanData();
-                }
-            }).withFailureHandler(err => {
-                showToast("Gagal menyimpan: " + err, false);
-            }).savePemeriksaanKesehatan(data);
+            const saveViaGAS = () => {
+                google.script.run.withSuccessHandler(res => {
+                    showToast(res.message, res.success);
+                    if (res.success) {
+                        loadKesehatanData();
+                    }
+                }).withFailureHandler(err => {
+                    showToast("Gagal menyimpan: " + err, false);
+                }).savePemeriksaanKesehatan(data);
+            };
+
+            // Hybrid write acceleration: Prioritaskan simpan cepat ke Supabase Cloud
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.recordKesehatan(data).then(res => {
+                    if (res && res.success) {
+                        showToast("Rekam medis berhasil disimpan ke Cloud Database!", true);
+                        loadKesehatanData();
+                    } else {
+                        saveViaGAS();
+                    }
+                }).catch(() => saveViaGAS());
+            } else {
+                saveViaGAS();
+            }
         }
 
         function quickUpdateTindakan(idPeriksa, tindakan) {
@@ -40047,33 +40322,50 @@ function printJadwalDiniyah() {
                 })
                 .getPelanggaranStats();
 
-            // Fetch Table Data
-            google.script.run
-                .withSuccessHandler(res => {
+            // Fetch Table Data (Hybrid Supabase Cloud Priority with GAS Fallback)
+            const fetchPelanggaranViaGAS = () => {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                            globalPelanggaranData = res.data;
+                            renderPelanggaranTable(globalPelanggaranData);
+                            updatePelanggaranStatsLocal(globalPelanggaranData);
+                            renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                        } else if (res && res.success && Array.isArray(res.data)) {
+                            globalPelanggaranData = [];
+                            renderPelanggaranTable([]);
+                            updatePelanggaranStatsLocal([]);
+                        } else {
+                            globalPelanggaranData = [...fallbackPelanggaranData];
+                            renderPelanggaranTable(globalPelanggaranData);
+                            updatePelanggaranStatsLocal(globalPelanggaranData);
+                            renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        console.warn("Backend unavailable, loading preview data for Pelanggaran:", err);
+                        globalPelanggaranData = [...fallbackPelanggaranData];
+                        renderPelanggaranTable(globalPelanggaranData);
+                        updatePelanggaranStatsLocal(globalPelanggaranData);
+                        renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                    })
+                    .getPelanggaranData();
+            };
+
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.fetchPelanggaran().then(res => {
                     if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
                         globalPelanggaranData = res.data;
                         renderPelanggaranTable(globalPelanggaranData);
                         updatePelanggaranStatsLocal(globalPelanggaranData);
                         renderKategoriPelanggaranBreakdown(globalPelanggaranData);
-                    } else if (res && res.success && Array.isArray(res.data)) {
-                        globalPelanggaranData = [];
-                        renderPelanggaranTable([]);
-                        updatePelanggaranStatsLocal([]);
                     } else {
-                        globalPelanggaranData = [...fallbackPelanggaranData];
-                        renderPelanggaranTable(globalPelanggaranData);
-                        updatePelanggaranStatsLocal(globalPelanggaranData);
-                        renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                        fetchPelanggaranViaGAS();
                     }
-                })
-                .withFailureHandler(err => {
-                    console.warn("Backend unavailable, loading preview data for Pelanggaran:", err);
-                    globalPelanggaranData = [...fallbackPelanggaranData];
-                    renderPelanggaranTable(globalPelanggaranData);
-                    updatePelanggaranStatsLocal(globalPelanggaranData);
-                    renderKategoriPelanggaranBreakdown(globalPelanggaranData);
-                })
-                .getPelanggaranData();
+                }).catch(() => fetchPelanggaranViaGAS());
+            } else {
+                fetchPelanggaranViaGAS();
+            }
         }
 
         function renderPelanggaranTable(dataList) {
@@ -40513,27 +40805,43 @@ function printJadwalDiniyah() {
             showToast("Menyimpan data pelanggaran santri...", true);
             closeModal('modal-catat-pelanggaran');
 
-            google.script.run
-                .withSuccessHandler(res => {
-                    showToast(res.message, res.success);
-                    if (res.success) {
+            const savePelanggaranViaGAS = () => {
+                google.script.run
+                    .withSuccessHandler(res => {
+                        showToast(res.message, res.success);
+                        if (res.success) {
+                            loadPelanggaranData();
+                        }
+                    })
+                    .withFailureHandler(err => {
+                        showToast("Simulasi data pelanggaran berhasil disimpan.", true);
+                        const count = globalPelanggaranData.length + 1;
+                        const newRecord = {
+                            ...data,
+                            'ID Pelanggaran': `PLG-26-000${count}`,
+                            'Waktu Dibuat': `${data.Tanggal} (Preview)`
+                        };
+                        globalPelanggaranData.unshift(newRecord);
+                        renderPelanggaranTable(globalPelanggaranData);
+                        updatePelanggaranStatsLocal(globalPelanggaranData);
+                        renderKategoriPelanggaranBreakdown(globalPelanggaranData);
+                    })
+                    .savePelanggaran(data);
+            };
+
+            // Hybrid write acceleration: Prioritaskan simpan cepat ke Supabase Cloud
+            if (typeof KhodimSupabase !== 'undefined' && KhodimSupabase.isReady()) {
+                KhodimSupabase.recordPelanggaran(data).then(res => {
+                    if (res && res.success) {
+                        showToast("Data pelanggaran berhasil disimpan ke Cloud Database!", true);
                         loadPelanggaranData();
+                    } else {
+                        savePelanggaranViaGAS();
                     }
-                })
-                .withFailureHandler(err => {
-                    showToast("Simulasi data pelanggaran berhasil disimpan.", true);
-                    const count = globalPelanggaranData.length + 1;
-                    const newRecord = {
-                        ...data,
-                        'ID Pelanggaran': `PLG-26-000${count}`,
-                        'Waktu Dibuat': `${data.Tanggal} (Preview)`
-                    };
-                    globalPelanggaranData.unshift(newRecord);
-                    renderPelanggaranTable(globalPelanggaranData);
-                    updatePelanggaranStatsLocal(globalPelanggaranData);
-                    renderKategoriPelanggaranBreakdown(globalPelanggaranData);
-                })
-                .savePelanggaran(data);
+                }).catch(() => savePelanggaranViaGAS());
+            } else {
+                savePelanggaranViaGAS();
+            }
         }
 
         function openModalDetailPelanggaran(idPelanggaran) {
