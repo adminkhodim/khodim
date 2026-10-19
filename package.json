@@ -8,6 +8,7 @@
     "test:frontend": "node tools/test_hybrid_frontend.js",
     "test:api": "node tools/test_attendance_api.js && node tools/test_discipline_api.js && node tools/test_health_api.js && node tools/test_tahfidz_api.js",
     "audit:db": "node tools/audit_database_integrity.js",
+    "sync:auth": "node tools/sync_auth_users.js",
     "verify": "powershell -ExecutionPolicy Bypass -File ./verify_state.ps1",
     "audit:all": "npm run verify && npm run test:frontend && npm run test:api && npm run audit:db"
   },
