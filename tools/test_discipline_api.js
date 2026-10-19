@@ -1,8 +1,8 @@
 const https = require('https');
 const fs = require('fs');
 
-const indexHtml = fs.readFileSync('index.html', 'utf8');
-const anonMatch = indexHtml.match(/SUPABASE_ANON_KEY\s*=\s*['"]([^'"]+)['"]/);
+const appHtml = fs.readFileSync('app.html', 'utf8');
+const anonMatch = appHtml.match(/(?:DEFAULT_SUPABASE_ANON_KEY|SUPABASE_ANON_KEY)\s*=\s*['"]([^'"]+)['"]/);
 const anonKey = anonMatch ? anonMatch[1] : '';
 
 const endpoints = [

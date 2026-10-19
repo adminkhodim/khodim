@@ -1,4 +1,5 @@
-$lines = Get-Content 'legacy/index.html'
+$target = if (Test-Path 'app.html') { 'app.html' } else { 'legacy/app.html' }
+$lines = Get-Content $target
 
 Write-Output "=== Structural Issues Line Numbers ==="
 

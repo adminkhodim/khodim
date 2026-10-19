@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const htmlPath = path.join(__dirname, '..', 'index.html');
+const htmlPath = path.join(__dirname, '..', 'app.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 console.log('=== VERIFYING TAHAP 3 HYBRID FRONTEND INTEGRATION ===\n');
