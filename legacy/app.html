@@ -953,42 +953,46 @@
                         class="fixed inset-0 bg-black/40 z-40 hidden md:hidden opacity-0 transition-opacity duration-300"
         onclick="toggleSidebar()"></div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar (SIMTren Mubarokah Executive Benchmark) -->
     <aside id="sidebar"
-        class="fixed inset-y-0 left-0 z-50 w-sidebar bg-[#006948] text-white flex flex-col transition-transform duration-300 transform -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none border-r border-[#005137]/30">
+        class="fixed inset-y-0 left-0 z-50 w-sidebar bg-[#043e2d] bg-gradient-to-b from-[#064e3b] via-[#043e2d] to-[#022c22] text-white flex flex-col transition-all duration-300 transform -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none border-r border-emerald-900/60 font-sans">
 
-        <!-- Logo Area -->
-        <div class="h-[72px] px-6 flex items-center border-b border-white/10 shrink-0">
+        <!-- Logo & Institution Header Area -->
+        <div class="h-20 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <div id="sidebar-logo-container" class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shadow-inner overflow-hidden shrink-0 border border-white/20 p-1">
+                <div id="sidebar-logo-container" class="w-10 h-10 rounded-full bg-white text-emerald-800 flex items-center justify-center shadow-md shrink-0 border border-emerald-400/30 p-1 overflow-hidden">
                     <img id="sidebar-logo-img" src="" class="w-full h-full object-contain hidden" alt="Logo Pesantren" />
-                    <span id="sidebar-logo-icon" class="material-symbols-outlined text-white fill-1 text-[22px]">mosque</span>
+                    <i id="sidebar-logo-icon" class="fa-solid fa-mosque text-emerald-800 text-lg"></i>
                 </div>
                 <div class="flex flex-col justify-center min-w-0">
-                    <h1 id="sidebar-tenant-name" class="font-display font-bold text-[17px] tracking-tight leading-none truncate text-white">Khodim<span class="text-[#85f8c4]">.id</span></h1>
-                    <p class="text-[9px] text-white/70 mt-1 font-bold tracking-widest uppercase truncate">Manajemen Digital</p>
+                    <h1 id="sidebar-tenant-name" class="font-bold text-[13.5px] tracking-tight leading-tight uppercase truncate text-white">PP. KHODIM</h1>
+                    <div class="mt-1">
+                        <span class="inline-block px-2 py-0.5 rounded text-[8.5px] font-extrabold tracking-wider uppercase bg-white/15 text-emerald-100 border border-white/20">PORTAL ADMINISTRASI</span>
+                    </div>
                 </div>
             </div>
-            <button onclick="toggleSidebar()"
-                class="lg:hidden absolute top-6 right-4 text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
-                <span class="material-symbols-outlined">close</span>
+            <button type="button" onclick="toggleSidebar()"
+                class="lg:hidden text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
-        <!-- Main Navigation (Dynamic) -->
-        <div class="px-6 py-4 pb-2 text-[10px] font-bold tracking-widest text-[#85f8c4]/70 uppercase shrink-0">Menu
-            Utama</div>
-        <nav id="sidebar-nav" class="flex-1 px-4 pb-4 space-y-1 overflow-y-auto custom-scrollbar">
-            <!-- Menu items will be injected here by JavaScript -->
+        <!-- Main Navigation Scrollable Container -->
+        <nav id="sidebar-nav" class="flex-1 px-3 py-2 space-y-3 overflow-y-auto custom-scrollbar">
+            <!-- Dynamic Category-Grouped Menu items injected by renderNav() -->
         </nav>
 
-        <!-- Bottom Actions -->
-        <div class="p-4 border-t border-white/10 space-y-2 shrink-0 bg-[#005137]/50">
-            <button
-                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-primary rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors shadow-sm active:scale-95">
-                <span class="material-symbols-outlined text-[20px] fill-1">help</span>
-                Pusat Bantuan
-            </button>
+        <!-- Bottom Actions / Minimalist Footer Link -->
+        <div class="p-3 border-t border-white/10 shrink-0 bg-[#022c22]/80 flex items-center justify-between text-xs text-emerald-200/60">
+            <a href="https://khodim.com" target="_blank" rel="noopener noreferrer"
+                class="flex items-center gap-1.5 hover:text-white transition group py-1 px-2 rounded-lg hover:bg-white/5">
+                <span class="font-semibold text-[11px] tracking-wide text-white/80 group-hover:text-white">khodim.com</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+            </a>
+            <div class="flex items-center gap-1.5 pr-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[10px] font-medium text-emerald-300/80">v1.3.0</span>
+            </div>
         </div>
     </aside>
 
@@ -19564,27 +19568,190 @@
             triggerContentStagger('penerimaan-santri-content');
         }
 
-        // 1. Data Struktur Menu Sidebar Lengkap & Modular
+        // 1. Data Struktur Menu Sidebar Lengkap & Modular (Grouped by Category ala Mubarokah)
         const menus = [
-            { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', sub: [] },
-            { id: 'kesantrian', icon: 'group', label: 'Kesantrian', sub: ['Data Santri', 'Penerimaan Santri Baru', 'Kamar & Asrama', 'Mutasi & Kenaikan Kelas', 'Jadwal Kegiatan', 'Absensi Santri', 'Kesehatan Santri', 'Izin Keluar / Perpulangan', 'Kedisiplinan', 'Tata Tertib & UUD', 'Alumni', { label: 'Laporan Kesantrian', isReport: true }] },
-            { id: 'kepegawaian', icon: 'badge', label: 'Kepegawaian', sub: ['Data Ustadz & Pegawai', 'Jabatan & Struktur Org', 'Absensi Pegawai', 'Cuti & Izin Pegawai', { label: 'Laporan Kepegawaian', isReport: true }] },
-            { id: 'akademik', icon: 'school', label: 'Akademik', sub: ['Tahfidz', 'Sorogan Al-Qur\'an', 'TPQ', 'Madrasah Diniyah', 'Ujian & Evaluasi', 'Penilaian & Rapor', { label: 'Laporan Akademik', isReport: true }] },
-            { id: 'keuangan', icon: 'payments', label: 'Keuangan', sub: ['Tagihan Santri', 'Uang Saku Santri', 'Donasi & Infaq', 'Penggajian', 'Pengeluaran Operasional', { label: 'Laporan Keuangan', isReport: true }] },
-            { id: 'akuntansi', icon: 'account_balance', label: 'Akuntansi', badge: 'PRO', sub: ['Jurnal Umum', 'Buku Besar', { label: 'Laporan Laba Rugi', isReport: true }, { label: 'Neraca Keuangan', isReport: true }, { label: 'Arus Kas', isReport: true }] },
-            { id: 'pengumuman', icon: 'campaign', label: 'Pengumuman & Notif', badge: 'BARU', sub: ['Buat Pengumuman', 'Notifikasi ke Wali', 'Template Pesan', { label: 'Riwayat Pemberitahuan', isReport: true }] },
-            { id: 'laporan', icon: 'analytics', label: 'Laporan (Admin)', sub: [{ label: 'Rekap Kesantrian', isReport: true }, { label: 'Rekap Akademik', isReport: true }, { label: 'Rekap Keuangan', isReport: true }, { label: 'Rekap Kepegawaian', isReport: true }, { label: 'Laporan Komprehensif', isReport: true }, 'Ekspor PDF / Excel'] },
-            { id: 'pimpinan', icon: 'stars', label: 'Pimpinan', sub: [{ label: 'Dasbor Eksekutif', isReport: true }, { label: 'Laporan (Hanya Baca)', isReport: true }, 'Persetujuan Izin Perpulangan'] },
-            { id: 'master_control', icon: 'hub', label: 'KHODIM HQ', badge: 'HQ', isPlatformSuperAdminOnly: true, sub: ['Fleet Overview', 'Registri Pesantren', 'Antrean Approval', 'Paket & Billing SaaS', 'Log Keamanan Global', 'Pengaturan Sistem Global'] },
-            { id: 'pengaturan', icon: 'settings', label: 'Pengaturan', sub: ['Manajemen Pengguna', 'Manajemen Peran (Role)', 'Data Pesantren', 'Paket & Langganan', 'Backup & Keamanan'] },
+            // Kategori: RINGKASAN & OVERVIEW
+            { id: 'dashboard', category: 'RINGKASAN & OVERVIEW', icon: 'dashboard', faIcon: 'fa-solid fa-gauge-high', label: 'Dashboard Utama', sub: [] },
+
+            // Kategori: KESANTRIAN
+            { 
+                id: 'kesantrian', 
+                category: 'KESANTRIAN', 
+                icon: 'group', 
+                faIcon: 'fa-solid fa-users', 
+                label: 'Kesantrian', 
+                sub: [
+                    'Data Santri', 
+                    'Presensi Kegiatan', 
+                    'Data Pendaftar PPDB', 
+                    'Unit Kegiatan (UKS)', 
+                    'Jadwal Kegiatan', 
+                    'Rekap Alumni', 
+                    'Manajemen Program', 
+                    'Kamar & Asrama', 
+                    'Mutasi & Kenaikan Kelas', 
+                    'Izin Keluar / Perpulangan', 
+                    'Kedisiplinan', 
+                    'Tata Tertib & UUD', 
+                    { label: 'Laporan Kesantrian', isReport: true }
+                ] 
+            },
+
+            // Kategori: KEPEGAWAIAN
+            { 
+                id: 'kepegawaian', 
+                category: 'KEPEGAWAIAN', 
+                icon: 'badge', 
+                faIcon: 'fa-solid fa-users-gear', 
+                label: 'Kepegawaian', 
+                sub: [
+                    'Data Pegawai', 
+                    'Jabatan & Struktur Org', 
+                    'Absensi Pegawai', 
+                    'Cuti & Izin Pegawai', 
+                    { label: 'Laporan Kepegawaian', isReport: true }
+                ] 
+            },
+
+            // Kategori: AKADEMIK
+            { 
+                id: 'akademik', 
+                category: 'AKADEMIK', 
+                icon: 'school', 
+                faIcon: 'fa-solid fa-book-quran', 
+                label: 'Akademik', 
+                sub: [
+                    'Tahfidz', 
+                    'Sorogan Al-Qur\'an', 
+                    'TPQ', 
+                    'Madrasah Diniyah', 
+                    'Ujian & Evaluasi', 
+                    'Penilaian & Rapor', 
+                    { label: 'Laporan Akademik', isReport: true }
+                ] 
+            },
+
+            // Kategori: KEUANGAN & AKUNTANSI
+            { 
+                id: 'keuangan', 
+                category: 'KEUANGAN & AKUNTANSI', 
+                icon: 'payments', 
+                faIcon: 'fa-solid fa-money-bill-wave', 
+                label: 'Keuangan', 
+                sub: [
+                    'Tagihan Santri', 
+                    'Uang Saku Santri', 
+                    'Donasi & Infaq', 
+                    'Penggajian', 
+                    'Pengeluaran Operasional', 
+                    { label: 'Laporan Keuangan', isReport: true }
+                ] 
+            },
+            { 
+                id: 'akuntansi', 
+                category: 'KEUANGAN & AKUNTANSI', 
+                icon: 'account_balance', 
+                faIcon: 'fa-solid fa-scale-balanced', 
+                badge: 'PRO', 
+                label: 'Akuntansi', 
+                sub: [
+                    'Jurnal Umum', 
+                    'Buku Besar', 
+                    { label: 'Laporan Laba Rugi', isReport: true }, 
+                    { label: 'Neraca Keuangan', isReport: true }, 
+                    { label: 'Arus Kas', isReport: true }
+                ] 
+            },
+
+            // Kategori: PENGUMUMAN & NOTIF
+            { 
+                id: 'pengumuman', 
+                category: 'PENGUMUMAN & NOTIF', 
+                icon: 'campaign', 
+                faIcon: 'fa-solid fa-bullhorn', 
+                badge: 'BARU', 
+                label: 'Pengumuman & Notif', 
+                sub: [
+                    'Buat Pengumuman', 
+                    'Notifikasi ke Wali', 
+                    'Template Pesan', 
+                    { label: 'Riwayat Pemberitahuan', isReport: true }
+                ] 
+            },
+
+            // Kategori: LAPORAN & PIMPINAN
+            { 
+                id: 'laporan', 
+                category: 'LAPORAN & PIMPINAN', 
+                icon: 'analytics', 
+                faIcon: 'fa-solid fa-chart-line', 
+                label: 'Laporan (Admin)', 
+                sub: [
+                    { label: 'Rekap Kesantrian', isReport: true }, 
+                    { label: 'Rekap Akademik', isReport: true }, 
+                    { label: 'Rekap Keuangan', isReport: true }, 
+                    { label: 'Rekap Kepegawaian', isReport: true }, 
+                    { label: 'Laporan Komprehensif', isReport: true }, 
+                    'Ekspor PDF / Excel'
+                ] 
+            },
+            { 
+                id: 'pimpinan', 
+                category: 'LAPORAN & PIMPINAN', 
+                icon: 'stars', 
+                faIcon: 'fa-solid fa-circle-check', 
+                label: 'Pimpinan', 
+                sub: [
+                    { label: 'Dasbor Eksekutif', isReport: true }, 
+                    { label: 'Laporan (Hanya Baca)', isReport: true }, 
+                    'Persetujuan Izin Perpulangan'
+                ] 
+            },
+
+            // Kategori: PENGATURAN & SISTEM
+            { 
+                id: 'master_control', 
+                category: 'PENGATURAN & SISTEM', 
+                icon: 'hub', 
+                faIcon: 'fa-solid fa-globe', 
+                badge: 'HQ', 
+                isPlatformSuperAdminOnly: true, 
+                label: 'KHODIM HQ', 
+                sub: [
+                    'Fleet Overview', 
+                    'Registri Pesantren', 
+                    'Antrean Approval', 
+                    'Paket & Billing SaaS', 
+                    'Log Keamanan Global', 
+                    'Pengaturan Sistem Global'
+                ] 
+            },
+            { 
+                id: 'pengaturan', 
+                category: 'PENGATURAN & SISTEM', 
+                icon: 'settings', 
+                faIcon: 'fa-solid fa-sliders', 
+                label: 'Pengaturan', 
+                sub: [
+                    'Manajemen Pengguna', 
+                    'Manajemen Peran (Role)', 
+                    'Data Pesantren', 
+                    'Paket & Langganan', 
+                    'Backup & Keamanan'
+                ] 
+            },
         ];
 
         // Metadata Submenu Lengkap untuk Card Bento dan Animasi
         const submenuMetaMap = {
             // Kesantrian
             'Data Santri': { icon: 'groups', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'Buku Induk', desc: 'Buku induk data santri aktif, NIS, profil, dan data wali.' },
+            'Presensi Kegiatan': { icon: 'fact_check', color: 'cyan', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200/60', badge: 'Presensi', desc: 'Pencatatan kehadiran sesi shubuh, kbm, dan kalkulasi alfa.' },
+            'Data Pendaftar PPDB': { icon: 'person_add', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'PPDB / PSB', desc: 'Pendaftaran calon santri baru, seleksi masuk, dan kelulusan.' },
+            'Unit Kegiatan (UKS)': { icon: 'medical_services', color: 'rose', bg: 'bg-rose-50 text-rose-700 border-rose-200/60', badge: 'Klinik UKS', desc: 'Rekam medis pemeriksaan kesehatan santri dan rawat inap.' },
             'Penerimaan Santri Baru': { icon: 'person_add', color: 'emerald', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200/60', badge: 'PPDB / PSB', desc: 'Pendaftaran calon santri baru, seleksi masuk, dan kelulusan.' },
             'Kamar & Asrama': { icon: 'bed', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Kapasitas', desc: 'Penempatan kamar asrama, kapasitas kasur, dan gedung.' },
+            'Manajemen Program': { icon: 'bed', color: 'indigo', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200/60', badge: 'Program & Asrama', desc: 'Penempatan program santri, kamar asrama, dan zonasi.' },
             'Mutasi & Kenaikan Kelas': { icon: 'swap_vert', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Kenaikan', desc: 'Mutasi kelas santri, promosi jenjang, dan registrasi ulang.' },
             'Jadwal Kegiatan': { icon: 'calendar_month', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Agenda Harian', desc: 'Jadwal sholat, taklim, halaqoh Qur\'an, dan agenda rutin santri.' },
             'Absensi Santri': { icon: 'fact_check', color: 'cyan', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200/60', badge: 'Presensi', desc: 'Pencatatan kehadiran sesi shubuh, kbm, dan kalkulasi alfa.' },
@@ -19593,9 +19760,11 @@
             'Kedisiplinan': { icon: 'gavel', color: 'red', bg: 'bg-red-50 text-red-700 border-red-200/60', badge: 'Poin & SP', desc: 'Catat pelanggaran tata tertib, akumulasi poin, dan surat teguran.' },
             'Tata Tertib & UUD': { icon: 'menu_book', color: 'orange', bg: 'bg-orange-50 text-orange-700 border-orange-200/60', badge: 'Buku Saku', desc: 'Pasal peraturan pesantren, kategori pelanggaran, dan ambang sanksi.' },
             'Alumni': { icon: 'school', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Database Alumni', desc: 'Jejaring lulusan santri, tahun angkatan, dan rekam jejak karir.' },
+            'Rekap Alumni': { icon: 'school', color: 'purple', bg: 'bg-purple-50 text-purple-700 border-purple-200/60', badge: 'Database Alumni', desc: 'Jejaring lulusan santri, tahun angkatan, dan rekam jejak karir.' },
             'Laporan Kesantrian': { icon: 'analytics', color: 'emerald', bg: 'bg-[#85f8c4]/30 text-[#005137] border-[#85f8c4]', badge: 'Executive Cockpit', desc: 'Rekapitulasi lengkap 6 modul kesantrian, analitik visual, dan ekspor CSV.' },
 
             // Kepegawaian
+            'Data Pegawai': { icon: 'badge', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'SDM Pesantren', desc: 'Database biodata ustadz, guru, pengurus, dan staf pesantren.' },
             'Data Ustadz & Pegawai': { icon: 'badge', color: 'primary', bg: 'bg-primary/10 text-primary border-primary/20', badge: 'SDM Pesantren', desc: 'Database biodata ustadz, guru, pengurus, dan staf pesantren.' },
             'Jabatan & Struktur Org': { icon: 'account_tree', color: 'blue', bg: 'bg-blue-50 text-blue-700 border-blue-200/60', badge: 'Struktur Organisasi', desc: 'Bagan organisasi, pembagian wewenang, dan hierarki tugas.' },
             'Absensi Pegawai': { icon: 'fingerprint', color: 'teal', bg: 'bg-teal-50 text-teal-700 border-teal-200/60', badge: 'Presensi SDM', desc: 'Perekaman jam masuk, piket asrama, dan kehadiran mengajar.' },
@@ -19756,68 +19925,102 @@
             return false;
         }
 
-        // 2. Rendering Sidebar Navigasi Dinamis
+        // 2. Rendering Sidebar Navigasi Dinamis (Kategori ala Mubarokah)
         function renderNav() {
             const nav = document.getElementById('sidebar-nav');
             if (!nav) return;
             const isSuper = isPlatformSuperAdmin();
             const visibleMenus = menus.filter(m => !m.isPlatformSuperAdminOnly || isSuper);
-            nav.innerHTML = visibleMenus.map(m => {
-                const isOpen = openMenu === m.id;
-                const isActive = activeMenu === m.id;
-                const hasSub = m.sub.length > 0;
 
-                const activeClasses = (isActive && !hasSub) || (isActive && hasSub && openMenu === m.id)
-                    ? "bg-[#005137] text-white shadow-inner font-semibold"
-                    : "text-white/70 hover:text-white hover:bg-white/10 font-medium";
-                const indicator = isActive ? `<div class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 bg-[#85f8c4] rounded-r-full shadow-[0_0_10px_rgba(133,248,196,0.3)]"></div>` : "";
+            // Ambil daftar kategori unik
+            const categories = [];
+            visibleMenus.forEach(m => {
+                const cat = m.category || 'MENU UTAMA';
+                if (!categories.includes(cat)) categories.push(cat);
+            });
 
-                const badgeHtml = m.badge === 'PRO' ? '<span class="ml-auto mr-1 bg-[#ba8a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">PRO</span>' :
-                    m.badge === 'BARU' ? '<span class="ml-auto mr-1 bg-[#ba1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">BARU</span>' : '';
-
-                const chevron = hasSub ? `<span class="material-symbols-outlined ${badgeHtml ? 'ml-1' : 'ml-auto'} text-[20px] transition-transform duration-300 ${isOpen ? 'rotate-90 text-white' : ''}">chevron_right</span>` : "";
-                const iconFill = isActive ? "font-variation-settings: 'FILL' 1;" : "";
-
-                let html = `
-                <div class="nav-item mb-1.5">
-                    <button onclick="clickMenu('${m.id}', '${m.label}')" class="w-full flex items-center px-4 py-3 rounded-xl relative group transition-all duration-200 outline-none ${activeClasses}">
-                        ${indicator}
-                        <span class="material-symbols-outlined text-[22px] mr-3 ${isActive ? 'text-[#85f8c4]' : 'group-hover:scale-110'} transition-transform" style="${iconFill}">${m.icon}</span>
-                        <span class="text-[13.5px] tracking-wide text-left truncate">${m.label}</span>
-                        ${badgeHtml}
-                        ${chevron}
-                    </button>
+            nav.innerHTML = categories.map(cat => {
+                const catMenus = visibleMenus.filter(m => (m.category || 'MENU UTAMA') === cat);
+                let catHtml = `
+                    <div class="sidebar-category-group mb-2">
+                        <div class="px-3 pt-3 pb-1 text-[9.5px] font-extrabold tracking-widest text-emerald-300/60 uppercase select-none">${cat}</div>
+                        <div class="space-y-1">
                 `;
 
-                // Rendering Sub-menu jika ada
-                if (hasSub) {
-                    const subMenuClasses = `overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[600px] opacity-100 mt-1 mb-3' : 'max-h-0 opacity-0'}`;
-                    html += `<div class="${subMenuClasses} flex flex-col space-y-1 relative before:content-[''] before:absolute before:left-[26px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-white/10 before:rounded-full">`;
-                    html += m.sub.map(s => {
-                        const subLabel = typeof s === 'string' ? s : s.label;
-                        const isReport = typeof s === 'object' && s.isReport;
-                        const isSubActive = activeSub === subLabel;
+                catHtml += catMenus.map(m => {
+                    const isOpen = openMenu === m.id;
+                    const isActive = activeMenu === m.id;
+                    const hasSub = m.sub && m.sub.length > 0;
 
-                        const subClasses = isSubActive
-                            ? (isReport ? "text-[#005137] font-semibold bg-[#85f8c4]" : "text-[#005137] font-semibold bg-[#e9efe9]")
-                            : (isReport ? "text-[#85f8c4]/80 hover:text-[#85f8c4] hover:bg-white/5 font-medium" : "text-white/70 hover:text-white hover:bg-white/10 font-medium");
+                    // Mubarokah Style: Menu aktif tanpa sub (cth: Dashboard Utama) berwarna putih solid dengan teks hijau tua
+                    let activeClasses = "";
+                    let iconClasses = "";
+                    if (isActive && !hasSub) {
+                        activeClasses = "bg-white text-emerald-950 font-bold shadow-md shadow-black/10";
+                        iconClasses = "text-emerald-800";
+                    } else if (isActive && hasSub) {
+                        activeClasses = isOpen
+                            ? "bg-emerald-900/80 text-white font-bold border border-emerald-700/60"
+                            : "bg-emerald-900/50 text-emerald-100 font-semibold border border-emerald-700/30";
+                        iconClasses = "text-emerald-300";
+                    } else {
+                        activeClasses = "text-white/80 hover:text-white hover:bg-white/10 font-medium";
+                        iconClasses = "text-white/70 group-hover:text-white";
+                    }
 
-                        // Menyesuaikan Ikon jika sub-menu merupakan "Laporan"
-                        const iconHtml = isReport
-                            ? `<span class="material-symbols-outlined text-[14px] shrink-0 mr-2 z-10 ${isSubActive ? 'text-[#005137]' : 'bg-[#006948]'} rounded p-0.5">bar_chart</span>`
-                            : `<div class="w-1.5 h-1.5 rounded-full shrink-0 mr-3 ml-[3px] z-10 ${isSubActive ? 'bg-[#005137]' : 'bg-white/40 group-hover:bg-white/70'} transition-colors"></div>`;
+                    const badgeHtml = m.badge === 'PRO' ? '<span class="ml-auto mr-1 bg-amber-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-2xs">PRO</span>' :
+                        m.badge === 'BARU' ? '<span class="ml-auto mr-1 bg-rose-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-2xs">BARU</span>' :
+                        m.badge === 'HQ' ? '<span class="ml-auto mr-1 bg-purple-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-2xs">HQ</span>' : '';
 
-                        return `
-                        <button onclick="clickSub('${m.id}', '${m.label}', '${subLabel.replace(/'/g, "\\'")}', ${isReport})" class="w-full flex items-center pl-4 pr-4 py-2.5 mx-2 w-[calc(100%-16px)] rounded-lg text-[12.5px] transition-all outline-none text-left group ${subClasses}">
-                            ${iconHtml}
-                            <span class="truncate">${subLabel}</span>
+                    const chevron = hasSub ? `<i class="fa-solid fa-chevron-right ${badgeHtml ? 'ml-1' : 'ml-auto'} text-[10px] transition-transform duration-200 ${isOpen ? 'rotate-90 text-white' : 'text-white/50'}"></i>` : "";
+
+                    // Icon renderer: FontAwesome atau fallback ke Material Symbols
+                    const iconEl = m.faIcon
+                        ? `<i class="${m.faIcon} text-[14px] w-5 text-center mr-2.5 ${iconClasses} transition-transform group-hover:scale-110"></i>`
+                        : `<span class="material-symbols-outlined text-[20px] w-5 text-center mr-2.5 ${iconClasses}">${m.icon}</span>`;
+
+                    let html = `
+                    <div class="nav-item">
+                        <button type="button" onclick="clickMenu('${m.id}', '${m.label}')" class="w-full flex items-center px-3.5 py-2.5 rounded-xl relative group transition-all duration-150 outline-none text-left ${activeClasses}">
+                            ${iconEl}
+                            <span class="text-[13px] tracking-tight leading-tight truncate flex-1">${m.label}</span>
+                            ${badgeHtml}
+                            ${chevron}
                         </button>
-                        `;
-                    }).join('');
+                    `;
+
+                    // Sub-menu accordion
+                    if (hasSub) {
+                        const subMenuClasses = `overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[800px] opacity-100 mt-1 mb-2' : 'max-h-0 opacity-0'}`;
+                        html += `<div class="${subMenuClasses} ml-4 pl-3.5 border-l-2 border-emerald-600/40 flex flex-col space-y-1">`;
+                        html += m.sub.map(s => {
+                            const subLabel = typeof s === 'string' ? s : s.label;
+                            const isReport = typeof s === 'object' && s.isReport;
+                            const isSubActive = activeSub === subLabel;
+
+                            const subClasses = isSubActive
+                                ? "bg-white text-emerald-900 font-bold shadow-xs"
+                                : "text-emerald-100/75 hover:text-white hover:bg-white/10 font-medium";
+
+                            const subIcon = isReport
+                                ? `<i class="fa-solid fa-chart-pie text-[11px] w-4 text-center mr-2 ${isSubActive ? 'text-emerald-800' : 'text-emerald-400'}"></i>`
+                                : `<span class="w-1.5 h-1.5 rounded-full mr-2.5 shrink-0 ${isSubActive ? 'bg-emerald-800' : 'bg-emerald-300/50 group-hover:bg-white'} transition-colors"></span>`;
+
+                            return `
+                            <button type="button" onclick="clickSub('${m.id}', '${m.label}', '${subLabel.replace(/'/g, "\\'")}', ${isReport})" class="w-full flex items-center px-3 py-2 rounded-lg text-[12px] transition-all outline-none text-left group ${subClasses}">
+                                ${subIcon}
+                                <span class="truncate">${subLabel}</span>
+                            </button>
+                            `;
+                        }).join('');
+                        html += `</div>`;
+                    }
                     html += `</div>`;
-                }
-                html += `</div>`;
-                return html;
+                    return html;
+                }).join('');
+
+                catHtml += `</div></div>`;
+                return catHtml;
             }).join('');
         }
 
