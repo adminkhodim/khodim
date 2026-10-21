@@ -3,6 +3,7 @@
   "version": "1.3.0",
   "description": "KHODIM.id — Sistem Informasi Manajemen Pesantren & Multi-Tenant SaaS Engine",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "npm run test:frontend && npm run test:api",
     "test:frontend": "node tools/test_hybrid_frontend.js",
