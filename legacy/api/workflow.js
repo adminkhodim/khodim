@@ -63,8 +63,6 @@ export default async function handler(req, res) {
  * Panggil Gemini 1.5 Flash dengan JSON mode terstruktur
  */
 async function generateWithGemini(deskripsi, apiKey) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-
   const prompt = `
 Anda adalah Senior Software Architect & Estimator di Khodim Technologies / BikinAplikasi (software house profesional di Indonesia).
 Analisis kebutuhan aplikasi berikut dari klien:
@@ -202,29 +200,42 @@ PENTING:
 - Pastikan hanya mengembalikan JSON valid tanpa teks markdown pembuka/penutup.
 `;
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.3
-      }
-    })
-  });
+  const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash'];
+  let lastErr = null;
 
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API HTTP ${response.status}: ${errText}`);
+  for (const model of candidateModels) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.3
+          }
+        })
+      });
+
+      if (response.ok) {
+        const resJson = await response.json();
+        const textContent = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (textContent) {
+          return JSON.parse(textContent);
+        }
+      } else {
+        const errText = await response.text();
+        lastErr = new Error(`${model} HTTP ${response.status}: ${errText}`);
+      }
+    } catch (err) {
+      lastErr = err;
+    }
   }
 
-  const resJson = await response.json();
-  const textContent = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!textContent) throw new Error('Tidak ada respon teks dari Gemini');
-
-  return JSON.parse(textContent);
+  throw lastErr || new Error('Gagal menghubungi model Gemini AI.');
 }
+
 
 /**
  * Smart Fallback Engine: Menghasilkan data cerdas jika AI offline
