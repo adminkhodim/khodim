@@ -3636,25 +3636,29 @@
 
       resPanel.style.display = 'none';
       pWrap.style.display = 'block';
-      pBar.style.width = '15%';
-      pLbl.innerText = "Menganalisis kebutuhan & arsitektur sistem dengan AI...";
+      pBar.style.width = '20%';
+      pLbl.innerText = "Menganalisis arsitektur sistem & modul dengan AI...";
 
       const t1 = setTimeout(() => {
-        pBar.style.width = '45%';
-        pLbl.innerText = "Menyusun diagram struktur data (Entity ERD)...";
-      }, 400);
+        pBar.style.width = '55%';
+        pLbl.innerText = "Menyusun struktur data entitas (ERD)...";
+      }, 350);
 
       const t2 = setTimeout(() => {
-        pBar.style.width = '75%';
+        pBar.style.width = '85%';
         pLbl.innerText = "Menghitung estimasi alur kerja sprint & fitur rekomendasi...";
-      }, 800);
+      }, 700);
 
       let data = null;
       try {
-        const res = await fetch('/api/workflow', {
+        const isProd = window.location.hostname.includes('khodim.com');
+        const apiUrl = isProd ? 'https://www.khodim.com/api/workflow' : '/api/workflow';
+
+        const res = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deskripsi: val })
+          body: JSON.stringify({ deskripsi: val }),
+          signal: AbortSignal.timeout(3000)
         });
         if (res.ok) {
           const json = await res.json();
@@ -3663,13 +3667,13 @@
           }
         }
       } catch (err) {
-        console.warn('[Workflow Fetch Error, running fallback]', err);
+        console.warn('[Workflow Fetch Notice, activating Smart Engine]:', err);
       }
 
       clearTimeout(t1);
       clearTimeout(t2);
 
-      if (!data) {
+      if (!data || !data.title) {
         data = generateSmartFallbackClient(val);
       }
 
@@ -3677,72 +3681,91 @@
       setTimeout(() => {
         pWrap.style.display = 'none';
 
-        // Render Header
-        document.getElementById('outTitle').innerText = data.title;
-        document.getElementById('outPlatform').innerText = data.platform;
-        document.getElementById('outDuration').innerText = data.durasi;
-        document.getElementById('outDesc').innerText = data.desc;
+        try {
+          // Render Header
+          const elTitle = document.getElementById('outTitle');
+          const elPlatform = document.getElementById('outPlatform');
+          const elDuration = document.getElementById('outDuration');
+          const elDesc = document.getElementById('outDesc');
 
-        // Render 1. Modul & Fitur Grid
-        const modGrid = document.getElementById('outModulGrid');
-        modGrid.innerHTML = data.modules.map(m => `
-          <div class="wf-mod-card">
-            <h4 class="wf-mod-h4">${m.name}</h4>
-            <ul class="wf-mod-items">
-              ${m.items.map(it => `<li>${it}</li>`).join('')}
-            </ul>
-          </div>
-        `).join('');
+          if (elTitle) elTitle.innerText = data.title;
+          if (elPlatform) elPlatform.innerText = data.platform;
+          if (elDuration) elDuration.innerText = data.durasi;
+          if (elDesc) elDesc.innerText = data.desc;
 
-        // Render 2. Struktur Data (Entity) Stack
-        const entStack = document.getElementById('outEntityStack');
-        entStack.innerHTML = data.entities.map(e => `
-          <div class="wf-ent-card">
-            <div class="wf-ent-name">${e.name}</div>
-            <div class="wf-ent-fields">${e.fields}</div>
-            <div class="wf-ent-rel">${e.rel}</div>
-          </div>
-        `).join('');
-
-        // Render 3. Alur Kerja 10 Langkah
-        const tStack = document.getElementById('outTimelineStack');
-        tStack.innerHTML = data.timeline.map(t => `
-          <div class="wf-t-item">
-            <div class="wf-t-num">${t.num}</div>
-            <div class="wf-t-body">
-              <div class="wf-t-title">
-                <span>${t.title}</span>
-                <span class="wf-t-dur">${t.dur}</span>
+          // Render 1. Modul & Fitur Grid
+          const modGrid = document.getElementById('outModulGrid');
+          if (modGrid && data.modules) {
+            modGrid.innerHTML = data.modules.map(m => `
+              <div class="wf-mod-card">
+                <h4 class="wf-mod-h4">${m.name}</h4>
+                <ul class="wf-mod-items">
+                  ${m.items.map(it => `<li>${it}</li>`).join('')}
+                </ul>
               </div>
-              <div class="wf-t-desc">${t.desc}</div>
-            </div>
-          </div>
-        `).join('');
+            `).join('');
+          }
 
-        // Render 4. Pricing Box
-        currentBasePrice = data.basePrice || 2400000;
-        document.getElementById('calcBaseName').innerText = data.platform;
-        document.getElementById('calcBasePrice').innerText = formatRupiah(currentBasePrice);
-        document.getElementById('calcPlatformText').innerText = data.platform;
+          // Render 2. Struktur Data (Entity) Stack
+          const entStack = document.getElementById('outEntityStack');
+          if (entStack && data.entities) {
+            entStack.innerHTML = data.entities.map(e => `
+              <div class="wf-ent-card">
+                <div class="wf-ent-name">${e.name}</div>
+                <div class="wf-ent-fields">${e.fields}</div>
+                <div class="wf-ent-rel">${e.rel}</div>
+              </div>
+            `).join('');
+          }
 
-        // Promo items: take first 2 addons or custom promo
-        const promoList = (data.addons && data.addons.length >= 2) ? [
-          { name: data.addons[0].name, originalPrice: data.addons[0].price + 100000 },
-          { name: data.addons[1].name, originalPrice: data.addons[1].price + 100000 }
-        ] : [
-          { name: "Optimalisasi Keamanan & Cloud Setup", originalPrice: 500000 },
-          { name: "Modul Notifikasi Status Sistem", originalPrice: 400000 }
-        ];
+          // Render 3. Alur Kerja 10 Langkah
+          const tStack = document.getElementById('outTimelineStack');
+          if (tStack && data.timeline) {
+            tStack.innerHTML = data.timeline.map(t => `
+              <div class="wf-t-item">
+                <div class="wf-t-num">${t.num}</div>
+                <div class="wf-t-body">
+                  <div class="wf-t-title">
+                    <span>${t.title}</span>
+                    <span class="wf-t-dur">${t.dur}</span>
+                  </div>
+                  <div class="wf-t-desc">${t.desc}</div>
+                </div>
+              </div>
+            `).join('');
+          }
 
-        // Optional addons: take the remaining addons (from index 2 onwards) or all of them
-        const optAddons = (data.addons && data.addons.length > 2) ? data.addons.slice(2) : (data.addons || []);
-        renderAddons(optAddons, promoList);
+          // Render 4. Pricing Box
+          currentBasePrice = data.basePrice || 2400000;
+          const calcBaseName = document.getElementById('calcBaseName');
+          const calcBasePrice = document.getElementById('calcBasePrice');
+          const calcPlatformText = document.getElementById('calcPlatformText');
 
-        updatePricingCalculation();
+          if (calcBaseName) calcBaseName.innerText = data.platform;
+          if (calcBasePrice) calcBasePrice.innerText = formatRupiah(currentBasePrice);
+          if (calcPlatformText) calcPlatformText.innerText = data.platform;
+
+          // Promo items: take first 2 addons or custom promo
+          const promoList = (data.addons && data.addons.length >= 2) ? [
+            { name: data.addons[0].name, originalPrice: data.addons[0].price + 100000 },
+            { name: data.addons[1].name, originalPrice: data.addons[1].price + 100000 }
+          ] : [
+            { name: "Optimalisasi Keamanan & Cloud Setup", originalPrice: 500000 },
+            { name: "Modul Notifikasi Status Sistem", originalPrice: 400000 }
+          ];
+
+          // Optional addons: take the remaining addons (from index 2 onwards) or all of them
+          const optAddons = (data.addons && data.addons.length > 2) ? data.addons.slice(2) : (data.addons || []);
+          renderAddons(optAddons, promoList);
+
+          updatePricingCalculation();
+        } catch (renderErr) {
+          console.error('[Render error caught]:', renderErr);
+        }
 
         resPanel.style.display = 'block';
         resPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 400);
+      }, 300);
     }
 
     // Call updatePricingCalculation initially so all values render on page ready

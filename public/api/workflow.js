@@ -37,7 +37,7 @@ export default async function handler(req, res) {
 
     const apiKey = process.env.GEMINI_API_KEY;
 
-    // Jika API Key tersedia, gunakan Google Gemini 1.5 Flash
+    // Jika API Key tersedia, gunakan Google Gemini Flash
     if (apiKey) {
       try {
         const aiResult = await generateWithGemini(deskripsi, apiKey);
@@ -60,152 +60,63 @@ export default async function handler(req, res) {
 }
 
 /**
- * Panggil Gemini 1.5 Flash dengan JSON mode terstruktur
+ * Panggil Gemini Flash dengan JSON mode terstruktur dan batas waktu aman 3.5s
  */
 async function generateWithGemini(deskripsi, apiKey) {
-  const prompt = `
-Anda adalah Senior Software Architect & Estimator di Khodim Technologies / BikinAplikasi (software house profesional di Indonesia).
-Analisis kebutuhan aplikasi berikut dari klien:
-"${deskripsi}"
-
-Buatlah analisis teknis lengkap dalam Bahasa Indonesia profesional dengan format JSON valid sesuai skema ini:
+  const prompt = `Anda adalah Senior Software Architect di Khodim Technologies / BikinAplikasi (software house Indonesia).
+Kebutuhan klien: "${deskripsi}"
+Buat analisis teknis lengkap format JSON valid sesuai skema ini:
 {
-  "title": "Nama sistem/aplikasi yang menarik, ringkas, dan profesional",
-  "platform": "Rekomendasi platform (misal: 'Android + Web', 'Web Responsive (Mobile-First)', 'Mobile Flutter (Android & iOS)', atau 'Web App & Dashboard')",
-  "durasi": "Rentang waktu kerja yang realistis (contoh: '⏱ 5 - 12 hari kerja' atau '⏱ 7 - 14 hari kerja')",
-  "desc": "Ringkasan penjelasan aplikasi 2-3 kalimat yang padat dan jelas mengenai fungsi utama dan nilai tambahnya bagi klien.",
-  "basePrice": Biaya dasar aplikasi sebagai integer dalam Rupiah (rentang Rp 1.800.000 s/d Rp 4.500.000 untuk paket inti tanpa add-on),
+  "title": "Nama sistem/aplikasi ringkas dan profesional",
+  "platform": "Rekomendasi platform (misal: 'Android + Web', 'Web Responsive', atau 'Mobile Flutter')",
+  "durasi": "⏱ 5 - 12 hari kerja",
+  "desc": "Ringkasan fungsi utama dan nilai tambah aplikasi (2 kalimat padat)",
+  "basePrice": 2400000,
   "modules": [
-    {
-      "name": "Nama Modul 1",
-      "items": ["Fitur detail 1a", "Fitur detail 1b", "Fitur detail 1c", "Fitur detail 1d"]
-    },
-    {
-      "name": "Nama Modul 2",
-      "items": ["Fitur detail 2a", "Fitur detail 2b", "Fitur detail 2c", "Fitur detail 2d"]
-    },
-    {
-      "name": "Nama Modul 3",
-      "items": ["Fitur detail 3a", "Fitur detail 3b", "Fitur detail 3c", "Fitur detail 3d"]
-    },
-    {
-      "name": "Nama Modul 4",
-      "items": ["Fitur detail 4a", "Fitur detail 4b", "Fitur detail 4c", "Fitur detail 4d"]
-    }
+    { "name": "Modul 1", "items": ["Fitur 1a", "Fitur 1b", "Fitur 1c", "Fitur 1d"] },
+    { "name": "Modul 2", "items": ["Fitur 2a", "Fitur 2b", "Fitur 2c", "Fitur 2d"] },
+    { "name": "Modul 3", "items": ["Fitur 3a", "Fitur 3b", "Fitur 3c", "Fitur 3d"] },
+    { "name": "Modul 4", "items": ["Fitur 4a", "Fitur 4b", "Fitur 4c", "Fitur 4d"] }
   ],
   "entities": [
-    {
-      "name": "nama_tabel_1",
-      "fields": "kolom_kunci, kolom_1, kolom_2, kolom_3",
-      "rel": "Relasi ERD (contoh: 'One to Many -> nama_tabel_2')"
-    },
-    {
-      "name": "nama_tabel_2",
-      "fields": "kolom_kunci, relasi_id, kolom_1, kolom_2",
-      "rel": "Relasi ERD"
-    },
-    {
-      "name": "nama_tabel_3",
-      "fields": "kolom_kunci, status, tanggal, total",
-      "rel": "Relasi ERD"
-    },
-    {
-      "name": "nama_tabel_4",
-      "fields": "kolom_kunci, log_info, created_at",
-      "rel": "Relasi ERD"
-    }
+    { "name": "tabel_1", "fields": "id, nama, status, created_at", "rel": "One to Many -> tabel_2" },
+    { "name": "tabel_2", "fields": "id, tabel_1_id, detail, total", "rel": "Many to One -> tabel_1" },
+    { "name": "tabel_3", "fields": "id, user_id, catatan, status", "rel": "Log Transaksi" },
+    { "name": "tabel_4", "fields": "id, setting_key, setting_value", "rel": "Konfigurasi Global" }
   ],
   "timeline": [
-    { "num": 1, "title": "Konsultasi & Finalisasi SRS", "dur": "±1 hari", "desc": "Wawancara kebutuhan detail, alur bisnis, dan persetujuan spesifikasi teknis." },
-    { "num": 2, "title": "Penyusunan Desain Wireframe & UI/UX", "dur": "±1 hari", "desc": "Pembuatan mockup antarmuka responsif ramah pengguna (Figma/Interactive Prototype)." },
-    { "num": 3, "title": "Arsitektur Database & Backend Setup", "dur": "±1 hari", "desc": "Setup database, relasi entitas, dan konfigurasi API server keamanan tinggi." },
-    { "num": 4, "title": "Implementasi Modul Autentikasi & Akses", "dur": "±1 hari", "desc": "Sistem login aman, manajemen pengguna, dan proteksi sesi." },
-    { "num": 5, "title": "Pengembangan Fitur Utama (Sprint 1)", "dur": "±2 hari", "desc": "Pembangunan fungsi inti bisnis sesuai modul prioritas pertama dan kedua." },
-    { "num": 6, "title": "Pengembangan Fitur Lanjutan (Sprint 2)", "dur": "±2 hari", "desc": "Integrasi modul transaksi, data master, dan operasional aplikasi." },
-    { "num": 7, "title": "Integrasi Dashboard & Laporan Analitik", "dur": "±1 hari", "desc": "Penyajian rekap data, statistik visual, dan export data ke PDF/Excel." },
-    { "num": 8, "title": "Quality Assurance & Uji Keamanan", "dur": "±1 hari", "desc": "Testing end-to-end, pengetesan bug, responsivitas mobile, dan validasi keamanan." },
-    { "num": 9, "title": "Deployment & Konfigurasi Cloud Server", "dur": "±1 hari", "desc": "Publishing ke domain resmi, instalasi SSL HTTPS, dan optimasi performa." },
-    { "num": 10, "title": "Serah Terima, Training & Garansi", "dur": "±1 hari", "desc": "Panduan penggunaan, penyerahan dokumentasi, dan aktivasi garansi teknis." }
+    { "num": 1, "title": "Konsultasi & Finalisasi SRS", "dur": "±1 hari", "desc": "Wawancara kebutuhan alur bisnis dan spesifikasi teknis." },
+    { "num": 2, "title": "Desain Wireframe & UI/UX", "dur": "±1 hari", "desc": "Mockup antarmuka responsif ramah pengguna (Figma)." },
+    { "num": 3, "title": "Setup Database & Backend API", "dur": "±1 hari", "desc": "Arsitektur relasi database dan keamanan API." },
+    { "num": 4, "title": "Autentikasi & Hak Akses", "dur": "±1 hari", "desc": "Sistem login aman dan proteksi sesi." },
+    { "num": 5, "title": "Fitur Inti (Sprint 1)", "dur": "±2 hari", "desc": "Pembangunan modul bisnis utama." },
+    { "num": 6, "title": "Operasional & Transaksi (Sprint 2)", "dur": "±2 hari", "desc": "Pengerjaan alur kerja dan integrasi data." },
+    { "num": 7, "title": "Dashboard & Laporan", "dur": "±1 hari", "desc": "Statistik ringkasan dan export data Excel/PDF." },
+    { "num": 8, "title": "QA & Security Testing", "dur": "±1 hari", "desc": "Uji end-to-end bebas bug dan performa." },
+    { "num": 9, "title": "Deployment Cloud & SSL", "dur": "±1 hari", "desc": "Rilis ke domain resmi dengan sertifikat SSL." },
+    { "num": 10, "title": "Serah Terima & Garansi", "dur": "±1 hari", "desc": "Panduan penggunaan dan aktivasi garansi teknis." }
   ],
   "addons": [
-    {
-      "id": "addon_1",
-      "name": "Nama Add-on Spesifik 1 (paling relevan dengan jenis aplikasi ini)",
-      "price": 350000,
-      "desc": "Penjelasan manfaat add-on 1 bagi pengguna",
-      "priority": 1
-    },
-    {
-      "id": "addon_2",
-      "name": "Nama Add-on Spesifik 2",
-      "price": 400000,
-      "desc": "Penjelasan manfaat add-on 2",
-      "priority": 2
-    },
-    {
-      "id": "addon_3",
-      "name": "Nama Add-on Spesifik 3",
-      "price": 500000,
-      "desc": "Penjelasan manfaat add-on 3",
-      "priority": 3
-    },
-    {
-      "id": "addon_4",
-      "name": "Nama Add-on Spesifik 4",
-      "price": 600000,
-      "desc": "Penjelasan manfaat add-on 4",
-      "priority": 4
-    },
-    {
-      "id": "addon_5",
-      "name": "Nama Add-on Spesifik 5",
-      "price": 450000,
-      "desc": "Penjelasan manfaat add-on 5",
-      "priority": 5
-    },
-    {
-      "id": "addon_6",
-      "name": "Nama Add-on Spesifik 6",
-      "price": 300000,
-      "desc": "Penjelasan manfaat add-on 6",
-      "priority": 6
-    },
-    {
-      "id": "addon_7",
-      "name": "Nama Add-on Spesifik 7",
-      "price": 550000,
-      "desc": "Penjelasan manfaat add-on 7",
-      "priority": 7
-    },
-    {
-      "id": "addon_8",
-      "name": "Nama Add-on Spesifik 8",
-      "price": 400000,
-      "desc": "Penjelasan manfaat add-on 8",
-      "priority": 8
-    },
-    {
-      "id": "addon_9",
-      "name": "Nama Add-on Spesifik 9",
-      "price": 750000,
-      "desc": "Penjelasan manfaat add-on 9",
-      "priority": 9
-    }
+    { "id": "addon_1", "name": "Add-on spesifik 1 paling relevan", "price": 350000, "desc": "Manfaat add-on 1 bagi sistem ini", "priority": 1 },
+    { "id": "addon_2", "name": "Add-on spesifik 2", "price": 300000, "desc": "Manfaat add-on 2", "priority": 2 },
+    { "id": "addon_3", "name": "Add-on spesifik 3", "price": 450000, "desc": "Manfaat add-on 3", "priority": 3 },
+    { "id": "addon_4", "name": "Add-on spesifik 4", "price": 500000, "desc": "Manfaat add-on 4", "priority": 4 },
+    { "id": "addon_5", "name": "Add-on spesifik 5", "price": 400000, "desc": "Manfaat add-on 5", "priority": 5 },
+    { "id": "addon_6", "name": "Add-on spesifik 6", "price": 350000, "desc": "Manfaat add-on 6", "priority": 6 },
+    { "id": "addon_7", "name": "Add-on spesifik 7", "price": 600000, "desc": "Manfaat add-on 7", "priority": 7 },
+    { "id": "addon_8", "name": "Add-on spesifik 8", "price": 450000, "desc": "Manfaat add-on 8", "priority": 8 },
+    { "id": "addon_9", "name": "Add-on spesifik 9", "price": 500000, "desc": "Manfaat add-on 9", "priority": 9 }
   ],
   "promoWajib": ["addon_1", "addon_2"]
 }
-
 PENTING:
-- Add-on WAJIB sangat relevan dengan aplikasi yang diminta (contoh: jika Undangan Digital -> buatkan add-on seperti 'Integrasi Amplop Digital & QRIS', 'Buku Tamu QR Code Check-in', 'Musik Latar & Audio Streaming', 'Blast WhatsApp Undangan Tamu', 'Custom Domain .com', dll. JANGAN menyajikan kartu RFID atau struk kasir).
-- Pastikan hanya mengembalikan JSON valid tanpa teks markdown pembuka/penutup.
-`;
+- Add-on dan modul HARUS sangat relevan dengan topik yang diminta (contoh: undangan digital -> RSVP, QR Tamu, Amplop Digital; toko online -> ongkir, katalog, payment).
+- Kembalikan JSON murni saja tanpa markdown.`;
 
-  const candidateModels = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
-  let lastErr = null;
-
-  for (const model of candidateModels) {
+  const models = ['gemini-2.5-flash', 'gemini-flash-latest'];
+  for (const m of models) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -213,59 +124,26 @@ PENTING:
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: 0.3
+            temperature: 0.2
           }
-        })
+        }),
+        signal: AbortSignal.timeout(3500)
       });
 
       if (response.ok) {
         const resJson = await response.json();
         const textContent = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
         if (textContent) {
-          return JSON.parse(textContent);
+          const cleaned = textContent.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          return JSON.parse(cleaned);
         }
-      } else {
-        const errText = await response.text();
-        console.warn(`[Gemini Model ${model} failed]:`, response.status, errText);
-        lastErr = new Error(`${model} HTTP ${response.status}: ${errText}`);
       }
-    } catch (err) {
-      lastErr = err;
+    } catch (e) {
+      // Timeout atau error, coba model berikutnya
     }
   }
 
-  try {
-    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-    if (listRes.ok) {
-      const listData = await listRes.json();
-      const available = (listData.models || []).map(m => m.name.replace('models/', ''));
-      console.log('[Available Gemini Models]:', available);
-      for (const mName of available) {
-        if (!mName.includes('embed') && !mName.includes('bison')) {
-          try {
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${apiKey}`;
-            const res = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-              })
-            });
-            if (res.ok) {
-              const resJson = await res.json();
-              const textContent = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (textContent) return JSON.parse(textContent);
-            }
-          } catch (e) {}
-        }
-      }
-    }
-  } catch (e) {
-    console.warn('[ListModels error]:', e);
-  }
-
-  throw lastErr || new Error('Gagal menghubungi model Gemini AI.');
+  return null;
 }
 
 
