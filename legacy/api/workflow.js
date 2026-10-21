@@ -226,11 +226,43 @@ PENTING:
         }
       } else {
         const errText = await response.text();
+        console.warn(`[Gemini Model ${model} failed]:`, response.status, errText);
         lastErr = new Error(`${model} HTTP ${response.status}: ${errText}`);
       }
     } catch (err) {
       lastErr = err;
     }
+  }
+
+  try {
+    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const available = (listData.models || []).map(m => m.name.replace('models/', ''));
+      console.log('[Available Gemini Models]:', available);
+      for (const mName of available) {
+        if (!mName.includes('embed') && !mName.includes('bison')) {
+          try {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${apiKey}`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+              })
+            });
+            if (res.ok) {
+              const resJson = await res.json();
+              const textContent = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (textContent) return JSON.parse(textContent);
+            }
+          } catch (e) {}
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('[ListModels error]:', e);
   }
 
   throw lastErr || new Error('Gagal menghubungi model Gemini AI.');
