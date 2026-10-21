@@ -2426,23 +2426,26 @@
                 <div class="wf-base-price" id="calcBasePrice">Rp2.400.000</div>
               </label>
 
-              <label class="wf-base-row" style="cursor:pointer" onclick="togglePromoWajib('rfid_reader', event)">
-                <div class="left">
-                  <input type="checkbox" class="wf-addon-input" id="promo_rfid_reader" checked>
-                  <span>Integrasi pembaca kartu RFID</span>
-                  <span class="wf-promo-tag">PROMO</span>
-                </div>
-                <div class="wf-base-price free"><s>Rp500.000</s> GRATIS</div>
-              </label>
+              <!-- Dynamic Promo Items Container -->
+              <div id="promoWajibContainer">
+                <label class="wf-base-row" style="cursor:pointer" onclick="togglePromoWajib('promo_0', event)">
+                  <div class="left">
+                    <input type="checkbox" class="wf-addon-input" id="promo_promo_0" checked>
+                    <span>Integrasi pembaca kartu RFID</span>
+                    <span class="wf-promo-tag">PROMO</span>
+                  </div>
+                  <div class="wf-base-price free"><s>Rp500.000</s> GRATIS</div>
+                </label>
 
-              <label class="wf-base-row" style="cursor:pointer" onclick="togglePromoWajib('limit_saldo', event)">
-                <div class="left">
-                  <input type="checkbox" class="wf-addon-input" id="promo_limit_saldo" checked>
-                  <span>Modul limit saldo harian &amp; top-up</span>
-                  <span class="wf-promo-tag">PROMO</span>
-                </div>
-                <div class="wf-base-price free"><s>Rp400.000</s> GRATIS</div>
-              </label>
+                <label class="wf-base-row" style="cursor:pointer" onclick="togglePromoWajib('promo_1', event)">
+                  <div class="left">
+                    <input type="checkbox" class="wf-addon-input" id="promo_promo_1" checked>
+                    <span>Modul limit saldo harian &amp; top-up</span>
+                    <span class="wf-promo-tag">PROMO</span>
+                  </div>
+                  <div class="wf-base-price free"><s>Rp400.000</s> GRATIS</div>
+                </label>
+              </div>
             </div>
 
             <!-- Paket Dasar Sudah Termasuk -->
@@ -2508,69 +2511,71 @@
                 Fitur wajib sudah termasuk pada estimasi di atas. Fitur di bawah ini opsional — centang yang Anda butuhkan, biaya menyesuaikan sendiri dengan budget Anda.
               </p>
 
-              <!-- 7 Opsional Addons -->
-              <label class="wf-addon-item selected" onclick="toggleAddon('wa_notif', 700000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_wa_notif" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Notifikasi WhatsApp otomatis</div>
-                  <div class="wf-addon-desc">Kirim info saldo dan transaksi ke wali santri secara otomatis.</div>
-                </div>
-                <div class="wf-addon-price">+Rp700.000</div>
-              </label>
+              <!-- Dynamic Optional Addons Container -->
+              <div id="dynamicAddonsList">
+                <label class="wf-addon-item selected" onclick="toggleAddon('wa_notif', 700000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_wa_notif" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Notifikasi WhatsApp otomatis</div>
+                    <div class="wf-addon-desc">Kirim info transaksi &amp; notifikasi sistem secara otomatis.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp700.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('laporan_excel', 400000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_laporan_excel" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Laporan Excel/PDF lanjutan</div>
-                  <div class="wf-addon-desc">Rekap keuangan koperasi siap cetak dan diarsipkan.</div>
-                </div>
-                <div class="wf-addon-price">+Rp400.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('laporan_excel', 400000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_laporan_excel" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Laporan Excel/PDF lanjutan</div>
+                    <div class="wf-addon-desc">Rekapitulasi data &amp; laporan keuangan siap cetak dan diarsipkan.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp400.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('multi_outlet', 1200000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_multi_outlet" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Multi outlet koperasi</div>
-                  <div class="wf-addon-desc">Kelola beberapa unit kasir koperasi dalam satu sistem.</div>
-                </div>
-                <div class="wf-addon-price">+Rp1.200.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('multi_outlet', 1200000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_multi_outlet" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Multi outlet / Multi cabang</div>
+                    <div class="wf-addon-desc">Kelola beberapa cabang atau unit operasional dalam satu sistem terpusat.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp1.200.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('rfid_absensi', 900000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_rfid_absensi" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Absensi santri via kartu RFID</div>
-                  <div class="wf-addon-desc">Kartu santri sekaligus untuk absensi kegiatan pesantren.</div>
-                </div>
-                <div class="wf-addon-price">+Rp900.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('rfid_absensi', 900000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_rfid_absensi" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Sistem Kartu RFID / Barcode Check-in</div>
+                    <div class="wf-addon-desc">Identifikasi cepat dengan kartu pintar atau scan kode QR.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp900.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('promo_voucher', 500000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_promo_voucher" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Halaman promo dan voucher</div>
-                  <div class="wf-addon-desc">Atur diskon dan voucher belanja untuk meningkatkan penjualan.</div>
-                </div>
-                <div class="wf-addon-price">+Rp500.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('promo_voucher', 500000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_promo_voucher" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Halaman promo dan voucher</div>
+                    <div class="wf-addon-desc">Atur diskon dan voucher promosi untuk meningkatkan interaksi.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp500.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('backup_otomatis', 300000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_backup_otomatis" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Backup data otomatis</div>
-                  <div class="wf-addon-desc">Cadangkan data transaksi dan saldo secara berkala agar aman.</div>
-                </div>
-                <div class="wf-addon-price">+Rp300.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('backup_otomatis', 300000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_backup_otomatis" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Backup data otomatis cloud</div>
+                    <div class="wf-addon-desc">Cadangkan data secara berkala agar selalu aman terlindungi.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp300.000</div>
+                </label>
 
-              <label class="wf-addon-item selected" onclick="toggleAddon('chat_internal', 600000, event)">
-                <input type="checkbox" class="wf-addon-input" id="addon_chat_internal" checked>
-                <div class="wf-addon-info">
-                  <div class="wf-addon-name">Chat internal admin dan wali</div>
-                  <div class="wf-addon-desc">Komunikasi langsung antara pengelola koperasi dan wali santri.</div>
-                </div>
-                <div class="wf-addon-price">+Rp600.000</div>
-              </label>
+                <label class="wf-addon-item selected" onclick="toggleAddon('chat_internal', 600000, event)">
+                  <input type="checkbox" class="wf-addon-input" id="addon_chat_internal" checked>
+                  <div class="wf-addon-info">
+                    <div class="wf-addon-name">Chat internal / Konsultasi langsung</div>
+                    <div class="wf-addon-desc">Komunikasi langsung antara pengelola dan pelanggan/pengguna.</div>
+                  </div>
+                  <div class="wf-addon-price">+Rp600.000</div>
+                </label>
+              </div>
             </div>
 
             <!-- Budget yang Anda miliki (opsional) -->
@@ -3222,11 +3227,10 @@
 
     function updatePricingCalculation() {
       // 1. Promo wajib counter
-      let promoCount = 0;
-      if (promoWajib.rfid_reader) promoCount++;
-      if (promoWajib.limit_saldo) promoCount++;
+      const promoKeys = Object.keys(promoWajib);
+      const promoCount = promoKeys.filter(k => promoWajib[k]).length;
       const sumBaseLbl = document.getElementById('sumBaseLabel');
-      if (sumBaseLbl) sumBaseLbl.innerText = `Paket dasar + fitur wajib dipilih (${promoCount} dari 2)`;
+      if (sumBaseLbl) sumBaseLbl.innerText = `Paket dasar + fitur wajib dipilih (${promoCount} dari ${promoKeys.length || 2})`;
 
       const sumBaseVal = document.getElementById('sumBaseVal');
       if (sumBaseVal) sumBaseVal.innerText = formatRupiah(currentBasePrice);
@@ -3413,7 +3417,212 @@
       }
     }
 
-    function prosesWorkflow() {
+    function renderAddons(addonsList, promoList) {
+      addonData = {};
+      selectedAddons = new Set();
+
+      // Always maintain standard platform items in addonData
+      addonData['playstore'] = { name: "Upload ke Play Store", price: 350000, desc: "Aplikasi tayang di Google Play Store", priority: 1 };
+      addonData['appstore'] = { name: "Build iOS & upload ke App Store", price: 2700000, desc: "Versi iPhone/iPad tayang di App Store", priority: 8 };
+
+      const playCb = document.getElementById('addon_playstore');
+      const appCb = document.getElementById('addon_appstore');
+      if (playCb && playCb.checked) selectedAddons.add('playstore');
+      if (appCb && appCb.checked) selectedAddons.add('appstore');
+
+      // Render Dynamic Promo Wajib (2 item)
+      const pCont = document.getElementById('promoWajibContainer');
+      promoWajib = {};
+      if (pCont && promoList && promoList.length > 0) {
+        pCont.innerHTML = promoList.slice(0, 2).map((pr, idx) => {
+          const pKey = 'promo_' + idx;
+          promoWajib[pKey] = true;
+          return `
+            <label class="wf-base-row" style="cursor:pointer" onclick="togglePromoWajib('${pKey}', event)">
+              <div class="left">
+                <input type="checkbox" class="wf-addon-input" id="promo_${pKey}" checked>
+                <span>${pr.name}</span>
+                <span class="wf-promo-tag">PROMO</span>
+              </div>
+              <div class="wf-base-price free"><s>${formatRupiah(pr.originalPrice || 450000)}</s> GRATIS</div>
+            </label>
+          `;
+        }).join('');
+      }
+
+      // Render Dynamic Optional Add-ons List
+      const listEl = document.getElementById('dynamicAddonsList');
+      if (listEl && addonsList && addonsList.length > 0) {
+        listEl.innerHTML = addonsList.map(ad => {
+          addonData[ad.id] = { name: ad.name, price: ad.price, desc: ad.desc, priority: ad.priority || 5 };
+          selectedAddons.add(ad.id);
+          return `
+            <label class="wf-addon-item selected" onclick="toggleAddon('${ad.id}', ${ad.price}, event)">
+              <input type="checkbox" class="wf-addon-input" id="addon_${ad.id}" checked>
+              <div class="wf-addon-info">
+                <div class="wf-addon-name">${ad.name}</div>
+                <div class="wf-addon-desc">${ad.desc}</div>
+              </div>
+              <div class="wf-addon-price">+${formatRupiah(ad.price)}</div>
+            </label>
+          `;
+        }).join('');
+      }
+    }
+
+    function generateSmartFallbackClient(input) {
+      const lower = input.toLowerCase();
+
+      if (lower.includes('undangan') || lower.includes('wedding') || lower.includes('nikah') || lower.includes('tamu') || lower.includes('rsvp')) {
+        return {
+          title: "Website & Aplikasi Undangan Digital Interaktif (RSVP & QR Tamu)",
+          platform: "Web Responsive (Mobile-First) + PWA",
+          durasi: "⏱ 3 - 7 hari kerja",
+          desc: "Platform undangan digital modern elegan dengan fitur RSVP otomatis, buku tamu digital QR code saat kedatangan, integrasi amplop digital (QRIS/Transfer), hitung mundur acara, dan galeri interaktif.",
+          basePrice: 1850000,
+          modules: [
+            { name: "Desain & Manajemen Acara", items: ["Tema visual elegan & animasi transisi", "Countdown timer & navigasi Google Maps", "Kisah perjalanan & galeri foto/video", "Kutipan doa & teks salam pembuka"] },
+            { name: "Sistem Tamu & Buku Tamu Online", items: ["Generasi tautan undangan per nama tamu", "Form RSVP & konfirmasi kehadiran real-time", "Kolom doa & ucapan selamat interaktif", "Buku tamu digital & check-in saat resepsi"] },
+            { name: "Amplop Digital & Pembayaran", items: ["Daftar rekening bank & e-wallet penerima", "Scan QRIS statis & dinamis", "Konfirmasi kirim hadiah & tanda kasih", "Pemberitahuan hadiah masuk ke mempelai"] },
+            { name: "Dashboard Pengantin & Kehadiran", items: ["Statistik jumlah tamu yang membuka", "Rekap daftar hadir (Hadir / Berhalangan)", "Export data ucapan & kehadiran ke Excel", "Kontrol privasi musik latar & komentar"] }
+          ],
+          entities: [
+            { name: "acara_mempelai", fields: "id, judul_acara, tanggal_waktu, lokasi_maps, link_streaming", rel: "One to Many -> tamu_undangan" },
+            { name: "tamu_undangan", fields: "id, acara_id, nama_tamu, slug_link, kode_qr_checkin, status_rsvp", rel: "One to Many -> ucapan_tamu" },
+            { name: "ucapan_tamu", fields: "id, tamu_id, isi_ucapan, konfirmasi_hadir, created_at", rel: "Many to One -> tamu_undangan" },
+            { name: "amplop_digital", fields: "id, acara_id, nama_pengirim, nominal, bukti_transfer, status", rel: "Many to One -> acara_mempelai" }
+          ],
+          timeline: [
+            { num: 1, title: "Konsultasi Tema & Kebutuhan Acara", dur: "±1 hari", desc: "Penentuan konsep desain, palet warna, dan pengumpulan materi foto/teks acara." },
+            { num: 2, title: "Penyusunan UI/UX Undangan Mobile", dur: "±1 hari", desc: "Desain antarmuka mobile-first responsif dengan animasi estetik dan tipografi rapi." },
+            { num: 3, title: "Setup Database & Generator Link Tamu", dur: "±1 hari", desc: "Konfigurasi sistem slug nama tamu otomatis dan penyimpanan data ucapan." },
+            { num: 4, title: "Implementasi Fitur RSVP & Buku Tamu", dur: "±1 hari", desc: "Pengembangan form kehadiran, kolom doa, dan verifikasi check-in QR Code." },
+            { num: 5, title: "Integrasi Amplop Digital & QRIS", dur: "±1 hari", desc: "Pemasangan rekening, integrasi QRIS, dan panduan transfer bagi para tamu." },
+            { num: 6, title: "Player Musik Latar & Streaming", dur: "±1 hari", desc: "Pemasangan background audio autoplay dengan kontrol play/pause ramah browser." },
+            { num: 7, title: "Dashboard Monitoring Pengantin", dur: "±1 hari", desc: "Pembuatan panel admin untuk memantau rekap ucapan dan kehadiran tamu." },
+            { num: 8, title: "Testing Lintas Perangkat (iOS & Android)", dur: "±1 hari", desc: "Uji coba kelancaran animasi di berbagai layar smartphone dan browser." },
+            { num: 9, title: "Publishing Custom Domain & SSL", dur: "±1 hari", desc: "Pemasangan domain khusus (contoh: mempelai.com) dengan sertifikat SSL aman." },
+            { num: 10, title: "Serah Terima & Panduan Sebar Undangan", dur: "±1 hari", desc: "Penyerahan akses dashboard dan template pesan WhatsApp untuk broadcast." }
+          ],
+          addons: [
+            { id: "qr_checkin", name: "Buku Tamu QR Code Check-in Meja Resepsi", price: 350000, desc: "Scan QR code tamu di meja resepsi untuk verifikasi kehadiran cepat tanpa antri.", priority: 1 },
+            { id: "amplop_qris", name: "Integrasi Amplop Digital QRIS & Bank", price: 250000, desc: "Kemudahan bagi tamu untuk mentransfer kado/amplop dengan QRIS otomatis.", priority: 2 },
+            { id: "wa_blast", name: "Template WhatsApp Blast Nama Tamu", price: 300000, desc: "Kirim undangan otomatis personalisasi nama tamu langsung ke nomor WhatsApp.", priority: 3 },
+            { id: "custom_domain", name: "Custom Domain Pribadi (.com / .id)", price: 250000, desc: "Gunakan nama domain spesial acara sendiri (misal: andi-siti.com).", priority: 4 },
+            { id: "live_streaming", name: "Integrasi Siaran Langsung (YouTube/Zoom)", price: 200000, desc: "Tombol tayangan langsung akad/resepsi bagi tamu yang berhalangan hadir.", priority: 5 },
+            { id: "story_timeline", name: "Halaman Kisah Cinta & Love Story", price: 200000, desc: "Bagian interaktif perjalanan cinta dengan foto kenangan bernuansa timeline.", priority: 6 },
+            { id: "export_excel", name: "Export Rekap Tamu & Amplop ke Excel", price: 150000, desc: "Unduh seluruh daftar tamu dan ucapan untuk kenang-kenangan arsip keluarga.", priority: 7 },
+            { id: "filter_instagram", name: "Filter AR Instagram Khusus Acara", price: 600000, desc: "Filter kamera Instagram bertema acara untuk story tamu yang hadir.", priority: 8 },
+            { id: "unlimited_tamu", name: "Kapasitas Tamu Tanpa Batas (Unlimited)", price: 250000, desc: "Sebarkan undangan ke ribuan tamu tanpa batasan kuota klik atau kuota data.", priority: 9 }
+          ]
+        };
+      }
+
+      if (lower.includes('toko') || lower.includes('ecommerce') || lower.includes('shop') || lower.includes('jual') || lower.includes('produk') || lower.includes('marketplace')) {
+        return {
+          title: "Platform E-Commerce & Toko Online Multi-Channel (Payment & Ongkir Otomatis)",
+          platform: "Android APK + Web Responsive",
+          durasi: "⏱ 7 - 14 hari kerja",
+          desc: "Sistem e-commerce terpadu lengkap dengan katalog produk, keranjang belanja, integrasi ongkos kirim ekspedisi se-Indonesia, dan payment gateway otomatis (Virtual Account & QRIS).",
+          basePrice: 3200000,
+          modules: [
+            { name: "Katalog & Pencarian Produk", items: ["Kategori bertingkat & varian produk (warna/ukuran)", "Pencarian cepat & filter harga/stok", "Review & rating pelanggan terverifikasi", "Badge diskon & flash sale"] },
+            { name: "Keranjang & Checkout Pintar", items: ["Keranjang belanja tersimpan otomatis", "Pilihan ekspedisi (JNE, J&T, SiCepat, dll)", "Cek ongkir otomatis ke seluruh kecamatan", "Form alamat pengiriman multi-penerima"] },
+            { name: "Pembayaran Otomatis (Payment Gateway)", items: ["Virtual Account (BCA, Mandiri, BRI, BNI)", "QRIS & e-Wallet (GoPay, OVO, ShopeePay)", "Konfirmasi pembayaran instan tanpa upload bukti", "Keamanan transaksi dengan enkripsi SSL"] },
+            { name: "Dashboard Penjual & Manajemen Stok", items: ["Pengelolaan stok real-time & peringatan habis", "Cetak label alamat pengiriman & nomor resi", "Laporan penjualan harian/bulanan", "Export data transaksi ke Excel/PDF"] }
+          ],
+          entities: [
+            { name: "produk", fields: "id, nama_produk, kategori, harga, stok, berat, deskripsi", rel: "One to Many -> detail_transaksi" },
+            { name: "pelanggan", fields: "id, nama, email, no_wa, alamat_lengkap, kota_id", rel: "One to Many -> transaksi" },
+            { name: "transaksi", fields: "id, invoice, pelanggan_id, total_bayar, ongkir, status_bayar, no_resi", rel: "One to Many -> detail_transaksi" },
+            { name: "detail_transaksi", fields: "id, transaksi_id, produk_id, qty, subtotal", rel: "Many to One -> transaksi" }
+          ],
+          timeline: [
+            { num: 1, title: "Analisis Alur Bisnis & Master Produk", dur: "±1 hari", desc: "Penyusunan arsitektur katalog, skema varian, dan kategori barang." },
+            { num: 2, title: "Desain UI/UX E-Commerce Mobile", dur: "±2 hari", desc: "Mockup antarmuka belanja yang memikat dan mudah digunakan pelanggan." },
+            { num: 3, title: "Setup Database & Cloud Hosting", dur: "±1 hari", desc: "Konfigurasi server cepat dan database transaksi yang aman." },
+            { num: 4, title: "Pengembangan Modul Belanja & Keranjang", dur: "±2 hari", desc: "Pembuatan fungsi add-to-cart, varian produk, dan manajemen stok." },
+            { num: 5, title: "Integrasi API Ongkir Otomatis (RajaOngkir)", dur: "±1 hari", desc: "Perhitungan biaya kirim otomatis hingga tingkat kecamatan." },
+            { num: 6, title: "Integrasi Payment Gateway (Midtrans/Xendit)", dur: "±2 hari", desc: "Pemasangan VA, QRIS, dan verifikasi pembayaran otomatis." },
+            { num: 7, title: "Dashboard Pengelolaan Pesanan & Resi", dur: "±2 hari", desc: "Panel admin untuk update resi, kirim notifikasi, dan cetak alamat." },
+            { num: 8, title: "Testing Transaksi & Keamanan", dur: "±1 hari", desc: "Uji simulasi order nyata dan validasi webhook pembayaran." },
+            { num: 9, title: "Deployment Web & Build APK Android", dur: "±1 hari", desc: "Build file APK Android dan rilis web ke domain utama." },
+            { num: 10, title: "Training Admin & Serah Terima", dur: "±1 hari", desc: "Pelatihan input produk, cara cek pesanan, dan aktivasi garansi." }
+          ],
+          addons: [
+            { id: "payment_gateway", name: "Integrasi Payment Gateway (VA & QRIS Otomatis)", price: 650000, desc: "Pelanggan membayar via Virtual Account dan pesanan langsung lunas otomatis.", priority: 1 },
+            { id: "api_ongkir", name: "Integrasi API Ekspedisi Ongkir Seluruh Indonesia", price: 450000, desc: "Biaya kirim JNE, J&T, SiCepat langsung terhitung otomatis saat checkout.", priority: 2 },
+            { id: "notif_wa_order", name: "Notifikasi WhatsApp Status Pesanan & Resi", price: 500000, desc: "Kirim pesan WA otomatis saat pesanan dibuat, dibayar, dan dikirimkan.", priority: 3 },
+            { id: "aplikasi_android", name: "Build File Aplikasi Android (APK Siap Install)", price: 750000, desc: "Aplikasi Android yang bisa diunduh pelanggan langsung dari website.", priority: 4 },
+            { id: "kupon_diskon", name: "Sistem Kupon Promo & Voucher Diskon", price: 400000, desc: "Fitur kode voucher untuk meningkatkan volume promosi penjualan.", priority: 5 },
+            { id: "login_google", name: "One-Click Login dengan Akun Google", price: 350000, desc: "Daftar dan masuk akun dengan satu klik akun Google tanpa ribet.", priority: 6 },
+            { id: "laporan_keuangan", name: "Laporan Laba Rugi & Arus Kas Otomatis", price: 550000, desc: "Rekapitulasi otomatis keuntungan kotor, omset, dan biaya operasional.", priority: 7 },
+            { id: "cetak_label_resi", name: "Cetak Label Pengiriman Thermal Printer", price: 300000, desc: "Cetak label alamat dan barcode resi ukuran printer thermal pengiriman.", priority: 8 },
+            { id: "multi_admin", name: "Manajemen Akses Multi-Admin & Gudang", price: 450000, desc: "Pemisahan hak akses staf packing gudang, admin CS, dan pimpinan toko.", priority: 9 }
+          ]
+        };
+      }
+
+      if (lower.includes('wali') || lower.includes('tahfidz') || lower.includes('pulang') || lower.includes('spp') || lower.includes('hafalan')) {
+        return workflowPresets[1];
+      }
+
+      if (lower.includes('gerbang') || lower.includes('turnstile') || lower.includes('gate') || lower.includes('barrier') || lower.includes('palang')) {
+        return workflowPresets[2];
+      }
+
+      if (lower.includes('kasir') || lower.includes('pos') || lower.includes('koperasi') || lower.includes('rfid')) {
+        return workflowPresets[0];
+      }
+
+      // Default smart custom app generator
+      const appWords = input.split(' ').slice(0, 5).join(' ');
+      const capitalizedTitle = appWords.charAt(0).toUpperCase() + appWords.slice(1);
+      return {
+        title: `Sistem Informasi & Aplikasi ${capitalizedTitle}`,
+        platform: "Web App Responsive + Android APK",
+        durasi: "⏱ 5 - 12 hari kerja",
+        desc: `Solusi perangkat lunak custom yang dirancang khusus untuk memenuhi alur kerja ${input}. Dilengkapi dashboard kontrol interaktif, manajemen data master, pelaporan terperinci, dan sistem keamanan berlapis.`,
+        basePrice: 2600000,
+        modules: [
+          { name: "Sistem Login & Hak Akses", items: ["Otentikasi aman dengan email/username", "Pengaturan peran pengguna (Admin, Operator, User)", "Manajemen profil & ganti password", "Pencatatan log aktivitas sistem"] },
+          { name: "Manajemen Data Utama (Core Business)", items: ["Pencatatan data master terstruktur", "Fitur filter, pencarian cepat & pagination", "Validasi data input otomatis", "Upload dokumen & lampiran file pendukung"] },
+          { name: "Alur Kerja & Operasional Transaksi", items: ["Pemrosesan alur kerja sesuai SOP kebutuhan", "Status alur bertingkat (Draft, Proses, Selesai)", "Notifikasi status perubahan data", "Riwayat audit trail setiap pembaruan"] },
+          { name: "Dashboard Rekap & Laporan Analitik", items: ["Grafik performa & ringkasan indikator utama", "Export rekapitulasi data ke format Excel/PDF", "Filter laporan berdasarkan rentang tanggal", "Pusat informasi dan backup data berkala"] }
+        ],
+        entities: [
+          { name: "users", fields: "id, username, password_hash, role, status", rel: "One to Many -> data_utama" },
+          { name: "data_utama", fields: "id, user_id, kode_referensi, judul, status, created_at", rel: "One to Many -> transaksi_log" },
+          { name: "transaksi_log", fields: "id, data_id, aktivitas, catatan, timestamp", rel: "Many to One -> data_utama" },
+          { name: "pengaturan_sistem", fields: "id, nama_instansi, kontak, setting_json", rel: "Konfigurasi Global" }
+        ],
+        timeline: [
+          { num: 1, title: "Analisis Kebutuhan & Spesifikasi (SRS)", dur: "±1 hari", desc: "Diskusi mendalam mengenai detail alur bisnis dan rancangan fitur yang disepakati." },
+          { num: 2, title: "Desain Antarmuka UI/UX Responsif", dur: "±1 hari", desc: "Penyusunan mockup tata letak halaman yang modern, intuitif, dan mudah dipahami." },
+          { num: 3, title: "Konfigurasi Database & Backend API", dur: "±1 hari", desc: "Setup skema database, relasi tabel, dan routing API keamanan tinggi." },
+          { num: 4, title: "Pengembangan Modul Autentikasi Pengguna", dur: "±1 hari", desc: "Implementasi login, session management, dan pembatasan hak akses menu." },
+          { num: 5, title: "Implementasi Fitur Inti Aplikasi (Tahap 1)", dur: "±2 hari", desc: "Pembangunan fungsi pengelolaan data master dan logika bisnis pokok." },
+          { num: 6, title: "Implementasi Alur Operasional (Tahap 2)", dur: "±2 hari", desc: "Pengerjaan alur transaksi, validasi formulir, dan penanganan dokumen." },
+          { num: 7, title: "Pembuatan Dashboard Statistik & Laporan", dur: "±1 hari", desc: "Penyajian visual statistik data, rekap metrik, dan fitur export laporan." },
+          { num: 8, title: "Uji Coba Sistem (QA & Security Testing)", dur: "±1 hari", desc: "Pengujian menyeluruh bebas bug, uji beban respons, dan validasi keamanan." },
+          { num: 9, title: "Deployment ke Cloud Server & Domain", dur: "±1 hari", desc: "Instalasi aplikasi ke cloud server produksi dengan domain resmi & SSL aktif." },
+          { num: 10, title: "Serah Terima, Panduan & Garansi Penuh", dur: "±1 hari", desc: "Pelatihan operasional, penyerahan manual panduan, dan aktivasi garansi pemeliharaan." }
+        ],
+        addons: [
+          { id: "notif_wa_auto", name: "Integrasi Notifikasi WhatsApp Gateway", price: 450000, desc: "Kirim pesan pemberitahuan otomatis ke nomor WhatsApp klien/pengguna.", priority: 1 },
+          { id: "export_excel_pdf", name: "Fitur Export Laporan Lengkap (Excel & PDF)", price: 300000, desc: "Unduh seluruh rekapitulasi data dengan format rapi siap cetak.", priority: 2 },
+          { id: "apk_android_siap", name: "Build File Aplikasi Android (APK Siap Pasang)", price: 750000, desc: "Aplikasi dapat diinstal langsung di smartphone Android pengguna.", priority: 3 },
+          { id: "backup_otomatis_cloud", name: "Sistem Backup Database Otomatis ke Cloud", price: 350000, desc: "Pencadangan rutin berkala untuk memastikan data operasional selalu terlindungi.", priority: 4 },
+          { id: "custom_domain_ssl", name: "Pemasangan Custom Domain & SSL Premium", price: 250000, desc: "Gunakan nama domain resmi pilihan dengan enkripsi sertifikat keamanan.", priority: 5 },
+          { id: "role_multi_level", name: "Pengaturan Hak Akses Multi-Level Fleksibel", price: 400000, desc: "Bebas atur wewenang setiap divisi kerja dengan kontrol menu terpisah.", priority: 6 },
+          { id: "audit_trail_log", name: "Log Aktivitas Lengkap (Audit Trail)", price: 350000, desc: "Pantau riwayat siapa yang menambah, mengedit, atau menghapus data.", priority: 7 },
+          { id: "api_interop", name: "REST API Endpoint Interoperabilitas", price: 600000, desc: "Koneksi data dua arah untuk integrasi dengan sistem luar lainnya.", priority: 8 },
+          { id: "garansi_ekstra", name: "Garansi Teknis & Pemeliharaan Ekstra 6 Bulan", price: 500000, desc: "Dukungan bantuan teknis prioritas dan update berkala tanpa biaya tambahan.", priority: 9 }
+        ]
+      };
+    }
+
+    async function prosesWorkflow() {
       const val = document.getElementById('wfInput').value.trim();
       if (!val) {
         document.getElementById('wfInput').focus();
@@ -3427,43 +3636,56 @@
 
       resPanel.style.display = 'none';
       pWrap.style.display = 'block';
-      pBar.style.width = '0%';
+      pBar.style.width = '15%';
+      pLbl.innerText = "Menganalisis kebutuhan & arsitektur sistem dengan AI...";
 
-      pLbl.innerText = "Menganalisis kebutuhan & dependensi modul...";
-      pBar.style.width = '25%';
-
-      setTimeout(() => {
+      const t1 = setTimeout(() => {
+        pBar.style.width = '45%';
         pLbl.innerText = "Menyusun diagram struktur data (Entity ERD)...";
-        pBar.style.width = '60%';
       }, 400);
 
-      setTimeout(() => {
-        pLbl.innerText = "Menghitung estimasi alur kerja sprint & biaya...";
-        pBar.style.width = '90%';
+      const t2 = setTimeout(() => {
+        pBar.style.width = '75%';
+        pLbl.innerText = "Menghitung estimasi alur kerja sprint & fitur rekomendasi...";
       }, 800);
 
+      let data = null;
+      try {
+        const res = await fetch('/api/workflow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deskripsi: val })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.success && json.data) {
+            data = json.data;
+          }
+        }
+      } catch (err) {
+        console.warn('[Workflow Fetch Error, running fallback]', err);
+      }
+
+      clearTimeout(t1);
+      clearTimeout(t2);
+
+      if (!data) {
+        data = generateSmartFallbackClient(val);
+      }
+
+      pBar.style.width = '100%';
       setTimeout(() => {
-        pBar.style.width = '100%';
         pWrap.style.display = 'none';
 
-        // Find best match or default to Kasir POS
-        let matched = workflowPresets[0];
-        const lower = val.toLowerCase();
-        if (lower.includes('wali') || lower.includes('tahfidz') || lower.includes('pulang') || lower.includes('spp') || lower.includes('hafalan')) {
-          matched = workflowPresets[1];
-        } else if (lower.includes('gerbang') || lower.includes('turnstile') || lower.includes('gate') || lower.includes('barrier') || lower.includes('palang')) {
-          matched = workflowPresets[2];
-        }
-
         // Render Header
-        document.getElementById('outTitle').innerText = matched.title;
-        document.getElementById('outPlatform').innerText = matched.platform;
-        document.getElementById('outDuration').innerText = matched.durasi;
-        document.getElementById('outDesc').innerText = matched.desc;
+        document.getElementById('outTitle').innerText = data.title;
+        document.getElementById('outPlatform').innerText = data.platform;
+        document.getElementById('outDuration').innerText = data.durasi;
+        document.getElementById('outDesc').innerText = data.desc;
 
         // Render 1. Modul & Fitur Grid
         const modGrid = document.getElementById('outModulGrid');
-        modGrid.innerHTML = matched.modules.map(m => `
+        modGrid.innerHTML = data.modules.map(m => `
           <div class="wf-mod-card">
             <h4 class="wf-mod-h4">${m.name}</h4>
             <ul class="wf-mod-items">
@@ -3474,7 +3696,7 @@
 
         // Render 2. Struktur Data (Entity) Stack
         const entStack = document.getElementById('outEntityStack');
-        entStack.innerHTML = matched.entities.map(e => `
+        entStack.innerHTML = data.entities.map(e => `
           <div class="wf-ent-card">
             <div class="wf-ent-name">${e.name}</div>
             <div class="wf-ent-fields">${e.fields}</div>
@@ -3484,7 +3706,7 @@
 
         // Render 3. Alur Kerja 10 Langkah
         const tStack = document.getElementById('outTimelineStack');
-        tStack.innerHTML = matched.timeline.map(t => `
+        tStack.innerHTML = data.timeline.map(t => `
           <div class="wf-t-item">
             <div class="wf-t-num">${t.num}</div>
             <div class="wf-t-body">
@@ -3498,33 +3720,29 @@
         `).join('');
 
         // Render 4. Pricing Box
-        currentBasePrice = matched.basePrice || 2400000;
-        document.getElementById('calcBaseName').innerText = matched.platform;
+        currentBasePrice = data.basePrice || 2400000;
+        document.getElementById('calcBaseName').innerText = data.platform;
         document.getElementById('calcBasePrice').innerText = formatRupiah(currentBasePrice);
-        document.getElementById('calcPlatformText').innerText = matched.platform;
+        document.getElementById('calcPlatformText').innerText = data.platform;
 
-        // Check all 9 add-ons by default (matching screenshot 3)
-        selectedAddons = new Set(Object.keys(addonData));
-        Object.keys(addonData).forEach(k => {
-          const cb = document.getElementById('addon_' + k);
-          if (cb) {
-            cb.checked = true;
-            const itemEl = cb.closest('.wf-addon-item');
-            if (itemEl) itemEl.classList.add('selected');
-          }
-        });
+        // Promo items: take first 2 addons or custom promo
+        const promoList = (data.addons && data.addons.length >= 2) ? [
+          { name: data.addons[0].name, originalPrice: data.addons[0].price + 100000 },
+          { name: data.addons[1].name, originalPrice: data.addons[1].price + 100000 }
+        ] : [
+          { name: "Optimalisasi Keamanan & Cloud Setup", originalPrice: 500000 },
+          { name: "Modul Notifikasi Status Sistem", originalPrice: 400000 }
+        ];
 
-        promoWajib = { rfid_reader: true, limit_saldo: true };
-        const pr1 = document.getElementById('promo_rfid_reader');
-        if (pr1) pr1.checked = true;
-        const pr2 = document.getElementById('promo_limit_saldo');
-        if (pr2) pr2.checked = true;
+        // Optional addons: take the remaining addons (from index 2 onwards) or all of them
+        const optAddons = (data.addons && data.addons.length > 2) ? data.addons.slice(2) : (data.addons || []);
+        renderAddons(optAddons, promoList);
 
         updatePricingCalculation();
 
         resPanel.style.display = 'block';
         resPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 1100);
+      }, 400);
     }
 
     // Call updatePricingCalculation initially so all values render on page ready
