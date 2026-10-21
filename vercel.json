@@ -36,6 +36,14 @@
       "destination": "/app.html"
     },
     {
+      "source": "/pesantren",
+      "destination": "/pesantren.html"
+    },
+    {
+      "source": "/bikin-aplikasi",
+      "destination": "/bikin-aplikasi.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
