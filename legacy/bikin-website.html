@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bikin Website Murah & Profesional Yogyakarta — Khodim.com</title>
-  <meta name="description" content="Jasa pembuatan website murah dan profesional Yogyakarta oleh Khodim.com. Layanan terima beres, Garansi Maintenance 1 Tahun, Gratis Domain & SSL Lifetime, SEO Friendly & Desain Custom untuk UMKM, Perusahaan, Sekolah, Toko Online, dan Instansi.">
-  <meta name="keywords" content="jasa bikin website, jasa pembuatan website jogja, buat website murah, bikin web company profile, toko online, web sekolah, web travel, khodim website">
+  <title>Bikin Website Murah & Profesional Se-Nusantara — Khodim.com</title>
+  <meta name="description" content="Jasa pembuatan website murah dan profesional se-Nusantara oleh Khodim.com. Layanan terima beres, Garansi Maintenance 1 Tahun, Gratis Domain & SSL Lifetime, SEO Friendly & Desain Custom untuk UMKM, Perusahaan, Sekolah, Toko Online, dan Instansi.">
+  <meta name="keywords" content="jasa bikin website, jasa pembuatan website murah profesional, buat website murah, bikin web company profile, toko online, web sekolah, web travel, khodim website">
   <link rel="canonical" href="https://khodim.com/bikin-website">
 
   <!-- Open Graph / Meta Social -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://khodim.com/bikin-website">
   <meta property="og:title" content="Bikin Website Murah & Profesional — Khodim.com">
-  <meta property="og:description" content="Layanan terima beres bikin website impian bisnis Anda. Garansi Maintenance 1 Tahun, Gratis Domain & SSL, SEO Friendly & Desain Responsif.">
+  <meta property="og:description" content="Layanan terima beres bikin website impian bisnis Anda. Garansi Maintenance 1 Tahun, Gratis Domain & SSL, SEO Friendly & Desain Responsif se-Nusantara.">
   <meta property="og:locale" content="id_ID">
 
   <!-- Fonts Google -->
@@ -71,17 +71,24 @@
       --bg: #f8fafc;
       --bg-surface: #ffffff;
       --bg-surface-2: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card: #ffffff;
       --bg-card-hover: #ffffff;
 
-      --border: rgba(16, 185, 129, 0.22);
+      --border: rgba(16, 185, 129, 0.25);
       --border-strong: rgba(16, 185, 129, 0.45);
-      --border-glow: rgba(16, 185, 129, 0.3);
+      --border-glow: rgba(16, 185, 129, 0.22);
 
       --text-1: #062416;
       --text-2: #1e293b;
       --text-3: #475569;
-      --text-4: #94a3b8;
+      --text-4: #64748b;
+
+      --emerald-500: #059669;
+      --emerald-400: #047857;
+      --emerald-300: #065f46;
+      --cyan-400: #0891b2;
+      --cyan-500: #0284c7;
+      --amber-400: #d97706;
 
       --accent-gradient: linear-gradient(135deg, #059669 0%, #047857 60%, #0284c7 100%);
       --glow-emerald: 0 10px 30px rgba(16, 185, 129, 0.12);
@@ -116,11 +123,6 @@
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-    }
-    .badge-gold {
-      background: rgba(251, 191, 36, 0.15);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fbbf24;
     }
 
     /* Section Headers */
@@ -174,6 +176,11 @@
       position: relative;
       z-index: 101;
     }
+    [data-theme="light"] .top-contact-bar {
+      background: #eef2f6;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      color: #475569;
+    }
     .top-bar-inner {
       display: flex;
       align-items: center;
@@ -188,6 +195,10 @@
       gap: 0.5rem;
       font-family: var(--font-mono);
       color: var(--emerald-400);
+    }
+    [data-theme="light"] .top-live-status {
+      color: #047857;
+      font-weight: 600;
     }
     .top-pulse-dot {
       width: 7px; height: 7px; border-radius: 50%;
@@ -209,6 +220,8 @@
       gap: 0.35rem;
     }
     .top-contact-links a:hover { color: var(--emerald-400); }
+    [data-theme="light"] .top-contact-links a { color: #334155; }
+    [data-theme="light"] .top-contact-links a:hover { color: #047857; }
 
     /* Sticky Navbar */
     .navbar {
@@ -221,7 +234,10 @@
       background: rgba(2, 8, 5, 0.88);
       border-bottom: 1px solid var(--border);
     }
-    [data-theme="light"] .navbar { background: rgba(255, 255, 255, 0.92); }
+    [data-theme="light"] .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
     .nav-inner {
       height: 100%;
       display: flex;
@@ -248,6 +264,8 @@
     .nav-menu { display: flex; align-items: center; gap: 1.35rem; list-style: none; }
     .nav-link { font-size: 0.85rem; font-weight: 500; color: var(--text-3); }
     .nav-link:hover { color: var(--emerald-400); }
+    [data-theme="light"] .nav-link { color: #475569; }
+    [data-theme="light"] .nav-link:hover { color: #047857; }
     .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
 
     .theme-toggle-btn {
@@ -257,6 +275,11 @@
       background: var(--bg-card); transition: var(--transition);
     }
     .theme-toggle-btn:hover { border-color: var(--emerald-400); color: var(--text-1); }
+    [data-theme="light"] .theme-toggle-btn {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
 
     .btn-contact-nav {
       font-size: 0.825rem; font-weight: 700; padding: 0.55rem 1.15rem; border-radius: var(--radius-md);
@@ -279,6 +302,9 @@
       text-align: center;
       overflow: hidden;
       background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.14) 0%, transparent 60%);
+    }
+    [data-theme="light"] .hero-sec {
+      background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.12) 0%, #f8fafc 65%);
     }
     #heroCanvas {
       position: absolute;
@@ -304,6 +330,12 @@
       font-size: 0.78rem;
       font-family: var(--font-mono);
       margin-bottom: 1.25rem;
+    }
+    [data-theme="light"] .hero-badge-live {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #047857;
+      font-weight: 600;
     }
     .hero-title {
       font-family: var(--font-display);
@@ -354,6 +386,11 @@
       max-width: 760px;
       backdrop-filter: blur(16px);
       transition: var(--transition);
+    }
+    [data-theme="light"] .hero-search-wrap {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
     }
     .hero-search-wrap:focus-within {
       border-color: var(--emerald-400);
@@ -411,11 +448,22 @@
       cursor: pointer;
       transition: var(--transition);
     }
+    [data-theme="light"] .quick-chip {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
     .quick-chip:hover, .quick-chip.active {
       background: rgba(34, 197, 94, 0.15);
       border-color: var(--emerald-400);
       color: var(--emerald-300);
       transform: translateY(-1px);
+    }
+    [data-theme="light"] .quick-chip:hover, [data-theme="light"] .quick-chip.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: #047857;
+      color: #047857;
+      font-weight: 700;
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -438,10 +486,19 @@
       position: relative;
       overflow: hidden;
     }
+    [data-theme="light"] .trust-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
     .trust-card:hover {
       border-color: var(--emerald-400);
       transform: translateY(-3px);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), var(--glow-emerald);
+    }
+    [data-theme="light"] .trust-card:hover {
+      border-color: #059669;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
     }
     .trust-icon {
       width: 48px; height: 48px; border-radius: 14px;
@@ -450,6 +507,10 @@
       display: flex; align-items: center; justify-content: center;
       color: var(--emerald-400);
       margin-bottom: 1.15rem;
+    }
+    [data-theme="light"] .trust-icon {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
     }
     .trust-title {
       font-family: var(--font-display);
@@ -493,6 +554,11 @@
       justify-content: space-between;
       gap: 2rem;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35), 0 0 45px rgba(16, 185, 129, 0.25);
+    }
+    [data-theme="light"] .promo-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 182, 212, 0.1) 100%);
+      border-color: #059669;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.12);
     }
     .promo-content { flex: 1 1 500px; }
     .promo-badge {
@@ -539,6 +605,12 @@
       border-radius: var(--radius-sm);
       border: 1px solid rgba(52, 211, 153, 0.25);
     }
+    [data-theme="light"] .promo-feature-item {
+      background: #ffffff;
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 600;
+    }
     .promo-pricing-cta {
       text-align: right;
       flex-shrink: 0;
@@ -552,9 +624,12 @@
       font-family: var(--font-display);
       font-size: clamp(1.8rem, 3vw, 2.6rem);
       font-weight: 800;
-      color: #34d399;
+      color: var(--emerald-400);
       line-height: 1.1;
       margin-bottom: 0.35rem;
+    }
+    [data-theme="light"] .promo-price {
+      color: #047857;
     }
     .promo-subtext {
       font-size: 0.75rem;
@@ -600,15 +675,29 @@
       transition: var(--transition);
       backdrop-filter: blur(14px);
     }
+    [data-theme="light"] .pkg-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+    }
     .pkg-card:hover {
       border-color: var(--emerald-400);
       transform: translateY(-5px);
       box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4), var(--glow-emerald);
     }
+    [data-theme="light"] .pkg-card:hover {
+      border-color: #059669;
+      box-shadow: 0 14px 35px rgba(16, 185, 129, 0.18);
+    }
     .pkg-card.popular {
       border-color: var(--emerald-400);
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, var(--bg-card) 40%);
       box-shadow: 0 12px 35px rgba(16, 185, 129, 0.18);
+    }
+    [data-theme="light"] .pkg-card.popular {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, #ffffff 40%);
+      border-color: #059669;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.12);
     }
     .pkg-badge-popular {
       position: absolute;
@@ -632,6 +721,7 @@
       letter-spacing: 0.05em;
       margin-bottom: 0.35rem;
     }
+    [data-theme="light"] .pkg-category { color: #047857; }
     .pkg-name {
       font-family: var(--font-display);
       font-size: 1.4rem;
@@ -676,6 +766,7 @@
       color: var(--emerald-300);
       font-family: var(--font-mono);
     }
+    [data-theme="light"] .pkg-renew { color: #047857; font-weight: 600; }
     .pkg-features-list {
       list-style: none;
       display: flex;
@@ -697,6 +788,7 @@
       flex-shrink: 0;
       margin-top: 2px;
     }
+    [data-theme="light"] .pkg-check-icon { color: #059669; }
     .btn-pkg-action {
       width: 100%;
       padding: 0.85rem 1rem;
@@ -711,6 +803,11 @@
       border: 1px solid var(--border-strong);
       background: var(--bg-surface-2);
       color: var(--text-1);
+    }
+    [data-theme="light"] .btn-pkg-action {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #062416;
     }
     .btn-pkg-action:hover {
       background: #10b981;
@@ -753,10 +850,19 @@
       flex-direction: column;
       position: relative;
     }
+    [data-theme="light"] .cat-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+    }
     .cat-card:hover {
       border-color: var(--emerald-400);
       transform: translateY(-3px);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), var(--glow-emerald);
+    }
+    [data-theme="light"] .cat-card:hover {
+      border-color: #059669;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
     }
     .cat-top {
       display: flex;
@@ -772,6 +878,10 @@
       font-size: 1.3rem;
       color: var(--emerald-400);
     }
+    [data-theme="light"] .cat-icon-box {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
     .cat-pill {
       font-size: 0.72rem;
       font-family: var(--font-mono);
@@ -780,6 +890,11 @@
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
       color: var(--text-3);
+    }
+    [data-theme="light"] .cat-pill {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #e2e8f0;
     }
     .cat-title {
       font-family: var(--font-display);
@@ -795,6 +910,7 @@
       margin-bottom: 0.75rem;
       font-weight: 600;
     }
+    [data-theme="light"] .cat-target { color: #047857; }
     .cat-desc {
       font-size: 0.86rem;
       color: var(--text-3);
@@ -816,6 +932,11 @@
       border-radius: var(--radius-sm);
       color: var(--text-2);
     }
+    [data-theme="light"] .cat-tag {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #334155;
+    }
     .cat-btn-wa {
       font-size: 0.825rem;
       font-weight: 700;
@@ -828,6 +949,13 @@
       transition: var(--transition);
     }
     .cat-btn-wa:hover { color: #fff; transform: translateX(3px); }
+    [data-theme="light"] .cat-btn-wa {
+      color: #047857;
+      border-top-color: #e2e8f0;
+    }
+    [data-theme="light"] .cat-btn-wa:hover {
+      color: #022013;
+    }
 
     @media (max-width: 1024px) {
       .categories-grid { grid-template-columns: repeat(2, 1fr); }
@@ -854,6 +982,11 @@
       gap: 2.5rem;
       backdrop-filter: blur(18px);
     }
+    [data-theme="light"] .calc-container {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+    }
     .calc-options-col h3 {
       font-family: var(--font-display);
       font-size: 1.35rem;
@@ -874,6 +1007,7 @@
       color: var(--emerald-400);
       margin-bottom: 0.75rem;
     }
+    [data-theme="light"] .calc-group-title { color: #047857; }
     .calc-package-select {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -891,14 +1025,27 @@
       flex-direction: column;
       gap: 0.2rem;
     }
+    [data-theme="light"] .calc-pkg-opt {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
     .calc-pkg-opt:hover {
       border-color: var(--emerald-400);
       background: rgba(34, 197, 94, 0.08);
+    }
+    [data-theme="light"] .calc-pkg-opt:hover {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: #059669;
     }
     .calc-pkg-opt.active {
       border-color: var(--emerald-400);
       background: rgba(16, 185, 129, 0.18);
       box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+    [data-theme="light"] .calc-pkg-opt.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #059669;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
     }
     .calc-opt-name {
       font-weight: 700;
@@ -910,6 +1057,7 @@
       font-family: var(--font-mono);
       color: var(--emerald-300);
     }
+    [data-theme="light"] .calc-opt-price { color: #047857; font-weight: 600; }
 
     /* Addons Checklist */
     .calc-addons-list {
@@ -928,10 +1076,19 @@
       cursor: pointer;
       transition: var(--transition);
     }
+    [data-theme="light"] .calc-addon-item {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
     .calc-addon-item:hover { border-color: var(--emerald-400); }
+    [data-theme="light"] .calc-addon-item:hover { border-color: #059669; }
     .calc-addon-item.checked {
       background: rgba(34, 197, 94, 0.12);
       border-color: var(--emerald-400);
+    }
+    [data-theme="light"] .calc-addon-item.checked {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: #059669;
     }
     .calc-addon-info {
       display: flex;
@@ -958,6 +1115,7 @@
       font-family: var(--font-mono);
       color: var(--emerald-400);
     }
+    [data-theme="light"] .calc-addon-price { color: #047857; font-weight: 600; }
 
     /* Right Summary Card */
     .calc-summary-col {
@@ -968,6 +1126,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+    [data-theme="light"] .calc-summary-col {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
     }
     .summary-header {
       border-bottom: 1px solid var(--border);
@@ -1012,12 +1174,19 @@
       font-weight: 800;
       color: #34d399;
     }
+    [data-theme="light"] .sum-total-val {
+      color: #047857;
+    }
     .sum-dp-note {
       font-family: var(--font-mono);
       font-size: 0.8rem;
       color: var(--emerald-300);
       margin-top: 0.25rem;
       text-align: right;
+    }
+    [data-theme="light"] .sum-dp-note {
+      color: #065f46;
+      font-weight: 700;
     }
     .btn-calc-wa {
       width: 100%;
@@ -1047,38 +1216,23 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       9. PORTFOLIO SHOWCASE (DUAL-DEVICE MOCKUP)
+       9. PORTFOLIO SHOWCASE (SLIDER OTOMATIS 3 DETIK)
        ═══════════════════════════════════════════════════════════════ */
     .portfolio-sec {
       padding: 4.5rem 0 5rem;
+      position: relative;
     }
-    .port-tabs-bar {
+    .port-slider-container {
+      position: relative;
+      overflow: hidden;
+      padding: 1rem 0;
+      width: 100%;
+    }
+    .port-slider-track {
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 2.5rem;
-    }
-    .port-tab-btn {
-      padding: 0.45rem 1.15rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-3);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-    .port-tab-btn:hover, .port-tab-btn.active {
-      background: rgba(34, 197, 94, 0.15);
-      border-color: var(--emerald-400);
-      color: var(--emerald-300);
-    }
-    .portfolio-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 1.5rem;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
     }
     .port-card {
       background: var(--bg-card);
@@ -1088,11 +1242,23 @@
       transition: var(--transition);
       display: flex;
       flex-direction: column;
+      flex: 0 0 calc((100% - 3rem) / 3);
+      max-width: calc((100% - 3rem) / 3);
+      box-sizing: border-box;
+    }
+    [data-theme="light"] .port-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
     }
     .port-card:hover {
       border-color: var(--emerald-400);
       transform: translateY(-4px);
       box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4), var(--glow-emerald);
+    }
+    [data-theme="light"] .port-card:hover {
+      border-color: #059669;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.16);
     }
     .port-preview-frame {
       height: 200px;
@@ -1163,6 +1329,7 @@
       color: var(--emerald-400);
       margin-bottom: 0.35rem;
     }
+    [data-theme="light"] .port-cat-badge { color: #047857; font-weight: 600; }
     .port-name {
       font-family: var(--font-display);
       font-size: 1.15rem;
@@ -1197,12 +1364,79 @@
       gap: 0.3rem;
     }
     .btn-port-demo:hover { color: #fff; }
+    [data-theme="light"] .btn-port-demo { color: #047857; }
+    [data-theme="light"] .btn-port-demo:hover { color: #022013; }
+
+    /* Slider Navigation Buttons & Dots */
+    .port-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    [data-theme="light"] .port-nav-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #062416;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    .port-nav-btn:hover {
+      background: var(--emerald-500);
+      border-color: var(--emerald-500);
+      color: #022013;
+      transform: translateY(-50%) scale(1.08);
+    }
+    .port-nav-btn.prev { left: 8px; }
+    .port-nav-btn.next { right: 8px; }
+
+    .port-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1.75rem;
+    }
+    .port-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    [data-theme="light"] .port-dot { background: #cbd5e1; }
+    .port-dot.active {
+      width: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-400);
+    }
+    [data-theme="light"] .port-dot.active { background: #059669; }
 
     @media (max-width: 960px) {
-      .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .port-card {
+        flex: 0 0 calc((100% - 1.5rem) / 2);
+        max-width: calc((100% - 1.5rem) / 2);
+      }
     }
-    @media (max-width: 600px) {
-      .portfolio-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .port-card {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+      .port-nav-btn { display: none; }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -1228,10 +1462,19 @@
       position: relative;
       transition: var(--transition);
     }
+    [data-theme="light"] .step-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    }
     .step-card:hover {
       border-color: var(--emerald-400);
       transform: translateY(-3px);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), var(--glow-emerald);
+    }
+    [data-theme="light"] .step-card:hover {
+      border-color: #059669;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.15);
     }
     .step-num {
       width: 36px; height: 36px; border-radius: 10px;
@@ -1281,6 +1524,10 @@
       border-radius: var(--radius-pill);
       margin-bottom: 2rem;
     }
+    [data-theme="light"] .testi-badge-score {
+      background: #f1f5f9;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
     .testi-stars { color: #f59e0b; font-size: 1.1rem; }
     .testi-score-text { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-1); font-weight: 700; }
 
@@ -1298,6 +1545,11 @@
       flex-direction: column;
       justify-content: space-between;
       transition: var(--transition);
+    }
+    [data-theme="light"] .testi-card {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
     .testi-card:hover {
       border-color: var(--emerald-400);
@@ -1359,10 +1611,18 @@
       overflow: hidden;
       transition: var(--transition);
     }
+    [data-theme="light"] .faq-item {
+      background: #ffffff;
+      border-color: rgba(16, 185, 129, 0.2);
+    }
     .faq-item:hover { border-color: var(--border-strong); }
     .faq-item.open {
       border-color: var(--emerald-400);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    [data-theme="light"] .faq-item.open {
+      border-color: #059669;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.12);
     }
     .faq-question {
       padding: 1.25rem 1.4rem;
@@ -1383,6 +1643,10 @@
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.3s ease;
       flex-shrink: 0;
+    }
+    [data-theme="light"] .faq-toggle-icon {
+      background: rgba(16, 185, 129, 0.15);
+      color: #047857;
     }
     .faq-item.open .faq-toggle-icon {
       transform: rotate(180deg);
@@ -1419,16 +1683,21 @@
       position: relative;
       overflow: hidden;
     }
-    .cta-h2 {
+    [data-theme="light"] .cta-banner-box {
+      background: linear-gradient(135deg, #062416 0%, #041a10 100%);
+      border-color: #059669;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+    }
+    .cta-banner-box .cta-h2 {
       font-family: var(--font-display);
       font-size: clamp(1.85rem, 3.5vw, 2.8rem);
       font-weight: 800;
-      color: var(--text-1);
+      color: #ffffff !important;
       margin-bottom: 0.85rem;
     }
-    .cta-sub {
+    .cta-banner-box .cta-sub {
       font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-      color: var(--text-2);
+      color: #cbd5e1 !important;
       max-width: 680px;
       margin: 0 auto 2.25rem;
       line-height: 1.65;
@@ -1457,12 +1726,12 @@
       transform: translateY(-2px);
       box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6);
     }
-    .btn-cta-sec {
+    .cta-banner-box .btn-cta-sec {
       padding: 1rem 1.8rem;
       border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text-1);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff !important;
       font-weight: 700;
       font-size: 0.95rem;
       display: inline-flex;
@@ -1470,9 +1739,10 @@
       gap: 0.5rem;
       transition: var(--transition);
     }
-    .btn-cta-sec:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--emerald-400);
+    .cta-banner-box .btn-cta-sec:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #34d399;
+      color: #ffffff !important;
       transform: translateY(-2px);
     }
 
@@ -1485,6 +1755,11 @@
       padding: 4.5rem 0 2rem;
       font-size: 0.88rem;
       color: var(--text-3);
+    }
+    [data-theme="light"] .footer {
+      background: #f1f5f9;
+      border-top: 1px solid rgba(16, 185, 129, 0.25);
+      color: #475569;
     }
     .footer-grid {
       display: grid;
@@ -1521,6 +1796,8 @@
       color: var(--emerald-400);
       padding-left: 3px;
     }
+    [data-theme="light"] .footer-links a { color: #475569; }
+    [data-theme="light"] .footer-links a:hover { color: #047857; }
     .pay-methods-grid {
       display: flex;
       flex-wrap: wrap;
@@ -1536,6 +1813,11 @@
       font-size: 0.75rem;
       color: var(--text-2);
     }
+    [data-theme="light"] .pay-pill {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
     .footer-bottom {
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 2rem;
@@ -1546,12 +1828,9 @@
       gap: 1rem;
       font-size: 0.8rem;
     }
-
-    @media (max-width: 960px) {
-      .footer-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 600px) {
-      .footer-grid { grid-template-columns: 1fr; }
+    [data-theme="light"] .footer-bottom {
+      border-top-color: #cbd5e1;
+      color: #64748b;
     }
 
     /* Floating WhatsApp Button */
@@ -1598,7 +1877,7 @@
             <span>WhatsApp: 0853-8551-5582</span>
           </a>
           <span style="opacity:0.3">|</span>
-          <span>📍 Studio: Sleman, Yogyakarta</span>
+          <span>📍 Studio: Demak, Jawa Tengah</span>
         </div>
       </div>
     </div>
@@ -1647,7 +1926,7 @@
     <div class="container hero-inner">
       <div class="hero-badge-live">
         <span class="top-pulse-dot"></span>
-        <span>JASA BIKIN WEBSITE JOGJA & NASIONAL • TERIMA BERES</span>
+        <span>JASA BIKIN WEBSITE SE-NUSANTARA • TERIMA BERES</span>
       </div>
 
       <h1 class="hero-title">
@@ -2254,155 +2533,165 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       PORTOFOLIO SHOWCASE
+       PORTOFOLIO SHOWCASE (SLIDER OTOMATIS 3 DETIK)
        ═══════════════════════════════════════════════════════════════ -->
   <section class="portfolio-sec" id="portofolio">
     <div class="container">
       <div class="sec-head">
         <div class="sec-chip">Karya & Rekam Jejak</div>
         <h2 class="sec-h2">Portofolio Desain <span class="gradient-text">Terbaru Klien Kami</span></h2>
-        <p class="sec-p">Beberapa karya website profesional yang dirancang khusus sesuai identitas brand dan tujuan bisnis masing-masing klien.</p>
+        <p class="sec-p">Beberapa karya website profesional yang dirancang khusus sesuai identitas brand dan tujuan bisnis masing-masing klien se-Nusantara.</p>
       </div>
 
-      <div class="portfolio-grid">
-        <!-- 1. Nusantara Tour -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
+      <!-- Slider Container with 3-Second Auto Transition -->
+      <div class="port-slider-container" id="portSliderContainer">
+        <div class="port-slider-track" id="portSliderTrack">
+          <!-- 1. Nusantara Tour -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">TOUR & TRAVEL</div>
+              <h3 class="port-name">Nusantara Horizon Travel</h3>
+              <p class="port-desc">Website biro wisata dan rental mobil dengan katalog paket trip, galeri destinasi, dan tombol direct booking WhatsApp.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">Landing + Catalog</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Nusantara%20Horizon%20Travel" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
               </div>
             </div>
           </div>
-          <div class="port-info">
-            <div class="port-cat-badge">TOUR & TRAVEL</div>
-            <h3 class="port-name">Nusantara Horizon Travel</h3>
-            <p class="port-desc">Website biro wisata dan rental mobil Yogyakarta dengan katalog paket trip, galeri destinasi, dan tombol direct booking WhatsApp.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">Landing + Catalog</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Nusantara%20Horizon%20Travel" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+
+          <!-- 2. Batik Heritage -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title" style="background:#f59e0b;width:50%;"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">TOKO ONLINE & UMKM</div>
+              <h3 class="port-name">Kencana Batik Heritage</h3>
+              <p class="port-desc">Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan invoice WhatsApp otomatis.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">E-Commerce WA</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Kencana%20Batik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Sekolah SMK -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title" style="background:#06b6d4;width:65%;"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">PENDIDIKAN & SEKOLAH</div>
+              <h3 class="port-name">SMK IT Madani Mandiri</h3>
+              <p class="port-desc">Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), direktori guru, dan berita kegiatan siswa.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">Portal + PPDB</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20sekolah" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Medika Farma Clinic -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title" style="background:#10b981;width:55%;"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">KLINIK & FASKES</div>
+              <h3 class="port-name">Klinik Gigi & Estetika Medika</h3>
+              <p class="port-desc">Website layanan kesehatan modern dengan informasi jadwal dokter spesialis, pricelist perawatan gigi, dan form reservasi jam kunjungan.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">Booking Jadwal</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20klinik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Perusahaan Konstruksi -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title" style="background:#6366f1;width:70%;"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">KORPORASI & KONTRAKTOR</div>
+              <h3 class="port-name">PT. Sinergi Konstruksi Pratama</h3>
+              <p class="port-desc">Company profile korporat untuk tender konstruksi, menyajikan rekam jejak proyek bernilai miliaran, sertifikasi ISO, dan profil manajemen.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">Company Profile</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20company%20profile%20kontraktor" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Cafe & Resto -->
+          <div class="port-card">
+            <div class="port-preview-frame">
+              <div class="port-mockup-screen">
+                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-body">
+                  <div class="mock-line-title" style="background:#ec4899;width:45%;"></div>
+                  <div class="mock-line-sub"></div>
+                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="port-info">
+              <div class="port-cat-badge">RESTO & CAFE</div>
+              <h3 class="port-name">Seduh Senja Coffee & Eatery</h3>
+              <p class="port-desc">Website cafe kekinian dengan menu digital interaktif ber-barcode, foto hidangan aesthetic, dan form reservasi acara gathering.</p>
+              <div class="port-footer-row">
+                <span class="port-tag-spec">Menu Digital QR</span>
+                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20cafe%20resto" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 2. Batik Heritage -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title" style="background:#f59e0b;width:50%;"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="port-info">
-            <div class="port-cat-badge">TOKO ONLINE & UMKM</div>
-            <h3 class="port-name">Kencana Batik Heritage</h3>
-            <p class="port-desc">Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan invoice WhatsApp otomatis.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">E-Commerce WA</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Kencana%20Batik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Sekolah SMK -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title" style="background:#06b6d4;width:65%;"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="port-info">
-            <div class="port-cat-badge">PENDIDIKAN & SEKOLAH</div>
-            <h3 class="port-name">SMK IT Madani Mandiri</h3>
-            <p class="port-desc">Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), direktori guru, dan berita kegiatan siswa.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">Portal + PPDB</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20sekolah" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Medika Farma Clinic -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title" style="background:#10b981;width:55%;"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="port-info">
-            <div class="port-cat-badge">KLINIK & FASKES</div>
-            <h3 class="port-name">Klinik Gigi & Estetika Medika</h3>
-            <p class="port-desc">Website layanan kesehatan modern dengan informasi jadwal dokter spesialis, pricelist perawatan gigi, dan form reservasi jam kunjungan.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">Booking Jadwal</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20klinik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. Perusahaan Konstruksi -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title" style="background:#6366f1;width:70%;"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="port-info">
-            <div class="port-cat-badge">KORPORASI & KONTRAKTOR</div>
-            <h3 class="port-name">PT. Sinergi Konstruksi Pratama</h3>
-            <p class="port-desc">Company profile korporat untuk tender konstruksi, menyajikan rekam jejak proyek bernilai miliaran, sertifikasi ISO, dan profil manajemen.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">Company Profile</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20company%20profile%20kontraktor" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 6. Cafe & Resto -->
-        <div class="port-card">
-          <div class="port-preview-frame">
-            <div class="port-mockup-screen">
-              <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
-              <div class="port-screen-body">
-                <div class="mock-line-title" style="background:#ec4899;width:45%;"></div>
-                <div class="mock-line-sub"></div>
-                <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div></div>
-              </div>
-            </div>
-          </div>
-          <div class="port-info">
-            <div class="port-cat-badge">RESTO & CAFE</div>
-            <h3 class="port-name">Seduh Senja Coffee & Eatery</h3>
-            <p class="port-desc">Website cafe kekinian dengan menu digital interaktif ber-barcode, foto hidangan aesthetic, dan form reservasi acara gathering.</p>
-            <div class="port-footer-row">
-              <span class="port-tag-spec">Menu Digital QR</span>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20cafe%20resto" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
-            </div>
-          </div>
-        </div>
+        <!-- Slider Arrows -->
+        <button class="port-nav-btn prev" id="portPrevBtn" onclick="geserPortManual(-1)" aria-label="Slide Sebelumnya">❮</button>
+        <button class="port-nav-btn next" id="portNextBtn" onclick="geserPortManual(1)" aria-label="Slide Selanjutnya">❯</button>
       </div>
+
+      <!-- Slider Indicator Dots -->
+      <div class="port-dots-row" id="portDotsRow"></div>
     </div>
   </section>
 
@@ -2468,7 +2757,7 @@
       <div class="testi-grid">
         <div class="testi-card">
           <p class="testi-quote">
-            "Sangat puas dengan hasilnya! Website company profile kontraktor kami terlihat sangat kredibel. Respon tim Khodim cepat sekali saat kami minta revisi minor di galeri proyek. Recommended banget untuk yang cari jasa web terpercaya di Jogja!"
+            "Sangat puas dengan hasilnya! Website company profile kontraktor kami terlihat sangat kredibel. Respon tim Khodim cepat sekali saat kami minta revisi minor di galeri proyek. Recommended banget untuk yang cari jasa web terpercaya di Indonesia!"
           </p>
           <div class="testi-author">
             <div class="testi-avatar">B</div>
@@ -2487,7 +2776,7 @@
             <div class="testi-avatar" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%)">R</div>
             <div class="testi-meta">
               <div class="testi-name">Rian Kurniawan</div>
-              <div class="testi-role">Owner Rental & Tour Sleman</div>
+              <div class="testi-role">Owner Rental & Tour Wisata</div>
             </div>
           </div>
         </div>
@@ -2622,7 +2911,7 @@
             </div>
           </a>
           <p class="footer-brand-desc">
-            Penyedia jasa pembuatan website murah, profesional, dan bergaransi resmi di Yogyakarta. Melayani pembuatan website Company Profile, Toko Online, Sekolah, Instansi, dan Custom Web App untuk klien di seluruh Indonesia.
+            Penyedia jasa pembuatan website murah, profesional, dan bergaransi resmi se-Nusantara. Melayani pembuatan website Company Profile, Toko Online, Sekolah, Instansi, dan Custom Web App untuk klien di seluruh Indonesia.
           </p>
           <div class="footer-contact-item">
             <span>📞 WhatsApp:</span>
@@ -2634,7 +2923,7 @@
           </div>
           <div class="footer-contact-item">
             <span>📍 Alamat:</span>
-            <span>Sleman, D.I. Yogyakarta, Indonesia</span>
+            <span>Demak, Jawa Tengah, Indonesia</span>
           </div>
         </div>
 
@@ -2677,7 +2966,7 @@
             <span class="pay-pill">BNI</span>
             <span class="pay-pill">QRIS</span>
           </div>
-          <div style="margin-top:1.5rem;padding:0.85rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md)">
+          <div class="footer-guarantee-box" style="margin-top:1.5rem;padding:0.85rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md)">
             <div style="display:flex;align-items:center;gap:0.4rem;color:var(--emerald-400);font-weight:700;font-size:0.85rem">
               <span>🛡️ GARANSI RESMI 1 TAHUN</span>
             </div>
@@ -2912,7 +3201,6 @@
       document.getElementById('sumPkgVal').textContent = formatRupiah(selectedPackagePrice);
 
       const listContainer = document.getElementById('sumListItems');
-      // Bersihkan list selain row paket utama
       listContainer.innerHTML = `
         <div class="sum-row">
           <span>${selectedPackageName}</span>
@@ -2965,6 +3253,133 @@
         item.classList.add('open');
       }
     }
+
+    // 7. PORTOFOLIO SLIDER OTOMATIS 3 DETIK (DENGAN PAUSE ON HOVER & TOUCH)
+    let currentPortIdx = 0;
+    let portIntervalId = null;
+    const portTrack = document.getElementById('portSliderTrack');
+    const portContainer = document.getElementById('portSliderContainer');
+    const portDotsRow = document.getElementById('portDotsRow');
+    const portCards = document.querySelectorAll('.port-card');
+    const totalCards = portCards.length;
+
+    function getVisibleCards() {
+      if (window.innerWidth <= 640) return 1;
+      if (window.innerWidth <= 960) return 2;
+      return 3;
+    }
+
+    function getMaxPortIdx() {
+      const visible = getVisibleCards();
+      return Math.max(0, totalCards - visible);
+    }
+
+    function renderPortDots() {
+      portDotsRow.innerHTML = '';
+      const maxIdx = getMaxPortIdx();
+      const dotCount = maxIdx + 1;
+      for (let i = 0; i < dotCount; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'port-dot' + (i === currentPortIdx ? ' active' : '');
+        dot.onclick = () => goToPortSlide(i);
+        portDotsRow.appendChild(dot);
+      }
+    }
+
+    function updatePortSliderPosition() {
+      const maxIdx = getMaxPortIdx();
+      if (currentPortIdx > maxIdx) currentPortIdx = 0;
+      if (currentPortIdx < 0) currentPortIdx = maxIdx;
+
+      // Hitung pergeseran
+      const firstCard = portCards[0];
+      if (!firstCard) return;
+      const cardWidth = firstCard.offsetWidth;
+      const gap = 24; // 1.5rem = 24px
+      const offset = currentPortIdx * (cardWidth + gap);
+      portTrack.style.transform = `translateX(-${offset}px)`;
+
+      // Update dots
+      const dots = portDotsRow.querySelectorAll('.port-dot');
+      dots.forEach((d, idx) => {
+        d.classList.toggle('active', idx === currentPortIdx);
+      });
+    }
+
+    function goToPortSlide(idx) {
+      currentPortIdx = idx;
+      updatePortSliderPosition();
+      restartPortAutoSlide();
+    }
+
+    function geserPortManual(direction) {
+      const maxIdx = getMaxPortIdx();
+      currentPortIdx += direction;
+      if (currentPortIdx > maxIdx) currentPortIdx = 0;
+      if (currentPortIdx < 0) currentPortIdx = maxIdx;
+      updatePortSliderPosition();
+      restartPortAutoSlide();
+    }
+
+    function nextPortSlideAuto() {
+      const maxIdx = getMaxPortIdx();
+      currentPortIdx++;
+      if (currentPortIdx > maxIdx) {
+        currentPortIdx = 0;
+      }
+      updatePortSliderPosition();
+    }
+
+    function startPortAutoSlide() {
+      if (portIntervalId) clearInterval(portIntervalId);
+      portIntervalId = setInterval(nextPortSlideAuto, 3000); // Otomatis setiap 3 detik
+    }
+
+    function stopPortAutoSlide() {
+      if (portIntervalId) {
+        clearInterval(portIntervalId);
+        portIntervalId = null;
+      }
+    }
+
+    function restartPortAutoSlide() {
+      stopPortAutoSlide();
+      startPortAutoSlide();
+    }
+
+    // Pause on Hover
+    if (portContainer) {
+      portContainer.addEventListener('mouseenter', stopPortAutoSlide);
+      portContainer.addEventListener('mouseleave', startPortAutoSlide);
+
+      // Touch / Swipe Support
+      let touchStartX = 0;
+      let touchEndX = 0;
+      portContainer.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        stopPortAutoSlide();
+      }, { passive: true });
+
+      portContainer.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        if (touchStartX - touchEndX > 50) {
+          geserPortManual(1); // Swipe kiri -> next
+        } else if (touchEndX - touchStartX > 50) {
+          geserPortManual(-1); // Swipe kanan -> prev
+        }
+        startPortAutoSlide();
+      }, { passive: true });
+    }
+
+    window.addEventListener('resize', () => {
+      renderPortDots();
+      updatePortSliderPosition();
+    });
+
+    // Inisialisasi Slider Portofolio
+    renderPortDots();
+    updatePortSliderPosition();
+    startPortAutoSlide();
   </script>
 </body>
 </html>
