@@ -40,6 +40,10 @@
       "destination": "/pesantren.html"
     },
     {
+      "source": "/bikin-website",
+      "destination": "/bikin-website.html"
+    },
+    {
       "source": "/bikin-aplikasi",
       "destination": "/bikin-aplikasi.html"
     },
