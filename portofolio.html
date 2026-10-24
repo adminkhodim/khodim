@@ -183,6 +183,335 @@
     [data-theme="light"] .nav-link { color: #475569; }
     [data-theme="light"] .nav-link:hover, [data-theme="light"] .nav-link.active { color: #047857; }
 
+    /* ═══════════════════════════════════════════════════════════════
+       MEGA MENU DROPDOWN (15 PAKET WEBSITE)
+       ═══════════════════════════════════════════════════════════════ */
+    .nav-inner {
+      position: relative;
+    }
+    .nav-item-dropdown {
+      position: static;
+    }
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-3);
+      padding: 0.4rem 0.2rem;
+      transition: var(--transition);
+    }
+    .nav-dropdown-trigger:hover,
+    .nav-item-dropdown:hover .nav-dropdown-trigger,
+    .nav-item-dropdown.active .nav-dropdown-trigger {
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .nav-dropdown-trigger {
+      color: #475569;
+    }
+    [data-theme="light"] .nav-dropdown-trigger:hover,
+    [data-theme="light"] .nav-item-dropdown:hover .nav-dropdown-trigger {
+      color: #047857;
+    }
+    .dropdown-chevron {
+      transition: transform 0.25s ease;
+      color: currentColor;
+    }
+    .nav-item-dropdown:hover .dropdown-chevron,
+    .nav-item-dropdown.active .dropdown-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Mega Menu Floating Window */
+    .mega-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: min(1080px, calc(100vw - 32px));
+      background: rgba(3, 16, 10, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), var(--glow-emerald);
+      padding: 1.5rem 1.75rem 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
+    }
+    .mega-menu::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: transparent;
+    }
+    .nav-item-dropdown:hover .mega-menu,
+    .nav-item-dropdown.active .mega-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-theme="light"] .mega-menu {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Mega Menu Header */
+    .mega-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .mega-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    [data-theme="light"] .mega-badge {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .mega-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .mega-all-link {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: var(--transition);
+    }
+    .mega-all-link:hover {
+      color: var(--text-1);
+      transform: translateX(3px);
+    }
+    [data-theme="light"] .mega-all-link {
+      color: #047857;
+    }
+
+    /* Mega Menu Grid 3 Columns */
+    .mega-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem 1rem;
+    }
+    .mega-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .mega-item:hover {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: var(--border-strong);
+      transform: translateX(3px);
+    }
+    [data-theme="light"] .mega-item:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .mega-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .mega-item:hover .mega-icon-box {
+      background: var(--emerald-500);
+      transform: scale(1.08);
+    }
+    [data-theme="light"] .mega-icon-box {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .mega-item-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .mega-item-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-1);
+      line-height: 1.22;
+      transition: var(--transition);
+    }
+    .mega-item:hover .mega-item-name {
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .mega-item-name {
+      color: #062416;
+    }
+    [data-theme="light"] .mega-item:hover .mega-item-name {
+      color: #047857;
+    }
+    .mega-item-target {
+      font-size: 0.71rem;
+      color: var(--text-3);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    [data-theme="light"] .mega-item-target {
+      color: #64748b;
+    }
+
+    /* Mega Menu Footer */
+    .mega-menu-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      margin-top: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.82rem;
+    }
+    .mega-foot-tip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-3);
+    }
+    [data-theme="light"] .mega-foot-tip {
+      color: #475569;
+    }
+    .mega-foot-tip strong {
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .mega-foot-tip strong {
+      color: #047857;
+    }
+    .mega-foot-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+    .btn-mega-calc {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--emerald-500) 0%, #059669 100%);
+      color: #022013;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-mega-price {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    [data-theme="light"] .btn-mega-price {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    /* Mobile Accordion inside Drawer */
+    .mobile-acc-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mobile-acc-content.open {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    .mobile-acc-trigger {
+      width: 100%;
+      cursor: pointer;
+    }
+    .mobile-acc-chevron {
+      transition: transform 0.25s ease;
+    }
+    .mobile-acc-trigger.active .mobile-acc-chevron {
+      transform: rotate(180deg);
+    }
+    .mobile-mega-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-md);
+      margin: 0.35rem 0;
+    }
+    [data-theme="light"] .mobile-mega-list {
+      background: #f8fafc;
+    }
+    .mobile-mega-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+    .mobile-mega-item:hover {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--emerald-400);
+    }
+    .mobile-mega-item strong {
+      display: block;
+      line-height: 1.2;
+    }
+    .mobile-mega-item small {
+      font-size: 0.72rem;
+      color: var(--text-4);
+    }
+
+
     .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
     .theme-toggle-btn {
       width: 36px; height: 36px; border-radius: 50%;
@@ -1391,8 +1720,165 @@
 
       <ul class="nav-menu">
         <li><a href="/bikin-website" class="nav-link">Home</a></li>
+        <li class="nav-item-dropdown" id="navItemDropdown">
+          <a href="/bikin-website#kategori" class="nav-link nav-dropdown-trigger" id="megaMenuTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Paket Website</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+
+          <!-- Floating Mega Menu Window (15 Paket Website) -->
+          <div class="mega-menu" id="megaMenuWindow" role="region" aria-label="15 Pilihan Paket Website Khodim">
+            <!-- Mega Menu Header -->
+            <div class="mega-menu-head">
+              <div>
+                <span class="mega-badge">15 Ceruk Industri</span>
+                <div class="mega-title">Pilihan Paket Website Sesuai Kebutuhan Bisnis Anda</div>
+              </div>
+              <a href="/bikin-website#kategori" class="mega-all-link">
+                <span>Lihat Semua Spesialisasi</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </a>
+            </div>
+
+            <!-- Mega Grid: 3 Columns x 5 Items = 15 Paket -->
+            <div class="mega-grid">
+              <!-- Kolom 1: Bisnis, Marketing & Penjualan -->
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🚀</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Landing Page</span>
+                    <span class="mega-item-target">Untuk Iklan Ads & Konversi Cepat</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏢</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Company Profile Bisnis</span>
+                    <span class="mega-item-target">Untuk PT/CV, UMKM & Kantor</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🛍️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Toko Online / Katalog</span>
+                    <span class="mega-item-target">Retail, Fashion & Checkout WA</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🚗</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Sales & Marketing</span>
+                    <span class="mega-item-target">Sales Mobil, Motor & Agen Internet</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">✈️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Tour & Travel</span>
+                    <span class="mega-item-target">Paket Wisata & Rental Mobil</span>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Kolom 2: Publik, Edukasi & Properti -->
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏛️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Instansi & Pemerintahan</span>
+                    <span class="mega-item-target">Dinas, Pemkab & Desa/Kelurahan</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🤝</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Lembaga & Organisasi</span>
+                    <span class="mega-item-target">Yayasan Sosial, NGO & Ormas</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🎓</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Sekolah & Kampus</span>
+                    <span class="mega-item-target">PPDB Online, Madrasah & Kampus</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">📰</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Portal Berita / Media</span>
+                    <span class="mega-item-target">Media Siber & Majalah Digital</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏡</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Listing Properti & Agen</span>
+                    <span class="mega-item-target">Developer & Agen Jual Beli Rumah</span>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Kolom 3: Layanan Khusus, Kuliner & Religi -->
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏨</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Hotel, Villa & Penginapan</span>
+                    <span class="mega-item-target">Booking Room, Kost & Homestay</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏥</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Rumah Sakit & Klinik</span>
+                    <span class="mega-item-target">Praktik Dokter & Janji Temu</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">☕</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Resto & Kuliner</span>
+                    <span class="mega-item-target">Cafe, Katering & Menu Digital</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🕌</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Pesantren & Masjid</span>
+                    <span class="mega-item-target">Ponpes, Masjid Raya & Ziswaf</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">⚙️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Custom & Sistem</span>
+                    <span class="mega-item-target">Aplikasi Web & Fitur Khusus</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Mega Menu Footer -->
+            <div class="mega-menu-foot">
+              <div class="mega-foot-tip">
+                <span>💡</span>
+                <span>Butuh estimasi biaya custom? Gunakan <strong>Estimator Biaya Instan</strong> kami.</span>
+              </div>
+              <div class="mega-foot-btns">
+                <a href="/bikin-website#kalkulator" class="btn-mega-calc">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                  <span>Estimator Biaya</span>
+                </a>
+                <a href="/bikin-website#paket" class="btn-mega-price">
+                  <span>Tabel Paket Harga</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
         <li><a href="/bikin-website#paket" class="nav-link">Paket Harga</a></li>
-        <li><a href="/bikin-website#kategori" class="nav-link">15 Kategori</a></li>
         <li><a href="/bikin-website#kalkulator" class="nav-link">Estimator Biaya</a></li>
         <li><a href="/portofolio" class="nav-link active">Portofolio</a></li>
         <li><a href="/bikin-website#cara-order" class="nav-link">Cara Order</a></li>
@@ -1436,8 +1922,126 @@
     </div>
     <ul class="mobile-nav-links">
       <li><a href="/bikin-website" onclick="closeMobileNav()" class="mobile-nav-link"><span>Home</span> <span>→</span></a></li>
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Paket Website</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--emerald-400); font-family:var(--font-mono);">15 Industri</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content" id="mobileMegaAccordion">
+          <div class="mobile-mega-list">
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🚀</span>
+              <div>
+                <strong>Landing Page</strong>
+                <small>Google, FB & TikTok Ads</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏢</span>
+              <div>
+                <strong>Company Profile</strong>
+                <small>PT, CV & UMKM</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🛍️</span>
+              <div>
+                <strong>Toko Online / Katalog</strong>
+                <small>Retail & Order WhatsApp</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🚗</span>
+              <div>
+                <strong>Sales & Marketing</strong>
+                <small>Sales Mobil/Motor & ISP</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>✈️</span>
+              <div>
+                <strong>Tour & Travel</strong>
+                <small>Wisata & Rental Mobil</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏛️</span>
+              <div>
+                <strong>Instansi & Pemerintahan</strong>
+                <small>Dinas & Kelurahan</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🤝</span>
+              <div>
+                <strong>Lembaga & Organisasi</strong>
+                <small>Yayasan, NGO & Ormas</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🎓</span>
+              <div>
+                <strong>Sekolah & Kampus</strong>
+                <small>Madrasah & PPDB Online</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>📰</span>
+              <div>
+                <strong>Portal Berita / Media</strong>
+                <small>Media Siber & Majalah</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏡</span>
+              <div>
+                <strong>Listing Properti</strong>
+                <small>Developer & Agen Rumah</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏨</span>
+              <div>
+                <strong>Hotel & Penginapan</strong>
+                <small>Villa, Homestay & Kost</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏥</span>
+              <div>
+                <strong>Rumah Sakit & Klinik</strong>
+                <small>Faskes & Praktik Dokter</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>☕</span>
+              <div>
+                <strong>Resto & Kuliner</strong>
+                <small>Cafe & Menu Digital</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🕌</span>
+              <div>
+                <strong>Pesantren & Masjid</strong>
+                <small>Ponpes & Masjid Raya</small>
+              </div>
+            </a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>⚙️</span>
+              <div>
+                <strong>Custom & Sistem</strong>
+                <small>Aplikasi Web Khusus</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
       <li><a href="/bikin-website#paket" onclick="closeMobileNav()" class="mobile-nav-link"><span>Paket Harga</span> <span>→</span></a></li>
-      <li><a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-nav-link"><span>15 Kategori</span> <span>→</span></a></li>
+      <li><a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-nav-link"><span>15 Kategori Bisnis</span> <span>→</span></a></li>
       <li><a href="/bikin-website#kalkulator" onclick="closeMobileNav()" class="mobile-nav-link"><span>Estimator Biaya</span> <span>→</span></a></li>
       <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link active"><span>Portofolio</span> <span>→</span></a></li>
       <li><a href="/bikin-website#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
@@ -2350,7 +2954,7 @@
       }, 350);
     }
 
-    // 5. MOBILE NAVIGATION DRAWER
+    // 5. MOBILE NAVIGATION DRAWER & MEGA MENU HANDLERS
     const mobileDrawer = document.getElementById('mobileNavDrawer');
     const mobileBackdrop = document.getElementById('mobileNavBackdrop');
     const hamburgerBtn = document.getElementById('navHamburgerBtn');
@@ -2378,10 +2982,53 @@
       document.body.style.overflow = '';
     }
 
-    // Expose globally & attach direct event listeners
+    // ═══════════════════════════════════════════════════════════════
+    // MEGA MENU & MOBILE ACCORDION LOGIC
+    // ═══════════════════════════════════════════════════════════════
+    function closeMegaMenu() {
+      const dd = document.getElementById('navItemDropdown');
+      if (dd) dd.classList.remove('active');
+    }
+
+    function toggleMegaMenu(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const dd = document.getElementById('navItemDropdown');
+      if (dd) dd.classList.toggle('active');
+    }
+
+    function toggleMobileAccordion(btn) {
+      btn.classList.toggle('active');
+      const content = btn.nextElementSibling;
+      if (content) {
+        content.classList.toggle('open');
+      }
+    }
+
+    // Dismiss Mega Menu on click outside or Escape key
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('navItemDropdown');
+      if (dd && !dd.contains(e.target)) {
+        dd.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMegaMenu();
+        closeMobileNav();
+      }
+    });
+
+    // Expose globally
     window.toggleMobileNav = toggleMobileNav;
     window.openMobileNav = openMobileNav;
     window.closeMobileNav = closeMobileNav;
+    window.closeMegaMenu = closeMegaMenu;
+    window.toggleMegaMenu = toggleMegaMenu;
+    window.toggleMobileAccordion = toggleMobileAccordion;
 
     if (hamburgerBtn) {
       hamburgerBtn.addEventListener('click', toggleMobileNav);
@@ -2389,7 +3036,8 @@
     if (mobileBackdrop) {
       mobileBackdrop.addEventListener('click', closeMobileNav);
     }
-    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    // Only close drawer for regular navigation links, not the accordion trigger
+    document.querySelectorAll('.mobile-nav-link:not(.mobile-acc-trigger)').forEach(link => {
       link.addEventListener('click', closeMobileNav);
     });
   </script>
