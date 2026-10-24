@@ -298,8 +298,183 @@
     }
     .btn-contact-nav:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45); }
 
+    /* Mobile Hamburger Button */
+    .nav-hamburger-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0;
+      transition: var(--transition);
+      z-index: 101;
+    }
+    .nav-hamburger-btn:hover {
+      background: var(--emerald-500);
+      color: #022013;
+    }
+    [data-theme="light"] .nav-hamburger-btn {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+    [data-theme="light"] .nav-hamburger-btn:hover {
+      background: #059669;
+      color: #ffffff;
+    }
+    .hamburger-bar {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+    .nav-hamburger-btn.active .hamburger-bar:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .nav-hamburger-btn.active .hamburger-bar:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-hamburger-btn.active .hamburger-bar:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Mobile Drawer Overlay */
+    .mobile-nav-backdrop {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .mobile-nav-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .mobile-nav-drawer {
+      position: fixed;
+      top: 0; right: 0; width: min(320px, 86vw); height: 100%;
+      background: rgba(2, 14, 8, 0.98);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -15px 0 45px rgba(0, 0, 0, 0.7);
+      z-index: 1999;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.25rem;
+      overflow-y: auto;
+    }
+    [data-theme="light"] .mobile-nav-drawer {
+      background: #ffffff;
+      border-left-color: #cbd5e1;
+      box-shadow: -15px 0 40px rgba(0, 0, 0, 0.15);
+    }
+    .mobile-nav-drawer.active {
+      transform: translateX(0);
+    }
+    .mobile-nav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .mobile-nav-close {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .mobile-nav-close:hover { background: #ef4444; color: #fff; }
+    .mobile-nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: auto;
+    }
+    .mobile-nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+    .mobile-nav-link:hover, .mobile-nav-link.active {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--emerald-400);
+      border-color: var(--border-strong);
+    }
+    [data-theme="light"] .mobile-nav-link {
+      color: #334155;
+    }
+    [data-theme="light"] .mobile-nav-link:hover, [data-theme="light"] .mobile-nav-link.active {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .mobile-nav-footer {
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+    .mobile-nav-cta {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--emerald-500) 0%, #059669 100%);
+      color: #022013;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+    }
+    .mobile-nav-share {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
     @media (max-width: 960px) {
       .nav-menu { display: none; }
+      .nav-hamburger-btn { display: flex; }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -1977,19 +2152,289 @@
       color: #fff;
     }
 
+    @media (max-width: 960px) {
+      .nav-menu { display: none; }
+      .nav-hamburger-btn { display: flex; }
+      .btn-contact-nav span { display: none; }
+      .btn-contact-nav { padding: 0.52rem; }
+    }
+
     @media (max-width: 640px) {
+      :root {
+        --nav-height: 62px;
+      }
+      body {
+        padding-bottom: 75px;
+      }
+      .container {
+        padding: 0 1rem;
+      }
+
+      /* Navbar Mobile */
+      .nav-inner {
+        gap: 0.5rem;
+      }
+      .brand-icon {
+        width: 34px; height: 34px; font-size: 1.05rem; border-radius: 10px;
+      }
+      .brand-name {
+        font-size: 1.05rem;
+      }
+      .brand-sub {
+        font-size: 0.58rem;
+      }
+      .nav-actions {
+        gap: 0.4rem;
+      }
+      .btn-share-nav span {
+        display: none;
+      }
+      .btn-share-nav {
+        padding: 0.52rem;
+      }
+      .btn-contact-nav {
+        display: none; /* Disediakan tombol prominent di dalam mobile drawer */
+      }
+
+      /* Hero Section Mobile */
+      .hero-sec {
+        padding: 2rem 0 1.75rem;
+      }
+      .hero-badge-live {
+        font-size: 0.68rem;
+        padding: 0.25rem 0.75rem;
+        line-height: 1.35;
+        max-width: 95%;
+        text-align: center;
+      }
+      .hero-title {
+        font-size: clamp(1.65rem, 6.2vw, 2.3rem);
+        min-height: auto;
+        line-height: 1.22;
+        margin-bottom: 0.85rem;
+        display: block;
+      }
+      .hero-title span {
+        display: inline;
+      }
+      .hero-cursor {
+        height: 1em;
+      }
+      .hero-sub {
+        font-size: 0.9rem;
+        margin-bottom: 1.4rem;
+        line-height: 1.55;
+        padding: 0 0.25rem;
+      }
+
+      /* Hero Search Box Mobile */
+      .hero-search-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.65rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1.25rem;
+      }
+      .hero-search-icon {
+        display: none;
+      }
+      .hero-search-input {
+        padding: 0.45rem 0.5rem;
+        font-size: 0.9rem;
+        width: 100%;
+        text-align: center;
+      }
+      .btn-search-go {
+        width: 100%;
+        justify-content: center;
+        padding: 0.75rem;
+        font-size: 0.88rem;
+      }
+
+      /* Quick Chips Mobile (Swipeable Horizontal Carousel) */
+      .quick-chips-bar {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-bottom: 1.75rem;
+      }
+      .quick-chips-bar::-webkit-scrollbar { display: none; }
+      .quick-chip {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.72rem;
+        padding: 0.35rem 0.8rem;
+      }
+
+      /* Global Section Headings */
+      .sec-head {
+        margin-bottom: 2rem;
+      }
+      .sec-chip {
+        font-size: 0.72rem;
+        padding: 0.25rem 0.8rem;
+      }
+      .sec-h2 {
+        font-size: clamp(1.55rem, 5vw, 2rem);
+        line-height: 1.25;
+      }
+      .sec-p {
+        font-size: 0.88rem;
+      }
+      .trust-sec, .pricing-sec, .categories-sec, .calculator-sec, .portfolio-sec, .steps-sec, .faq-sec {
+        padding: 2.75rem 0;
+      }
+
+      /* 4 Trust Pillars Mobile */
+      .trust-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .trust-card {
+        padding: 1.35rem 1.15rem;
+      }
+
+      /* Promo Banner Mobile */
+      .promo-banner {
+        padding: 1.35rem 1.15rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+      }
+      .promo-title {
+        font-size: 1.25rem;
+      }
+      .promo-desc {
+        font-size: 0.85rem;
+      }
+      .promo-features {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+      .promo-price {
+        font-size: 1.75rem;
+      }
+      .btn-promo-wa {
+        width: 100%;
+        justify-content: center;
+        font-size: 0.88rem;
+        padding: 0.75rem;
+      }
+
+      /* Packages Grid Mobile */
+      .packages-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .pkg-card {
+        padding: 1.6rem 1.25rem;
+      }
+      .pkg-name {
+        font-size: 1.3rem;
+      }
+      .btn-pkg-order {
+        padding: 0.85rem;
+        font-size: 0.88rem;
+      }
+
+      /* Categories Grid Mobile */
+      .categories-grid {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+      }
+      .cat-card {
+        padding: 1.35rem 1.15rem;
+      }
+
+      /* Cost Estimator Mobile */
+      .calc-container {
+        padding: 1.25rem 1rem;
+        border-radius: var(--radius-lg);
+        gap: 1.75rem;
+      }
+      .calc-package-select {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      .calc-pkg-opt {
+        padding: 0.75rem 0.85rem;
+      }
+      .calc-addon-item {
+        padding: 0.65rem 0.75rem;
+      }
+      .calc-addon-text {
+        font-size: 0.82rem;
+      }
+      .calc-addon-price {
+        font-size: 0.76rem;
+      }
+      .calc-summary-col {
+        padding: 1.25rem 1.1rem;
+      }
+      .sum-total-val {
+        font-size: 1.55rem;
+      }
+      .btn-calc-wa {
+        padding: 0.85rem 1rem;
+        font-size: 0.88rem;
+      }
+
+      /* Portfolio Slider Mobile */
+      .port-card {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+      .port-preview-frame {
+        height: 185px;
+      }
+      .port-info {
+        padding: 1.15rem;
+      }
+      .port-actions-row {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .btn-port-wa, .btn-port-demo {
+        width: 100%;
+        justify-content: center;
+        padding: 0.7rem;
+      }
+
+      /* Floating Action Bar Mobile */
       .floating-actions-bar {
         bottom: 14px;
-        right: 12px;
+        right: 14px;
         gap: 8px;
+        z-index: 1000;
       }
       .floating-share-btn {
-        padding: 0.7rem 0.95rem;
-        font-size: 0.8rem;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .floating-share-btn span {
+        display: none;
       }
       .floating-wa-btn {
-        padding: 0.7rem 1.05rem;
+        padding: 0.65rem 1.1rem;
         font-size: 0.82rem;
+        height: 44px;
+      }
+
+      /* Footer Mobile */
+      .footer {
+        padding: 2.5rem 0 5.5rem;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
       }
     }
 
@@ -2069,9 +2514,48 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           <span>Konsultasi Gratis</span>
         </a>
+        <button class="nav-hamburger-btn" id="navHamburgerBtn" onclick="toggleMobileNav()" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
       </div>
     </div>
   </header>
+
+  <!-- Mobile Navigation Drawer Overlay -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNav()"></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Menu Mobile">
+    <div class="mobile-nav-head">
+      <div class="brand">
+        <div class="brand-icon">K</div>
+        <div class="brand-meta">
+          <div class="brand-name">KHODIM<span>.COM</span></div>
+          <div class="brand-sub">Menu Navigasi</div>
+        </div>
+      </div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()" aria-label="Tutup Menu">&times;</button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="#home" onclick="closeMobileNav()" class="mobile-nav-link active"><span>Home</span> <span>→</span></a></li>
+      <li><a href="#paket" onclick="closeMobileNav()" class="mobile-nav-link"><span>Paket Harga</span> <span>→</span></a></li>
+      <li><a href="#kategori" onclick="closeMobileNav()" class="mobile-nav-link"><span>15 Kategori</span> <span>→</span></a></li>
+      <li><a href="#kalkulator" onclick="closeMobileNav()" class="mobile-nav-link"><span>Estimator Biaya</span> <span>→</span></a></li>
+      <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
+      <li><a href="#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
+      <li><a href="#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
+    </ul>
+    <div class="mobile-nav-footer">
+      <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20konsultasi%20website" target="_blank" rel="noopener" class="mobile-nav-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Konsultasi WhatsApp Gratis</span>
+      </a>
+      <button onclick="sharePageToWA(); closeMobileNav();" class="mobile-nav-share">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Bagikan Halaman ke WA</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- ═══════════════════════════════════════════════════════════════
        HERO SECTION WITH CANVAS & SMART LIVE SEARCH
@@ -2086,8 +2570,7 @@
 
       <h1 class="hero-title">
         <span>Bikin Website Impian</span>
-        <span class="gradient-text" id="typewriterWord">Company Profile</span>
-        <span class="hero-cursor"></span>
+        <span class="gradient-text" id="typewriterWord">Company Profile</span><span class="hero-cursor"></span>
       </h1>
 
       <p class="hero-sub">
@@ -3572,6 +4055,49 @@
       const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(textToSend);
       window.open(waUrl, '_blank');
     }
+
+    // 10. MOBILE NAVIGATION DRAWER
+    const mobileDrawer = document.getElementById('mobileNavDrawer');
+    const mobileBackdrop = document.getElementById('mobileNavBackdrop');
+    const hamburgerBtn = document.getElementById('navHamburgerBtn');
+
+    function toggleMobileNav() {
+      const isOpen = mobileDrawer && mobileDrawer.classList.contains('active');
+      if (isOpen) {
+        closeMobileNav();
+      } else {
+        openMobileNav();
+      }
+    }
+
+    function openMobileNav() {
+      if (mobileDrawer) mobileDrawer.classList.add('active');
+      if (mobileBackdrop) mobileBackdrop.classList.add('active');
+      if (hamburgerBtn) hamburgerBtn.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      if (mobileDrawer) mobileDrawer.classList.remove('active');
+      if (mobileBackdrop) mobileBackdrop.classList.remove('active');
+      if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Expose globally & attach direct event listeners
+    window.toggleMobileNav = toggleMobileNav;
+    window.openMobileNav = openMobileNav;
+    window.closeMobileNav = closeMobileNav;
+
+    if (hamburgerBtn) {
+      hamburgerBtn.addEventListener('click', toggleMobileNav);
+    }
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener('click', closeMobileNav);
+    }
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', closeMobileNav);
+    });
   </script>
 </body>
 </html>
