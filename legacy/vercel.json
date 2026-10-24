@@ -48,6 +48,10 @@
       "destination": "/bikin-aplikasi.html"
     },
     {
+      "source": "/portofolio",
+      "destination": "/portofolio.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
