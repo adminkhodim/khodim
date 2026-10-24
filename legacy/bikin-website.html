@@ -166,15 +166,7 @@
        3. TOP CONTACT BAR & MAIN NAVBAR
        ═══════════════════════════════════════════════════════════════ */
     .top-contact-bar {
-      height: var(--topbar-height);
-      background: #010603;
-      border-bottom: 1px solid rgba(34, 197, 94, 0.12);
-      font-size: 0.75rem;
-      color: var(--text-3);
-      display: flex;
-      align-items: center;
-      position: relative;
-      z-index: 101;
+      display: none !important;
     }
     [data-theme="light"] .top-contact-bar {
       background: #eef2f6;
@@ -1861,27 +1853,7 @@
 </head>
 
 <body>
-  <!-- ═══════════════════════════════════════════════════════════════
-       TOP CONTACT BAR
-       ═══════════════════════════════════════════════════════════════ -->
-  <div class="top-contact-bar">
-    <div class="container">
-      <div class="top-bar-inner">
-        <div class="top-live-status">
-          <span class="top-pulse-dot"></span>
-          <span>SLOT PRODUKSI APRIL 2026 TERSEDIA: ESTIMASI KELAR 3-7 HARI</span>
-        </div>
-        <div class="top-contact-links">
-          <a href="https://wa.me/6285385515582" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>WhatsApp: 0853-8551-5582</span>
-          </a>
-          <span style="opacity:0.3">|</span>
-          <span>📍 Studio: Demak, Jawa Tengah</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- ═══════════════════════════════════════════════════════════════
        STICKY NAVBAR
@@ -1897,8 +1869,8 @@
       </a>
 
       <ul class="nav-menu">
+        <li><a href="#home" class="nav-link">Home</a></li>
         <li><a href="#paket" class="nav-link">Paket Harga</a></li>
-        <li><a href="#kategori" class="nav-link">15 Kategori</a></li>
         <li><a href="#kalkulator" class="nav-link">Estimator Biaya</a></li>
         <li><a href="#portofolio" class="nav-link">Portofolio</a></li>
         <li><a href="#cara-order" class="nav-link">Cara Order</a></li>
@@ -1921,7 +1893,7 @@
   <!-- ═══════════════════════════════════════════════════════════════
        HERO SECTION WITH CANVAS & SMART LIVE SEARCH
        ═══════════════════════════════════════════════════════════════ -->
-  <section class="hero-sec" id="hero">
+  <section class="hero-sec" id="home">
     <canvas id="heroCanvas"></canvas>
     <div class="container hero-inner">
       <div class="hero-badge-live">
@@ -2003,146 +1975,6 @@
           </div>
           <h3 class="trust-title">Full Support Ramah</h3>
           <p class="trust-desc">Butuh update konten atau panduan cara pakai? CS Khodim siap membantu via WhatsApp dengan ramah, cepat, dan solutif.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════
-       PRICING PACKAGES & SPECIAL PROMO BANNER
-       ═══════════════════════════════════════════════════════════════ -->
-  <section class="pricing-sec" id="paket">
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-chip">Pilihan Paket Investasi</div>
-        <h2 class="sec-h2">Harga Terjangkau, <span class="gradient-text">Kualitas Kelas Atas</span></h2>
-        <p class="sec-p">Pilih paket website yang sesuai dengan skala bisnis Anda saat ini. Semua paket sudah terima beres tanpa biaya tersembunyi.</p>
-      </div>
-
-      <!-- Special Promo Minisite Banner -->
-      <div class="promo-banner">
-        <div class="promo-content">
-          <div class="promo-badge">🔥 SPESIAL PROMO RAMADHAN & BULAN INI • DISKON 50%</div>
-          <h3 class="promo-h3">Paket Minisite / Landing Page Iklan Ads</h3>
-          <p class="promo-desc">
-            Sangat cocok bagi pengiklan Google Ads, Facebook/Instagram Ads, dan TikTok Ads. Satu halaman dengan copywriting tajam, kecepatan tinggi, dan tombol WhatsApp instan.
-          </p>
-          <div class="promo-features">
-            <span class="promo-feature-item">✓ Free Domain .my.id / .web.id</span>
-            <span class="promo-feature-item">✓ Free SSL HTTPS</span>
-            <span class="promo-feature-item">✓ 1 Halaman High-Conversion</span>
-            <span class="promo-feature-item">✓ Direct WhatsApp CTA</span>
-            <span class="promo-feature-item">✓ Garansi 1 Tahun</span>
-          </div>
-        </div>
-        <div class="promo-pricing-cta">
-          <div class="promo-strike">Rp 1.000.000</div>
-          <div class="promo-price">Rp 500.000</div>
-          <div class="promo-subtext">Perpanjangan mulai Rp 300rb / tahun</div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Promo%20Minisite%20Rp%20500.000,%20mohon%20info%20selengkapnya" target="_blank" rel="noopener" class="btn-promo-wa">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            <span>Klaim Promo Ini</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Core 4 Packages Grid -->
-      <div class="packages-grid">
-        <!-- 1. Company Profile -->
-        <div class="pkg-card popular">
-          <div class="pkg-badge-popular">Paling Diminati</div>
-          <div class="pkg-category">Profil Bisnis & UMKM</div>
-          <h3 class="pkg-name">Company Profile</h3>
-          <p class="pkg-desc">Meningkatkan kepercayaan dan kredibilitas bisnis di mata calon klien & investor.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.500.000</span></div>
-            <div class="pkg-price-main">Rp 1.000.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
-          </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id / .my.id</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS Lifetime</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>5 Halaman Utama (Home, Tentang, Layanan, Portofolio, Kontak)</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Free Desain Logo Simple</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Chat WhatsApp Interaktif</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20pesan%20Paket%20Website%20Company%20Profile%20Rp%201.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-        <!-- 2. Toko Online / Katalog -->
-        <div class="pkg-card">
-          <div class="pkg-category">Pebisnis Retail & Produk</div>
-          <h3 class="pkg-name">Toko Online / Katalog</h3>
-          <p class="pkg-desc">Pamerkan produk Anda secara profesional dengan tombol checkout via WhatsApp otomatis.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.850.000</span></div>
-            <div class="pkg-price-main">Rp 1.250.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
-          </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS & Hosting Cepat</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Katalog Produk + Kategori & Filter</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Order Langsung Kirim Format WhatsApp</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Input Awal 20 Produk Siap Pakai</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Website%20Toko%20Online%20Rp%201.250.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-        <!-- 3. Instansi / Sekolah / Yayasan -->
-        <div class="pkg-card">
-          <div class="pkg-category">Pendidikan & Lembaga</div>
-          <h3 class="pkg-name">Sekolah / Instansi</h3>
-          <p class="pkg-desc">Lengkap dengan portal berita, profil dewan guru/pegawai, dan formulir pendaftaran siswa.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 3.000.000</span></div>
-            <div class="pkg-price-main">Rp 2.000.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 600rb / tahun</div>
-          </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .sch.id / .or.id / .com</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Bandwidth Unmetered & Storage Besar</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Modul Berita, Artikel & Pengumuman</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Formulir PPDB / Kontak Pendaftaran</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Galeri Foto & Video Kegiatan</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20konsultasi%20Paket%20Website%20Sekolah%20Rp%202.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-        <!-- 4. Website Custom & Sistem Informasi -->
-        <div class="pkg-card">
-          <div class="pkg-category">Arsitektur Khusus</div>
-          <h3 class="pkg-name">Custom & Sistem</h3>
-          <p class="pkg-desc">Untuk kebutuhan sistem informasi manajemen, integrasi API, database custom, & alur khusus.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 6.000.000</span></div>
-            <div class="pkg-price-main">Rp 4.000.000</div>
-            <div class="pkg-renew">Perpanjangan menyesuaikan kapasitas</div>
-          </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Desain Full Custom & Eksklusif</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Database & Multi-Level User Roles</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Payment Gateway / WhatsApp API</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Dashboard Monitoring & Ekspor Laporan</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>High Security & Cloud Hosting</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20butuh%20Website%20Custom%20/%20Sistem%20Informasi,%20bisa%20diskusi%20kebutuhannya?" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Diskusi Kebutuhan</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
         </div>
       </div>
     </div>
@@ -2413,6 +2245,146 @@
             <span class="cat-tag">Role Admin Multi-User</span>
           </div>
           <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       PRICING PACKAGES & SPECIAL PROMO BANNER
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="pricing-sec" id="paket">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-chip">Pilihan Paket Investasi</div>
+        <h2 class="sec-h2">Harga Terjangkau, <span class="gradient-text">Kualitas Kelas Atas</span></h2>
+        <p class="sec-p">Pilih paket website yang sesuai dengan skala bisnis Anda saat ini. Semua paket sudah terima beres tanpa biaya tersembunyi.</p>
+      </div>
+
+      <!-- Special Promo Minisite Banner -->
+      <div class="promo-banner">
+        <div class="promo-content">
+          <div class="promo-badge">🔥 SPESIAL PROMO RAMADHAN & BULAN INI • DISKON 50%</div>
+          <h3 class="promo-h3">Paket Minisite / Landing Page Iklan Ads</h3>
+          <p class="promo-desc">
+            Sangat cocok bagi pengiklan Google Ads, Facebook/Instagram Ads, dan TikTok Ads. Satu halaman dengan copywriting tajam, kecepatan tinggi, dan tombol WhatsApp instan.
+          </p>
+          <div class="promo-features">
+            <span class="promo-feature-item">✓ Free Domain .my.id / .web.id</span>
+            <span class="promo-feature-item">✓ Free SSL HTTPS</span>
+            <span class="promo-feature-item">✓ 1 Halaman High-Conversion</span>
+            <span class="promo-feature-item">✓ Direct WhatsApp CTA</span>
+            <span class="promo-feature-item">✓ Garansi 1 Tahun</span>
+          </div>
+        </div>
+        <div class="promo-pricing-cta">
+          <div class="promo-strike">Rp 1.000.000</div>
+          <div class="promo-price">Rp 500.000</div>
+          <div class="promo-subtext">Perpanjangan mulai Rp 300rb / tahun</div>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Promo%20Minisite%20Rp%20500.000,%20mohon%20info%20selengkapnya" target="_blank" rel="noopener" class="btn-promo-wa">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>Klaim Promo Ini</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Core 4 Packages Grid -->
+      <div class="packages-grid">
+        <!-- 1. Company Profile -->
+        <div class="pkg-card popular">
+          <div class="pkg-badge-popular">Paling Diminati</div>
+          <div class="pkg-category">Profil Bisnis & UMKM</div>
+          <h3 class="pkg-name">Company Profile</h3>
+          <p class="pkg-desc">Meningkatkan kepercayaan dan kredibilitas bisnis di mata calon klien & investor.</p>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.500.000</span></div>
+            <div class="pkg-price-main">Rp 1.000.000</div>
+            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
+          </div>
+          <ul class="pkg-features-list">
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id / .my.id</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS Lifetime</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>5 Halaman Utama (Home, Tentang, Layanan, Portofolio, Kontak)</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Free Desain Logo Simple</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Chat WhatsApp Interaktif</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
+          </ul>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20pesan%20Paket%20Website%20Company%20Profile%20Rp%201.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
+            <span>Pilih Paket Ini</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 2. Toko Online / Katalog -->
+        <div class="pkg-card">
+          <div class="pkg-category">Pebisnis Retail & Produk</div>
+          <h3 class="pkg-name">Toko Online / Katalog</h3>
+          <p class="pkg-desc">Pamerkan produk Anda secara profesional dengan tombol checkout via WhatsApp otomatis.</p>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.850.000</span></div>
+            <div class="pkg-price-main">Rp 1.250.000</div>
+            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
+          </div>
+          <ul class="pkg-features-list">
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS & Hosting Cepat</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Katalog Produk + Kategori & Filter</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Order Langsung Kirim Format WhatsApp</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Input Awal 20 Produk Siap Pakai</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
+          </ul>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Website%20Toko%20Online%20Rp%201.250.000" target="_blank" rel="noopener" class="btn-pkg-action">
+            <span>Pilih Paket Ini</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 3. Instansi / Sekolah / Yayasan -->
+        <div class="pkg-card">
+          <div class="pkg-category">Pendidikan & Lembaga</div>
+          <h3 class="pkg-name">Sekolah / Instansi</h3>
+          <p class="pkg-desc">Lengkap dengan portal berita, profil dewan guru/pegawai, dan formulir pendaftaran siswa.</p>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 3.000.000</span></div>
+            <div class="pkg-price-main">Rp 2.000.000</div>
+            <div class="pkg-renew">Perpanjangan: Rp 600rb / tahun</div>
+          </div>
+          <ul class="pkg-features-list">
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .sch.id / .or.id / .com</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Bandwidth Unmetered & Storage Besar</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Modul Berita, Artikel & Pengumuman</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Formulir PPDB / Kontak Pendaftaran</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Galeri Foto & Video Kegiatan</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
+          </ul>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20konsultasi%20Paket%20Website%20Sekolah%20Rp%202.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
+            <span>Pilih Paket Ini</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 4. Website Custom & Sistem Informasi -->
+        <div class="pkg-card">
+          <div class="pkg-category">Arsitektur Khusus</div>
+          <h3 class="pkg-name">Custom & Sistem</h3>
+          <p class="pkg-desc">Untuk kebutuhan sistem informasi manajemen, integrasi API, database custom, & alur khusus.</p>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 6.000.000</span></div>
+            <div class="pkg-price-main">Rp 4.000.000</div>
+            <div class="pkg-renew">Perpanjangan menyesuaikan kapasitas</div>
+          </div>
+          <ul class="pkg-features-list">
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Desain Full Custom & Eksklusif</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Database & Multi-Level User Roles</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Payment Gateway / WhatsApp API</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Dashboard Monitoring & Ekspor Laporan</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>High Security & Cloud Hosting</span></li>
+            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
+          </ul>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20butuh%20Website%20Custom%20/%20Sistem%20Informasi,%20bisa%20diskusi%20kebutuhannya?" target="_blank" rel="noopener" class="btn-pkg-action">
+            <span>Diskusi Kebutuhan</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
         </div>
       </div>
     </div>
