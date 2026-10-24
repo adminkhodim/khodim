@@ -8,12 +8,29 @@
   <meta name="keywords" content="jasa bikin website, jasa pembuatan website murah profesional, buat website murah, bikin web company profile, toko online, web sekolah, web travel, khodim website">
   <link rel="canonical" href="https://khodim.com/bikin-website">
 
-  <!-- Open Graph / Meta Social -->
+  <!-- Open Graph / Meta Social (WhatsApp, Facebook, Telegram, LinkedIn) -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://khodim.com/bikin-website">
-  <meta property="og:title" content="Bikin Website Murah & Profesional — Khodim.com">
-  <meta property="og:description" content="Layanan terima beres bikin website impian bisnis Anda. Garansi Maintenance 1 Tahun, Gratis Domain & SSL, SEO Friendly & Desain Responsif se-Nusantara.">
+  <meta property="og:site_name" content="Khodim.com Studio">
+  <meta property="og:title" content="Bikin Website Murah & Profesional Se-Nusantara — Khodim.com">
+  <meta property="og:description" content="Layanan terima beres bikin website impian bisnis Anda mulai Rp 500rb. Garansi Maintenance 1 Tahun, Gratis Domain & SSL Lifetime, SEO Friendly & Desain Custom Se-Nusantara.">
+  <meta property="og:image" content="https://khodim.com/assets/og-bikin-website.jpg">
+  <meta property="og:image:secure_url" content="https://khodim.com/assets/og-bikin-website.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Khodim.com - Jasa Pembuatan Website Murah dan Profesional Se-Nusantara">
   <meta property="og:locale" content="id_ID">
+
+  <!-- WhatsApp Specific Preview Image -->
+  <link rel="image_src" href="https://khodim.com/assets/og-bikin-website.jpg">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://khodim.com/bikin-website">
+  <meta name="twitter:title" content="Bikin Website Murah & Profesional Se-Nusantara — Khodim.com">
+  <meta name="twitter:description" content="Layanan terima beres bikin website impian bisnis Anda. Garansi Maintenance 1 Tahun, Gratis Domain & SSL Lifetime, SEO Friendly & Desain Custom Se-Nusantara.">
+  <meta name="twitter:image" content="https://khodim.com/assets/og-bikin-website.jpg">
 
   <!-- Fonts Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1829,13 +1846,119 @@
       color: #64748b;
     }
 
-    /* Floating WhatsApp Button */
-    .floating-wa-btn {
+    /* Share Buttons & Floating Action Bar */
+    .btn-share-nav {
+      padding: 0.52rem 0.95rem;
+      border-radius: var(--radius-md);
+      font-size: 0.825rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-share-nav:hover {
+      background: var(--emerald-500);
+      color: #022013;
+      border-color: var(--emerald-400);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+    [data-theme="light"] .btn-share-nav {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+    [data-theme="light"] .btn-share-nav:hover {
+      background: #059669;
+      color: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .btn-share-nav span { display: none; }
+      .btn-share-nav { padding: 0.52rem; }
+    }
+
+    .btn-share-prominent {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.75rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid var(--emerald-400);
+      color: var(--text-1);
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-share-prominent:hover {
+      background: var(--emerald-500);
+      color: #022013;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4);
+    }
+    [data-theme="light"] .btn-share-prominent {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #047857;
+    }
+    [data-theme="light"] .btn-share-prominent:hover {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* Floating Action Bar */
+    .floating-actions-bar {
       position: fixed;
       bottom: 24px;
       right: 24px;
       z-index: 999;
-      background: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .floating-share-btn {
+      background: rgba(6, 26, 17, 0.92);
+      border: 1px solid var(--emerald-400);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--emerald-300);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 16px rgba(16, 185, 129, 0.25);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .floating-share-btn:hover {
+      background: var(--emerald-500);
+      color: #022013;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 35px rgba(16, 185, 129, 0.5);
+    }
+    [data-theme="light"] .floating-share-btn {
+      background: #ffffff;
+      border-color: #059669;
+      color: #065f46;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+    [data-theme="light"] .floating-share-btn:hover {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .floating-wa-btn {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       color: #fff;
       padding: 0.75rem 1.35rem;
       border-radius: var(--radius-pill);
@@ -1852,6 +1975,58 @@
       transform: translateY(-3px) scale(1.02);
       box-shadow: 0 14px 40px rgba(34, 197, 94, 0.6);
       color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .floating-actions-bar {
+        bottom: 14px;
+        right: 12px;
+        gap: 8px;
+      }
+      .floating-share-btn {
+        padding: 0.7rem 0.95rem;
+        font-size: 0.8rem;
+      }
+      .floating-wa-btn {
+        padding: 0.7rem 1.05rem;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* Share Toast Notification */
+    .share-toast {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      z-index: 1000;
+      background: var(--bg-card);
+      border: 1px solid var(--emerald-400);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.25rem;
+      color: var(--text-1);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), var(--glow-emerald);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .share-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    [data-theme="light"] .share-toast {
+      background: #ffffff;
+      border-color: #059669;
+      color: #062416;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
     }
   </style>
 </head>
@@ -1882,6 +2057,10 @@
       </ul>
 
       <div class="nav-actions">
+        <button class="btn-share-nav" onclick="sharePageToWA()" title="Bagikan halaman ke WhatsApp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Share WA</span>
+        </button>
         <button class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Tema">
           <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg id="sunIcon" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -2657,12 +2836,16 @@
       <!-- Slider Indicator Dots -->
       <div class="port-dots-row" id="portDotsRow"></div>
 
-      <!-- Direct Link to Dedicated Portfolio Page -->
-      <div style="text-align: center; margin-top: 2.5rem;">
+      <!-- Direct Link to Dedicated Portfolio Page & Share WA -->
+      <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem;">
         <a href="/portofolio" class="btn-all-portfolio" style="display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.9rem 2rem; border-radius: var(--radius-pill); background: var(--bg-surface-2); border: 2px solid var(--border-strong); color: var(--text-1); font-weight: 700; font-size: 0.95rem; box-shadow: 0 6px 20px rgba(0,0,0,0.3); transition: var(--transition);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-400)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>Lihat Katalog Lengkap Portofolio (150+ Karya) →</span>
         </a>
+        <button onclick="sharePageToWA('*Koleksi Portofolio Desain Website Khodim.com Studio*\nLihat karya website keren (Tour, Batik, Sekolah, Klinik, Perusahaan) lengkap dengan mockup-nya:')" class="btn-share-prominent">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Bagikan Portofolio ke WA</span>
+        </button>
       </div>
     </div>
   </section>
@@ -2955,12 +3138,24 @@
   </footer>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       FLOATING WHATSAPP BUTTON (CALL TO ACTION)
+       FLOATING ACTION BAR: SHARE WA & CHAT CS
        ═══════════════════════════════════════════════════════════════ -->
-  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20tanya%20jasa%20pembuatan%20website" target="_blank" rel="noopener" class="floating-wa-btn" title="Chat WhatsApp dengan CS">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-    <span>Tanya Web Sekarang</span>
-  </a>
+  <div class="floating-actions-bar" id="floatingActionsBar">
+    <button onclick="sharePageToWA()" class="floating-share-btn" title="Bagikan Halaman ini ke WhatsApp">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>Share WA</span>
+    </button>
+    <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20tanya%20jasa%20pembuatan%20website" target="_blank" rel="noopener" class="floating-wa-btn" title="Chat WhatsApp dengan CS">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>Tanya Web Sekarang</span>
+    </a>
+  </div>
+
+  <!-- Share Toast Alert -->
+  <div class="share-toast" id="shareToast">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-400)" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="shareToastMsg">Membuka WhatsApp... Preview gambar banner otomatis muncul!</span>
+  </div>
 
   <!-- ═══════════════════════════════════════════════════════════════
        JAVASCRIPT LOGIC ENGINE
@@ -3352,6 +3547,31 @@
     renderPortDots();
     updatePortSliderPosition();
     startPortAutoSlide();
+
+    // 9. SHARE TO WHATSAPP LOGIC
+    function sharePageToWA(customTitle) {
+      const shareUrl = 'https://khodim.com/bikin-website';
+      const defaultText = '*Rekomendasi Jasa Pembuatan Website Murah & Profesional Se-Nusantara*\n\n' +
+        'Layanan terima beres mulai Rp 500rb. Gratis Domain & SSL Lifetime, Garansi Maintenance 1 Tahun & Desain Custom:\n' +
+        shareUrl;
+      const textToSend = customTitle ? (customTitle + '\n\n' + shareUrl) : defaultText;
+
+      // Copy link to clipboard if supported
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
+      }
+
+      // Show toast
+      const toast = document.getElementById('shareToast');
+      if (toast) {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3800);
+      }
+
+      // Open WhatsApp web / mobile
+      const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(textToSend);
+      window.open(waUrl, '_blank');
+    }
   </script>
 </body>
 </html>
