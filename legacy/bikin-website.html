@@ -1253,7 +1253,7 @@
       box-shadow: 0 12px 30px rgba(16, 185, 129, 0.16);
     }
     .port-preview-frame {
-      height: 200px;
+      height: 220px;
       background: linear-gradient(135deg, #071f14 0%, #03120b 100%);
       border-bottom: 1px solid var(--border);
       position: relative;
@@ -1261,52 +1261,56 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      padding: 10px;
+    }
+    [data-theme="light"] .port-preview-frame {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     }
     .port-mockup-screen {
-      width: 85%;
-      height: 80%;
+      width: 100%;
+      height: 100%;
       background: rgba(2, 8, 5, 0.95);
       border: 1px solid var(--border-strong);
-      border-radius: 8px 8px 0 0;
+      border-radius: 8px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: transform 0.3s ease;
+      transition: transform 0.35s ease, border-color 0.35s ease;
     }
     .port-card:hover .port-mockup-screen {
-      transform: scale(1.04);
+      transform: scale(1.02);
+      border-color: var(--emerald-400);
     }
     .port-screen-topbar {
-      height: 16px;
-      background: rgba(255, 255, 255, 0.08);
+      height: 22px;
+      background: rgba(2, 8, 5, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       padding: 0 8px;
-      gap: 4px;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .port-screen-dot {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
+      width: 6px; height: 6px; border-radius: 50%;
     }
     .port-screen-body {
       flex: 1;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      background: #000;
     }
-    .mock-line-title {
-      height: 12px; width: 60%; background: var(--emerald-400); border-radius: 3px;
+    .port-real-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      transition: transform 0.5s ease;
     }
-    .mock-line-sub {
-      height: 8px; width: 85%; background: rgba(255, 255, 255, 0.15); border-radius: 2px;
-    }
-    .mock-grid-cards {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px;
-    }
-    .mock-grid-item {
-      height: 40px; background: rgba(34, 197, 94, 0.15); border-radius: 4px; border: 1px solid rgba(34, 197, 94, 0.2);
+    .port-card:hover .port-real-img {
+      transform: scale(1.06);
     }
 
     .port-info {
@@ -2522,11 +2526,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
+                  <img src="/assets/portfolio/travel.jpg" alt="Nusantara Horizon Travel" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -2545,11 +2547,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title" style="background:#f59e0b;width:50%;"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div><div class="mock-grid-item" style="background:rgba(245,158,11,0.15)"></div></div>
+                  <img src="/assets/portfolio/batik.jpg" alt="Kencana Batik Heritage" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -2568,11 +2568,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title" style="background:#06b6d4;width:65%;"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div><div class="mock-grid-item" style="background:rgba(6,182,212,0.15)"></div></div>
+                  <img src="/assets/portfolio/sekolah.jpg" alt="SMK IT Madani Mandiri" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -2591,11 +2589,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title" style="background:#10b981;width:55%;"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item"></div><div class="mock-grid-item"></div><div class="mock-grid-item"></div></div>
+                  <img src="/assets/portfolio/klinik.jpg" alt="Klinik Gigi & Estetika Medika" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -2614,11 +2610,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title" style="background:#6366f1;width:70%;"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div><div class="mock-grid-item" style="background:rgba(99,102,241,0.15)"></div></div>
+                  <img src="/assets/portfolio/konstruksi.jpg" alt="PT. Sinergi Konstruksi Pratama" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -2637,11 +2631,9 @@
           <div class="port-card">
             <div class="port-preview-frame">
               <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot"></span><span class="port-screen-dot"></span><span class="port-screen-dot"></span></div>
+                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#10b981;"></span></div>
                 <div class="port-screen-body">
-                  <div class="mock-line-title" style="background:#ec4899;width:45%;"></div>
-                  <div class="mock-line-sub"></div>
-                  <div class="mock-grid-cards"><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div><div class="mock-grid-item" style="background:rgba(236,72,153,0.15)"></div></div>
+                  <img src="/assets/portfolio/cafe.jpg" alt="Seduh Senja Coffee & Eatery" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
