@@ -1357,42 +1357,145 @@
        7. 15 INTERACTIVE WEBSITE CATEGORIES GRID
        ═══════════════════════════════════════════════════════════════ */
     .categories-sec {
-      padding: 4.5rem 0 5rem;
+      padding: 4.5rem 0 5.5rem;
+      overflow: hidden;
+      position: relative;
     }
-    .categories-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.35rem;
+    .marquee-status-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text-3);
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      margin-top: 0.65rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
+    [data-theme="light"] .marquee-status-hint {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .marquee-status-hint .hint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      box-shadow: 0 0 8px var(--emerald-400);
+      animation: topPulse 2s infinite ease-in-out;
+    }
+
+    /* Outer Wrapper with Luxury Edge Mask Fade */
+    .marquee-outer-wrapper {
+      position: relative;
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      margin-right: calc(-50vw + 50%);
+      overflow: hidden;
+      padding: 1.5rem 0 1rem;
+      mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+    }
+
+    .marquee-row {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      user-select: none;
+      padding: 0.65rem 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    /* Pause animation on hover / focus / active touch */
+    .marquee-track:hover,
+    .marquee-track:active,
+    .marquee-track:focus-within {
+      animation-play-state: paused !important;
+    }
+
+    .marquee-group {
+      display: flex;
+      gap: 1.25rem;
+      padding-right: 1.25rem; /* Exactly matches gap for 100% seamless mathematical loop */
+      flex-shrink: 0;
+    }
+
+    /* Row 1: Left to Right (Bergerak ke Kanan) */
+    .row-ltr .marquee-track {
+      animation: marqueeScrollLTR 42s linear infinite;
+    }
+
+    /* Row 2: Right to Left (Bergerak ke Kiri) */
+    .row-rtl .marquee-track {
+      animation: marqueeScrollRTL 38s linear infinite;
+    }
+
+    @keyframes marqueeScrollLTR {
+      0% {
+        transform: translate3d(-50%, 0, 0);
+      }
+      100% {
+        transform: translate3d(0%, 0, 0);
+      }
+    }
+
+    @keyframes marqueeScrollRTL {
+      0% {
+        transform: translate3d(0%, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    /* Card styling in Marquee */
     .cat-card {
+      width: 350px;
+      min-width: 350px;
+      max-width: 350px;
+      min-height: 380px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.75rem 1.45rem;
-      transition: var(--transition);
+      padding: 1.5rem 1.35rem 1.25rem;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
       display: flex;
       flex-direction: column;
       position: relative;
+      flex-shrink: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     [data-theme="light"] .cat-card {
       background: #ffffff;
       border-color: rgba(16, 185, 129, 0.2);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
     .cat-card:hover {
       border-color: var(--emerald-400);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), var(--glow-emerald);
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), var(--glow-emerald);
+      z-index: 10;
     }
     [data-theme="light"] .cat-card:hover {
       border-color: #059669;
-      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18);
     }
     .cat-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
     }
     .cat-icon-box {
       width: 44px; height: 44px; border-radius: 12px;
@@ -1401,14 +1504,21 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 1.3rem;
       color: var(--emerald-400);
+      transition: transform 0.25s ease;
+    }
+    .cat-card:hover .cat-icon-box {
+      transform: scale(1.08);
+      background: var(--emerald-500);
+      color: #022013;
     }
     [data-theme="light"] .cat-icon-box {
       background: rgba(16, 185, 129, 0.12);
       color: #047857;
     }
     .cat-pill {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-family: var(--font-mono);
+      font-weight: 600;
       padding: 0.2rem 0.65rem;
       border-radius: var(--radius-pill);
       background: var(--bg-surface-2);
@@ -1422,37 +1532,39 @@
     }
     .cat-title {
       font-family: var(--font-display);
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--text-1);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
     }
     .cat-target {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--emerald-400);
       font-family: var(--font-mono);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
       font-weight: 600;
+      line-height: 1.35;
     }
     [data-theme="light"] .cat-target { color: #047857; }
     .cat-desc {
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       color: var(--text-3);
-      line-height: 1.55;
-      margin-bottom: 1.25rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
       flex: 1;
     }
     .cat-feature-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 1.35rem;
+      gap: 0.35rem;
+      margin-bottom: 1.15rem;
     }
     .cat-tag {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      padding: 0.2rem 0.55rem;
+      padding: 0.18rem 0.5rem;
       border-radius: var(--radius-sm);
       color: var(--text-2);
     }
@@ -1462,15 +1574,16 @@
       color: #334155;
     }
     .cat-btn-wa {
-      font-size: 0.825rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--emerald-400);
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding-top: 0.5rem;
+      padding-top: 0.65rem;
       border-top: 1px solid var(--border);
       transition: var(--transition);
+      text-decoration: none;
     }
     .cat-btn-wa:hover { color: #fff; transform: translateX(3px); }
     [data-theme="light"] .cat-btn-wa {
@@ -1481,11 +1594,28 @@
       color: #022013;
     }
 
-    @media (max-width: 1024px) {
-      .categories-grid { grid-template-columns: repeat(2, 1fr); }
-    }
     @media (max-width: 640px) {
-      .categories-grid { grid-template-columns: 1fr; }
+      .marquee-outer-wrapper {
+        mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+        padding: 1.25rem 0;
+      }
+      .cat-card {
+        width: 285px;
+        min-width: 285px;
+        max-width: 285px;
+        min-height: 360px;
+        padding: 1.25rem 1.1rem 1rem;
+      }
+      .cat-title {
+        font-size: 1.05rem;
+      }
+      .row-ltr .marquee-track {
+        animation-duration: 30s;
+      }
+      .row-rtl .marquee-track {
+        animation-duration: 26s;
+      }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -2681,14 +2811,6 @@
         font-size: 0.88rem;
       }
 
-      /* Categories Grid Mobile */
-      .categories-grid {
-        grid-template-columns: 1fr;
-        gap: 1.15rem;
-      }
-      .cat-card {
-        padding: 1.35rem 1.15rem;
-      }
 
       /* Cost Estimator Mobile */
       .calc-container {
@@ -3271,262 +3393,546 @@
         <div class="sec-chip">Spesialisasi 15 Ceruk Industri</div>
         <h2 class="sec-h2">Website Dibuat Pas Sesuai <span class="gradient-text">Kebutuhan Bisnis Anda</span></h2>
         <p class="sec-p">Setiap jenis industri memiliki alur konversi dan ekspektasi pengunjung yang berbeda. Temukan kategori bisnis Anda di bawah ini:</p>
+        <div>
+          <div class="marquee-status-hint">
+            <span class="hint-dot"></span>
+            <span>Slider Otomatis 2 Arah • Arahkan kursor atau sentuh kartu untuk berhenti sejenak</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual-Row Bi-Directional Continuous Marquee Wrapper -->
+    <div class="marquee-outer-wrapper" id="catGridContainer">
+      <!-- BARIS 1: 8 CERUK INDUSTRI (BERGERAK KE KANAN) -->
+      <div class="marquee-row row-ltr" aria-label="Spesialisasi Industri Baris 1 - Bergerak ke Kanan">
+        <div class="marquee-track">
+          <!-- Grup 1: 8 Kartu Industri Asli -->
+          <div class="marquee-group">
+            <!-- 1. Landing Page -->
+            <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+              <div class="cat-top">
+                <div class="cat-icon-box">🚀</div>
+                <span class="cat-pill">High Conversion</span>
+              </div>
+              <h3 class="cat-title">Website Landing Page</h3>
+              <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
+              <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Fast Loading</span>
+                <span class="cat-tag">Tombol WhatsApp Sticky</span>
+                <span class="cat-tag">Pixel Tracking</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Landing%20Page" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 2. Company Profile -->
+            <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏢</div>
+                <span class="cat-pill">Branding Korporat</span>
+              </div>
+              <h3 class="cat-title">Company Profile Bisnis</h3>
+              <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
+              <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .com / .id</span>
+                <span class="cat-tag">Email @namabisnis.com</span>
+                <span class="cat-tag">Portofolio Klien</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Company%20Profile" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 3. Toko Online / E-Commerce -->
+            <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+              <div class="cat-top">
+                <div class="cat-icon-box">🛍️</div>
+                <span class="cat-pill">Katalog & Jualan</span>
+              </div>
+              <h3 class="cat-title">Toko Online / Katalog Produk</h3>
+              <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
+              <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Katalog Dinamis</span>
+                <span class="cat-tag">Hitung Ongkir</span>
+                <span class="cat-tag">Checkout WhatsApp</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Toko%20Online" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 4. Sales Marketing Kendaraan & Internet -->
+            <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+              <div class="cat-top">
+                <div class="cat-icon-box">🚗</div>
+                <span class="cat-pill">Lead Generation</span>
+              </div>
+              <h3 class="cat-title">Website Sales / Marketing</h3>
+              <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
+              <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Kalkulator Kredit</span>
+                <span class="cat-tag">Brosur Digital</span>
+                <span class="cat-tag">Call-to-Action Cepat</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sales%20Marketing" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 5. Tour & Travel -->
+            <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+              <div class="cat-top">
+                <div class="cat-icon-box">✈️</div>
+                <span class="cat-pill">Paket Wisata</span>
+              </div>
+              <h3 class="cat-title">Website Tour & Travel</h3>
+              <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
+              <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Itinerary Visual</span>
+                <span class="cat-tag">Katalog Armada Mobil</span>
+                <span class="cat-tag">Booking Tanggal</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Tour%20Travel" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 6. Instansi Pemerintahan -->
+            <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏛️</div>
+                <span class="cat-pill">Layanan Publik</span>
+              </div>
+              <h3 class="cat-title">Instansi / Pemerintahan</h3>
+              <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
+              <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .go.id / .id</span>
+                <span class="cat-tag">Unduh Dokumen Publik</span>
+                <span class="cat-tag">Keamanan Ekstra</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Instansi%20Pemerintahan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 7. Lembaga & Organisasi -->
+            <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+              <div class="cat-top">
+                <div class="cat-icon-box">🤝</div>
+                <span class="cat-pill">Yayasan & LSM</span>
+              </div>
+              <h3 class="cat-title">Lembaga / Organisasi</h3>
+              <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
+              <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .or.id</span>
+                <span class="cat-tag">Laporan Transparansi</span>
+                <span class="cat-tag">Form Relawan</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Lembaga%20Organisasi" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 8. Sekolah & Kampus -->
+            <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
+              <div class="cat-top">
+                <div class="cat-icon-box">🎓</div>
+                <span class="cat-pill">Edukasi & PPDB</span>
+              </div>
+              <h3 class="cat-title">Website Sekolah & Kampus</h3>
+              <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
+              <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .sch.id / .ac.id</span>
+                <span class="cat-tag">PPDB Online</span>
+                <span class="cat-tag">Kalender Akademik</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sekolah" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+          </div>
+
+          <!-- Grup 2: Duplikat Seamless (Cards 1 s/d 8) -->
+          <div class="marquee-group" aria-hidden="true">
+            <!-- 1. Landing Page (Duplicate) -->
+            <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+              <div class="cat-top">
+                <div class="cat-icon-box">🚀</div>
+                <span class="cat-pill">High Conversion</span>
+              </div>
+              <h3 class="cat-title">Website Landing Page</h3>
+              <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
+              <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Fast Loading</span>
+                <span class="cat-tag">Tombol WhatsApp Sticky</span>
+                <span class="cat-tag">Pixel Tracking</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Landing%20Page" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 2. Company Profile (Duplicate) -->
+            <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏢</div>
+                <span class="cat-pill">Branding Korporat</span>
+              </div>
+              <h3 class="cat-title">Company Profile Bisnis</h3>
+              <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
+              <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .com / .id</span>
+                <span class="cat-tag">Email @namabisnis.com</span>
+                <span class="cat-tag">Portofolio Klien</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Company%20Profile" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 3. Toko Online (Duplicate) -->
+            <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+              <div class="cat-top">
+                <div class="cat-icon-box">🛍️</div>
+                <span class="cat-pill">Katalog & Jualan</span>
+              </div>
+              <h3 class="cat-title">Toko Online / Katalog Produk</h3>
+              <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
+              <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Katalog Dinamis</span>
+                <span class="cat-tag">Hitung Ongkir</span>
+                <span class="cat-tag">Checkout WhatsApp</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Toko%20Online" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 4. Sales Marketing (Duplicate) -->
+            <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+              <div class="cat-top">
+                <div class="cat-icon-box">🚗</div>
+                <span class="cat-pill">Lead Generation</span>
+              </div>
+              <h3 class="cat-title">Website Sales / Marketing</h3>
+              <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
+              <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Kalkulator Kredit</span>
+                <span class="cat-tag">Brosur Digital</span>
+                <span class="cat-tag">Call-to-Action Cepat</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sales%20Marketing" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 5. Tour & Travel (Duplicate) -->
+            <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+              <div class="cat-top">
+                <div class="cat-icon-box">✈️</div>
+                <span class="cat-pill">Paket Wisata</span>
+              </div>
+              <h3 class="cat-title">Website Tour & Travel</h3>
+              <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
+              <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Itinerary Visual</span>
+                <span class="cat-tag">Katalog Armada Mobil</span>
+                <span class="cat-tag">Booking Tanggal</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Tour%20Travel" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 6. Instansi Pemerintahan (Duplicate) -->
+            <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏛️</div>
+                <span class="cat-pill">Layanan Publik</span>
+              </div>
+              <h3 class="cat-title">Instansi / Pemerintahan</h3>
+              <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
+              <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .go.id / .id</span>
+                <span class="cat-tag">Unduh Dokumen Publik</span>
+                <span class="cat-tag">Keamanan Ekstra</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Instansi%20Pemerintahan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 7. Lembaga & Organisasi (Duplicate) -->
+            <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+              <div class="cat-top">
+                <div class="cat-icon-box">🤝</div>
+                <span class="cat-pill">Yayasan & LSM</span>
+              </div>
+              <h3 class="cat-title">Lembaga / Organisasi</h3>
+              <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
+              <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .or.id</span>
+                <span class="cat-tag">Laporan Transparansi</span>
+                <span class="cat-tag">Form Relawan</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Lembaga%20Organisasi" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+
+            <!-- 8. Sekolah & Kampus (Duplicate) -->
+            <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
+              <div class="cat-top">
+                <div class="cat-icon-box">🎓</div>
+                <span class="cat-pill">Edukasi & PPDB</span>
+              </div>
+              <h3 class="cat-title">Website Sekolah & Kampus</h3>
+              <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
+              <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Domain .sch.id / .ac.id</span>
+                <span class="cat-tag">PPDB Online</span>
+                <span class="cat-tag">Kalender Akademik</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sekolah" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="categories-grid" id="catGridContainer">
-        <!-- 1. Landing Page -->
-        <div class="cat-card" data-tags="landing-page ads pengiklan promo">
-          <div class="cat-top">
-            <div class="cat-icon-box">🚀</div>
-            <span class="cat-pill">High Conversion</span>
-          </div>
-          <h3 class="cat-title">Website Landing Page</h3>
-          <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
-          <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Fast Loading</span>
-            <span class="cat-tag">Tombol WhatsApp Sticky</span>
-            <span class="cat-tag">Pixel Tracking</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Landing%20Page" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+      <!-- BARIS 2: 7 CERUK INDUSTRI (BERGERAK KE KIRI) -->
+      <div class="marquee-row row-rtl" aria-label="Spesialisasi Industri Baris 2 - Bergerak ke Kiri">
+        <div class="marquee-track">
+          <!-- Grup 1: 7 Kartu Industri Asli -->
+          <div class="marquee-group">
+            <!-- 9. Portal Berita & Media Online -->
+            <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
+              <div class="cat-top">
+                <div class="cat-icon-box">📰</div>
+                <span class="cat-pill">Media & Adsense</span>
+              </div>
+              <h3 class="cat-title">Portal Berita / Media Online</h3>
+              <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
+              <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Slot Google AdSense</span>
+                <span class="cat-tag">Kategori Multi-Kanal</span>
+                <span class="cat-tag">SEO Google News</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 2. Company Profile -->
-        <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
-          <div class="cat-top">
-            <div class="cat-icon-box">🏢</div>
-            <span class="cat-pill">Branding Korporat</span>
-          </div>
-          <h3 class="cat-title">Company Profile Bisnis</h3>
-          <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
-          <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Domain .com / .id</span>
-            <span class="cat-tag">Email @namabisnis.com</span>
-            <span class="cat-tag">Portofolio Klien</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Company%20Profile" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 10. Listing Properti & Rumah -->
+            <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏡</div>
+                <span class="cat-pill">Real Estate</span>
+              </div>
+              <h3 class="cat-title">Website Listing Properti</h3>
+              <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
+              <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Filter Harga & Luas</span>
+                <span class="cat-tag">Virtual Tour 360</span>
+                <span class="cat-tag">Jadwal Survei</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 3. Toko Online / E-Commerce -->
-        <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
-          <div class="cat-top">
-            <div class="cat-icon-box">🛍️</div>
-            <span class="cat-pill">Katalog & Jualan</span>
-          </div>
-          <h3 class="cat-title">Toko Online / Katalog Produk</h3>
-          <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
-          <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Katalog Dinamis</span>
-            <span class="cat-tag">Hitung Ongkir</span>
-            <span class="cat-tag">Checkout WhatsApp</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Toko%20Online" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 11. Hotel & Penginapan -->
+            <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏨</div>
+                <span class="cat-pill">Direct Reservation</span>
+              </div>
+              <h3 class="cat-title">Hotel, Villa & Penginapan</h3>
+              <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
+              <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Direct WhatsApp Booking</span>
+                <span class="cat-tag">Galeri Foto Kamar</span>
+                <span class="cat-tag">Peta Lokasi Google</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 4. Sales Marketing Kendaraan & Internet -->
-        <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
-          <div class="cat-top">
-            <div class="cat-icon-box">🚗</div>
-            <span class="cat-pill">Lead Generation</span>
-          </div>
-          <h3 class="cat-title">Website Sales / Marketing</h3>
-          <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
-          <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Kalkulator Kredit</span>
-            <span class="cat-tag">Brosur Digital</span>
-            <span class="cat-tag">Call-to-Action Cepat</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sales%20Marketing" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 12. Rumah Sakit & Klinik -->
+            <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏥</div>
+                <span class="cat-pill">Fasilitas Kesehatan</span>
+              </div>
+              <h3 class="cat-title">Rumah Sakit / Klinik</h3>
+              <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
+              <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Jadwal Dokter</span>
+                <span class="cat-tag">Booking Janji Temu</span>
+                <span class="cat-tag">Paket Treatment</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 5. Tour & Travel -->
-        <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
-          <div class="cat-top">
-            <div class="cat-icon-box">✈️</div>
-            <span class="cat-pill">Paket Wisata</span>
-          </div>
-          <h3 class="cat-title">Website Tour & Travel</h3>
-          <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
-          <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Itinerary Visual</span>
-            <span class="cat-tag">Katalog Armada Mobil</span>
-            <span class="cat-tag">Booking Tanggal</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Tour%20Travel" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 13. Resto & Cafe Kuliner -->
+            <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
+              <div class="cat-top">
+                <div class="cat-icon-box">☕</div>
+                <span class="cat-pill">F&B & Menu Digital</span>
+              </div>
+              <h3 class="cat-title">Website Resto / Kuliner</h3>
+              <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
+              <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Menu Digital QR</span>
+                <span class="cat-tag">Reservasi Meja</span>
+                <span class="cat-tag">Pesanan Katering</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 6. Instansi Pemerintahan -->
-        <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
-          <div class="cat-top">
-            <div class="cat-icon-box">🏛️</div>
-            <span class="cat-pill">Layanan Publik</span>
-          </div>
-          <h3 class="cat-title">Instansi / Pemerintahan</h3>
-          <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
-          <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Domain .go.id / .id</span>
-            <span class="cat-tag">Unduh Dokumen Publik</span>
-            <span class="cat-tag">Keamanan Ekstra</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Instansi%20Pemerintahan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 14. Pesantren & Masjid -->
+            <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
+              <div class="cat-top">
+                <div class="cat-icon-box">🕌</div>
+                <span class="cat-pill">Dakwah & Donasi</span>
+              </div>
+              <h3 class="cat-title">Pesantren & Masjid</h3>
+              <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
+              <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Kanal Infaq Online</span>
+                <span class="cat-tag">Jadwal Kajian Sholat</span>
+                <span class="cat-tag">Profil Pesantren</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 7. Lembaga & Organisasi -->
-        <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
-          <div class="cat-top">
-            <div class="cat-icon-box">🤝</div>
-            <span class="cat-pill">Yayasan & LSM</span>
+            <!-- 15. Custom & Sistem Informasi -->
+            <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
+              <div class="cat-top">
+                <div class="cat-icon-box">⚙️</div>
+                <span class="cat-pill">Full Custom</span>
+              </div>
+              <h3 class="cat-title">Website Custom & Sistem</h3>
+              <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
+              <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Database PostgreSQL</span>
+                <span class="cat-tag">Rest API</span>
+                <span class="cat-tag">Role Admin Multi-User</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
           </div>
-          <h3 class="cat-title">Lembaga / Organisasi</h3>
-          <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
-          <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Domain .or.id</span>
-            <span class="cat-tag">Laporan Transparansi</span>
-            <span class="cat-tag">Form Relawan</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Lembaga%20Organisasi" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
 
-        <!-- 8. Sekolah & Kampus -->
-        <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
-          <div class="cat-top">
-            <div class="cat-icon-box">🎓</div>
-            <span class="cat-pill">Edukasi & PPDB</span>
-          </div>
-          <h3 class="cat-title">Website Sekolah & Kampus</h3>
-          <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
-          <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Domain .sch.id / .ac.id</span>
-            <span class="cat-tag">PPDB Online</span>
-            <span class="cat-tag">Kalender Akademik</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sekolah" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+          <!-- Grup 2: Duplikat Seamless (Cards 9 s/d 15) -->
+          <div class="marquee-group" aria-hidden="true">
+            <!-- 9. Portal Berita (Duplicate) -->
+            <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
+              <div class="cat-top">
+                <div class="cat-icon-box">📰</div>
+                <span class="cat-pill">Media & Adsense</span>
+              </div>
+              <h3 class="cat-title">Portal Berita / Media Online</h3>
+              <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
+              <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Slot Google AdSense</span>
+                <span class="cat-tag">Kategori Multi-Kanal</span>
+                <span class="cat-tag">SEO Google News</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 9. Portal Berita & Media Online -->
-        <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
-          <div class="cat-top">
-            <div class="cat-icon-box">📰</div>
-            <span class="cat-pill">Media & Adsense</span>
-          </div>
-          <h3 class="cat-title">Portal Berita / Media Online</h3>
-          <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
-          <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Slot Google AdSense</span>
-            <span class="cat-tag">Kategori Multi-Kanal</span>
-            <span class="cat-tag">SEO Google News</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 10. Listing Properti (Duplicate) -->
+            <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏡</div>
+                <span class="cat-pill">Real Estate</span>
+              </div>
+              <h3 class="cat-title">Website Listing Properti</h3>
+              <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
+              <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Filter Harga & Luas</span>
+                <span class="cat-tag">Virtual Tour 360</span>
+                <span class="cat-tag">Jadwal Survei</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 10. Listing Properti & Rumah -->
-        <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
-          <div class="cat-top">
-            <div class="cat-icon-box">🏡</div>
-            <span class="cat-pill">Real Estate</span>
-          </div>
-          <h3 class="cat-title">Website Listing Properti</h3>
-          <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
-          <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Filter Harga & Luas</span>
-            <span class="cat-tag">Virtual Tour 360</span>
-            <span class="cat-tag">Jadwal Survei</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 11. Hotel & Penginapan (Duplicate) -->
+            <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏨</div>
+                <span class="cat-pill">Direct Reservation</span>
+              </div>
+              <h3 class="cat-title">Hotel, Villa & Penginapan</h3>
+              <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
+              <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Direct WhatsApp Booking</span>
+                <span class="cat-tag">Galeri Foto Kamar</span>
+                <span class="cat-tag">Peta Lokasi Google</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 11. Hotel & Penginapan -->
-        <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
-          <div class="cat-top">
-            <div class="cat-icon-box">🏨</div>
-            <span class="cat-pill">Direct Reservation</span>
-          </div>
-          <h3 class="cat-title">Hotel, Villa & Penginapan</h3>
-          <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
-          <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Direct WhatsApp Booking</span>
-            <span class="cat-tag">Galeri Foto Kamar</span>
-            <span class="cat-tag">Peta Lokasi Google</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 12. Rumah Sakit & Klinik (Duplicate) -->
+            <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
+              <div class="cat-top">
+                <div class="cat-icon-box">🏥</div>
+                <span class="cat-pill">Fasilitas Kesehatan</span>
+              </div>
+              <h3 class="cat-title">Rumah Sakit / Klinik</h3>
+              <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
+              <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Jadwal Dokter</span>
+                <span class="cat-tag">Booking Janji Temu</span>
+                <span class="cat-tag">Paket Treatment</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 12. Rumah Sakit & Klinik -->
-        <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
-          <div class="cat-top">
-            <div class="cat-icon-box">🏥</div>
-            <span class="cat-pill">Fasilitas Kesehatan</span>
-          </div>
-          <h3 class="cat-title">Rumah Sakit / Klinik</h3>
-          <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
-          <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Jadwal Dokter</span>
-            <span class="cat-tag">Booking Janji Temu</span>
-            <span class="cat-tag">Paket Treatment</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 13. Resto & Cafe Kuliner (Duplicate) -->
+            <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
+              <div class="cat-top">
+                <div class="cat-icon-box">☕</div>
+                <span class="cat-pill">F&B & Menu Digital</span>
+              </div>
+              <h3 class="cat-title">Website Resto / Kuliner</h3>
+              <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
+              <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Menu Digital QR</span>
+                <span class="cat-tag">Reservasi Meja</span>
+                <span class="cat-tag">Pesanan Katering</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 13. Resto & Cafe Kuliner -->
-        <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
-          <div class="cat-top">
-            <div class="cat-icon-box">☕</div>
-            <span class="cat-pill">F&B & Menu Digital</span>
-          </div>
-          <h3 class="cat-title">Website Resto / Kuliner</h3>
-          <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
-          <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Menu Digital QR</span>
-            <span class="cat-tag">Reservasi Meja</span>
-            <span class="cat-tag">Pesanan Katering</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
+            <!-- 14. Pesantren & Masjid (Duplicate) -->
+            <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
+              <div class="cat-top">
+                <div class="cat-icon-box">🕌</div>
+                <span class="cat-pill">Dakwah & Donasi</span>
+              </div>
+              <h3 class="cat-title">Pesantren & Masjid</h3>
+              <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
+              <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Kanal Infaq Online</span>
+                <span class="cat-tag">Jadwal Kajian Sholat</span>
+                <span class="cat-tag">Profil Pesantren</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
 
-        <!-- 14. Pesantren & Masjid -->
-        <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
-          <div class="cat-top">
-            <div class="cat-icon-box">🕌</div>
-            <span class="cat-pill">Dakwah & Donasi</span>
+            <!-- 15. Custom & Sistem Informasi (Duplicate) -->
+            <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
+              <div class="cat-top">
+                <div class="cat-icon-box">⚙️</div>
+                <span class="cat-pill">Full Custom</span>
+              </div>
+              <h3 class="cat-title">Website Custom & Sistem</h3>
+              <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
+              <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
+              <div class="cat-feature-tags">
+                <span class="cat-tag">Database PostgreSQL</span>
+                <span class="cat-tag">Rest API</span>
+                <span class="cat-tag">Role Admin Multi-User</span>
+              </div>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+            </div>
           </div>
-          <h3 class="cat-title">Pesantren & Masjid</h3>
-          <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
-          <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Kanal Infaq Online</span>
-            <span class="cat-tag">Jadwal Kajian Sholat</span>
-            <span class="cat-tag">Profil Pesantren</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-        </div>
-
-        <!-- 15. Custom & Sistem Informasi -->
-        <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
-          <div class="cat-top">
-            <div class="cat-icon-box">⚙️</div>
-            <span class="cat-pill">Full Custom</span>
-          </div>
-          <h3 class="cat-title">Website Custom & Sistem</h3>
-          <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
-          <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
-          <div class="cat-feature-tags">
-            <span class="cat-tag">Database PostgreSQL</span>
-            <span class="cat-tag">Rest API</span>
-            <span class="cat-tag">Role Admin Multi-User</span>
-          </div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
         </div>
       </div>
     </div>
@@ -4391,9 +4797,17 @@
     function filterKategoriLive() {
       const query = document.getElementById('catSearchInput').value.toLowerCase().trim();
       const cards = document.querySelectorAll('.cat-card');
+      const tracks = document.querySelectorAll('.marquee-track');
+
+      if (query) {
+        tracks.forEach(t => t.style.animationPlayState = 'paused');
+      } else {
+        tracks.forEach(t => t.style.animationPlayState = '');
+      }
+
       cards.forEach(card => {
         const text = card.textContent.toLowerCase() + ' ' + (card.getAttribute('data-tags') || '');
-        if (text.includes(query)) {
+        if (!query || text.includes(query)) {
           card.style.display = 'flex';
         } else {
           card.style.display = 'none';
@@ -4403,15 +4817,18 @@
 
     function setChipKategori(slug) {
       document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('active'));
-      event.target.classList.add('active');
+      if (event && event.target) event.target.classList.add('active');
 
       const cards = document.querySelectorAll('.cat-card');
+      const tracks = document.querySelectorAll('.marquee-track');
       const searchInput = document.getElementById('catSearchInput');
       searchInput.value = '';
 
       if (slug === 'semua') {
+        tracks.forEach(t => t.style.animationPlayState = '');
         cards.forEach(c => c.style.display = 'flex');
       } else {
+        tracks.forEach(t => t.style.animationPlayState = 'paused');
         cards.forEach(card => {
           const tags = card.getAttribute('data-tags') || '';
           if (tags.includes(slug)) {
@@ -4726,15 +5143,29 @@
       if (tag) {
         setTimeout(() => {
           const cards = document.querySelectorAll('.cat-card');
+          const tracks = document.querySelectorAll('.marquee-track');
+          let found = false;
+
+          // Pause marquee tracks so user can read the selected card
+          tracks.forEach(t => t.style.animationPlayState = 'paused');
+
           cards.forEach(card => {
             const tags = (card.getAttribute('data-tags') || '').toLowerCase();
             if (tags.includes(tag)) {
               card.classList.add('highlight-pulse');
-              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              setTimeout(() => card.classList.remove('highlight-pulse'), 2500);
+              if (!found) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                found = true;
+              }
             }
           });
-        }, 400);
+
+          // Resume marquee animation after 3.5 seconds
+          setTimeout(() => {
+            cards.forEach(card => card.classList.remove('highlight-pulse'));
+            tracks.forEach(t => t.style.animationPlayState = '');
+          }, 3500);
+        }, 450);
       }
     }
 
