@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estimator Biaya Pembuatan Website Interaktif — Khodim.com</title>
+  <meta name="description" content="Simulasikan kebutuhan dan hitung estimasi biaya pembuatan website Anda secara transparan dan real-time di Khodim.com. Pilih paket dasar, sesuaikan slider halaman, centang add-on, dan kunci penawaran ke WhatsApp.">
+  <meta name="keywords" content="estimator biaya website, kalkulator bikin website, hitung biaya web, simulasi harga website, buat website murah, khodim kalkulator website">
+  <link rel="canonical" href="https://khodim.com/estimator-biaya">
+
+  <!-- Open Graph / Meta Social (WhatsApp, Facebook, Telegram, LinkedIn) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://khodim.com/estimator-biaya">
+  <meta property="og:site_name" content="Khodim.com Studio">
+  <meta property="og:title" content="Estimator Biaya Bikin Website Interaktif — Khodim.com">
+  <meta property="og:description" content="Hitung estimasi investasi website Anda dalam hitungan detik. Transparan, hitung otomatis opsi DP 50%, dan langsung kunci penawaran ke WhatsApp konsultan.">
+  <meta property="og:image" content="https://khodim.com/assets/og-bikin-website.jpg">
+  <meta property="og:image:secure_url" content="https://khodim.com/assets/og-bikin-website.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kalkulator Estimator Biaya Website Khodim.com">
+  <meta property="og:locale" content="id_ID">
+
+  <!-- WhatsApp Specific Preview Image -->
+  <link rel="image_src" href="https://khodim.com/assets/og-bikin-website.jpg">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://khodim.com/estimator-biaya">
+  <meta name="twitter:title" content="Estimator Biaya Pembuatan Website Interaktif — Khodim.com">
+  <meta name="twitter:description" content="Simulasi biaya pembuatan website transparan dan real-time dengan opsi DP 50%.">
+  <meta name="twitter:image" content="https://khodim.com/assets/og-bikin-website.jpg">
+
+  <!-- Fonts Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       1. VARIABLES & DESIGN SYSTEM (DARK / LIGHT DUAL THEME)
+       ═══════════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #020805;
+      --bg-surface: #04140b;
+      --bg-surface-2: #082215;
+      --bg-card: rgba(6, 26, 17, 0.85);
+      --bg-card-hover: rgba(10, 42, 28, 0.95);
+
+      --border: rgba(34, 197, 94, 0.18);
+      --border-strong: rgba(52, 211, 153, 0.36);
+      --border-glow: rgba(52, 211, 153, 0.65);
+
+      --text-1: #f0fdf4;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --text-4: #64748b;
+
+      --emerald-500: #10b981;
+      --emerald-400: #34d399;
+      --emerald-300: #6ee7b7;
+      --cyan-400: #22d3ee;
+      --cyan-500: #06b6d4;
+      --amber-400: #fbbf24;
+
+      --accent-gradient: linear-gradient(135deg, #34d399 0%, #10b981 50%, #06b6d4 100%);
+      --accent-cyan: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      --glow-emerald: 0 0 40px rgba(16, 185, 129, 0.22);
+      --glow-cyan: 0 0 40px rgba(6, 182, 212, 0.20);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', var(--font-sans);
+      --font-mono: 'Space Mono', monospace;
+
+      --nav-height: 72px;
+      --transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-hover: #ffffff;
+
+      --border: rgba(16, 185, 129, 0.25);
+      --border-strong: rgba(16, 185, 129, 0.45);
+      --border-glow: rgba(16, 185, 129, 0.22);
+
+      --text-1: #062416;
+      --text-2: #1e293b;
+      --text-3: #475569;
+      --text-4: #64748b;
+
+      --emerald-500: #059669;
+      --emerald-400: #047857;
+      --emerald-300: #065f46;
+      --cyan-400: #0891b2;
+      --cyan-500: #0284c7;
+      --amber-400: #d97706;
+
+      --accent-gradient: linear-gradient(135deg, #059669 0%, #047857 60%, #0284c7 100%);
+      --glow-emerald: 0 10px 30px rgba(16, 185, 129, 0.12);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       2. BASE & RESET
+       ═══════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text-2);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; display: block; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    .gradient-text {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       3. STICKY NAVBAR & DROPDOWNS
+       ═══════════════════════════════════════════════════════════════ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(2, 8, 5, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    [data-theme="light"] .navbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom-color: #e2e8f0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #021a0f;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.4);
+    }
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+      line-height: 1.1;
+    }
+    .brand-name span {
+      color: var(--emerald-400);
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      list-style: none;
+    }
+    .nav-link {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-sm);
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--emerald-400);
+      background: rgba(34, 197, 94, 0.08);
+    }
+    [data-theme="light"] .nav-link {
+      color: #334155;
+    }
+    [data-theme="light"] .nav-link:hover, [data-theme="light"] .nav-link.active {
+      color: #047857;
+      background: #ecfdf5;
+    }
+
+    /* Dropdown container */
+    .nav-item-dropdown {
+      position: relative;
+    }
+    .nav-dropdown-trigger {
+      cursor: pointer;
+    }
+    .dropdown-chevron {
+      transition: transform 0.25s ease;
+      color: currentColor;
+    }
+    .nav-item-dropdown:hover .dropdown-chevron,
+    .nav-item-dropdown.active .dropdown-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Simple Dropdown Menu (Harga & Biaya) */
+    .dropdown-menu-simple {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: 330px;
+      background: rgba(3, 16, 10, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), var(--glow-emerald);
+      padding: 0.75rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .dropdown-menu-simple::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: transparent;
+    }
+    .nav-item-dropdown:hover .dropdown-menu-simple,
+    .nav-item-dropdown.active .dropdown-menu-simple {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-theme="light"] .dropdown-menu-simple {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+    }
+    .dropdown-simple-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+    .dropdown-simple-item:hover, .dropdown-simple-item.active {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+    }
+    [data-theme="light"] .dropdown-simple-item {
+      background: #f8fafc;
+    }
+    [data-theme="light"] .dropdown-simple-item:hover, [data-theme="light"] .dropdown-simple-item.active {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .dropdown-item-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .dropdown-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .dropdown-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .dropdown-item-desc {
+      font-size: 0.73rem;
+      color: var(--text-3);
+      line-height: 1.3;
+    }
+
+    /* Mega Menu (15 Ceruk Industri) */
+    .mega-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: min(1080px, calc(100vw - 32px));
+      background: rgba(3, 16, 10, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), var(--glow-emerald);
+      padding: 1.5rem 1.75rem 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
+    }
+    .mega-menu::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: transparent;
+    }
+    .nav-item-dropdown:hover .mega-menu,
+    .nav-item-dropdown.active .mega-menu {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-theme="light"] .mega-menu {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+    .mega-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .mega-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+    [data-theme="light"] .mega-badge {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .mega-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .mega-all-link {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: var(--transition);
+    }
+    .mega-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem 1rem;
+    }
+    .mega-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .mega-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+    }
+    .mega-item:hover {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+    }
+    [data-theme="light"] .mega-item {
+      background: #f8fafc;
+    }
+    [data-theme="light"] .mega-item:hover {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .mega-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .mega-item-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mega-item-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mega-item-target {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mega-menu-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 0.8rem;
+      margin-top: 0.9rem;
+      gap: 1rem;
+    }
+    .mega-foot-tip {
+      font-size: 0.76rem;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .mega-foot-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .btn-mega-calc, .btn-mega-price {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      text-decoration: none;
+    }
+    .btn-mega-calc {
+      background: linear-gradient(135deg, var(--emerald-500) 0%, #059669 100%);
+      color: #022013;
+    }
+    .btn-mega-price {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+
+    /* Nav Actions */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .btn-share-nav, .theme-toggle-btn {
+      height: 40px;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+    .theme-toggle-btn {
+      width: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+    .btn-share-nav:hover, .theme-toggle-btn:hover {
+      border-color: var(--emerald-400);
+      color: var(--emerald-400);
+    }
+    .btn-contact-nav {
+      height: 42px;
+      padding: 0 1.25rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.35);
+      transition: var(--transition);
+    }
+    .btn-contact-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 24px rgba(52, 211, 153, 0.55);
+    }
+
+    .nav-hamburger-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .hamburger-bar {
+      width: 20px;
+      height: 2px;
+      background: var(--text-1);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    /* Mobile Drawer */
+    .mobile-nav-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+    .mobile-nav-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .mobile-nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(340px, 85vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      z-index: 999;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    .mobile-nav-drawer.active {
+      transform: translateX(0);
+    }
+    .mobile-nav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-nav-close {
+      font-size: 1.8rem;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .mobile-nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .mobile-nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-1);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .mobile-nav-link:hover, .mobile-nav-link.active {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: var(--border);
+      color: var(--emerald-400);
+    }
+    .mobile-acc-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mobile-acc-content.open {
+      max-height: 450px;
+      overflow-y: auto;
+    }
+    .mobile-mega-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+    }
+    .mobile-mega-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 0.85rem;
+    }
+    .mobile-mega-item:hover {
+      background: rgba(34, 197, 94, 0.08);
+      color: var(--emerald-400);
+    }
+    .mobile-nav-footer {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .mobile-nav-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .mobile-nav-share {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       4. HERO SECTION KHUSUS ESTIMATOR BIAYA
+       ═══════════════════════════════════════════════════════════════ */
+    .hero-calc {
+      position: relative;
+      padding: 4.5rem 0 3rem;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 60%);
+    }
+    .hero-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1.1rem;
+      border-radius: var(--radius-pill);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid var(--cyan-400);
+      color: var(--cyan-400);
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+    [data-theme="light"] .hero-badge-wrap {
+      background: #ecfeff;
+      color: #0891b2;
+      border-color: #a5f3fc;
+    }
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 920px;
+      margin: 0 auto 1.25rem;
+    }
+    .hero-desc {
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--text-3);
+      max-width: 780px;
+      margin: 0 auto 2.25rem;
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       5. INTERACTIVE COST CALCULATOR (2-COLUMNS)
+       ═══════════════════════════════════════════════════════════════ */
+    .calc-container {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 2.25rem;
+      align-items: start;
+      margin-bottom: 4.5rem;
+    }
+
+    /* Left Column: Options */
+    .calc-options-col {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    [data-theme="light"] .calc-options-col {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    .calc-step-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+    }
+    .calc-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .calc-step-desc {
+      font-size: 0.85rem;
+      color: var(--text-3);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Step 1: Package Selector */
+    .calc-package-select {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 2.25rem;
+    }
+    .calc-pkg-opt {
+      padding: 1.1rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface-2);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: var(--transition);
+    }
+    .calc-pkg-opt:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .calc-pkg-opt.active {
+      border-color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.12);
+      box-shadow: 0 0 25px rgba(52, 211, 153, 0.25);
+    }
+    [data-theme="light"] .calc-pkg-opt.active {
+      background: #ecfdf5;
+      border-color: #059669;
+    }
+    .calc-opt-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-1);
+    }
+    .calc-opt-price {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .calc-opt-price {
+      color: #047857;
+    }
+    .calc-opt-hint {
+      font-size: 0.73rem;
+      color: var(--text-3);
+    }
+
+    /* Step 2: Slider Extra Pages */
+    .slider-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2.25rem;
+    }
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .slider-val-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--emerald-400);
+      background: rgba(34, 197, 94, 0.12);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+    [data-theme="light"] .slider-val-badge {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .range-input {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border-strong);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+      transition: transform 0.15s ease;
+    }
+    .range-input::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-4);
+      margin-top: 0.4rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Step 3: Add-on Checkbox List */
+    .calc-addons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .calc-addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .calc-addon-item:hover {
+      border-color: var(--border-strong);
+      background: rgba(34, 197, 94, 0.05);
+    }
+    .calc-addon-item.checked {
+      border-color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    [data-theme="light"] .calc-addon-item.checked {
+      background: #ecfdf5;
+      border-color: #059669;
+    }
+    .calc-addon-info {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .calc-addon-cb {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .calc-addon-item.checked .calc-addon-cb {
+      background: var(--emerald-400);
+      border-color: var(--emerald-400);
+    }
+    .calc-addon-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .calc-addon-price {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      white-space: nowrap;
+    }
+    [data-theme="light"] .calc-addon-price {
+      color: #047857;
+    }
+
+    /* Right Column: Sticky Summary Card */
+    .calc-summary-col {
+      position: sticky;
+      top: calc(var(--nav-height) + 1.5rem);
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 2.25rem 2rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), var(--glow-emerald);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    [data-theme="light"] .calc-summary-col {
+      box-shadow: 0 15px 45px rgba(16, 185, 129, 0.15);
+      border-color: #a7f3d0;
+    }
+    .summary-header h4 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-1);
+      margin-bottom: 0.25rem;
+    }
+    .summary-header p {
+      font-size: 0.82rem;
+      color: var(--text-3);
+    }
+    .summary-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .sum-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-2);
+    }
+    .sum-row.total-row {
+      font-size: 1.1rem;
+      padding-top: 0.5rem;
+    }
+    .sum-total-label {
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--text-1);
+    }
+    .sum-total-val {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--emerald-400);
+      line-height: 1.1;
+    }
+    [data-theme="light"] .sum-total-val {
+      color: #047857;
+    }
+    .sum-dp-note {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan-400);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    [data-theme="light"] .sum-dp-note {
+      background: #ecfeff;
+      color: #0891b2;
+      border-color: #a5f3fc;
+    }
+    .btn-calc-wa {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-weight: 800;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 20px rgba(52, 211, 153, 0.4);
+      transition: var(--transition);
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 0.75rem;
+    }
+    .btn-calc-wa:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(52, 211, 153, 0.6);
+    }
+    .calc-guarantee-note {
+      font-size: 0.74rem;
+      color: var(--text-3);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       6. TEASER BANNER KE PAKET HARGA LENGKAP
+       ═══════════════════════════════════════════════════════════════ */
+    .teaser-pkg-banner {
+      background: linear-gradient(135deg, rgba(6, 32, 20, 0.95) 0%, rgba(10, 48, 30, 0.95) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 2.75rem 2.5rem;
+      margin-bottom: 5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2.5rem;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow-emerald);
+    }
+    [data-theme="light"] .teaser-pkg-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.15);
+    }
+    .teaser-pkg-badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    [data-theme="light"] .teaser-pkg-badge {
+      background: #ffffff;
+      color: #047857;
+    }
+    .teaser-pkg-h3 {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-1);
+      margin-bottom: 0.65rem;
+    }
+    .teaser-pkg-p {
+      font-size: 0.96rem;
+      color: var(--text-2);
+      max-width: 680px;
+      line-height: 1.6;
+    }
+    .btn-open-pkg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 1.1rem 2rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-weight: 800;
+      font-size: 1.02rem;
+      box-shadow: 0 4px 25px rgba(52, 211, 153, 0.4);
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-open-pkg:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 35px rgba(52, 211, 153, 0.6);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       7. FAQ ESTIMATOR BIAYA
+       ═══════════════════════════════════════════════════════════════ */
+    .sec-head {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 2.5rem;
+    }
+    .sec-chip {
+      display: inline-block;
+      padding: 0.35rem 0.95rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .sec-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .sec-p {
+      font-size: 0.95rem;
+      color: var(--text-3);
+    }
+
+    .faq-sec {
+      margin-bottom: 5rem;
+    }
+    .faq-list {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .faq-item.open {
+      border-color: var(--border-strong);
+    }
+    .faq-question {
+      width: 100%;
+      text-align: left;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-1);
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .faq-chevron {
+      transition: transform 0.25s ease;
+      color: var(--emerald-400);
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .faq-item.open .faq-answer {
+      max-height: 350px;
+    }
+    .faq-answer-inner {
+      padding: 0 1.5rem 1.25rem;
+      font-size: 0.92rem;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       8. FOOTER
+       ═══════════════════════════════════════════════════════════════ */
+    .footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 3.5rem 0 2rem;
+      font-size: 0.88rem;
+      margin-top: auto;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 3rem;
+      margin-bottom: 2.5rem;
+    }
+    .footer-brand-p {
+      color: var(--text-3);
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-width: 320px;
+    }
+    .footer-col h5 {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 1rem;
+    }
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .footer-col a {
+      color: var(--text-3);
+      transition: var(--transition);
+    }
+    .footer-col a:hover {
+      color: var(--emerald-400);
+    }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-4);
+      font-size: 0.8rem;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       9. RESPONSIVE BREAKPOINTS
+       ═══════════════════════════════════════════════════════════════ */
+    @media (max-width: 1080px) {
+      .calc-container {
+        grid-template-columns: 1fr;
+      }
+      .calc-summary-col {
+        position: static;
+      }
+      .teaser-pkg-banner {
+        grid-template-columns: 1fr;
+      }
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-menu, .nav-actions .btn-share-nav, .nav-actions .btn-contact-nav {
+        display: none;
+      }
+      .nav-hamburger-btn {
+        display: flex;
+      }
+      .calc-package-select {
+        grid-template-columns: 1fr;
+      }
+      .calc-options-col {
+        padding: 1.5rem;
+      }
+      .calc-summary-col {
+        padding: 1.5rem;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .footer-bottom {
+        flex-direction: column;
+        gap: 0.75rem;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       STICKY NAVBAR
+       ═══════════════════════════════════════════════════════════════ -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/bikin-website" class="brand">
+        <div class="brand-icon">K</div>
+        <div class="brand-meta">
+          <div class="brand-name">KHODIM<span>.COM</span></div>
+          <div class="brand-sub">BikinWebsite Studio</div>
+        </div>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="/bikin-website" class="nav-link">Home</a></li>
+        
+        <!-- Mega Menu Dropdown: 15 Paket Website -->
+        <li class="nav-item-dropdown" id="navItemDropdown">
+          <a href="/bikin-website#kategori" class="nav-link nav-dropdown-trigger" id="megaMenuTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Paket Website</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+
+          <!-- Floating Mega Menu Window (15 Paket Website) -->
+          <div class="mega-menu" id="megaMenuWindow" role="region" aria-label="15 Pilihan Paket Website Khodim">
+            <div class="mega-menu-head">
+              <div>
+                <span class="mega-badge">15 Ceruk Industri</span>
+                <div class="mega-title">Pilihan Paket Website Sesuai Kebutuhan Bisnis Anda</div>
+              </div>
+              <a href="/bikin-website#kategori" class="mega-all-link">
+                <span>Lihat Semua Spesialisasi</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </a>
+            </div>
+
+            <div class="mega-grid">
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🚀</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Landing Page</span>
+                    <span class="mega-item-target">Untuk Iklan Ads & Konversi Cepat</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏢</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Company Profile Bisnis</span>
+                    <span class="mega-item-target">Untuk PT/CV, UMKM & Kantor</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🛍️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Toko Online / Katalog</span>
+                    <span class="mega-item-target">Retail, Fashion & Checkout WA</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🚗</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Sales & Marketing</span>
+                    <span class="mega-item-target">Sales Mobil, Motor & Agen Internet</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">✈️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Tour & Travel</span>
+                    <span class="mega-item-target">Paket Wisata & Rental Mobil</span>
+                  </div>
+                </a>
+              </div>
+
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏛️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Instansi & Pemerintahan</span>
+                    <span class="mega-item-target">Dinas, Pemkab & Desa/Kelurahan</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🤝</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Lembaga & Organisasi</span>
+                    <span class="mega-item-target">Yayasan Sosial, NGO & Ormas</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🎓</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Sekolah & Kampus</span>
+                    <span class="mega-item-target">PPDB Online, Madrasah & Kampus</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">📰</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Portal Berita / Media</span>
+                    <span class="mega-item-target">Media Siber & Majalah Digital</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏡</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Listing Properti & Agen</span>
+                    <span class="mega-item-target">Developer & Agen Jual Beli Rumah</span>
+                  </div>
+                </a>
+              </div>
+
+              <div class="mega-col">
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏨</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Hotel, Villa & Penginapan</span>
+                    <span class="mega-item-target">Booking Room, Kost & Homestay</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🏥</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Rumah Sakit & Klinik</span>
+                    <span class="mega-item-target">Praktik Dokter & Janji Temu</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">☕</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Resto & Kuliner</span>
+                    <span class="mega-item-target">Cafe, Katering & Menu Digital</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">🕌</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Pesantren & Masjid</span>
+                    <span class="mega-item-target">Ponpes, Masjid Raya & Ziswaf</span>
+                  </div>
+                </a>
+                <a href="/bikin-website#kategori" class="mega-item">
+                  <div class="mega-icon-box">⚙️</div>
+                  <div class="mega-item-info">
+                    <span class="mega-item-name">Website Custom & Sistem</span>
+                    <span class="mega-item-target">Aplikasi Web & Fitur Khusus</span>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div class="mega-menu-foot">
+              <div class="mega-foot-tip">
+                <span>💡</span>
+                <span>Butuh estimasi biaya custom? Gunakan <strong>Estimator Biaya Instan</strong> kami.</span>
+              </div>
+              <div class="mega-foot-btns">
+                <a href="/estimator-biaya" class="btn-mega-calc">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+                  <span>Estimator Biaya</span>
+                </a>
+                <a href="/paket-harga" class="btn-mega-price">
+                  <span>Tabel Paket Harga</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Dropdown Baru: Harga & Biaya (Active) -->
+        <li class="nav-item-dropdown" id="navItemDropdownHarga">
+          <a href="/estimator-biaya" class="nav-link nav-dropdown-trigger active" id="hargaDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Harga & Biaya</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="dropdown-menu-simple" id="hargaDropdownWindow" role="region" aria-label="Pilihan Harga dan Estimator Biaya">
+            <a href="/paket-harga" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">🏷️</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Paket Harga Website</span>
+                <span class="dropdown-item-desc">Mulai 500rb, UMKM, Sekolah & Custom</span>
+              </div>
+            </a>
+            <a href="/estimator-biaya" class="dropdown-simple-item active">
+              <span class="dropdown-item-icon">🧮</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Estimator Biaya Instan</span>
+                <span class="dropdown-item-desc">Simulasi biaya fleksibel & hitung live DP 50%</span>
+              </div>
+            </a>
+          </div>
+        </li>
+
+        <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
+        <li><a href="/bikin-website#cara-order" class="nav-link">Cara Order</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn-share-nav" onclick="shareCalcPageToWA()" title="Bagikan halaman ke WhatsApp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Share WA</span>
+        </button>
+        <button class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Tema">
+          <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="sunIcon" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20untuk%20konsultasi%20estimasi%20biaya%20website" target="_blank" rel="noopener" class="btn-contact-nav">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Konsultasi Gratis</span>
+        </a>
+        <button class="nav-hamburger-btn" id="navHamburgerBtn" onclick="toggleMobileNav()" aria-label="Buka Menu Navigasi" title="Menu Navigasi">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer Overlay -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNav()"></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Menu Mobile">
+    <div class="mobile-nav-head">
+      <div class="brand">
+        <div class="brand-icon">K</div>
+        <div class="brand-meta">
+          <div class="brand-name">KHODIM<span>.COM</span></div>
+          <div class="brand-sub">Menu Navigasi</div>
+        </div>
+      </div>
+      <button class="mobile-nav-close" onclick="closeMobileNav()" aria-label="Tutup Menu">&times;</button>
+    </div>
+    <ul class="mobile-nav-links">
+      <li><a href="/bikin-website" onclick="closeMobileNav()" class="mobile-nav-link"><span>Home</span> <span>→</span></a></li>
+      
+      <!-- Accordion: Paket Website (15 Industri) -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Paket Website</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--emerald-400); font-family:var(--font-mono);">15 Industri</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content" id="mobileMegaAccordion">
+          <div class="mobile-mega-list">
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🚀</span><div><strong>Landing Page</strong><small>Ads & Konversi</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🏢</span><div><strong>Company Profile</strong><small>PT, CV & UMKM</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🛍️</span><div><strong>Toko Online / Katalog</strong><small>Order WhatsApp</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🚗</span><div><strong>Sales & Marketing</strong><small>Sales Mobil & Motor</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>✈️</span><div><strong>Tour & Travel</strong><small>Wisata & Rental Mobil</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🏛️</span><div><strong>Instansi & Pemerintahan</strong><small>Dinas & Kelurahan</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🤝</span><div><strong>Lembaga & Organisasi</strong><small>Yayasan & NGO</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🎓</span><div><strong>Sekolah & Kampus</strong><small>PPDB & Madrasah</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>📰</span><div><strong>Portal Berita / Media</strong><small>Media Siber</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🏡</span><div><strong>Listing Properti</strong><small>Developer & Agen</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🏨</span><div><strong>Hotel & Penginapan</strong><small>Villa & Kost</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🏥</span><div><strong>Rumah Sakit & Klinik</strong><small>Faskes & Dokter</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>☕</span><div><strong>Resto & Kuliner</strong><small>Cafe & Menu Digital</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>🕌</span><div><strong>Pesantren & Masjid</strong><small>Ponpes & Ziswaf</small></div></a>
+            <a href="/bikin-website#kategori" onclick="closeMobileNav();" class="mobile-mega-item"><span>⚙️</span><div><strong>Custom & Sistem</strong><small>Aplikasi Web</small></div></a>
+          </div>
+        </div>
+      </li>
+
+      <!-- Accordion: Harga & Biaya -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger active" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Harga & Biaya</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--emerald-400); font-family:var(--font-mono);">2 Pilihan</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content open">
+          <div class="mobile-mega-list">
+            <a href="/paket-harga" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏷️</span>
+              <div>
+                <strong>Paket Harga Website</strong>
+                <small>Daftar paket & tabel perbandingan</small>
+              </div>
+            </a>
+            <a href="/estimator-biaya" onclick="closeMobileNav()" class="mobile-mega-item" style="color:var(--emerald-400); font-weight:700;">
+              <span>🧮</span>
+              <div>
+                <strong>Estimator Biaya Instan</strong>
+                <small>Simulasi kalkulator & DP 50%</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
+
+      <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
+      <li><a href="/bikin-website#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
+      <li><a href="#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
+    </ul>
+
+    <div class="mobile-nav-footer">
+      <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20konsultasi%20estimasi%20biaya%20website" target="_blank" rel="noopener" class="mobile-nav-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Konsultasi WhatsApp Gratis</span>
+      </a>
+      <button onclick="shareCalcPageToWA(); closeMobileNav();" class="mobile-nav-share">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Bagikan Halaman ke WA</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       HERO KHUSUS ESTIMATOR BIAYA
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="hero-calc">
+    <div class="container">
+      <div class="hero-badge-wrap">
+        <span>🧮</span>
+        <span>Interactive Cost Simulator Real-Time</span>
+      </div>
+      <h1 class="hero-h1">
+        Kalkulator Estimasi Biaya Website <br><span class="gradient-text">Transparan, Akurat & Hitung DP 50%</span>
+      </h1>
+      <p class="hero-desc">
+        Rencanakan kebutuhan website bisnis Anda secara mandiri dalam hitungan detik. Pilih paket dasar, sesuaikan slider halaman ekstra, centang add-on yang diinginkan, dan langsung kunci penawaran ke WhatsApp konsultan Khodim.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       MAIN CALCULATOR SECTION
+       ═══════════════════════════════════════════════════════════════ -->
+  <main class="container">
+    <div class="calc-container">
+      
+      <!-- Left Column: Interactive Inputs -->
+      <div class="calc-options-col">
+        
+        <!-- Step 1: Base Package -->
+        <div class="calc-step-title">
+          <span class="calc-step-num">1</span>
+          <span>Pilih Paket Dasar Website</span>
+        </div>
+        <p class="calc-step-desc">Semua paket dasar sudah termasuk Domain 1 Tahun, SSL HTTPS Lifetime, Cloud Hosting, dan Garansi 1 Tahun.</p>
+
+        <div class="calc-package-select">
+          <div class="calc-pkg-opt" data-price="500000" data-name="Promo Minisite Ads" data-pages="1 Halaman" onclick="pilihPaketCalc(this, 500000, 'Promo Minisite Ads', '1 Halaman')">
+            <span class="calc-opt-name">Minisite Ads (1 Hal)</span>
+            <span class="calc-opt-price">Rp 500.000</span>
+            <span class="calc-opt-hint">Khusus iklan Ads & konversi WA</span>
+          </div>
+
+          <div class="calc-pkg-opt active" data-price="1000000" data-name="Company Profile Bisnis" data-pages="5 Halaman" onclick="pilihPaketCalc(this, 1000000, 'Company Profile Bisnis', '5 Halaman')">
+            <span class="calc-opt-name">Company Profile Bisnis</span>
+            <span class="calc-opt-price">Rp 1.000.000</span>
+            <span class="calc-opt-hint">Standar PT, CV, UMKM (5 Hal)</span>
+          </div>
+
+          <div class="calc-pkg-opt" data-price="1250000" data-name="Toko Online / Katalog" data-pages="Katalog + Checkout WA" onclick="pilihPaketCalc(this, 1250000, 'Toko Online / Katalog', 'Katalog + Checkout WA')">
+            <span class="calc-opt-name">Toko Online / Katalog</span>
+            <span class="calc-opt-price">Rp 1.250.000</span>
+            <span class="calc-opt-hint">Retail, filter & checkout WhatsApp</span>
+          </div>
+
+          <div class="calc-pkg-opt" data-price="2000000" data-name="Sekolah / Instansi" data-pages="Lengkap Modul PPDB" onclick="pilihPaketCalc(this, 2000000, 'Sekolah / Instansi', 'Lengkap Modul PPDB')">
+            <span class="calc-opt-name">Sekolah / Instansi</span>
+            <span class="calc-opt-price">Rp 2.000.000</span>
+            <span class="calc-opt-hint">Portal berita, data guru & PPDB</span>
+          </div>
+
+          <div class="calc-pkg-opt" data-price="3500000" data-name="Custom Portal / Sistem" data-pages="Arsitektur Khusus" onclick="pilihPaketCalc(this, 3500000, 'Custom Portal / Sistem', 'Arsitektur Khusus')">
+            <span class="calc-opt-name">Custom Portal / Sistem</span>
+            <span class="calc-opt-price">Rp 3.500.000</span>
+            <span class="calc-opt-hint">Multi user role & database khusus</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Extra Pages Slider -->
+        <div class="calc-step-title">
+          <span class="calc-step-num">2</span>
+          <span>Penambahan Halaman Ekstra</span>
+        </div>
+        <p class="calc-step-desc">Butuh halaman tambahan di luar paket dasar? Geser slider di bawah ini (+Rp 75.000 / halaman).</p>
+
+        <div class="slider-box">
+          <div class="slider-header">
+            <span style="font-weight:600;font-size:0.92rem;color:var(--text-1);">Jumlah Halaman Ekstra:</span>
+            <span class="slider-val-badge" id="sliderValDisplay">0 Halaman (+Rp 0)</span>
+          </div>
+          <input type="range" min="0" max="20" value="0" class="range-input" id="pageRangeInput" oninput="updatePageSlider(this.value)">
+          <div class="slider-ticks">
+            <span>0 Hal</span>
+            <span>5 Hal</span>
+            <span>10 Hal</span>
+            <span>15 Hal</span>
+            <span>20 Hal</span>
+          </div>
+        </div>
+
+        <!-- Step 3: Add-on Checkbox List -->
+        <div class="calc-step-title">
+          <span class="calc-step-num">3</span>
+          <span>Pilih Fitur & Add-On Opsional</span>
+        </div>
+        <p class="calc-step-desc">Centang fitur tambahan yang ingin Anda pasang pada website Anda.</p>
+
+        <div class="calc-addons-list">
+          <div class="calc-addon-item" data-price="350000" data-name="WhatsApp Auto Notifikasi" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">📱 Integrasi WhatsApp Gateway Notifikasi Otomatis</span>
+            </div>
+            <span class="calc-addon-price">+Rp 350.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="450000" data-name="Payment Gateway Midtrans/QRIS" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">💳 Payment Gateway Otomatis (QRIS, VA Bank & E-Wallet)</span>
+            </div>
+            <span class="calc-addon-price">+Rp 450.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="300000" data-name="SEO On-Page Lanjutan & Schema" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">🔍 Optimasi SEO On-Page Lanjutan & Rich Snippet Google</span>
+            </div>
+            <span class="calc-addon-price">+Rp 300.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="350000" data-name="Multi Bahasa Indonesia/Inggris" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">🌐 Fitur Multi-Bahasa (Indonesia - English / Arab)</span>
+            </div>
+            <span class="calc-addon-price">+Rp 350.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="250000" data-name="Copywriting Artikel & Konten" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">✍️ Jasa Penulisan Copywriting Teks & Artikel Profesional</span>
+            </div>
+            <span class="calc-addon-price">+Rp 250.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="150000" data-name="Google Maps Bisnis & Review" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">📍 Integrasi Google Maps Bisnis & Widget Review Bintang 5</span>
+            </div>
+            <span class="calc-addon-price">+Rp 150.000</span>
+          </div>
+
+          <div class="calc-addon-item" data-price="200000" data-name="Proteksi Cloudflare Anti-DDoS" onclick="toggleAddon(this)">
+            <div class="calc-addon-info">
+              <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#021a0f" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span class="calc-addon-text">🛡️ Proteksi Cloudflare CDN & Sistem Keamanan Anti-DDoS</span>
+            </div>
+            <span class="calc-addon-price">+Rp 200.000</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Sticky Real-time Summary Card -->
+      <div class="calc-summary-col">
+        <div class="summary-header">
+          <h4>Ringkasan Estimasi Biaya</h4>
+          <p>Biaya tetap dan transparan, bayar DP 50% di awal.</p>
+        </div>
+
+        <div class="summary-items-list" id="sumListItems">
+          <div class="sum-row">
+            <span id="sumPkgLabel">Company Profile Bisnis</span>
+            <span id="sumPkgVal" style="color:var(--text-1);font-family:var(--font-mono);font-weight:700;">Rp 1.000.000</span>
+          </div>
+          <!-- Dynamically populated page extras and addons -->
+        </div>
+
+        <div>
+          <div class="sum-row total-row">
+            <span class="sum-total-label">Total Investasi:</span>
+            <span class="sum-total-val" id="sumTotalDisplay">Rp 1.000.000</span>
+          </div>
+          
+          <div class="sum-dp-note" id="sumDpDisplay">
+            Opsi DP 50% = Rp 500.000
+          </div>
+
+          <button class="btn-calc-wa" onclick="kirimEstimasiWa()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>Kunci Penawaran via WhatsApp</span>
+          </button>
+        </div>
+
+        <p class="calc-guarantee-note">
+          🔒 Pelunasan 50% sisa hanya dibayar setelah website selesai 100% dan Anda setujui. Dilengkapi Garansi Maintenance 1 Tahun.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         TEASER BANNER KE PAKET HARGA
+         ═══════════════════════════════════════════════════════════════ -->
+    <div class="teaser-pkg-banner">
+      <div>
+        <span class="teaser-pkg-badge">🏷️ Paket Investasi Terima Beres</span>
+        <h3 class="teaser-pkg-h3">Ingin Melihat Spesifikasi Lengkap Paket Terpopuler?</h3>
+        <p class="teaser-pkg-p">
+          Lihat tabel paket harga website kami dengan perbandingan fitur matriks detail antara Paket Minisite (500rb), Company Profile (1jt), Toko Online (1.25jt), hingga Sekolah/Instansi (2jt).
+        </p>
+      </div>
+      <div>
+        <a href="/paket-harga" class="btn-open-pkg">
+          <span>Lihat Tabel Paket Harga Lengkap →</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         FAQ ESTIMATOR BIAYA
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="faq-sec" id="faq">
+      <div class="sec-head">
+        <div class="sec-chip">Pertanyaan Populer</div>
+        <h2 class="sec-h2">Seputar <span class="gradient-text">Estimator & Konsultasi Biaya</span></h2>
+        <p class="sec-p">Jawaban transparan untuk memudahkan Anda merencanakan anggaran pembuatan website.</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Apakah total biaya di kalkulator ini bersifat mengikat?</span>
+            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Ya, angka estimasi ini adalah acuan resmi biaya di Khodim.com tanpa ada penambahan biaya tersembunyi. Ketika Anda menekan tombol "Kunci Penawaran via WhatsApp", penawaran harga tersebut akan langsung kami kunci dan catat untuk proyek Anda.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Bagaimana jika fitur yang saya inginkan belum tercantum di add-on?</span>
+            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Jangan khawatir! Tim kami berpengalaman membuat berbagai sistem custom (seperti web booking, kalkulator kalkulasi custom, portal akademik, dll). Anda cukup menghubungi kami via WhatsApp untuk mendiskusikan alur dan kami akan buatkan penawaran custom yang fleksibel.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Kapan DP 50% dibayarkan?</span>
+            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              DP 50% dibayarkan setelah kesepakatan ruang lingkup kerja dan nama domain disetujui. Dana DP digunakan langsung untuk mengamankan nama domain pilihan Anda, menyewa cloud hosting, serta memulai pengerjaan desain awal.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Berapa lama proses pembuatan setelah penawaran dikunci?</span>
+            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Waktu pengerjaan umumnya berlangsung antara <strong>3 hingga 7 hari kerja</strong> tergantung pada kelengkapan materi teks dan foto yang Anda kirimkan. Untuk paket Minisite bahkan bisa selesai dalam 1 - 2 hari kerja.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand">
+            <div class="brand-icon">K</div>
+            <div class="brand-meta">
+              <div class="brand-name">KHODIM<span>.COM</span></div>
+              <div class="brand-sub">BikinWebsite Studio</div>
+            </div>
+          </div>
+          <p class="footer-brand-p">
+            Layanan jasa bikin website profesional, terima beres, murah, dan terpercaya se-Nusantara. Berpengalaman melayani UMKM, Sekolah, Pondok Pesantren, Perusahaan, dan Instansi.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Paket Website</h5>
+          <ul>
+            <li><a href="/paket-harga">Company Profile</a></li>
+            <li><a href="/paket-harga">Toko Online / Katalog</a></li>
+            <li><a href="/paket-harga">Sekolah & Kampus</a></li>
+            <li><a href="/paket-harga">Minisite Iklan Ads</a></li>
+            <li><a href="/paket-harga">Custom Web & Portal</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Navigasi Penting</h5>
+          <ul>
+            <li><a href="/bikin-website">Beranda</a></li>
+            <li><a href="/paket-harga">Paket Harga</a></li>
+            <li><a href="/estimator-biaya">Estimator Biaya</a></li>
+            <li><a href="/portofolio">Portofolio Klien</a></li>
+            <li><a href="/bikin-website#cara-order">Cara Order</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Kontak Studio</h5>
+          <ul>
+            <li>WhatsApp: <a href="https://wa.me/6285385515582" target="_blank" rel="noopener">+62 853-8551-5582</a></li>
+            <li>Email: salam@khodim.com</li>
+            <li>Melayani klien dari Sabang sampai Merauke secara online</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 Khodim.com Studio. Hak Cipta Dilindungi.</div>
+        <div>Dibuat dengan dedikasi untuk kemajuan digital Indonesia.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       JAVASCRIPT CALCULATOR LOGIC & INTERACTIONS
+       ═══════════════════════════════════════════════════════════════ -->
+  <script>
+    // 1. THEME TOGGLER (DARK / LIGHT DUAL THEME)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+    const htmlEl = document.documentElement;
+
+    const savedTheme = localStorage.getItem('khodim-theme') || 'dark';
+    setTheme(savedTheme);
+
+    function setTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      localStorage.setItem('khodim-theme', theme);
+      if (theme === 'light') {
+        moonIcon.style.display = 'none';
+        sunIcon.style.display = 'block';
+      } else {
+        moonIcon.style.display = 'block';
+        sunIcon.style.display = 'none';
+      }
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const current = htmlEl.getAttribute('data-theme');
+        setTheme(current === 'light' ? 'dark' : 'light');
+      });
+    }
+
+    // 2. MOBILE NAVIGATION DRAWER
+    const hamburgerBtn = document.getElementById('navHamburgerBtn');
+    const mobileDrawer = document.getElementById('mobileNavDrawer');
+    const mobileBackdrop = document.getElementById('mobileNavBackdrop');
+
+    function toggleMobileNav() {
+      if (mobileDrawer.classList.contains('active')) {
+        closeMobileNav();
+      } else {
+        openMobileNav();
+      }
+    }
+
+    function openMobileNav() {
+      if (mobileDrawer) mobileDrawer.classList.add('active');
+      if (mobileBackdrop) mobileBackdrop.classList.add('active');
+      if (hamburgerBtn) hamburgerBtn.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      if (mobileDrawer) mobileDrawer.classList.remove('active');
+      if (mobileBackdrop) mobileBackdrop.classList.remove('active');
+      if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function toggleMobileAccordion(btn) {
+      btn.classList.toggle('active');
+      const content = btn.nextElementSibling;
+      if (content) {
+        content.classList.toggle('open');
+      }
+    }
+
+    // 3. DROPDOWNS HANDLING
+    function closeMegaMenu() {
+      const dd = document.getElementById('navItemDropdown');
+      if (dd) dd.classList.remove('active');
+    }
+
+    document.addEventListener('click', (e) => {
+      const ddMega = document.getElementById('navItemDropdown');
+      const ddHarga = document.getElementById('navItemDropdownHarga');
+      if (ddMega && !ddMega.contains(e.target)) {
+        ddMega.classList.remove('active');
+      }
+      if (ddHarga && !ddHarga.contains(e.target)) {
+        ddHarga.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMegaMenu();
+        closeMobileNav();
+      }
+    });
+
+    // 4. INTERACTIVE CALCULATOR CORE STATE & LOGIC
+    let selectedPackagePrice = 1000000;
+    let selectedPackageName = 'Company Profile Bisnis';
+    let extraPagesCount = 0;
+    const pricePerPage = 75000;
+    let selectedAddons = [];
+
+    function formatRupiah(num) {
+      return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function pilihPaketCalc(el, price, name) {
+      document.querySelectorAll('.calc-pkg-opt').forEach(opt => opt.classList.remove('active'));
+      el.classList.add('active');
+      selectedPackagePrice = price;
+      selectedPackageName = name;
+      renderCalcSummary();
+    }
+
+    function updatePageSlider(val) {
+      extraPagesCount = parseInt(val, 10);
+      const extraCost = extraPagesCount * pricePerPage;
+      const displayEl = document.getElementById('sliderValDisplay');
+      displayEl.textContent = `${extraPagesCount} Halaman (+${formatRupiah(extraCost)})`;
+      renderCalcSummary();
+    }
+
+    function toggleAddon(el) {
+      el.classList.toggle('checked');
+      const svg = el.querySelector('svg');
+      if (svg) svg.style.display = el.classList.contains('checked') ? 'block' : 'none';
+
+      const price = parseInt(el.getAttribute('data-price'), 10);
+      const name = el.getAttribute('data-name');
+
+      if (el.classList.contains('checked')) {
+        selectedAddons.push({ name, price });
+      } else {
+        selectedAddons = selectedAddons.filter(item => item.name !== name);
+      }
+      renderCalcSummary();
+    }
+
+    function renderCalcSummary() {
+      const listContainer = document.getElementById('sumListItems');
+      listContainer.innerHTML = '';
+
+      // Base package row
+      const pkgRow = document.createElement('div');
+      pkgRow.className = 'sum-row';
+      pkgRow.innerHTML = `
+        <span style="font-weight:600;">📦 ${selectedPackageName}</span>
+        <span style="color:var(--text-1);font-family:var(--font-mono);font-weight:700;">${formatRupiah(selectedPackagePrice)}</span>
+      `;
+      listContainer.appendChild(pkgRow);
+
+      // Extra pages row (if > 0)
+      let pagesCost = 0;
+      if (extraPagesCount > 0) {
+        pagesCost = extraPagesCount * pricePerPage;
+        const pageRow = document.createElement('div');
+        pageRow.className = 'sum-row';
+        pageRow.innerHTML = `
+          <span>📄 +${extraPagesCount} Halaman Ekstra</span>
+          <span style="color:var(--emerald-400);font-family:var(--font-mono);">+${formatRupiah(pagesCost)}</span>
+        `;
+        listContainer.appendChild(pageRow);
+      }
+
+      // Addons rows
+      let totalAddons = 0;
+      selectedAddons.forEach(item => {
+        totalAddons += item.price;
+        const div = document.createElement('div');
+        div.className = 'sum-row';
+        div.innerHTML = `
+          <span>🧩 + ${item.name}</span>
+          <span style="color:var(--emerald-400);font-family:var(--font-mono);">+${formatRupiah(item.price)}</span>
+        `;
+        listContainer.appendChild(div);
+      });
+
+      const total = selectedPackagePrice + pagesCost + totalAddons;
+      const dp50 = Math.round(total * 0.5);
+
+      document.getElementById('sumTotalDisplay').textContent = formatRupiah(total);
+      document.getElementById('sumDpDisplay').textContent = `Opsi DP 50% = ${formatRupiah(dp50)}`;
+    }
+
+    function kirimEstimasiWa() {
+      const total = document.getElementById('sumTotalDisplay').textContent;
+      const dp = document.getElementById('sumDpDisplay').textContent;
+      
+      let pagesNote = '';
+      if (extraPagesCount > 0) {
+        pagesNote = `• Tambahan Halaman: +${extraPagesCount} Halaman (+${formatRupiah(extraPagesCount * pricePerPage)})%0A`;
+      }
+
+      let addonText = selectedAddons.map(a => `• ${a.name} (+${formatRupiah(a.price)})`).join('%0A');
+      if (!addonText) addonText = '- (Tanpa Add-on)';
+
+      const text = `Halo Khodim.com, saya ingin memesan website dengan spesifikasi hasil simulasi kalkulator berikut:%0A%0A` +
+        `📦 *Paket Utama:* ${selectedPackageName} (${formatRupiah(selectedPackagePrice)})%0A` +
+        (pagesNote ? pagesNote : '') +
+        `🧩 *Add-On Tambahan:*%0A${addonText}%0A%0A` +
+        `💰 *Estimasi Total:* ${total}%0A` +
+        `💳 *${dp}*%0A%0A` +
+        `Mohon informasi ketersediaan slot pengerjaan dan langkah selanjutnya. Terima kasih!`;
+
+      const waUrl = `https://wa.me/6285385515582?text=${text}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // 5. FAQ ACCORDION
+    function toggleFaq(questionEl) {
+      const item = questionEl.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+      if (!isOpen) {
+        item.classList.add('open');
+      }
+    }
+
+    // 6. SHARE WHATSAPP
+    function shareCalcPageToWA() {
+      const currentUrl = window.location.href;
+      const shareText = `Halo! Mau bikin website tapi ingin hitung estimasi biaya dulu? Cek Kalkulator Estimator Biaya Website Khodim.com di sini:\n\n${currentUrl}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // Initial render
+    renderCalcSummary();
+
+    window.toggleMobileNav = toggleMobileNav;
+    window.openMobileNav = openMobileNav;
+    window.closeMobileNav = closeMobileNav;
+    window.toggleMobileAccordion = toggleMobileAccordion;
+    window.pilihPaketCalc = pilihPaketCalc;
+    window.updatePageSlider = updatePageSlider;
+    window.toggleAddon = toggleAddon;
+    window.kirimEstimasiWa = kirimEstimasiWa;
+    window.toggleFaq = toggleFaq;
+    window.shareCalcPageToWA = shareCalcPageToWA;
+  </script>
+</body>
+</html>

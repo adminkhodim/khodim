@@ -548,6 +548,205 @@
       color: #334155;
     }
 
+    /* Simple Dropdown Menu (Harga & Biaya) */
+    .dropdown-menu-simple {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: 330px;
+      background: rgba(3, 16, 10, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), var(--glow-emerald);
+      padding: 0.75rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .dropdown-menu-simple::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: transparent;
+    }
+    .nav-item-dropdown:hover .dropdown-menu-simple,
+    .nav-item-dropdown.active .dropdown-menu-simple {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-theme="light"] .dropdown-menu-simple {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+    }
+    .dropdown-simple-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+    .dropdown-simple-item:hover, .dropdown-simple-item.active {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+    }
+    [data-theme="light"] .dropdown-simple-item {
+      background: #f8fafc;
+    }
+    [data-theme="light"] .dropdown-simple-item:hover, [data-theme="light"] .dropdown-simple-item.active {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .dropdown-item-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .dropdown-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .dropdown-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .dropdown-item-desc {
+      font-size: 0.73rem;
+      color: var(--text-3);
+      line-height: 1.3;
+    }
+
+    /* Teaser Banners on Homepage */
+    .pricing-teaser-card, .calc-teaser-card {
+      background: linear-gradient(135deg, rgba(6, 32, 20, 0.95) 0%, rgba(10, 48, 30, 0.95) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow-emerald);
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .calc-teaser-card {
+      background: linear-gradient(135deg, rgba(8, 34, 21, 0.9) 0%, rgba(4, 20, 11, 0.9) 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow-cyan);
+    }
+    [data-theme="light"] .pricing-teaser-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.15);
+    }
+    [data-theme="light"] .calc-teaser-card {
+      background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+      border-color: #7dd3fc;
+      box-shadow: 0 15px 40px rgba(6, 182, 212, 0.12);
+    }
+    .teaser-pkg-badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald-400);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .teaser-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+    .teaser-preview-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: var(--transition);
+    }
+    .teaser-preview-item:hover {
+      border-color: var(--emerald-400);
+      transform: translateY(-2px);
+    }
+    .teaser-item-badge {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--emerald-400);
+      text-transform: uppercase;
+    }
+    .teaser-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .teaser-item-price {
+      font-size: 1.15rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .teaser-item-price {
+      color: #047857;
+    }
+    .btn-teaser-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 1rem 1.75rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 20px rgba(52, 211, 153, 0.4);
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-teaser-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(52, 211, 153, 0.6);
+    }
+    .btn-teaser-cta-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+    }
+    .btn-teaser-cta-cyan:hover {
+      box-shadow: 0 6px 28px rgba(6, 182, 212, 0.6);
+    }
+    @media (max-width: 900px) {
+      .pricing-teaser-card, .calc-teaser-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Mobile Accordion inside Drawer */
     .mobile-acc-content {
       max-height: 0;
@@ -3103,19 +3302,40 @@
                 <span>Butuh estimasi biaya custom? Gunakan <strong>Estimator Biaya Instan</strong> kami.</span>
               </div>
               <div class="mega-foot-btns">
-                <a href="#kalkulator" class="btn-mega-calc" onclick="closeMegaMenu()">
+                <a href="/estimator-biaya" class="btn-mega-calc" onclick="closeMegaMenu()">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
                   <span>Estimator Biaya</span>
                 </a>
-                <a href="#paket" class="btn-mega-price" onclick="closeMegaMenu()">
+                <a href="/paket-harga" class="btn-mega-price" onclick="closeMegaMenu()">
                   <span>Tabel Paket Harga</span>
                 </a>
               </div>
             </div>
           </div>
         </li>
-        <li><a href="#paket" class="nav-link">Paket Harga</a></li>
-        <li><a href="#kalkulator" class="nav-link">Estimator Biaya</a></li>
+        <!-- Dropdown: Harga & Biaya -->
+        <li class="nav-item-dropdown" id="navItemDropdownHarga">
+          <a href="/paket-harga" class="nav-link nav-dropdown-trigger" id="hargaDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Harga & Biaya</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="dropdown-menu-simple" id="hargaDropdownWindow" role="region" aria-label="Pilihan Harga dan Estimator Biaya">
+            <a href="/paket-harga" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">🏷️</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Paket Harga Website</span>
+                <span class="dropdown-item-desc">Mulai 500rb, UMKM, Sekolah & Custom</span>
+              </div>
+            </a>
+            <a href="/estimator-biaya" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">🧮</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Estimator Biaya Instan</span>
+                <span class="dropdown-item-desc">Simulasi biaya fleksibel & hitung live DP 50%</span>
+              </div>
+            </a>
+          </div>
+        </li>
         <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
         <li><a href="#cara-order" class="nav-link">Cara Order</a></li>
         <li><a href="#faq" class="nav-link">FAQ</a></li>
@@ -3276,9 +3496,35 @@
           </div>
         </div>
       </li>
-      <li><a href="#paket" onclick="closeMobileNav()" class="mobile-nav-link"><span>Paket Harga</span> <span>→</span></a></li>
+      <!-- Accordion: Harga & Biaya -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Harga & Biaya</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--emerald-400); font-family:var(--font-mono);">2 Pilihan</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content">
+          <div class="mobile-mega-list">
+            <a href="/paket-harga" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏷️</span>
+              <div>
+                <strong>Paket Harga Website</strong>
+                <small>Daftar paket & perbandingan fitur</small>
+              </div>
+            </a>
+            <a href="/estimator-biaya" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🧮</span>
+              <div>
+                <strong>Estimator Biaya Instan</strong>
+                <small>Simulasi kalkulator & DP 50%</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
       <li><a href="#kategori" onclick="closeMobileNav()" class="mobile-nav-link"><span>15 Kategori Bisnis</span> <span>→</span></a></li>
-      <li><a href="#kalkulator" onclick="closeMobileNav()" class="mobile-nav-link"><span>Estimator Biaya</span> <span>→</span></a></li>
       <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
       <li><a href="#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
       <li><a href="#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
@@ -3939,253 +4185,109 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       PRICING PACKAGES & SPECIAL PROMO BANNER
+       PRICING PACKAGES TEASER BANNER (LINK TO /paket-harga)
        ═══════════════════════════════════════════════════════════════ -->
   <section class="pricing-sec" id="paket">
     <div class="container">
-      <div class="sec-head">
-        <div class="sec-chip">Pilihan Paket Investasi</div>
-        <h2 class="sec-h2">Harga Terjangkau, <span class="gradient-text">Kualitas Kelas Atas</span></h2>
-        <p class="sec-p">Pilih paket website yang sesuai dengan skala bisnis Anda saat ini. Semua paket sudah terima beres tanpa biaya tersembunyi.</p>
-      </div>
-
-      <!-- Special Promo Minisite Banner -->
-      <div class="promo-banner">
-        <div class="promo-content">
-          <div class="promo-badge">🔥 SPESIAL PROMO RAMADHAN & BULAN INI • DISKON 50%</div>
-          <h3 class="promo-h3">Paket Minisite / Landing Page Iklan Ads</h3>
-          <p class="promo-desc">
-            Sangat cocok bagi pengiklan Google Ads, Facebook/Instagram Ads, dan TikTok Ads. Satu halaman dengan copywriting tajam, kecepatan tinggi, dan tombol WhatsApp instan.
+      <div class="pricing-teaser-card">
+        <div>
+          <div class="teaser-pkg-badge">🏷️ Pilihan Paket Investasi Terima Beres</div>
+          <h2 class="sec-h2" style="text-align:left; margin-bottom:0.75rem;">
+            Harga Terjangkau, <span class="gradient-text">Kualitas Kelas Atas</span>
+          </h2>
+          <p style="font-size:0.95rem; color:var(--text-2); line-height:1.6; margin-bottom:1.5rem;">
+            Pilih paket website yang sesuai dengan skala bisnis Anda saat ini. Mulai dari <strong>Paket Minisite Rp 500rb</strong>, <strong>Company Profile Rp 1jt</strong>, <strong>Toko Online Rp 1.25jt</strong>, hingga <strong>Sekolah/Instansi Rp 2jt</strong>. Semua paket sudah termasuk Gratis Domain, SSL Lifetime, dan Garansi Maintenance 1 Tahun tanpa biaya tersembunyi.
           </p>
-          <div class="promo-features">
-            <span class="promo-feature-item">✓ Free Domain .my.id / .web.id</span>
-            <span class="promo-feature-item">✓ Free SSL HTTPS</span>
-            <span class="promo-feature-item">✓ 1 Halaman High-Conversion</span>
-            <span class="promo-feature-item">✓ Direct WhatsApp CTA</span>
-            <span class="promo-feature-item">✓ Garansi 1 Tahun</span>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem 1.25rem; margin-bottom:1.75rem;">
+            <span style="font-size:0.84rem; font-weight:600; color:var(--emerald-400); display:flex; align-items:center; gap:0.35rem;">✓ Garansi 1 Tahun Penuh</span>
+            <span style="font-size:0.84rem; font-weight:600; color:var(--emerald-400); display:flex; align-items:center; gap:0.35rem;">✓ Domain & SSL Lifetime</span>
+            <span style="font-size:0.84rem; font-weight:600; color:var(--emerald-400); display:flex; align-items:center; gap:0.35rem;">✓ Desain Custom & Mobile-First</span>
+            <span style="font-size:0.84rem; font-weight:600; color:var(--emerald-400); display:flex; align-items:center; gap:0.35rem;">✓ Bayar DP 50% di Awal</span>
           </div>
-        </div>
-        <div class="promo-pricing-cta">
-          <div class="promo-strike">Rp 1.000.000</div>
-          <div class="promo-price">Rp 500.000</div>
-          <div class="promo-subtext">Perpanjangan mulai Rp 300rb / tahun</div>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Promo%20Minisite%20Rp%20500.000,%20mohon%20info%20selengkapnya" target="_blank" rel="noopener" class="btn-promo-wa">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            <span>Klaim Promo Ini</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Core 4 Packages Grid -->
-      <div class="packages-grid">
-        <!-- 1. Company Profile -->
-        <div class="pkg-card popular">
-          <div class="pkg-badge-popular">Paling Diminati</div>
-          <div class="pkg-category">Profil Bisnis & UMKM</div>
-          <h3 class="pkg-name">Company Profile</h3>
-          <p class="pkg-desc">Meningkatkan kepercayaan dan kredibilitas bisnis di mata calon klien & investor.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.500.000</span></div>
-            <div class="pkg-price-main">Rp 1.000.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
-          </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id / .my.id</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS Lifetime</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>5 Halaman Utama (Home, Tentang, Layanan, Portofolio, Kontak)</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Free Desain Logo Simple</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Chat WhatsApp Interaktif</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20pesan%20Paket%20Website%20Company%20Profile%20Rp%201.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <a href="/paket-harga" class="btn-teaser-cta">
+            <span>Lihat Tabel Paket Harga Lengkap & Matriks Fitur →</span>
           </a>
         </div>
 
-        <!-- 2. Toko Online / Katalog -->
-        <div class="pkg-card">
-          <div class="pkg-category">Pebisnis Retail & Produk</div>
-          <h3 class="pkg-name">Toko Online / Katalog</h3>
-          <p class="pkg-desc">Pamerkan produk Anda secara profesional dengan tombol checkout via WhatsApp otomatis.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 1.850.000</span></div>
-            <div class="pkg-price-main">Rp 1.250.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 500rb / tahun</div>
+        <div class="teaser-preview-grid">
+          <div class="teaser-preview-item">
+            <span class="teaser-item-badge">Promo Spesial</span>
+            <span class="teaser-item-title">Minisite Ads</span>
+            <span class="teaser-item-price">Rp 500.000</span>
+            <small style="font-size:0.72rem; color:var(--text-3);">1 Halaman Iklan Cepat</small>
           </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .com / .id</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis SSL HTTPS & Hosting Cepat</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Katalog Produk + Kategori & Filter</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Order Langsung Kirim Format WhatsApp</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Input Awal 20 Produk Siap Pakai</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Website%20Toko%20Online%20Rp%201.250.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-        <!-- 3. Instansi / Sekolah / Yayasan -->
-        <div class="pkg-card">
-          <div class="pkg-category">Pendidikan & Lembaga</div>
-          <h3 class="pkg-name">Sekolah / Instansi</h3>
-          <p class="pkg-desc">Lengkap dengan portal berita, profil dewan guru/pegawai, dan formulir pendaftaran siswa.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 3.000.000</span></div>
-            <div class="pkg-price-main">Rp 2.000.000</div>
-            <div class="pkg-renew">Perpanjangan: Rp 600rb / tahun</div>
+          <div class="teaser-preview-item" style="border-color:var(--emerald-400); background:rgba(16,185,129,0.08);">
+            <span class="teaser-item-badge" style="color:var(--amber-400);">⭐ Terpopuler</span>
+            <span class="teaser-item-title">Company Profile</span>
+            <span class="teaser-item-price">Rp 1.000.000</span>
+            <small style="font-size:0.72rem; color:var(--text-3);">PT, CV & UMKM Bisnis</small>
           </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Gratis Domain .sch.id / .or.id / .com</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Bandwidth Unmetered & Storage Besar</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Modul Berita, Artikel & Pengumuman</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Formulir PPDB / Kontak Pendaftaran</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Galeri Foto & Video Kegiatan</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20konsultasi%20Paket%20Website%20Sekolah%20Rp%202.000.000" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Pilih Paket Ini</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-        <!-- 4. Website Custom & Sistem Informasi -->
-        <div class="pkg-card">
-          <div class="pkg-category">Arsitektur Khusus</div>
-          <h3 class="pkg-name">Custom & Sistem</h3>
-          <p class="pkg-desc">Untuk kebutuhan sistem informasi manajemen, integrasi API, database custom, & alur khusus.</p>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price-start">Mulai dari: <span class="pkg-price-strike">Rp 6.000.000</span></div>
-            <div class="pkg-price-main">Rp 4.000.000</div>
-            <div class="pkg-renew">Perpanjangan menyesuaikan kapasitas</div>
+          <div class="teaser-preview-item">
+            <span class="teaser-item-badge">Retail & Produk</span>
+            <span class="teaser-item-title">Toko Online</span>
+            <span class="teaser-item-price">Rp 1.250.000</span>
+            <small style="font-size:0.72rem; color:var(--text-3);">Order Format WhatsApp</small>
           </div>
-          <ul class="pkg-features-list">
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Desain Full Custom & Eksklusif</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Database & Multi-Level User Roles</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Integrasi Payment Gateway / WhatsApp API</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Dashboard Monitoring & Ekspor Laporan</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>High Security & Cloud Hosting</span></li>
-            <li class="pkg-feature-item"><svg class="pkg-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Garansi Maintenance 1 Tahun</span></li>
-          </ul>
-          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20butuh%20Website%20Custom%20/%20Sistem%20Informasi,%20bisa%20diskusi%20kebutuhannya?" target="_blank" rel="noopener" class="btn-pkg-action">
-            <span>Diskusi Kebutuhan</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
+          <div class="teaser-preview-item">
+            <span class="teaser-item-badge">Edukasi & Lembaga</span>
+            <span class="teaser-item-title">Sekolah / Instansi</span>
+            <span class="teaser-item-price">Rp 2.000.000</span>
+            <small style="font-size:0.72rem; color:var(--text-3);">Portal Berita & PPDB</small>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       SMART WEBSITE COST ESTIMATOR (KALKULATOR REAL-TIME)
+       COST ESTIMATOR TEASER BANNER (LINK TO /estimator-biaya)
        ═══════════════════════════════════════════════════════════════ -->
   <section class="calculator-sec" id="kalkulator">
     <div class="container">
-      <div class="sec-head">
-        <div class="sec-chip">Interactive Cost Simulator</div>
-        <h2 class="sec-h2">Simulasikan Kebutuhan & <span class="gradient-text">Estimasi Biaya Transparan</span></h2>
-        <p class="sec-p">Pilih paket dasar dan centang add-on fitur yang Anda butuhkan. Biaya total dan opsi DP 50% akan langsung dihitung otomatis.</p>
-      </div>
-
-      <div class="calc-container">
-        <!-- Left: Options Input -->
-        <div class="calc-options-col">
-          <h3>Pilih Paket Dasar Website</h3>
-          <p class="calc-subtitle">Setiap paket sudah mencakup Domain, SSL, Hosting 1 Tahun, dan Garansi.</p>
-
-          <div class="calc-package-select">
-            <div class="calc-pkg-opt" data-price="500000" data-name="Promo Minisite Ads" onclick="pilihPaketCalc(this, 500000, 'Promo Minisite Ads')">
-              <span class="calc-opt-name">Minisite Ads (1 Hal)</span>
-              <span class="calc-opt-price">Rp 500.000</span>
-            </div>
-            <div class="calc-pkg-opt active" data-price="1000000" data-name="Company Profile" onclick="pilihPaketCalc(this, 1000000, 'Company Profile')">
-              <span class="calc-opt-name">Company Profile</span>
-              <span class="calc-opt-price">Rp 1.000.000</span>
-            </div>
-            <div class="calc-pkg-opt" data-price="1250000" data-name="Toko Online Katalog" onclick="pilihPaketCalc(this, 1250000, 'Toko Online Katalog')">
-              <span class="calc-opt-name">Toko Online / Katalog</span>
-              <span class="calc-opt-price">Rp 1.250.000</span>
-            </div>
-            <div class="calc-pkg-opt" data-price="2000000" data-name="Instansi / Sekolah" onclick="pilihPaketCalc(this, 2000000, 'Instansi / Sekolah')">
-              <span class="calc-opt-name">Sekolah / Instansi</span>
-              <span class="calc-opt-price">Rp 2.000.000</span>
-            </div>
+      <div class="calc-teaser-card">
+        <div>
+          <div class="teaser-pkg-badge" style="background:rgba(6,182,212,0.15); border-color:var(--cyan-400); color:var(--cyan-400);">🧮 Interactive Cost Simulator</div>
+          <h2 class="sec-h2" style="text-align:left; margin-bottom:0.75rem;">
+            Simulasikan Kebutuhan & <span class="gradient-text">Estimasi Biaya Transparan</span>
+          </h2>
+          <p style="font-size:0.95rem; color:var(--text-2); line-height:1.6; margin-bottom:1.5rem;">
+            Gunakan kalkulator interaktif kami untuk merancang website impian Anda. Sesuaikan paket dasar, tentukan slider penambahan halaman, centang fitur add-on (seperti Payment Gateway QRIS, WhatsApp Auto Notifikasi, Multi Bahasa), dan langsung dapatkan rincian biaya total serta <strong>opsi DP 50%</strong>.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.6rem 1.25rem; margin-bottom:1.75rem;">
+            <span style="font-size:0.84rem; font-weight:600; color:var(--cyan-400); display:flex; align-items:center; gap:0.35rem;">✓ Simulasi Real-Time 10 Detik</span>
+            <span style="font-size:0.84rem; font-weight:600; color:var(--cyan-400); display:flex; align-items:center; gap:0.35rem;">✓ Rincian Biaya Tetap & Tanpa Hidden Fee</span>
+            <span style="font-size:0.84rem; font-weight:600; color:var(--cyan-400); display:flex; align-items:center; gap:0.35rem;">✓ Kunci Penawaran Otomatis ke WhatsApp</span>
           </div>
-
-          <div class="calc-group-title">Tambah Fitur & Add-On Opsional:</div>
-          <div class="calc-addons-list">
-            <div class="calc-addon-item" data-price="350000" data-name="WhatsApp Auto Notifikasi" onclick="toggleAddon(this)">
-              <div class="calc-addon-info">
-                <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <span class="calc-addon-text">Integrasi WhatsApp Gateway Notifikasi Otomatis</span>
-              </div>
-              <span class="calc-addon-price">+Rp 350.000</span>
-            </div>
-
-            <div class="calc-addon-item" data-price="450000" data-name="Payment Gateway Midtrans/QRIS" onclick="toggleAddon(this)">
-              <div class="calc-addon-info">
-                <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <span class="calc-addon-text">Payment Gateway Otomatis (QRIS, VA Bank & E-Wallet)</span>
-              </div>
-              <span class="calc-addon-price">+Rp 450.000</span>
-            </div>
-
-            <div class="calc-addon-item" data-price="300000" data-name="SEO On-Page Lanjutan & Schema" onclick="toggleAddon(this)">
-              <div class="calc-addon-info">
-                <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <span class="calc-addon-text">Optimasi SEO On-Page Lanjutan & Schema Google</span>
-              </div>
-              <span class="calc-addon-price">+Rp 300.000</span>
-            </div>
-
-            <div class="calc-addon-item" data-price="350000" data-name="Multi Bahasa Indonesia/Inggris" onclick="toggleAddon(this)">
-              <div class="calc-addon-info">
-                <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <span class="calc-addon-text">Fitur Multi-Bahasa (Indonesia - English / Arab)</span>
-              </div>
-              <span class="calc-addon-price">+Rp 350.000</span>
-            </div>
-
-            <div class="calc-addon-item" data-price="250000" data-name="Copywriting Artikel & Konten" onclick="toggleAddon(this)">
-              <div class="calc-addon-info">
-                <div class="calc-addon-cb"><svg style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <span class="calc-addon-text">Jasa Penulisan Copywriting Teks Profesional</span>
-              </div>
-              <span class="calc-addon-price">+Rp 250.000</span>
-            </div>
-          </div>
+          <a href="/estimator-biaya" class="btn-teaser-cta btn-teaser-cta-cyan">
+            <span>Buka Kalkulator Estimator Biaya Instan →</span>
+          </a>
         </div>
 
-        <!-- Right: Real-time Summary Card -->
-        <div class="calc-summary-col">
-          <div>
-            <div class="summary-header">
-              <h4>Ringkasan Estimasi Biaya</h4>
-              <p style="font-size:0.8rem;color:var(--text-3)">Biaya tetap & transparan, bayar DP 50% di awal.</p>
+        <div style="background:var(--bg-card); border:2px solid var(--border-strong); border-radius:var(--radius-lg); padding:1.75rem; display:flex; flex-direction:column; gap:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.75rem;">
+            <span style="font-weight:700; font-size:0.9rem; color:var(--text-1);">Preview Simulasi Biaya</span>
+            <span style="font-size:0.75rem; font-family:var(--font-mono); color:var(--cyan-400); background:rgba(6,182,212,0.12); padding:0.2rem 0.5rem; border-radius:var(--radius-pill);">Live Simulator</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.82rem; color:var(--text-3);">
+            <div style="display:flex; justify-content:space-between;">
+              <span>• Paket Company Profile</span>
+              <span style="font-family:var(--font-mono); color:var(--text-1);">Rp 1.000.000</span>
             </div>
-
-            <div class="summary-items-list" id="sumListItems">
-              <div class="sum-row">
-                <span id="sumPkgLabel">Company Profile</span>
-                <span id="sumPkgVal" style="color:var(--text-1);font-family:var(--font-mono)">Rp 1.000.000</span>
-              </div>
-              <!-- Dynamically populated addons -->
+            <div style="display:flex; justify-content:space-between;">
+              <span>• WhatsApp Auto Notifikasi</span>
+              <span style="font-family:var(--font-mono); color:var(--emerald-400);">+Rp 350.000</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>• Payment Gateway QRIS</span>
+              <span style="font-family:var(--font-mono); color:var(--emerald-400);">+Rp 450.000</span>
             </div>
           </div>
-
-          <div>
-            <div class="sum-row total-row">
-              <span class="sum-total-label">Total Investasi</span>
-              <span class="sum-total-val" id="sumTotalDisplay">Rp 1.000.000</span>
-            </div>
-            <div class="sum-dp-note" id="sumDpDisplay">Opsi DP 50% = Rp 500.000</div>
-
-            <button class="btn-calc-wa" onclick="kirimEstimasiWa()">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>Kunci Penawaran via WhatsApp</span>
-            </button>
+          <div style="border-top:1px solid var(--border); padding-top:0.75rem; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; font-size:0.95rem; color:var(--text-1);">Total Investasi:</span>
+            <span style="font-family:var(--font-mono); font-weight:800; font-size:1.35rem; color:var(--emerald-400);">Rp 1.800.000</span>
+          </div>
+          <div style="background:rgba(6,182,212,0.12); border:1px solid rgba(6,182,212,0.3); border-radius:var(--radius-sm); padding:0.4rem; text-align:center; font-family:var(--font-mono); font-size:0.78rem; font-weight:700; color:var(--cyan-400);">
+            Opsi DP 50% = Rp 900.000
           </div>
         </div>
       </div>
@@ -5177,11 +5279,15 @@
       }
     }
 
-    // Dismiss Mega Menu on click outside or Escape key
+    // Dismiss Mega Menu & Dropdown on click outside or Escape key
     document.addEventListener('click', (e) => {
       const dd = document.getElementById('navItemDropdown');
+      const ddHarga = document.getElementById('navItemDropdownHarga');
       if (dd && !dd.contains(e.target)) {
         dd.classList.remove('active');
+      }
+      if (ddHarga && !ddHarga.contains(e.target)) {
+        ddHarga.classList.remove('active');
       }
     });
 

@@ -455,6 +455,93 @@
       color: #334155;
     }
 
+    /* Simple Dropdown Menu (Harga & Biaya) */
+    .dropdown-menu-simple {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: 330px;
+      background: rgba(3, 16, 10, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), var(--glow-emerald);
+      padding: 0.75rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .dropdown-menu-simple::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: transparent;
+    }
+    .nav-item-dropdown:hover .dropdown-menu-simple,
+    .nav-item-dropdown.active .dropdown-menu-simple {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-theme="light"] .dropdown-menu-simple {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+    }
+    .dropdown-simple-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+    .dropdown-simple-item:hover, .dropdown-simple-item.active {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--border-strong);
+      transform: translateX(4px);
+    }
+    [data-theme="light"] .dropdown-simple-item {
+      background: #f8fafc;
+    }
+    [data-theme="light"] .dropdown-simple-item:hover, [data-theme="light"] .dropdown-simple-item.active {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .dropdown-item-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .dropdown-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .dropdown-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .dropdown-item-desc {
+      font-size: 0.73rem;
+      color: var(--text-3);
+      line-height: 1.3;
+    }
+
     /* Mobile Accordion inside Drawer */
     .mobile-acc-content {
       max-height: 0;
@@ -1867,19 +1954,40 @@
                 <span>Butuh estimasi biaya custom? Gunakan <strong>Estimator Biaya Instan</strong> kami.</span>
               </div>
               <div class="mega-foot-btns">
-                <a href="/bikin-website#kalkulator" class="btn-mega-calc">
+                <a href="/estimator-biaya" class="btn-mega-calc">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
                   <span>Estimator Biaya</span>
                 </a>
-                <a href="/bikin-website#paket" class="btn-mega-price">
+                <a href="/paket-harga" class="btn-mega-price">
                   <span>Tabel Paket Harga</span>
                 </a>
               </div>
             </div>
           </div>
         </li>
-        <li><a href="/bikin-website#paket" class="nav-link">Paket Harga</a></li>
-        <li><a href="/bikin-website#kalkulator" class="nav-link">Estimator Biaya</a></li>
+        <!-- Dropdown: Harga & Biaya -->
+        <li class="nav-item-dropdown" id="navItemDropdownHarga">
+          <a href="/paket-harga" class="nav-link nav-dropdown-trigger" id="hargaDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Harga & Biaya</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="dropdown-menu-simple" id="hargaDropdownWindow" role="region" aria-label="Pilihan Harga dan Estimator Biaya">
+            <a href="/paket-harga" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">🏷️</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Paket Harga Website</span>
+                <span class="dropdown-item-desc">Mulai 500rb, UMKM, Sekolah & Custom</span>
+              </div>
+            </a>
+            <a href="/estimator-biaya" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">🧮</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Estimator Biaya Instan</span>
+                <span class="dropdown-item-desc">Simulasi biaya fleksibel & hitung live DP 50%</span>
+              </div>
+            </a>
+          </div>
+        </li>
         <li><a href="/portofolio" class="nav-link active">Portofolio</a></li>
         <li><a href="/bikin-website#cara-order" class="nav-link">Cara Order</a></li>
         <li><a href="/bikin-website#faq" class="nav-link">FAQ</a></li>
@@ -2040,9 +2148,35 @@
           </div>
         </div>
       </li>
-      <li><a href="/bikin-website#paket" onclick="closeMobileNav()" class="mobile-nav-link"><span>Paket Harga</span> <span>→</span></a></li>
+      <!-- Accordion: Harga & Biaya -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Harga & Biaya</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(34,197,94,0.15); color:var(--emerald-400); font-family:var(--font-mono);">2 Pilihan</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content">
+          <div class="mobile-mega-list">
+            <a href="/paket-harga" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🏷️</span>
+              <div>
+                <strong>Paket Harga Website</strong>
+                <small>Daftar paket & perbandingan fitur</small>
+              </div>
+            </a>
+            <a href="/estimator-biaya" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>🧮</span>
+              <div>
+                <strong>Estimator Biaya Instan</strong>
+                <small>Simulasi kalkulator & DP 50%</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
       <li><a href="/bikin-website#kategori" onclick="closeMobileNav()" class="mobile-nav-link"><span>15 Kategori Bisnis</span> <span>→</span></a></li>
-      <li><a href="/bikin-website#kalkulator" onclick="closeMobileNav()" class="mobile-nav-link"><span>Estimator Biaya</span> <span>→</span></a></li>
       <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link active"><span>Portofolio</span> <span>→</span></a></li>
       <li><a href="/bikin-website#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
       <li><a href="/bikin-website#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
@@ -3007,11 +3141,15 @@
       }
     }
 
-    // Dismiss Mega Menu on click outside or Escape key
+    // Dismiss Mega Menu & Dropdown on click outside or Escape key
     document.addEventListener('click', (e) => {
       const dd = document.getElementById('navItemDropdown');
+      const ddHarga = document.getElementById('navItemDropdownHarga');
       if (dd && !dd.contains(e.target)) {
         dd.classList.remove('active');
+      }
+      if (ddHarga && !ddHarga.contains(e.target)) {
+        ddHarga.classList.remove('active');
       }
     });
 

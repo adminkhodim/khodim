@@ -52,6 +52,14 @@
       "destination": "/portofolio.html"
     },
     {
+      "source": "/paket-harga",
+      "destination": "/paket-harga.html"
+    },
+    {
+      "source": "/estimator-biaya",
+      "destination": "/estimator-biaya.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
