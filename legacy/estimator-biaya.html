@@ -1363,20 +1363,116 @@
     }
 
     @media (max-width: 768px) {
+      .container {
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+      }
+      .hero-calc {
+        padding: 3rem 0 2rem;
+      }
+      .hero-h1 {
+        font-size: clamp(1.85rem, 6.5vw, 2.5rem);
+        margin-bottom: 1rem;
+      }
+      .hero-desc {
+        font-size: 0.95rem;
+        margin-bottom: 1.75rem;
+      }
+      .calc-package-select {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .calc-pkg-opt {
+        padding: 1rem 0.9rem;
+      }
+      .calc-options-col {
+        padding: 1.6rem 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+      .calc-step-title {
+        font-size: 1.15rem;
+      }
+      .slider-box {
+        padding: 1.15rem 1.15rem;
+      }
+      .range-input::-webkit-slider-thumb {
+        width: 26px;
+        height: 26px;
+      }
+      .calc-addon-item {
+        padding: 0.85rem 1rem;
+        gap: 0.75rem;
+      }
+      .calc-addon-info {
+        gap: 0.75rem;
+      }
+      .calc-addon-text {
+        font-size: 0.84rem;
+        line-height: 1.35;
+      }
+      .calc-addon-price {
+        font-size: 0.82rem;
+        flex-shrink: 0;
+      }
+      .calc-summary-col {
+        padding: 1.6rem 1.25rem;
+        border-radius: var(--radius-lg);
+        margin-top: 1.25rem;
+      }
+      .summary-header h4 {
+        font-size: 1.25rem;
+      }
+      .sum-total-val {
+        font-size: 1.75rem;
+      }
+      .btn-calc-wa {
+        width: 100%;
+        justify-content: center;
+        padding: 0.95rem 1.25rem;
+        font-size: 0.94rem;
+      }
+      .teaser-pkg-banner {
+        padding: 1.75rem 1.25rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 3.5rem;
+        gap: 1.5rem;
+      }
+      .teaser-pkg-h3 {
+        font-size: 1.4rem;
+      }
+      .teaser-pkg-p {
+        font-size: 0.88rem;
+      }
+      .btn-open-pkg {
+        width: 100%;
+        justify-content: center;
+      }
+      .trust-sec {
+        margin-bottom: 3.5rem;
+      }
+      .trust-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .trust-card {
+        padding: 1.35rem 1.15rem;
+      }
+      .faq-sec {
+        margin-bottom: 3.5rem;
+      }
+      .faq-question {
+        padding: 1rem 1.15rem;
+        font-size: 0.92rem;
+      }
+      .faq-answer {
+        padding: 0 1.15rem 1.15rem;
+        font-size: 0.85rem;
+      }
       .nav-menu, .nav-actions .btn-share-nav, .nav-actions .btn-contact-nav {
         display: none;
       }
       .nav-hamburger-btn {
         display: flex;
-      }
-      .calc-package-select {
-        grid-template-columns: 1fr;
-      }
-      .calc-options-col {
-        padding: 1.5rem;
-      }
-      .calc-summary-col {
-        padding: 1.5rem;
       }
       .footer-grid {
         grid-template-columns: 1fr;
@@ -1386,6 +1482,28 @@
         flex-direction: column;
         gap: 0.75rem;
         text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+      }
+      .hero-h1 {
+        font-size: 1.75rem;
+      }
+      .calc-options-col {
+        padding: 1.25rem 0.95rem;
+      }
+      .calc-summary-col {
+        padding: 1.25rem 0.95rem;
+      }
+      .calc-addon-item {
+        padding: 0.75rem 0.85rem;
+      }
+      .sum-total-val {
+        font-size: 1.6rem;
       }
     }
   </style>

@@ -1117,9 +1117,32 @@
       color: var(--text-3);
     }
 
+    .table-scroll-hint {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--emerald-400);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.5rem 1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    [data-theme="light"] .table-scroll-hint {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
     .table-responsive-wrapper {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
       border-radius: var(--radius-xl);
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
@@ -1515,18 +1538,158 @@
       }
     }
 
+    @media (max-width: 900px) {
+      .table-scroll-hint {
+        display: flex;
+      }
+    }
+
     @media (max-width: 768px) {
+      .container {
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+      }
+      .hero-pricing {
+        padding: 3rem 0 2rem;
+      }
+      .hero-h1 {
+        font-size: clamp(1.85rem, 6.5vw, 2.5rem);
+        margin-bottom: 1rem;
+      }
+      .hero-desc {
+        font-size: 0.95rem;
+        margin-bottom: 1.75rem;
+      }
+      .hero-trust-pills {
+        gap: 0.5rem 0.6rem;
+      }
+      .trust-pill {
+        font-size: 0.76rem;
+        padding: 0.35rem 0.75rem;
+      }
+      .promo-banner {
+        padding: 1.6rem 1.25rem;
+        margin-bottom: 2.75rem;
+        border-radius: var(--radius-lg);
+        gap: 1.5rem;
+      }
+      .promo-h3 {
+        font-size: 1.35rem;
+      }
+      .promo-desc {
+        font-size: 0.88rem;
+        margin-bottom: 1rem;
+      }
+      .promo-features {
+        gap: 0.5rem 1rem;
+      }
+      .promo-pricing-cta {
+        width: 100%;
+        min-width: 0;
+        align-items: stretch;
+      }
+      .btn-promo-wa {
+        width: 100%;
+        justify-content: center;
+      }
+      .packages-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-bottom: 3.5rem;
+      }
+      .pkg-card {
+        padding: 1.75rem 1.35rem;
+        border-radius: var(--radius-lg);
+      }
+      .pkg-desc {
+        min-height: auto;
+        margin-bottom: 1.2rem;
+      }
+      .btn-pkg-action {
+        width: 100%;
+      }
+      .matrix-sec {
+        margin-bottom: 3.5rem;
+      }
+      .sec-head {
+        margin-bottom: 1.75rem;
+      }
+      .sec-h2 {
+        font-size: 1.65rem;
+      }
+      .compare-table {
+        min-width: 760px;
+        font-size: 0.82rem;
+      }
+      .compare-table th, .compare-table td {
+        padding: 0.75rem 0.85rem;
+      }
+      .compare-table thead th.col-feature {
+        width: 32%;
+        min-width: 155px;
+      }
+      .compare-table thead th.col-pkg {
+        min-width: 110px;
+        font-size: 0.8rem;
+      }
+      .compare-table th:first-child,
+      .compare-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--bg-surface);
+        z-index: 3;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
+      }
+      [data-theme="light"] .compare-table th:first-child,
+      [data-theme="light"] .compare-table td:first-child {
+        background: #f1f5f9;
+        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+      }
+      .compare-table thead th:first-child {
+        z-index: 5;
+      }
+      .teaser-calc-card {
+        padding: 1.75rem 1.25rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 3.5rem;
+        gap: 1.5rem;
+      }
+      .teaser-calc-h3 {
+        font-size: 1.4rem;
+      }
+      .teaser-calc-p {
+        font-size: 0.88rem;
+      }
+      .btn-open-calc {
+        width: 100%;
+        justify-content: center;
+      }
+      .trust-sec {
+        margin-bottom: 3.5rem;
+      }
+      .trust-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .trust-card {
+        padding: 1.35rem 1.15rem;
+      }
+      .faq-sec {
+        margin-bottom: 3.5rem;
+      }
+      .faq-question {
+        padding: 1rem 1.15rem;
+        font-size: 0.92rem;
+      }
+      .faq-answer {
+        padding: 0 1.15rem 1.15rem;
+        font-size: 0.85rem;
+      }
       .nav-menu, .nav-actions .btn-share-nav, .nav-actions .btn-contact-nav {
         display: none;
       }
       .nav-hamburger-btn {
         display: flex;
-      }
-      .packages-grid {
-        grid-template-columns: 1fr;
-      }
-      .trust-cards-grid {
-        grid-template-columns: 1fr;
       }
       .footer-grid {
         grid-template-columns: 1fr;
@@ -1536,6 +1699,25 @@
         flex-direction: column;
         gap: 0.75rem;
         text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+      }
+      .hero-h1 {
+        font-size: 1.75rem;
+      }
+      .promo-price {
+        font-size: 1.95rem;
+      }
+      .pkg-price-main {
+        font-size: 1.7rem;
+      }
+      .pkg-card {
+        padding: 1.5rem 1rem;
       }
     }
   </style>
@@ -2021,6 +2203,10 @@
         <div class="sec-chip">Perbandingan Komprehensif</div>
         <h2 class="sec-h2">Matriks Fitur & <span class="gradient-text">Spesifikasi Detail Paket</span></h2>
         <p class="sec-p">Bandingkan setiap fitur secara objektif untuk memastikan paket yang Anda pilih sesuai dengan target pengembangan bisnis Anda.</p>
+      </div>
+
+      <div class="table-scroll-hint">
+        <span>👉 Geser tabel ke samping untuk melihat detail semua paket →</span>
       </div>
 
       <div class="table-responsive-wrapper">

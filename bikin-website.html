@@ -728,7 +728,8 @@
       box-shadow: 0 4px 20px rgba(52, 211, 153, 0.4);
       transition: var(--transition);
       text-decoration: none;
-      white-space: nowrap;
+      white-space: normal;
+      text-align: center;
     }
     .btn-teaser-cta:hover {
       transform: translateY(-2px);
@@ -744,6 +745,36 @@
     @media (max-width: 900px) {
       .pricing-teaser-card, .calc-teaser-card {
         grid-template-columns: 1fr;
+        padding: 2.25rem 1.75rem;
+        gap: 2rem;
+      }
+    }
+    @media (max-width: 768px) {
+      .pricing-teaser-card, .calc-teaser-card {
+        padding: 1.65rem 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+      .btn-teaser-cta {
+        width: 100%;
+        justify-content: center;
+        padding: 0.95rem 1.25rem;
+        font-size: 0.92rem;
+        line-height: 1.35;
+      }
+    }
+    @media (max-width: 480px) {
+      .pricing-teaser-card, .calc-teaser-card {
+        padding: 1.35rem 1rem;
+      }
+      .teaser-preview-grid {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+      .teaser-preview-item {
+        padding: 0.75rem 0.85rem;
+      }
+      .teaser-item-price {
+        font-size: 1.05rem;
       }
     }
 
