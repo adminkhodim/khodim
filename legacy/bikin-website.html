@@ -1221,69 +1221,501 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       5. FOUR TRUST PILLARS
+       5. 16:9 AUTOMATIC VALUE BANNER SLIDER (GARANSI, DOMAIN, RESPONSIVE, SUPPORT)
        ═══════════════════════════════════════════════════════════════ */
-    .trust-sec {
-      padding: 2.5rem 0 4.5rem;
-    }
-    .trust-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.25rem;
-    }
-    .trust-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem 1.4rem;
-      transition: var(--transition);
+    .trust-slider-sec {
+      padding: 2rem 0 4rem;
       position: relative;
+    }
+    .trust-banner-slider-16-9 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.15) 0%, rgba(2, 10, 6, 0.98) 75%);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), var(--glow-emerald);
       overflow: hidden;
+      user-select: none;
     }
-    [data-theme="light"] .trust-card {
-      background: #ffffff;
-      border-color: rgba(16, 185, 129, 0.2);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    [data-theme="light"] .trust-banner-slider-16-9 {
+      background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.15) 0%, #ffffff 75%);
+      border-color: #cbd5e1;
+      box-shadow: 0 15px 45px rgba(16, 185, 129, 0.12);
     }
-    .trust-card:hover {
-      border-color: var(--emerald-400);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), var(--glow-emerald);
+    .trust-slider-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
     }
-    [data-theme="light"] .trust-card:hover {
-      border-color: #059669;
-      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
+    .trust-slide-item {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.97) translateX(30px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+      z-index: 1;
+      display: flex;
+      align-items: center;
     }
-    .trust-icon {
-      width: 48px; height: 48px; border-radius: 14px;
+    .trust-slide-item.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1) translateX(0);
+      z-index: 2;
+    }
+    .slide-ambient-orb {
+      position: absolute;
+      right: 5%;
+      top: 15%;
+      width: 450px;
+      height: 450px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .slide-orb-emerald { background: var(--emerald-400); }
+    .slide-orb-cyan { background: var(--cyan-400); }
+    .slide-orb-gold { background: var(--amber-400); }
+    .slide-orb-purple { background: #a855f7; }
+
+    .trust-slide-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+      gap: 2.5rem;
+      padding: 3rem 4rem 3.5rem;
+      box-sizing: border-box;
+    }
+    .slide-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .slide-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      width: fit-content;
+    }
+    .badge-emerald {
       background: rgba(34, 197, 94, 0.12);
       border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
       color: var(--emerald-400);
-      margin-bottom: 1.15rem;
     }
-    [data-theme="light"] .trust-icon {
-      background: rgba(16, 185, 129, 0.12);
+    [data-theme="light"] .badge-emerald {
+      background: #ecfdf5;
       color: #047857;
+      border-color: #a7f3d0;
     }
-    .trust-title {
-      font-family: var(--font-display);
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-1);
-      margin-bottom: 0.45rem;
+    .badge-cyan {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: var(--cyan-400);
     }
-    .trust-desc {
-      font-size: 0.86rem;
-      color: var(--text-3);
-      line-height: 1.55;
+    [data-theme="light"] .badge-cyan {
+      background: #ecfeff;
+      color: #0891b2;
+      border-color: #a5f3fc;
+    }
+    .badge-gold {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--amber-400);
+    }
+    [data-theme="light"] .badge-gold {
+      background: #fffbeb;
+      color: #d97706;
+      border-color: #fde68a;
     }
 
-    @media (max-width: 992px) {
-      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
-    @media (max-width: 600px) {
-      .trust-grid { grid-template-columns: 1fr; }
+    .slide-desc {
+      font-size: clamp(0.88rem, 1.15vw, 0.98rem);
+      color: var(--text-2);
+      line-height: 1.6;
+      max-width: 580px;
+    }
+    .slide-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      margin: 0.25rem 0 0.5rem;
+    }
+    .slide-pill-item {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--emerald-400);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    [data-theme="light"] .slide-pill-item {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .slide-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .btn-slide-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gradient);
+      color: #021a0f;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 18px rgba(52, 211, 153, 0.4);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn-slide-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(52, 211, 153, 0.6);
+    }
+    .btn-slide-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      box-shadow: 0 4px 18px rgba(6, 182, 212, 0.4);
+    }
+    .btn-slide-cyan:hover {
+      box-shadow: 0 6px 24px rgba(6, 182, 212, 0.6);
+    }
+    .btn-slide-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #10b981 100%);
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.4);
+    }
+    .btn-slide-gold:hover {
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.6);
+    }
+    .btn-slide-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.8rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn-slide-secondary:hover {
+      border-color: var(--emerald-400);
+      color: var(--text-1);
+      transform: translateY(-2px);
+    }
+
+    /* Right Showcase Mockup Card */
+    .slide-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .slide-mockup-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(6, 26, 17, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), var(--glow-emerald);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      position: relative;
+      animation: floatSmooth 6s ease-in-out infinite;
+    }
+    [data-theme="light"] .slide-mockup-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #cbd5e1;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    }
+    @keyframes floatSmooth {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .mockup-top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+    .mockup-badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--emerald-400);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      box-shadow: 0 0 10px var(--emerald-400);
+      animation: pulseLive 2s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+    .mockup-stat-main {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1;
+    }
+    .mockup-stat-sub {
+      font-size: 0.82rem;
+      color: var(--text-3);
+    }
+    .mockup-features-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .mockup-mini-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-2);
+      padding: 0.35rem 0.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-sm);
+    }
+    [data-theme="light"] .mockup-mini-item {
+      background: #f8fafc;
+    }
+
+    /* Arrows */
+    .slider-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(3, 16, 10, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: var(--transition);
+    }
+    [data-theme="light"] .slider-arrow-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    .slider-arrow-btn:hover {
+      background: var(--accent-gradient);
+      color: #021a0f;
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .slider-arrow-btn.prev { left: 1.25rem; }
+    .slider-arrow-btn.next { right: 1.25rem; }
+
+    /* Bottom Indicators with Live Progress */
+    .slider-nav-indicators {
+      position: absolute;
+      bottom: 1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 10;
+    }
+    .slider-indicator-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      color: var(--text-3);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    [data-theme="light"] .slider-indicator-pill {
+      background: rgba(0, 0, 0, 0.04);
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+    .slider-indicator-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-1);
+    }
+    .slider-indicator-pill.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--emerald-400);
+      color: var(--emerald-400);
+    }
+    [data-theme="light"] .slider-indicator-pill.active {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #047857;
+    }
+    .indicator-progress-track {
+      width: 22px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    [data-theme="light"] .indicator-progress-track {
+      background: rgba(0, 0, 0, 0.15);
+    }
+    .indicator-progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--emerald-400);
+      border-radius: 2px;
+    }
+    .slider-indicator-pill.active .indicator-progress-fill {
+      animation: fillSlideProgress 5000ms linear infinite;
+    }
+    @keyframes fillSlideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Responsive Breakpoints for 16:9 Slider */
+    @media (max-width: 1080px) {
+      .trust-banner-slider-16-9 {
+        max-height: 500px;
+      }
+      .trust-slide-content {
+        padding: 2.5rem 3rem 3rem;
+        gap: 1.75rem;
+      }
+    }
+    @media (max-width: 900px) {
+      .trust-banner-slider-16-9 {
+        aspect-ratio: auto;
+        min-height: 460px;
+      }
+      .trust-slide-content {
+        grid-template-columns: 1fr;
+        padding: 2.25rem 2rem 3.5rem;
+      }
+      .slide-visual {
+        display: none;
+      }
+    }
+    @media (max-width: 640px) {
+      .trust-banner-slider-16-9 {
+        min-height: 480px;
+        border-radius: var(--radius-lg);
+      }
+      .trust-slide-content {
+        padding: 1.35rem 1.1rem 3.5rem;
+        gap: 0.75rem;
+      }
+      .slide-badge-wrap {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.65rem;
+      }
+      .slide-title {
+        font-size: 1.3rem;
+        line-height: 1.25;
+      }
+      .slide-desc {
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+      .slide-pills-row {
+        gap: 0.35rem 0.5rem;
+        margin: 0.1rem 0;
+      }
+      .slide-pill-item {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.55rem;
+      }
+      .slider-arrow-btn {
+        display: none;
+      }
+      .indicator-pill-text {
+        display: none;
+      }
+      .slider-indicator-pill {
+        padding: 0.35rem;
+      }
+      .indicator-progress-track {
+        width: 18px;
+      }
+      .slide-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.55rem;
+        margin-top: 0.25rem;
+      }
+      .btn-slide-primary, .btn-slide-secondary {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+      }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -2989,13 +3421,9 @@
         padding: 2.75rem 0;
       }
 
-      /* 4 Trust Pillars Mobile */
-      .trust-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-      .trust-card {
-        padding: 1.35rem 1.15rem;
+      /* 16:9 Banner Slider Mobile Section Padding */
+      .trust-slider-sec {
+        padding: 1.25rem 0 2.5rem;
       }
 
       /* Promo Banner Mobile */
@@ -3621,41 +4049,250 @@
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       4 TRUST PILLARS & GUARANTEES
+       4 VALUE PILLARS — 16:9 AUTOMATIC BANNER SLIDER
        ═══════════════════════════════════════════════════════════════ -->
-  <section class="trust-sec">
+  <section class="trust-slider-sec" id="keunggulan">
     <div class="container">
-      <div class="trust-grid">
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div class="trust-banner-slider-16-9" id="trustBannerSlider" role="region" aria-label="Banner Keunggulan Khodim.com" onmouseenter="pauseTrustSlider()" onmouseleave="resumeTrustSlider()">
+        <!-- Slide Track -->
+        <div class="trust-slider-track" id="trustSliderTrack">
+
+          <!-- Slide 1: Garansi 1 Tahun Penuh -->
+          <div class="trust-slide-item active" data-slide="0" aria-hidden="false">
+            <div class="slide-ambient-orb slide-orb-emerald"></div>
+            <div class="trust-slide-content">
+              <div class="slide-info">
+                <span class="slide-badge-wrap badge-emerald">🛡️ JAMINAN KUALITAS & KEAMANAN</span>
+                <h3 class="slide-title">Garansi 1 Tahun Penuh — <span class="gradient-text">Bebas Error & Maintenance Rutin</span></h3>
+                <p class="slide-desc">Tidak sekadar buat website lalu lepas tangan. Kami jamin website bisnis Anda aktif prima 24/7, bebas error, pembaruan keamanan berkala, dan penanganan teknis prioritas tanpa biaya tersembunyi.</p>
+                <div class="slide-pills-row">
+                  <span class="slide-pill-item">✓ 365 Hari Maintenance Penuh</span>
+                  <span class="slide-pill-item">✓ Cloud Backup Otomatis Rutin</span>
+                  <span class="slide-pill-item">✓ Penanganan Bebas Bug Gratis</span>
+                </div>
+                <div class="slide-actions">
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Garansi%201%20Tahun%20Maintenance%20Bikin%20Website" target="_blank" rel="noopener" class="btn-slide-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    <span>Konsultasi Garansi via WA</span>
+                  </a>
+                  <a href="/paket-harga" class="btn-slide-secondary">
+                    <span>Lihat Paket Harga →</span>
+                  </a>
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div class="slide-mockup-card">
+                  <div class="mockup-top-header">
+                    <span class="mockup-badge-live"><span class="live-dot"></span> GARANSI AKTIF</span>
+                    <span style="font-size:0.75rem; color:var(--text-4); font-family:var(--font-mono);">ID: #KHD-365</span>
+                  </div>
+                  <div>
+                    <div class="mockup-stat-main">365 HARI</div>
+                    <div class="mockup-stat-sub">Jaminan Maintenance & Perawatan Sistem</div>
+                  </div>
+                  <div class="mockup-features-mini">
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--emerald-400);">🛡️</span>
+                      <span>Uptime Server 99.9% High Availability</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--cyan-400);">☁️</span>
+                      <span>Automated Weekly Cloud Backup</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--amber-400);">⚙️</span>
+                      <span>Free Core Security & Plugin Update</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <h3 class="trust-title">Garansi 1 Tahun</h3>
-          <p class="trust-desc">Tidak sekadar buat website lalu lepas tangan. Kami jamin website Anda bebas error dengan garansi maintenance 1 tahun penuh.</p>
+
+          <!-- Slide 2: Gratis Domain & SSL Lifetime -->
+          <div class="trust-slide-item" data-slide="1" aria-hidden="true">
+            <div class="slide-ambient-orb slide-orb-cyan"></div>
+            <div class="trust-slide-content">
+              <div class="slide-info">
+                <span class="slide-badge-wrap badge-cyan">🌐 INFRASTRUKTUR RESMI & AMAN</span>
+                <h3 class="slide-title">Gratis Domain Populer (.COM / .ID) & <span class="gradient-text">SSL HTTPS Lifetime</span></h3>
+                <p class="slide-desc">Sudah termasuk nama domain kredibel pilihan bisnis Anda (.com, .id, .sch.id, .my.id) serta proteksi sertifikat SSL HTTPS selamanya untuk mengamankan data dan meningkatkan kepercayaan calon pembeli.</p>
+                <div class="slide-pills-row">
+                  <span class="slide-pill-item">✓ Pilihan Domain .com / .id</span>
+                  <span class="slide-pill-item">✓ Enkripsi SSL HTTPS 256-Bit</span>
+                  <span class="slide-pill-item">✓ Setup DNS & Email Bisnis</span>
+                </div>
+                <div class="slide-actions">
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20cek%20ketersediaan%20nama%20domain%20untuk%20website%20saya" target="_blank" rel="noopener" class="btn-slide-primary btn-slide-cyan">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>Cek Domain Impian via WA</span>
+                  </a>
+                  <a href="/estimator-biaya" class="btn-slide-secondary">
+                    <span>Estimator Biaya →</span>
+                  </a>
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div class="slide-mockup-card">
+                  <div class="mockup-top-header">
+                    <span class="mockup-badge-live" style="color:var(--cyan-400);"><span class="live-dot" style="background:var(--cyan-400); box-shadow:0 0 10px var(--cyan-400);"></span> SSL ENCRYPTED</span>
+                    <span style="font-size:0.75rem; color:var(--text-4); font-family:var(--font-mono);">TLS 1.3 SECURE</span>
+                  </div>
+                  <div style="background:var(--bg-surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:0.65rem 0.9rem; display:flex; align-items:center; gap:0.5rem;">
+                    <span style="color:var(--emerald-400); font-size:0.9rem;">🔒</span>
+                    <span style="font-family:var(--font-mono); font-size:0.85rem; color:var(--text-1); font-weight:700;">https://namabisnisanda.com</span>
+                  </div>
+                  <div class="mockup-features-mini">
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--emerald-400);">✅</span>
+                      <span>Sertifikat SSL Hijau Grade A+ Aktif</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--cyan-400);">⚡</span>
+                      <span>High-Speed Cloudflare CDN Integration</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--amber-400);">📧</span>
+                      <span>Integrasi Email Domain Bisnis Resmi</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3: Desain Responsive Mobile-First -->
+          <div class="trust-slide-item" data-slide="2" aria-hidden="true">
+            <div class="slide-ambient-orb slide-orb-purple"></div>
+            <div class="trust-slide-content">
+              <div class="slide-info">
+                <span class="slide-badge-wrap badge-emerald">📱 100% MOBILE-FIRST & ULTRA-FAST</span>
+                <h3 class="slide-title">Tampilan Memukau di HP, Tablet, Laptop, <span class="gradient-text">hingga Smart TV</span></h3>
+                <p class="slide-desc">Lebih dari 80% calon pembeli mengakses website via smartphone. Website Anda didesain dengan visual memikat, navigasi sentuh intuitif, kecepatan loading di bawah 1.5 detik, dan ramah SEO Google.</p>
+                <div class="slide-pills-row">
+                  <span class="slide-pill-item">✓ Loading Cepat &lt; 1.5 Detik</span>
+                  <span class="slide-pill-item">✓ Proporsional di Semua Layar</span>
+                  <span class="slide-pill-item">✓ Ramah Algoritma Google SEO</span>
+                </div>
+                <div class="slide-actions">
+                  <a href="/portofolio" class="btn-slide-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span>Lihat Portofolio Desain →</span>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20bikin%20website%20yang%20mobile-friendly%20dan%20cepat" target="_blank" rel="noopener" class="btn-slide-secondary">
+                    <span>Pesan via WA</span>
+                  </a>
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div class="slide-mockup-card">
+                  <div class="mockup-top-header">
+                    <span class="mockup-badge-live" style="color:#a855f7;"><span class="live-dot" style="background:#a855f7; box-shadow:0 0 10px #a855f7;"></span> RESPONSIVE UX</span>
+                    <span style="font-size:0.75rem; color:var(--text-4); font-family:var(--font-mono);">PAGE SPEED</span>
+                  </div>
+                  <div>
+                    <div class="mockup-stat-main" style="color:var(--emerald-400);">98 / 100</div>
+                    <div class="mockup-stat-sub">Google Core Web Vitals Performance</div>
+                  </div>
+                  <div class="mockup-features-mini">
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--emerald-400);">📱</span>
+                      <span>Sentuhan Ramah Jempol (Touch-Optimized)</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--cyan-400);">⚡</span>
+                      <span>Asset Kompresi Gambar WebP Modern</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--amber-400);">🔍</span>
+                      <span>Struktur Schema Markup SEO Ready</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 4: Full Support Ramah -->
+          <div class="trust-slide-item" data-slide="3" aria-hidden="true">
+            <div class="slide-ambient-orb slide-orb-gold"></div>
+            <div class="trust-slide-content">
+              <div class="slide-info">
+                <span class="slide-badge-wrap badge-gold">💬 DUKUNGAN HUMAN SUPPORT REAL-TIME</span>
+                <h3 class="slide-title">Full Support Ramah via WhatsApp — <span class="gradient-text">Cepat, Solutif & Terpercaya</span></h3>
+                <p class="slide-desc">Butuh ganti banner promo, tambah foto produk, atau panduan kelola dashboard? CS Khodim siap membantu Anda kapan saja langsung via WhatsApp tanpa perlu antre sistem tiket rumit.</p>
+                <div class="slide-pills-row">
+                  <span class="slide-pill-item">✓ CS Responsif via WhatsApp</span>
+                  <span class="slide-pill-item">✓ Bantuan Update Foto & Banner</span>
+                  <span class="slide-pill-item">✓ Panduan Video Tutorial Lengkap</span>
+                </div>
+                <div class="slide-actions">
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20tanya-tanya%20layanan%20support%20dan%20bikin%20website" target="_blank" rel="noopener" class="btn-slide-primary btn-slide-gold">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Tanya CS Khodim Sekarang</span>
+                  </a>
+                  <a href="#cara-order" class="btn-slide-secondary">
+                    <span>Pelajari Cara Order →</span>
+                  </a>
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div class="slide-mockup-card">
+                  <div class="mockup-top-header">
+                    <span class="mockup-badge-live" style="color:var(--amber-400);"><span class="live-dot" style="background:var(--amber-400); box-shadow:0 0 10px var(--amber-400);"></span> CS ONLINE</span>
+                    <span style="font-size:0.75rem; color:var(--text-4); font-family:var(--font-mono);">RESPON CEPAT</span>
+                  </div>
+                  <div>
+                    <div class="mockup-stat-main" style="color:var(--amber-400);">&lt; 15 MENIT</div>
+                    <div class="mockup-stat-sub">Rata-rata Respon Chat WhatsApp Khodim</div>
+                  </div>
+                  <div class="mockup-features-mini">
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--emerald-400);">💬</span>
+                      <span>Diskusi Langsung Tanpa Bot Kaku</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--cyan-400);">🛠️</span>
+                      <span>Bantuan Input Konten & Edit Produk</span>
+                    </div>
+                    <div class="mockup-mini-item">
+                      <span style="color:var(--amber-400);">🎥</span>
+                      <span>Gratis Video Tutorial Akses Admin</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </div>
-          <h3 class="trust-title">Gratis Domain & SSL</h3>
-          <p class="trust-desc">Sudah termasuk domain populer (.com, .id, .sch.id, .my.id) dan proteksi sertifikat SSL HTTPS selamanya untuk kredibilitas Anda.</p>
-        </div>
+        <!-- Left / Right Navigation Controls -->
+        <button class="slider-arrow-btn prev" onclick="prevTrustSlide()" aria-label="Slide Sebelumnya" title="Slide Sebelumnya">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="slider-arrow-btn next" onclick="nextTrustSlide()" aria-label="Slide Selanjutnya" title="Slide Selanjutnya">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
 
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <h3 class="trust-title">Desain Responsive</h3>
-          <p class="trust-desc">Tampilan tampak memukau dan proporsional di semua layar: smartphone, tablet, laptop, hingga smart TV. Cepat diakses di mana saja.</p>
-        </div>
-
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </div>
-          <h3 class="trust-title">Full Support Ramah</h3>
-          <p class="trust-desc">Butuh update konten atau panduan cara pakai? CS Khodim siap membantu via WhatsApp dengan ramah, cepat, dan solutif.</p>
+        <!-- Bottom Indicators with Live Progress Bars -->
+        <div class="slider-nav-indicators" id="trustSliderIndicators" role="tablist" aria-label="Pilihan Slide Banner">
+          <button class="slider-indicator-pill active" onclick="goToTrustSlide(0)" role="tab" aria-selected="true" aria-label="Slide 1: Garansi 1 Tahun">
+            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
+            <span class="indicator-pill-text">1. Garansi 1 Thn</span>
+          </button>
+          <button class="slider-indicator-pill" onclick="goToTrustSlide(1)" role="tab" aria-selected="false" aria-label="Slide 2: Gratis Domain & SSL">
+            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
+            <span class="indicator-pill-text">2. Domain & SSL</span>
+          </button>
+          <button class="slider-indicator-pill" onclick="goToTrustSlide(2)" role="tab" aria-selected="false" aria-label="Slide 3: Desain Responsive">
+            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
+            <span class="indicator-pill-text">3. Responsive</span>
+          </button>
+          <button class="slider-indicator-pill" onclick="goToTrustSlide(3)" role="tab" aria-selected="false" aria-label="Slide 4: Full Support Ramah">
+            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
+            <span class="indicator-pill-text">4. Full Support</span>
+          </button>
         </div>
       </div>
     </div>
@@ -4862,6 +5499,118 @@
       setTimeout(typeEffect, speed);
     }
     typeEffect();
+
+    // ═══════════════════════════════════════════════════════════════
+    // 2B. 16:9 AUTOMATIC VALUE BANNER SLIDER LOGIC
+    // ═══════════════════════════════════════════════════════════════
+    let currentTrustSlide = 0;
+    const trustSlides = document.querySelectorAll('.trust-slide-item');
+    const trustIndicators = document.querySelectorAll('.slider-indicator-pill');
+    const totalTrustSlides = trustSlides.length;
+    let trustSliderTimer = null;
+    const TRUST_SLIDE_DURATION = 5000;
+
+    function showTrustSlide(idx) {
+      if (!trustSlides || trustSlides.length === 0) return;
+      currentTrustSlide = (idx + totalTrustSlides) % totalTrustSlides;
+
+      trustSlides.forEach((slide, i) => {
+        if (i === currentTrustSlide) {
+          slide.classList.add('active');
+          slide.setAttribute('aria-hidden', 'false');
+        } else {
+          slide.classList.remove('active');
+          slide.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      trustIndicators.forEach((dot, i) => {
+        const fill = dot.querySelector('.indicator-progress-fill');
+        if (i === currentTrustSlide) {
+          dot.classList.add('active');
+          dot.setAttribute('aria-selected', 'true');
+          if (fill) {
+            fill.style.animation = 'none';
+            void fill.offsetWidth; // trigger reflow to reset progress bar
+            fill.style.animation = `fillSlideProgress ${TRUST_SLIDE_DURATION}ms linear infinite`;
+          }
+        } else {
+          dot.classList.remove('active');
+          dot.setAttribute('aria-selected', 'false');
+          if (fill) fill.style.animation = 'none';
+        }
+      });
+    }
+
+    function nextTrustSlide() {
+      showTrustSlide(currentTrustSlide + 1);
+      restartTrustSliderTimer();
+    }
+
+    function prevTrustSlide() {
+      showTrustSlide(currentTrustSlide - 1);
+      restartTrustSliderTimer();
+    }
+
+    function goToTrustSlide(idx) {
+      showTrustSlide(idx);
+      restartTrustSliderTimer();
+    }
+
+    function startTrustSliderTimer() {
+      if (trustSliderTimer) clearInterval(trustSliderTimer);
+      trustSliderTimer = setInterval(() => {
+        showTrustSlide(currentTrustSlide + 1);
+      }, TRUST_SLIDE_DURATION);
+    }
+
+    function restartTrustSliderTimer() {
+      startTrustSliderTimer();
+    }
+
+    function pauseTrustSlider() {
+      if (trustSliderTimer) {
+        clearInterval(trustSliderTimer);
+        trustSliderTimer = null;
+      }
+      const activeFill = document.querySelector('.slider-indicator-pill.active .indicator-progress-fill');
+      if (activeFill) {
+        activeFill.style.animationPlayState = 'paused';
+      }
+    }
+
+    function resumeTrustSlider() {
+      startTrustSliderTimer();
+      const activeFill = document.querySelector('.slider-indicator-pill.active .indicator-progress-fill');
+      if (activeFill) {
+        activeFill.style.animationPlayState = 'running';
+      }
+    }
+
+    // Touch swipe gestures on mobile
+    const trustBannerSlider = document.getElementById('trustBannerSlider');
+    if (trustBannerSlider) {
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      trustBannerSlider.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        pauseTrustSlider();
+      }, { passive: true });
+
+      trustBannerSlider.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diffX = touchEndX - touchStartX;
+        if (Math.abs(diffX) > 40) {
+          if (diffX < 0) nextTrustSlide();
+          else prevTrustSlide();
+        }
+        resumeTrustSlider();
+      }, { passive: true });
+    }
+
+    // Initialize slider timer on load
+    startTrustSliderTimer();
 
     // 3. HERO CANVAS MESH ANIMATION
     const canvas = document.getElementById('heroCanvas');
