@@ -613,6 +613,15 @@
       pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
+    .nav-item-dropdown#navItemDropdownLayanan .dropdown-menu-simple {
+      left: auto;
+      right: 0;
+      transform: translateY(10px);
+    }
+    .nav-item-dropdown#navItemDropdownLayanan:hover .dropdown-menu-simple,
+    .nav-item-dropdown#navItemDropdownLayanan.active .dropdown-menu-simple {
+      transform: translateY(0);
+    }
     [data-theme="light"] .dropdown-menu-simple {
       background: #ffffff;
       border-color: #cbd5e1;
@@ -3709,8 +3718,29 @@
           </div>
         </li>
         <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
-        <li><a href="#cara-order" class="nav-link">Cara Order</a></li>
-        <li><a href="#faq" class="nav-link">FAQ</a></li>
+        <!-- Dropdown: Layanan (Cara Order & FAQ) -->
+        <li class="nav-item-dropdown" id="navItemDropdownLayanan">
+          <a href="#cara-order" class="nav-link nav-dropdown-trigger" id="layananDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+            <span>Layanan</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="dropdown-menu-simple" id="layananDropdownWindow" role="region" aria-label="Pilihan Layanan Khodim">
+            <a href="#cara-order" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">📋</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Cara Order</span>
+                <span class="dropdown-item-desc">5 langkah mudah memiliki website impian</span>
+              </div>
+            </a>
+            <a href="#faq" class="dropdown-simple-item">
+              <span class="dropdown-item-icon">❓</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">FAQ</span>
+                <span class="dropdown-item-desc">Pertanyaan umum seputar pengerjaan & garansi</span>
+              </div>
+            </a>
+          </div>
+        </li>
       </ul>
 
       <div class="nav-actions">
@@ -3896,8 +3926,34 @@
         </div>
       </li>
       <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
-      <li><a href="#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
-      <li><a href="#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
+      <!-- Accordion: Layanan -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Layanan</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(37,99,235,0.14); color:var(--blue-400); font-family:var(--font-mono);">Alur & FAQ</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content">
+          <div class="mobile-mega-list">
+            <a href="#cara-order" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>📋</span>
+              <div>
+                <strong>Cara Order</strong>
+                <small>5 langkah alur kerja praktis</small>
+              </div>
+            </a>
+            <a href="#faq" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>❓</span>
+              <div>
+                <strong>FAQ</strong>
+                <small>Pertanyaan sering ditanyakan</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
     </ul>
     <div class="mobile-nav-footer">
       <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20konsultasi%20website" target="_blank" rel="noopener" class="mobile-nav-cta">
@@ -5988,11 +6044,15 @@
     document.addEventListener('click', (e) => {
       const dd = document.getElementById('navItemDropdown');
       const ddHarga = document.getElementById('navItemDropdownHarga');
+      const ddLayanan = document.getElementById('navItemDropdownLayanan');
       if (dd && !dd.contains(e.target)) {
         dd.classList.remove('active');
       }
       if (ddHarga && !ddHarga.contains(e.target)) {
         ddHarga.classList.remove('active');
+      }
+      if (ddLayanan && !ddLayanan.contains(e.target)) {
+        ddLayanan.classList.remove('active');
       }
     });
 
