@@ -1886,11 +1886,11 @@
       width: 350px;
       min-width: 350px;
       max-width: 350px;
-      min-height: 380px;
+      min-height: 420px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.5rem 1.35rem 1.25rem;
+      padding: 1.15rem 1.15rem 1.1rem;
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
       display: flex;
       flex-direction: column;
@@ -1914,11 +1914,88 @@
       border-color: #059669;
       box-shadow: 0 12px 30px rgba(16, 185, 129, 0.18);
     }
+    
+    /* Cat Mockup Frame Styling */
+    .cat-mockup-frame {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #020b06;
+      border: 1px solid var(--border);
+      margin-bottom: 0.85rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: var(--transition);
+    }
+    .cat-card:hover .cat-mockup-frame {
+      border-color: var(--emerald-400);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    [data-theme="light"] .cat-mockup-frame {
+      background: #f1f5f9;
+      border-color: rgba(16, 185, 129, 0.25);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .cat-mockup-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(4, 20, 11, 0.95);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.15);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+    }
+    [data-theme="light"] .cat-mockup-topbar {
+      background: #e2e8f0;
+      border-bottom-color: #cbd5e1;
+    }
+    .cat-mockup-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .cat-dot.dot-red { background: #ef4444; }
+    .cat-dot.dot-yellow { background: #f59e0b; }
+    .cat-dot.dot-green { background: #10b981; }
+    .cat-mockup-url {
+      color: var(--text-4);
+      font-size: 0.62rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+    [data-theme="light"] .cat-mockup-url {
+      color: #64748b;
+    }
+    .cat-mockup-body {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      overflow: hidden;
+      background: #020805;
+    }
+    .cat-mockup-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: block;
+    }
+    .cat-card:hover .cat-mockup-img {
+      transform: scale(1.06);
+    }
+
     .cat-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.55rem;
     }
     .cat-icon-box {
       width: 44px; height: 44px; border-radius: 12px;
@@ -3930,11 +4007,18 @@
           <div class="marquee-group">
             <!-- 1. Landing Page -->
             <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/landing-page</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Mockup Website Landing Page" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🚀</div>
                 <span class="cat-pill">High Conversion</span>
               </div>
-              <h3 class="cat-title">Website Landing Page</h3>
               <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
               <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
               <div class="cat-feature-tags">
@@ -3947,11 +4031,18 @@
 
             <!-- 2. Company Profile -->
             <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/company-profile</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Mockup Company Profile Bisnis" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏢</div>
                 <span class="cat-pill">Branding Korporat</span>
               </div>
-              <h3 class="cat-title">Company Profile Bisnis</h3>
               <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
               <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
               <div class="cat-feature-tags">
@@ -3964,11 +4055,18 @@
 
             <!-- 3. Toko Online / E-Commerce -->
             <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/toko-online</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Mockup Toko Online & Katalog Produk" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🛍️</div>
                 <span class="cat-pill">Katalog & Jualan</span>
               </div>
-              <h3 class="cat-title">Toko Online / Katalog Produk</h3>
               <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
               <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
               <div class="cat-feature-tags">
@@ -3981,11 +4079,18 @@
 
             <!-- 4. Sales Marketing Kendaraan & Internet -->
             <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/sales-marketing</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Mockup Website Sales & Marketing" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🚗</div>
                 <span class="cat-pill">Lead Generation</span>
               </div>
-              <h3 class="cat-title">Website Sales / Marketing</h3>
               <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
               <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
               <div class="cat-feature-tags">
@@ -3998,11 +4103,18 @@
 
             <!-- 5. Tour & Travel -->
             <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/tour-travel</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Mockup Website Tour & Travel" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">✈️</div>
                 <span class="cat-pill">Paket Wisata</span>
               </div>
-              <h3 class="cat-title">Website Tour & Travel</h3>
               <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
               <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
               <div class="cat-feature-tags">
@@ -4015,11 +4127,18 @@
 
             <!-- 6. Instansi Pemerintahan -->
             <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/instansi-pemerintah</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Mockup Portal Instansi & Pemerintahan" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏛️</div>
                 <span class="cat-pill">Layanan Publik</span>
               </div>
-              <h3 class="cat-title">Instansi / Pemerintahan</h3>
               <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
               <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
               <div class="cat-feature-tags">
@@ -4032,11 +4151,18 @@
 
             <!-- 7. Lembaga & Organisasi -->
             <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/lembaga-organisasi</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Mockup Website Lembaga & Organisasi" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🤝</div>
                 <span class="cat-pill">Yayasan & LSM</span>
               </div>
-              <h3 class="cat-title">Lembaga / Organisasi</h3>
               <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
               <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
               <div class="cat-feature-tags">
@@ -4049,11 +4175,18 @@
 
             <!-- 8. Sekolah & Kampus -->
             <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/sekolah-kampus</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Mockup Website Sekolah & PPDB Online" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🎓</div>
                 <span class="cat-pill">Edukasi & PPDB</span>
               </div>
-              <h3 class="cat-title">Website Sekolah & Kampus</h3>
               <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
               <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
               <div class="cat-feature-tags">
@@ -4069,11 +4202,18 @@
           <div class="marquee-group" aria-hidden="true">
             <!-- 1. Landing Page (Duplicate) -->
             <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/landing-page</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Mockup Website Landing Page" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🚀</div>
                 <span class="cat-pill">High Conversion</span>
               </div>
-              <h3 class="cat-title">Website Landing Page</h3>
               <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
               <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
               <div class="cat-feature-tags">
@@ -4086,11 +4226,18 @@
 
             <!-- 2. Company Profile (Duplicate) -->
             <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/company-profile</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Mockup Company Profile Bisnis" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏢</div>
                 <span class="cat-pill">Branding Korporat</span>
               </div>
-              <h3 class="cat-title">Company Profile Bisnis</h3>
               <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
               <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
               <div class="cat-feature-tags">
@@ -4103,11 +4250,18 @@
 
             <!-- 3. Toko Online (Duplicate) -->
             <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/toko-online</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Mockup Toko Online & Katalog Produk" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🛍️</div>
                 <span class="cat-pill">Katalog & Jualan</span>
               </div>
-              <h3 class="cat-title">Toko Online / Katalog Produk</h3>
               <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
               <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
               <div class="cat-feature-tags">
@@ -4120,11 +4274,18 @@
 
             <!-- 4. Sales Marketing (Duplicate) -->
             <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/sales-marketing</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Mockup Website Sales & Marketing" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🚗</div>
                 <span class="cat-pill">Lead Generation</span>
               </div>
-              <h3 class="cat-title">Website Sales / Marketing</h3>
               <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
               <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
               <div class="cat-feature-tags">
@@ -4137,11 +4298,18 @@
 
             <!-- 5. Tour & Travel (Duplicate) -->
             <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/tour-travel</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Mockup Website Tour & Travel" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">✈️</div>
                 <span class="cat-pill">Paket Wisata</span>
               </div>
-              <h3 class="cat-title">Website Tour & Travel</h3>
               <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
               <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
               <div class="cat-feature-tags">
@@ -4154,11 +4322,18 @@
 
             <!-- 6. Instansi Pemerintahan (Duplicate) -->
             <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/instansi-pemerintah</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Mockup Portal Instansi & Pemerintahan" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏛️</div>
                 <span class="cat-pill">Layanan Publik</span>
               </div>
-              <h3 class="cat-title">Instansi / Pemerintahan</h3>
               <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
               <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
               <div class="cat-feature-tags">
@@ -4171,11 +4346,18 @@
 
             <!-- 7. Lembaga & Organisasi (Duplicate) -->
             <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/lembaga-organisasi</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Mockup Website Lembaga & Organisasi" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🤝</div>
                 <span class="cat-pill">Yayasan & LSM</span>
               </div>
-              <h3 class="cat-title">Lembaga / Organisasi</h3>
               <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
               <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
               <div class="cat-feature-tags">
@@ -4188,11 +4370,18 @@
 
             <!-- 8. Sekolah & Kampus (Duplicate) -->
             <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/sekolah-kampus</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Mockup Website Sekolah & PPDB Online" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🎓</div>
                 <span class="cat-pill">Edukasi & PPDB</span>
               </div>
-              <h3 class="cat-title">Website Sekolah & Kampus</h3>
               <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
               <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
               <div class="cat-feature-tags">
@@ -4213,11 +4402,18 @@
           <div class="marquee-group">
             <!-- 9. Portal Berita & Media Online -->
             <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">📰</div>
                 <span class="cat-pill">Media & Adsense</span>
               </div>
-              <h3 class="cat-title">Portal Berita / Media Online</h3>
               <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
               <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
               <div class="cat-feature-tags">
@@ -4230,11 +4426,18 @@
 
             <!-- 10. Listing Properti & Rumah -->
             <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏡</div>
                 <span class="cat-pill">Real Estate</span>
               </div>
-              <h3 class="cat-title">Website Listing Properti</h3>
               <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
               <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
               <div class="cat-feature-tags">
@@ -4247,11 +4450,18 @@
 
             <!-- 11. Hotel & Penginapan -->
             <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏨</div>
                 <span class="cat-pill">Direct Reservation</span>
               </div>
-              <h3 class="cat-title">Hotel, Villa & Penginapan</h3>
               <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
               <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
               <div class="cat-feature-tags">
@@ -4264,11 +4474,18 @@
 
             <!-- 12. Rumah Sakit & Klinik -->
             <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏥</div>
                 <span class="cat-pill">Fasilitas Kesehatan</span>
               </div>
-              <h3 class="cat-title">Rumah Sakit / Klinik</h3>
               <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
               <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
               <div class="cat-feature-tags">
@@ -4281,11 +4498,18 @@
 
             <!-- 13. Resto & Cafe Kuliner -->
             <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">☕</div>
                 <span class="cat-pill">F&B & Menu Digital</span>
               </div>
-              <h3 class="cat-title">Website Resto / Kuliner</h3>
               <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
               <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
               <div class="cat-feature-tags">
@@ -4298,11 +4522,18 @@
 
             <!-- 14. Pesantren & Masjid -->
             <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🕌</div>
                 <span class="cat-pill">Dakwah & Donasi</span>
               </div>
-              <h3 class="cat-title">Pesantren & Masjid</h3>
               <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
               <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
               <div class="cat-feature-tags">
@@ -4315,11 +4546,18 @@
 
             <!-- 15. Custom & Sistem Informasi -->
             <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">⚙️</div>
                 <span class="cat-pill">Full Custom</span>
               </div>
-              <h3 class="cat-title">Website Custom & Sistem</h3>
               <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
               <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
               <div class="cat-feature-tags">
@@ -4335,11 +4573,18 @@
           <div class="marquee-group" aria-hidden="true">
             <!-- 9. Portal Berita (Duplicate) -->
             <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">📰</div>
                 <span class="cat-pill">Media & Adsense</span>
               </div>
-              <h3 class="cat-title">Portal Berita / Media Online</h3>
               <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
               <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
               <div class="cat-feature-tags">
@@ -4352,11 +4597,18 @@
 
             <!-- 10. Listing Properti (Duplicate) -->
             <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏡</div>
                 <span class="cat-pill">Real Estate</span>
               </div>
-              <h3 class="cat-title">Website Listing Properti</h3>
               <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
               <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
               <div class="cat-feature-tags">
@@ -4369,11 +4621,18 @@
 
             <!-- 11. Hotel & Penginapan (Duplicate) -->
             <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏨</div>
                 <span class="cat-pill">Direct Reservation</span>
               </div>
-              <h3 class="cat-title">Hotel, Villa & Penginapan</h3>
               <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
               <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
               <div class="cat-feature-tags">
@@ -4386,11 +4645,18 @@
 
             <!-- 12. Rumah Sakit & Klinik (Duplicate) -->
             <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🏥</div>
                 <span class="cat-pill">Fasilitas Kesehatan</span>
               </div>
-              <h3 class="cat-title">Rumah Sakit / Klinik</h3>
               <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
               <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
               <div class="cat-feature-tags">
@@ -4403,11 +4669,18 @@
 
             <!-- 13. Resto & Cafe Kuliner (Duplicate) -->
             <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">☕</div>
                 <span class="cat-pill">F&B & Menu Digital</span>
               </div>
-              <h3 class="cat-title">Website Resto / Kuliner</h3>
               <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
               <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
               <div class="cat-feature-tags">
@@ -4420,11 +4693,18 @@
 
             <!-- 14. Pesantren & Masjid (Duplicate) -->
             <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">🕌</div>
                 <span class="cat-pill">Dakwah & Donasi</span>
               </div>
-              <h3 class="cat-title">Pesantren & Masjid</h3>
               <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
               <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
               <div class="cat-feature-tags">
@@ -4437,11 +4717,18 @@
 
             <!-- 15. Custom & Sistem Informasi (Duplicate) -->
             <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
+              <div class="cat-mockup-frame">
+                <div class="cat-mockup-topbar">
+                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
+                  <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
+                </div>
+                <div class="cat-mockup-body">
+                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
+                </div>
+              </div>
               <div class="cat-top">
-                <div class="cat-icon-box">⚙️</div>
                 <span class="cat-pill">Full Custom</span>
               </div>
-              <h3 class="cat-title">Website Custom & Sistem</h3>
               <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
               <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
               <div class="cat-feature-tags">
