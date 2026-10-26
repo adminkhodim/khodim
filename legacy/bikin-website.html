@@ -311,6 +311,10 @@
     .nav-item-dropdown {
       position: static;
     }
+    .nav-item-dropdown#navItemDropdownHarga,
+    .nav-item-dropdown#navItemDropdownLayanan {
+      position: relative;
+    }
     .nav-dropdown-trigger {
       display: inline-flex;
       align-items: center;
@@ -613,15 +617,7 @@
       pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
-    .nav-item-dropdown#navItemDropdownLayanan .dropdown-menu-simple {
-      left: auto;
-      right: 0;
-      transform: translateY(10px);
-    }
-    .nav-item-dropdown#navItemDropdownLayanan:hover .dropdown-menu-simple,
-    .nav-item-dropdown#navItemDropdownLayanan.active .dropdown-menu-simple {
-      transform: translateY(0);
-    }
+    
     [data-theme="light"] .dropdown-menu-simple {
       background: #ffffff;
       border-color: #cbd5e1;
@@ -3699,19 +3695,19 @@
         </li>
         <!-- Dropdown: Harga & Biaya -->
         <li class="nav-item-dropdown" id="navItemDropdownHarga">
-          <a href="/paket-harga" class="nav-link nav-dropdown-trigger" id="hargaDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+          <a href="/paket-harga" class="nav-link nav-dropdown-trigger" id="hargaDropdownTrigger" onclick="toggleSimpleDropdown(event, 'navItemDropdownHarga')" aria-haspopup="true" aria-expanded="false">
             <span>Harga & Biaya</span>
             <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </a>
           <div class="dropdown-menu-simple" id="hargaDropdownWindow" role="region" aria-label="Pilihan Harga dan Estimator Biaya">
-            <a href="/paket-harga" class="dropdown-simple-item">
+            <a href="/paket-harga" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
               <span class="dropdown-item-icon">🏷️</span>
               <div class="dropdown-item-text">
                 <span class="dropdown-item-title">Paket Harga Website</span>
                 <span class="dropdown-item-desc">Mulai 500rb, UMKM, Sekolah & Custom</span>
               </div>
             </a>
-            <a href="/estimator-biaya" class="dropdown-simple-item">
+            <a href="/estimator-biaya" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
               <span class="dropdown-item-icon">🧮</span>
               <div class="dropdown-item-text">
                 <span class="dropdown-item-title">Estimator Biaya Instan</span>
@@ -3723,19 +3719,19 @@
         <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
         <!-- Dropdown: Layanan (Cara Order & FAQ) -->
         <li class="nav-item-dropdown" id="navItemDropdownLayanan">
-          <a href="#cara-order" class="nav-link nav-dropdown-trigger" id="layananDropdownTrigger" aria-haspopup="true" aria-expanded="false">
+          <a href="#cara-order" class="nav-link nav-dropdown-trigger" id="layananDropdownTrigger" onclick="toggleSimpleDropdown(event, 'navItemDropdownLayanan')" aria-haspopup="true" aria-expanded="false">
             <span>Layanan</span>
             <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </a>
           <div class="dropdown-menu-simple" id="layananDropdownWindow" role="region" aria-label="Pilihan Layanan Khodim">
-            <a href="#cara-order" class="dropdown-simple-item">
+            <a href="#cara-order" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
               <span class="dropdown-item-icon">📋</span>
               <div class="dropdown-item-text">
                 <span class="dropdown-item-title">Cara Order</span>
                 <span class="dropdown-item-desc">5 langkah mudah memiliki website impian</span>
               </div>
             </a>
-            <a href="#faq" class="dropdown-simple-item">
+            <a href="#faq" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
               <span class="dropdown-item-icon">❓</span>
               <div class="dropdown-item-text">
                 <span class="dropdown-item-title">FAQ</span>
@@ -6035,6 +6031,27 @@
       }
     }
 
+    function toggleSimpleDropdown(e, id) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isCurrentlyActive = target.classList.contains('active');
+      document.getElementById('navItemDropdown')?.classList.remove('active');
+      document.getElementById('navItemDropdownHarga')?.classList.remove('active');
+      document.getElementById('navItemDropdownLayanan')?.classList.remove('active');
+      if (!isCurrentlyActive) {
+        target.classList.add('active');
+      }
+    }
+
+    function closeSimpleDropdowns() {
+      document.getElementById('navItemDropdownHarga')?.classList.remove('active');
+      document.getElementById('navItemDropdownLayanan')?.classList.remove('active');
+    }
+
     function toggleMobileAccordion(btn) {
       btn.classList.toggle('active');
       const content = btn.nextElementSibling;
@@ -6074,6 +6091,8 @@
     window.toggleMegaMenu = toggleMegaMenu;
     window.selectMegaItem = selectMegaItem;
     window.toggleMobileAccordion = toggleMobileAccordion;
+    window.toggleSimpleDropdown = toggleSimpleDropdown;
+    window.closeSimpleDropdowns = closeSimpleDropdowns;
 
     const hamburgerBtn = document.getElementById('navHamburgerBtn');
     if (hamburgerBtn) {
