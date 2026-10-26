@@ -3191,22 +3191,23 @@
         font-size: 0.86rem;
       }
 
-      /* Quick Chips Mobile (Swipeable Horizontal Carousel) */
+      /* Quick Chips Mobile (Diperlihatkan Semua Langsung Tanpa Scroll Kanan) */
       .quick-chips-bar {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        margin-bottom: 0.65rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0.4rem;
+        overflow-x: visible;
+        margin-bottom: 0.85rem;
+        padding: 0;
       }
       .quick-chips-bar::-webkit-scrollbar { display: none; }
       .quick-chip {
         white-space: nowrap;
-        flex-shrink: 0;
-        font-size: 0.72rem;
-        padding: 0.3rem 0.75rem;
+        font-size: 0.73rem;
+        padding: 0.32rem 0.65rem;
+        border-radius: var(--radius-pill);
       }
 
       /* Global Section Headings */
