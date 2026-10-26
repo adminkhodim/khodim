@@ -872,6 +872,35 @@
     }
 
     .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-share-nav {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-share-nav:hover {
+      border-color: var(--blue-400);
+      color: var(--text-1);
+      background: rgba(37, 99, 235, 0.12);
+    }
+    [data-theme="light"] .btn-share-nav {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    [data-theme="light"] .btn-share-nav:hover {
+      background: #EFF6FF;
+      border-color: #2563EB;
+      color: #1D4ED8;
+    }
 
     .theme-toggle-btn {
       width: 36px; height: 36px; border-radius: 50%;
@@ -1128,15 +1157,29 @@
       font-size: clamp(2rem, 4.2vw, 3.5rem);
       font-weight: 800;
       color: var(--text-1);
-      line-height: 1.18;
+      line-height: 1.22;
       letter-spacing: -0.03em;
-      min-height: 4.6rem;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.3rem;
+      text-align: center;
       margin-bottom: 0.85rem;
+    }
+    .hero-title-line-1 {
+      display: block;
+      width: 100%;
+      color: var(--text-1);
+    }
+    [data-theme="light"] .hero-title-line-1 {
+      color: #0B1733;
+    }
+    .hero-title-line-2 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.25em;
+      text-align: center;
     }
     .hero-cursor {
       display: inline-block;
@@ -2550,7 +2593,7 @@
     }
     .btn-port-demo:hover { color: #fff; }
     [data-theme="light"] .btn-port-demo { color: #1D4ED8; }
-    [data-theme="light"] .btn-port-demo:hover { color: #FFFFFF; }
+    [data-theme="light"] .btn-port-demo:hover { color: #2563EB; }
 
     /* Slider Navigation Buttons & Dots */
     .port-nav-btn {
@@ -3025,12 +3068,22 @@
       .hero-title {
         font-size: clamp(1.45rem, 5.8vw, 2.1rem);
         min-height: auto;
-        line-height: 1.22;
+        line-height: 1.25;
         margin-bottom: 0.65rem;
-        display: block;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
       }
-      .hero-title span {
-        display: inline;
+      .hero-title-line-1 {
+        display: block;
+        width: 100%;
+      }
+      .hero-title-line-2 {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 1.25em;
       }
       .hero-cursor {
         height: 1em;
@@ -3707,8 +3760,10 @@
       </div>
 
       <h1 class="hero-title">
-        <span>Bikin Website Impian</span>
-        <span class="gradient-text" id="typewriterWord">Company Profile</span><span class="hero-cursor"></span>
+        <span class="hero-title-line-1">Bikin Website Impian</span>
+        <span class="hero-title-line-2">
+          <span class="gradient-text" id="typewriterWord">Company Profile</span><span class="hero-cursor"></span>
+        </span>
       </h1>
 
       <p class="hero-sub">
