@@ -22,5 +22,8 @@
     "google-apps-script"
   ],
   "author": "KHODIM.id Engineering",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/google-apps-script": "^2.0.14"
+  }
 }
