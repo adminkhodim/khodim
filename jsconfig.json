@@ -2,23 +2,19 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "checkJs": false,
     "allowJs": true,
     "noEmit": true,
-    "skipLibCheck": true,
-    "types": [
-      "google-apps-script",
-      "node"
-    ]
+    "skipLibCheck": true
   },
   "include": [
-    "**/*.js",
-    "**/*.gs",
-    "**/*.d.ts"
+    "tools/**/*",
+    "*.js"
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "legacy",
+    "legacy/**/*"
   ]
 }

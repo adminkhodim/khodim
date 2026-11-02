@@ -2,6 +2,6 @@
   "files.associations": {
     "*.gs": "javascript"
   },
-  "javascript.validate.enable": true,
-  "javascript.suggestionActions.enabled": false
+  "javascript.validate.enable": false,
+  "typescript.validate.enable": false
 }
