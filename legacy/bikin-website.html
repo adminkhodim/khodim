@@ -1119,16 +1119,14 @@
       padding: clamp(1.75rem, 3.2vw, 2.5rem) 0 1.25rem;
       text-align: center;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.20) 0%, transparent 60%);
+      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.22) 0%, rgba(15, 32, 68, 0.5) 45%, transparent 70%),
+                  radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                  radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 40%);
     }
     [data-theme="light"] .hero-sec {
-      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.12) 0%, #f8fafc 65%);
-    }
-    #heroCanvas {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none;
-      z-index: 0;
+      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.14) 0%, rgba(241, 245, 249, 0.6) 50%, #f8fafc 70%),
+                  radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.10) 0%, transparent 45%),
+                  radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 45%);
     }
     .hero-inner {
       position: relative;
@@ -1303,265 +1301,360 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       5. 16:9 AUTOMATIC REALISTIC BANNER SLIDER (GARANSI, DOMAIN, RESPONSIVE, SUPPORT)
+       5. 4 VALUE PILLARS (STATIC TRUST CARDS) & CLIENT SOCIAL PROOF
        ═══════════════════════════════════════════════════════════════ */
     .trust-slider-sec {
-      padding: 0.75rem 0 3.5rem;
+      padding: clamp(1rem, 2.5vw, 1.75rem) 0 clamp(2.5rem, 5vw, 3.5rem);
       position: relative;
     }
-    .trust-banner-slider-16-9 {
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .trust-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
       position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 1;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--border-strong);
-      background: #060c13;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), var(--glow-blue);
-      overflow: hidden;
-      user-select: none;
-    }
-    [data-theme="light"] .trust-banner-slider-16-9 {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-      box-shadow: 0 15px 45px rgba(37, 99, 235, 0.12);
-    }
-    .trust-slider-track {
-      position: relative;
-      width: 100%;
-      height: 100%;
-    }
-    .trust-slide-item {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
-      z-index: 1;
-      display: block;
-    }
-    .trust-slide-item.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      z-index: 2;
-    }
-    .slide-banner-card-link {
-      display: block;
-      width: 100%;
-      height: 100%;
-      position: relative;
-      text-decoration: none;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .banner-slide-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .slide-banner-card-link:hover .banner-slide-img {
-      transform: scale(1.02);
-    }
-    .slide-floating-cta {
-      position: absolute;
-      bottom: 1rem;
-      right: 1.25rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 1.15rem;
-      border-radius: var(--radius-pill);
-      background: rgba(11, 23, 51, 0.88);
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--blue-400);
-      color: var(--blue-400);
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-      transition: var(--transition);
-      z-index: 5;
     }
-    .slide-banner-card-link:hover .slide-floating-cta {
-      background: var(--accent-gradient);
-      color: #FFFFFF;
-      border-color: transparent;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.45);
+    [data-theme="light"] .trust-card {
+      background: #ffffff;
+      border-color: rgba(37, 99, 235, 0.16);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
-
-    /* Arrows (Transparan & Anti-Ganggu Info Gambar) */
-    .slider-arrow-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.20);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      color: rgba(255, 255, 255, 0.85);
+    .trust-card:hover {
+      border-color: var(--blue-400);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), var(--glow-blue);
+    }
+    [data-theme="light"] .trust-card:hover {
+      border-color: #2563EB;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.14);
+    }
+    .trust-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .trust-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.14);
+      border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      z-index: 10;
-      transition: all 0.25s ease;
-      opacity: 0.55;
-    }
-    .trust-banner-slider-16-9:hover .slider-arrow-btn {
-      opacity: 0.85;
-    }
-    [data-theme="light"] .slider-arrow-btn {
-      background: rgba(0, 0, 0, 0.20);
-      border-color: rgba(255, 255, 255, 0.40);
-      color: #FFFFFF;
-      box-shadow: none;
-      opacity: 0.55;
-    }
-    .slider-arrow-btn:hover,
-    [data-theme="light"] .slider-arrow-btn:hover {
-      background: rgba(37, 99, 235, 0.55);
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.80);
-      box-shadow: 0 0 20px rgba(37, 99, 235, 0.50);
-      transform: translateY(-50%) scale(1.08);
-      opacity: 1 !important;
-    }
-    .slider-arrow-btn.prev { left: 1rem; }
-    .slider-arrow-btn.next { right: 1rem; }
-
-    /* Bottom Indicators with Live Progress */
-    .slider-nav-indicators {
-      position: absolute;
-      bottom: 0.75rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      z-index: 10;
-    }
-    .slider-indicator-pill {
-      background: rgba(11, 23, 51, 0.75);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      padding: 0.35rem 0.8rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: var(--transition);
-      color: var(--text-3);
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-    [data-theme="light"] .slider-indicator-pill {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: #cbd5e1;
-      color: #64748b;
-    }
-    .slider-indicator-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text-1);
-    }
-    .slider-indicator-pill.active {
-      background: rgba(37, 99, 235, 0.25);
-      border-color: var(--blue-400);
       color: var(--blue-400);
+      transition: transform 0.25s ease;
     }
-    [data-theme="light"] .slider-indicator-pill.active {
+    .trust-card:hover .trust-icon-box {
+      transform: scale(1.08);
+      background: var(--blue-500);
+      color: #FFFFFF;
+    }
+    [data-theme="light"] .trust-icon-box {
       background: #EFF6FF;
-      border-color: #2563EB;
+      color: #1D4ED8;
+      border-color: rgba(37, 99, 235, 0.3);
+    }
+    .trust-badge-pill {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--blue-400);
+      background: rgba(37, 99, 235, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+    [data-theme="light"] .trust-badge-pill {
+      background: #EFF6FF;
       color: #1D4ED8;
     }
-    .indicator-progress-track {
-      width: 22px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
+    .trust-card-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 0.45rem;
+      line-height: 1.35;
     }
-    [data-theme="light"] .indicator-progress-track {
-      background: rgba(0, 0, 0, 0.15);
+    .trust-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-3);
+      line-height: 1.55;
+      margin-bottom: 1rem;
+      flex: 1;
     }
-    .indicator-progress-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      background: var(--blue-400);
-      border-radius: 2px;
+    .trust-card-foot {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue-400);
     }
-    .slider-indicator-pill.active .indicator-progress-fill {
-      animation: fillSlideProgress 5000ms linear infinite;
-    }
-    @keyframes fillSlideProgress {
-      from { width: 0%; }
-      to { width: 100%; }
+    [data-theme="light"] .trust-card-foot {
+      color: #1D4ED8;
     }
 
-    /* Responsive Breakpoints - STRICTLY MAINTAIN 16:9 */
-    @media (max-width: 900px) {
-      .slider-arrow-btn {
-        width: 38px;
-        height: 38px;
-      }
-      .slider-arrow-btn.prev { left: 0.75rem; }
-      .slider-arrow-btn.next { right: 0.75rem; }
+    /* Social Proof Client Brand Strip */
+    .brand-strip-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.85rem;
     }
-    @media (max-width: 640px) {
-      .trust-slider-sec {
-        padding: 0.2rem 0 1.75rem;
+    [data-theme="light"] .brand-strip-wrap {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .brand-strip-label {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-strip-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      width: 100%;
+    }
+    .brand-badge-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.22s ease;
+    }
+    [data-theme="light"] .brand-badge-item {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .brand-badge-item:hover {
+      border-color: var(--blue-400);
+      color: var(--text-1);
+      transform: translateY(-2px);
+    }
+
+    /* Comparison Table Styling */
+    .comparison-sec {
+      padding: 4.5rem 0 5rem;
+      position: relative;
+      background: radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 60%);
+    }
+    .comp-table-wrap {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-top: 2rem;
+    }
+    [data-theme="light"] .comp-table-wrap {
+      background: #ffffff;
+      border-color: rgba(37, 99, 235, 0.25);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .comp-table th {
+      padding: 1.25rem 1.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-1);
+      background: var(--bg-surface-2);
+      border-bottom: 2px solid var(--border);
+    }
+    [data-theme="light"] .comp-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .comp-table th.col-khodim {
+      background: rgba(37, 99, 235, 0.18);
+      color: var(--blue-400);
+      border-bottom-color: var(--blue-500);
+      position: relative;
+    }
+    [data-theme="light"] .comp-table th.col-khodim {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .comp-khodim-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+      color: #fff;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-pill);
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+    .comp-table td {
+      padding: 1.15rem 1.5rem;
+      font-size: 0.88rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+    .comp-table td.col-feature {
+      font-weight: 600;
+      color: var(--text-1);
+      width: 28%;
+    }
+    .comp-table td.col-khodim {
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--text-1);
+      font-weight: 600;
+      width: 40%;
+    }
+    [data-theme="light"] .comp-table td.col-khodim {
+      background: rgba(37, 99, 235, 0.04);
+      color: #0f172a;
+    }
+    .comp-table td.col-others {
+      color: var(--text-3);
+      width: 32%;
+    }
+    .comp-win-tag {
+      color: #10B981;
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+    .comp-loss-tag {
+      color: #EF4444;
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+    .comp-warn-tag {
+      color: #F59E0B;
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+
+    /* Comparison Reassurance Bottom Bar */
+    .comp-reassurance-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+    [data-theme="light"] .comp-reassurance-bar {
+      background: #f8fafc;
+      border-top-color: #e2e8f0;
+    }
+
+    /* Portfolio Live Demo Enhancements */
+    .btn-port-view {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-2);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: all 0.22s ease;
+    }
+    .btn-port-view:hover {
+      background: var(--blue-600);
+      color: #ffffff;
+      border-color: var(--blue-500);
+    }
+    [data-theme="light"] .btn-port-view {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+    [data-theme="light"] .btn-port-view:hover {
+      background: #2563EB;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .port-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 992px) {
+      .trust-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
-      .trust-banner-slider-16-9 {
-        aspect-ratio: 3 / 1 !important;
-        width: 100% !important;
-        height: auto !important;
-        min-height: unset !important;
-        max-height: unset !important;
+    }
+    @media (max-width: 768px) {
+      .comp-table th, .comp-table td {
+        padding: 0.85rem 1rem;
+        font-size: 0.82rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .trust-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-strip-logos {
+        gap: 0.5rem;
+      }
+      .comp-table-wrap {
         border-radius: var(--radius-lg);
+        overflow-x: auto;
       }
-      .slide-floating-cta {
-        display: none; /* keep mobile banner view 100% clean and unobstructed */
+      .comp-table {
+        min-width: 600px;
       }
-      .slider-arrow-btn {
-        width: 32px;
-        height: 32px;
-        background: rgba(0, 0, 0, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        color: #FFFFFF;
-        opacity: 0.5;
-      }
-      .slider-arrow-btn.prev { left: 0.5rem; }
-      .slider-arrow-btn.next { right: 0.5rem; }
-      .slider-arrow-btn svg {
-        width: 16px;
-        height: 16px;
-      }
-      .slider-nav-indicators {
-        bottom: 0.5rem;
-        gap: 0.4rem;
-      }
-      .slider-indicator-pill {
-        padding: 0.25rem;
-        background: rgba(0, 0, 0, 0.55);
-      }
-      .indicator-pill-text {
-        display: none; /* hide label on mobile to maintain clean 16:9 view */
-      }
-      .indicator-progress-track {
-        width: 18px;
-        height: 3px;
+      .comp-reassurance-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
       }
     }
 
@@ -1866,141 +1959,119 @@
        7. 15 INTERACTIVE WEBSITE CATEGORIES GRID
        ═══════════════════════════════════════════════════════════════ */
     .categories-sec {
-      padding: 4.5rem 0 5.5rem;
-      overflow: hidden;
+      padding: clamp(3.5rem, 6vw, 5rem) 0 4rem;
       position: relative;
     }
-    .marquee-status-hint {
+
+    /* Category Filter Tabs Bar */
+    .cat-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 1.75rem 0 2.25rem;
+      padding: 0 0.5rem;
+    }
+    .cat-filter-btn {
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
-      padding: 0.38rem 0.95rem;
-      border-radius: var(--radius-pill);
-      background: rgba(37, 99, 235, 0.10);
-      border: 1px solid var(--border);
-      color: var(--text-3);
-      font-size: 0.76rem;
-      font-family: var(--font-mono);
-      margin-top: 0.65rem;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      gap: 0.4rem;
     }
-    [data-theme="light"] .marquee-status-hint {
+    .cat-filter-btn:hover {
+      background: var(--bg-surface-2);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .cat-filter-btn.active {
+      background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
+      color: #ffffff;
+      border-color: var(--blue-400);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    [data-theme="light"] .cat-filter-btn {
       background: #f1f5f9;
-      color: #475569;
       border-color: #cbd5e1;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      color: #475569;
     }
-    .marquee-status-hint .hint-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--blue-400);
-      box-shadow: 0 0 8px var(--blue-400);
-      animation: topPulse 2s infinite ease-in-out;
+    [data-theme="light"] .cat-filter-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
     }
-
-    /* Outer Wrapper with Luxury Edge Mask Fade */
-    .marquee-outer-wrapper {
-      position: relative;
-      width: 100vw;
-      margin-left: calc(-50vw + 50%);
-      margin-right: calc(-50vw + 50%);
-      overflow: hidden;
-      padding: 1.5rem 0 1rem;
-      mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+    [data-theme="light"] .cat-filter-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
     }
 
-    .marquee-row {
+    /* Static Filterable 15 Niche Grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.5rem;
       width: 100%;
-      overflow: hidden;
-      display: flex;
-      user-select: none;
-      padding: 0.65rem 0;
     }
 
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      will-change: transform;
-    }
-
-    /* Pause animation on hover / focus / active touch */
-    .marquee-track:hover,
-    .marquee-track:active,
-    .marquee-track:focus-within {
-      animation-play-state: paused !important;
-    }
-
-    .marquee-group {
-      display: flex;
-      gap: 1.25rem;
-      padding-right: 1.25rem; /* Exactly matches gap for 100% seamless mathematical loop */
-      flex-shrink: 0;
-    }
-
-    /* Row 1: Left to Right (Bergerak ke Kanan) */
-    .row-ltr .marquee-track {
-      animation: marqueeScrollLTR 42s linear infinite;
-    }
-
-    /* Row 2: Right to Left (Bergerak ke Kiri) */
-    .row-rtl .marquee-track {
-      animation: marqueeScrollRTL 38s linear infinite;
-    }
-
-    @keyframes marqueeScrollLTR {
-      0% {
-        transform: translate3d(-50%, 0, 0);
-      }
-      100% {
-        transform: translate3d(0%, 0, 0);
-      }
-    }
-
-    @keyframes marqueeScrollRTL {
-      0% {
-        transform: translate3d(0%, 0, 0);
-      }
-      100% {
-        transform: translate3d(-50%, 0, 0);
-      }
-    }
-
-    /* Card styling in Marquee */
+    /* Card styling in Static Grid */
     .cat-card {
-      width: 350px;
-      min-width: 350px;
-      max-width: 350px;
-      min-height: 420px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.15rem 1.15rem 1.1rem;
+      padding: 1.25rem;
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
       display: flex;
       flex-direction: column;
       position: relative;
-      flex-shrink: 0;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     [data-theme="light"] .cat-card {
       background: #ffffff;
-      border-color: rgba(37, 99, 235, 0.20);
+      border-color: rgba(37, 99, 235, 0.18);
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
     .cat-card:hover {
       border-color: var(--blue-400);
-      transform: translateY(-5px) scale(1.02);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), var(--glow-blue);
-      z-index: 10;
+      transform: translateY(-5px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.40), var(--glow-blue);
+      z-index: 2;
     }
     [data-theme="light"] .cat-card:hover {
       border-color: #2563EB;
-      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.16);
     }
-    
+
+    /* Mega Menu Target Pulse Animation */
+    @keyframes cardPulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+        border-color: var(--border);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.35);
+        border-color: var(--blue-400);
+      }
+    }
+    .cat-card.highlight-pulse {
+      animation: cardPulseGlow 1.2s ease 2;
+    }
+
     /* Cat Mockup Frame Styling */
     .cat-mockup-frame {
       width: 100%;
@@ -2008,37 +2079,34 @@
       overflow: hidden;
       background: #070E22;
       border: 1px solid var(--border);
-      margin-bottom: 0.85rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition: var(--transition);
-    }
-    .cat-card:hover .cat-mockup-frame {
-      border-color: var(--blue-400);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(37, 99, 235, 0.20);
+      margin-bottom: 1.1rem;
+      position: relative;
+      transition: border-color 0.25s ease;
     }
     [data-theme="light"] .cat-mockup-frame {
-      background: #f1f5f9;
-      border-color: rgba(37, 99, 235, 0.24);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      background: #e2e8f0;
+      border-color: #cbd5e1;
     }
+    .cat-card:hover .cat-mockup-frame {
+      border-color: var(--border-strong);
+    }
+
     .cat-mockup-topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
+      gap: 0.5rem;
+      padding: 0.35rem 0.65rem;
       background: rgba(11, 23, 51, 0.95);
-      border-bottom: 1px solid rgba(37, 99, 235, 0.25);
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
+      border-bottom: 1px solid var(--border);
     }
     [data-theme="light"] .cat-mockup-topbar {
-      background: #e2e8f0;
+      background: #f1f5f9;
       border-bottom-color: #cbd5e1;
     }
     .cat-mockup-dots {
       display: flex;
-      gap: 5px;
       align-items: center;
+      gap: 4px;
     }
     .cat-dot {
       width: 7px;
@@ -2046,77 +2114,80 @@
       border-radius: 50%;
       display: inline-block;
     }
-    .cat-dot.dot-red { background: #ef4444; }
-    .cat-dot.dot-yellow { background: #f59e0b; }
-    .cat-dot.dot-green { background: #22c55e; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
     .cat-mockup-url {
-      color: var(--text-4);
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-family: var(--font-mono);
-      letter-spacing: 0.02em;
+      color: var(--text-3);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
     }
     [data-theme="light"] .cat-mockup-url {
+      background: #ffffff;
       color: #64748b;
     }
+
     .cat-mockup-body {
-      position: relative;
       width: 100%;
-      height: 165px;
+      height: 180px;
       overflow: hidden;
-      background: #070E22;
+      position: relative;
+      background: #000;
     }
     .cat-mockup-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: top center;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       display: block;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .cat-card:hover .cat-mockup-img {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
     .cat-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.55rem;
-    }
-    .cat-icon-box {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(37, 99, 235, 0.14);
-      border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem;
-      color: var(--blue-400);
-      transition: transform 0.25s ease;
-    }
-    .cat-card:hover .cat-icon-box {
-      transform: scale(1.08);
-      background: var(--blue-500);
-      color: #FFFFFF;
-    }
-    [data-theme="light"] .cat-icon-box {
-      background: rgba(37, 99, 235, 0.12);
-      color: #1D4ED8;
+      margin-bottom: 0.5rem;
     }
     .cat-pill {
-      font-size: 0.7rem;
-      font-family: var(--font-mono);
-      font-weight: 600;
-      padding: 0.22rem 0.7rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue-400);
+      background: rgba(37, 99, 235, 0.14);
+      padding: 0.22rem 0.65rem;
       border-radius: var(--radius-pill);
-      background: rgba(251, 191, 36, 0.08);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      color: #FBBF24;
-      letter-spacing: 0.02em;
+      border: 1px solid rgba(37, 99, 235, 0.25);
     }
     [data-theme="light"] .cat-pill {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: rgba(37, 99, 235, 0.3);
+    }
+    .cat-pill-gold {
+      color: var(--amber-400);
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+    [data-theme="light"] .cat-pill-gold {
       background: #FFFBEB;
       color: #B45309;
       border-color: rgba(245, 158, 11, 0.4);
     }
+
     .cat-title {
       font-family: var(--font-display);
       font-size: 1.15rem;
@@ -2134,74 +2205,117 @@
       line-height: 1.35;
     }
     [data-theme="light"] .cat-target { color: #1D4ED8; }
+
     .cat-desc {
       font-size: 0.82rem;
       color: var(--text-3);
-      line-height: 1.5;
+      line-height: 1.55;
       margin-bottom: 1rem;
       flex: 1;
     }
     .cat-feature-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.4rem;
       margin-bottom: 1.15rem;
     }
     .cat-tag {
       font-size: 0.68rem;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      padding: 0.18rem 0.5rem;
-      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
       color: var(--text-2);
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+      font-weight: 500;
     }
     [data-theme="light"] .cat-tag {
       background: #f1f5f9;
-      border-color: #e2e8f0;
-      color: #334155;
+      color: #475569;
     }
     .cat-btn-wa {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--blue-400);
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      padding-top: 0.65rem;
+      justify-content: center;
+      gap: 0.4rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue-400);
+      padding-top: 0.85rem;
       border-top: 1px solid var(--border);
       transition: var(--transition);
       text-decoration: none;
     }
-    .cat-btn-wa:hover { color: #fff; transform: translateX(3px); }
+    .cat-btn-wa:hover {
+      color: #fff;
+      transform: translateX(3px);
+    }
     [data-theme="light"] .cat-btn-wa {
       color: #1D4ED8;
       border-top-color: #e2e8f0;
     }
     [data-theme="light"] .cat-btn-wa:hover {
-      color: #FFFFFF;
+      color: #2563EB;
+    }
+
+    /* Empty state styling */
+    .cat-empty-state {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+      margin-top: 1.5rem;
+    }
+    .cat-empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .cat-empty-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 0.5rem;
+    }
+    .cat-empty-desc {
+      font-size: 0.9rem;
+      color: var(--text-2);
+      max-width: 540px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.6;
+    }
+    .btn-empty-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-pill);
+      background: #25D366;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+    }
+    .btn-empty-wa:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
+      color: #ffffff;
     }
 
     @media (max-width: 640px) {
-      .marquee-outer-wrapper {
-        mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
-        padding: 1.25rem 0;
+      .cat-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
       }
-      .cat-card {
-        width: 285px;
-        min-width: 285px;
-        max-width: 285px;
-        min-height: 360px;
-        padding: 1.25rem 1.1rem 1rem;
+      .cat-filter-bar {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 0.5rem;
+        -webkit-overflow-scrolling: touch;
       }
-      .cat-title {
-        font-size: 1.05rem;
-      }
-      .row-ltr .marquee-track {
-        animation-duration: 30s;
-      }
-      .row-rtl .marquee-track {
-        animation-duration: 26s;
+      .cat-filter-btn {
+        flex-shrink: 0;
       }
     }
 
@@ -3501,6 +3615,103 @@
       color: #0B1733;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
     }
+  
+    /* Live Status Dot in Navbar CTA */
+    .btn-contact-nav {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .live-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: liveDotBlink 1.8s infinite ease-in-out;
+      display: inline-block;
+    }
+
+    /* Hero Tech & Speed Guarantee Strip */
+    .hero-tech-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      margin-top: 1.5rem;
+      padding: 0.5rem 1rem;
+    }
+    .hero-tech-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    [data-theme="light"] .hero-tech-item {
+      color: #334155;
+    }
+    .hero-tech-dot {
+      color: var(--border-strong);
+      font-size: 0.8rem;
+    }
+    @media (max-width: 640px) {
+      .hero-tech-dot { display: none; }
+      .hero-tech-strip { gap: 0.45rem 0.75rem; }
+      .hero-tech-item { font-size: 0.72rem; }
+    }
+
+    /* Floating Actions Bar & Online Badge */
+    .floating-actions-bar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .floating-online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 23, 51, 0.92);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    [data-theme="light"] .floating-online-badge {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #15803d;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .live-dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: liveDotBlink 1.8s infinite ease-in-out;
+    }
+    @keyframes liveDotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
   </style>
   <script id="khodim_theme_init">
     (function() {
@@ -3743,14 +3954,12 @@
       </ul>
 
       <div class="nav-actions">
-        <button class="btn-share-nav" onclick="sharePageToWA()" aria-label="Bagikan Halaman ke WhatsApp" title="Bagikan Halaman ke WhatsApp">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        </button>
         <button class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Tema">
           <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg id="sunIcon" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
-        <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20untuk%20konsultasi%20pembuatan%20website" target="_blank" rel="noopener" class="btn-contact-nav">
+        <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20untuk%20konsultasi%20pembuatan%20website" target="_blank" rel="noopener" class="btn-contact-nav" title="CS Online - Respon Cepat < 5 Menit">
+          <span class="live-status-dot"></span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           <span>Konsultasi Gratis</span>
         </a>
@@ -3966,7 +4175,7 @@
        HERO SECTION WITH CANVAS & SMART LIVE SEARCH
        ═══════════════════════════════════════════════════════════════ -->
   <section class="hero-sec" id="home">
-    <canvas id="heroCanvas"></canvas>
+    <!-- Hero Ambient Glow (Pure CSS, 0% JS overhead) -->
     <div class="container hero-inner">
       <div class="hero-badge-live">
         <span class="top-pulse-dot"></span>
@@ -4009,6 +4218,29 @@
         <span class="quick-chip" onclick="setChipKategori('klinik')">Klinik & Faskes</span>
         <span class="quick-chip" onclick="setChipKategori('resto')">Resto & Kuliner</span>
       </div>
+
+      <!-- Technical & Speed Guarantee Badges -->
+      <div class="hero-tech-strip">
+        <div class="hero-tech-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>PageSpeed 98/100</span>
+        </div>
+        <div class="hero-tech-dot">•</div>
+        <div class="hero-tech-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>SSL Enkripsi Grade A+</span>
+        </div>
+        <div class="hero-tech-dot">•</div>
+        <div class="hero-tech-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>100% Mobile Friendly</span>
+        </div>
+        <div class="hero-tech-dot">•</div>
+        <div class="hero-tech-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Garansi 1 Tahun Penuh</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -4017,82 +4249,109 @@
        ═══════════════════════════════════════════════════════════════ -->
   <section class="trust-slider-sec" id="keunggulan">
     <div class="container">
-      <div class="trust-banner-slider-16-9" id="trustBannerSlider" role="region" aria-label="Banner Keunggulan Khodim.com" onmouseenter="pauseTrustSlider()" onmouseleave="resumeTrustSlider()">
-        <!-- Slide Track -->
-        <div class="trust-slider-track" id="trustSliderTrack">
-
-          <!-- Slide 1: Garansi 1 Tahun Penuh -->
-          <div class="trust-slide-item active" data-slide="0" aria-hidden="false">
-            <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Garansi%201%20Tahun%20Maintenance%20Bikin%20Website" target="_blank" rel="noopener" class="slide-banner-card-link" aria-label="Garansi 1 Tahun Bebas Error & Maintenance Rutin">
-              <img src="assets/banners/banner-garansi.jpg" alt="Garansi 1 Tahun Bebas Error & Maintenance Rutin — Khodim.com" class="banner-slide-img" width="1024" height="338" loading="eager" decoding="async">
-              <div class="slide-floating-cta">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>Konsultasi Garansi via WA ➔</span>
-              </div>
-            </a>
+      <!-- 4 Value Pillars (Static Trust Badges) -->
+      <div class="trust-grid">
+        <!-- Card 1: Garansi 1 Tahun Penuh -->
+        <div class="trust-card">
+          <div class="trust-card-head">
+            <div class="trust-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <span class="trust-badge-pill">GARANSI 1 TAHUN</span>
           </div>
-
-          <!-- Slide 2: Gratis Domain & SSL Lifetime -->
-          <div class="trust-slide-item" data-slide="1" aria-hidden="true">
-            <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20cek%20ketersediaan%20nama%20domain%20untuk%20website%20saya" target="_blank" rel="noopener" class="slide-banner-card-link" aria-label="Gratis Domain .COM / .ID & SSL HTTPS Lifetime">
-              <img src="assets/banners/banner-domain-ssl.jpg" alt="Gratis Domain .COM / .ID & SSL HTTPS Lifetime — Khodim.com" class="banner-slide-img" width="1024" height="338" loading="lazy" decoding="async">
-              <div class="slide-floating-cta">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                <span>Cek Domain Impian via WA ➔</span>
-              </div>
-            </a>
+          <h3 class="trust-card-title">Garansi 1 Tahun Penuh</h3>
+          <p class="trust-card-desc">Bebas cemas dari gangguan error atau peretasan. Tim teknis Khodim siap sedia memperbaiki kendala website Anda sepanjang tahun tanpa biaya tambahan.</p>
+          <div class="trust-card-foot">
+            <span>✓ Jaminan Bebas Error</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
-
-          <!-- Slide 3: Desain Responsive & Ultra-Fast -->
-          <div class="trust-slide-item" data-slide="2" aria-hidden="true">
-            <a href="/portofolio" class="slide-banner-card-link" aria-label="Desain Responsive Mobile-First & Loading Cepat Google PageSpeed 98">
-              <img src="assets/banners/banner-responsive.jpg" alt="Desain Responsive Mobile-First & Loading Cepat Google PageSpeed 98 — Khodim.com" class="banner-slide-img" width="1024" height="338" loading="lazy" decoding="async">
-              <div class="slide-floating-cta">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span>Lihat Portofolio Desain ➔</span>
-              </div>
-            </a>
-          </div>
-
-          <!-- Slide 4: Bikin Website Terima Beres Mulai Rp 500rb -->
-          <div class="trust-slide-item" data-slide="3" aria-hidden="true">
-            <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Paket%20Bikin%20Website%20Terima%20Beres%20Mulai%20500rb" target="_blank" rel="noopener" class="slide-banner-card-link" aria-label="Bikin Website Terima Beres Mulai Rp 500.000 — Khodim.com">
-              <img src="assets/banners/banner-support.jpg" alt="Bikin Website Terima Beres Mulai Rp 500.000 — Khodim.com" class="banner-slide-img" width="1024" height="338" loading="lazy" decoding="async">
-              <div class="slide-floating-cta">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>Konsultasi Paket 500rb ➔</span>
-              </div>
-            </a>
-          </div>
-
         </div>
 
-        <!-- Left / Right Navigation Controls -->
-        <button class="slider-arrow-btn prev" onclick="prevTrustSlide()" aria-label="Slide Sebelumnya" title="Slide Sebelumnya">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <button class="slider-arrow-btn next" onclick="nextTrustSlide()" aria-label="Slide Selanjutnya" title="Slide Selanjutnya">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
+        <!-- Card 2: Gratis Domain & SSL Lifetime -->
+        <div class="trust-card">
+          <div class="trust-card-head">
+            <div class="trust-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <span class="trust-badge-pill">LIFETIME FREE</span>
+          </div>
+          <h3 class="trust-card-title">Gratis Domain & SSL Lifetime</h3>
+          <p class="trust-card-desc">Gunakan nama domain resmi pilihan Anda (.com / .id). Sudah dilengkapi sertifikat keamanan HTTPS Grade A+ aktif seumur hidup agar data pengunjung aman.</p>
+          <div class="trust-card-foot">
+            <span>✓ Keamanan Enkripsi SSL</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
 
-        <!-- Bottom Indicators with Live Progress Bars -->
-        <div class="slider-nav-indicators" id="trustSliderIndicators" role="tablist" aria-label="Pilihan Slide Banner">
-          <button class="slider-indicator-pill active" onclick="goToTrustSlide(0)" role="tab" aria-selected="true" aria-label="Slide 1: Garansi 1 Tahun">
-            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
-            <span class="indicator-pill-text">1. Garansi 1 Thn</span>
-          </button>
-          <button class="slider-indicator-pill" onclick="goToTrustSlide(1)" role="tab" aria-selected="false" aria-label="Slide 2: Gratis Domain & SSL">
-            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
-            <span class="indicator-pill-text">2. Domain & SSL</span>
-          </button>
-          <button class="slider-indicator-pill" onclick="goToTrustSlide(2)" role="tab" aria-selected="false" aria-label="Slide 3: Desain Responsive">
-            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
-            <span class="indicator-pill-text">3. Responsive</span>
-          </button>
-          <button class="slider-indicator-pill" onclick="goToTrustSlide(3)" role="tab" aria-selected="false" aria-label="Slide 4: Full Support Ramah">
-            <span class="indicator-progress-track"><span class="indicator-progress-fill"></span></span>
-            <span class="indicator-pill-text">4. Terima Beres</span>
-          </button>
+        <!-- Card 3: Desain Responsive & Ultra Cepat -->
+        <div class="trust-card">
+          <div class="trust-card-head">
+            <div class="trust-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <span class="trust-badge-pill">PAGESPEED 95+</span>
+          </div>
+          <h3 class="trust-card-title">Responsive & Ultra Cepat</h3>
+          <p class="trust-card-desc">Website dirancang Mobile-First, nyaman dibuka di semua layar smartphone dan tablet, serta loading instan di bawah 2 detik untuk peringkat Google SEO terbaik.</p>
+          <div class="trust-card-foot">
+            <span>✓ Loading Cepat & SEO</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <!-- Card 4: Layanan Terima Beres Bebas Pusing -->
+        <div class="trust-card">
+          <div class="trust-card-head">
+            <div class="trust-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            </div>
+            <span class="trust-badge-pill">AMAN DP 50%</span>
+          </div>
+          <h3 class="trust-card-title">Terima Beres Anti-Ribet</h3>
+          <p class="trust-card-desc">Cukup kirimkan konsep atau materi kasar usaha Anda. Tim kami bantu susun copywriting, struktur halaman, hingga serah terima akses penuh 100%.</p>
+          <div class="trust-card-foot">
+            <span>✓ Hak Akses Penuh Klien</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Proof Client Brand Strip -->
+      <div class="brand-strip-wrap">
+        <div class="brand-strip-label">
+          <span>★</span>
+          <span>DIPERCAYA RATUSAN PEBISNIS, LEMBAGA & UMKM DI SELURUH INDONESIA</span>
+          <span>★</span>
+        </div>
+        <div class="brand-strip-logos">
+          <div class="brand-badge-item">
+            <span>🏢</span>
+            <span>PT. Sinergi Konstruksi</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>🎓</span>
+            <span>SMK IT Madani Mandiri</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>🏥</span>
+            <span>Medika Farma Clinic</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>🛍️</span>
+            <span>Batik Nusantara Store</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>✈️</span>
+            <span>Nusantara Tour & Travel</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>☕</span>
+            <span>Seduh Senja Eatery</span>
+          </div>
+          <div class="brand-badge-item">
+            <span>🕌</span>
+            <span>Yayasan Ponpes Madani</span>
+          </div>
         </div>
       </div>
     </div>
@@ -4101,30 +4360,36 @@
   <!-- ═══════════════════════════════════════════════════════════════
        15 INTERACTIVE WEBSITE CATEGORIES DIRECTORY
        ═══════════════════════════════════════════════════════════════ -->
+    <!-- ═══════════════════════════════════════════════════════════════
+       15 INTERACTIVE WEBSITE CATEGORIES DIRECTORY (FILTERABLE GRID)
+       ═══════════════════════════════════════════════════════════════ -->
   <section class="categories-sec" id="kategori">
     <div class="container">
       <div class="sec-head">
         <div class="sec-chip">Spesialisasi 15 Ceruk Industri</div>
         <h2 class="sec-h2">Website Dibuat Pas Sesuai <span class="gradient-text">Kebutuhan Bisnis Anda</span></h2>
-        <p class="sec-p">Setiap jenis industri memiliki alur konversi dan ekspektasi pengunjung yang berbeda. Temukan kategori bisnis Anda di bawah ini:</p>
-        <div>
-          <div class="marquee-status-hint">
-            <span class="hint-dot"></span>
-            <span>Slider Otomatis 2 Arah • Arahkan kursor atau sentuh kartu untuk berhenti sejenak</span>
-          </div>
-        </div>
+        <p class="sec-p">Setiap jenis industri memiliki alur konversi dan ekspektasi pengunjung yang berbeda. Pilih kategori atau gunakan filter di bawah ini untuk melihat spesifikasi paket terbaik:</p>
       </div>
-    </div>
 
-    <!-- Dual-Row Bi-Directional Continuous Marquee Wrapper -->
-    <div class="marquee-outer-wrapper" id="catGridContainer">
-      <!-- BARIS 1: 8 CERUK INDUSTRI (BERGERAK KE KANAN) -->
-      <div class="marquee-row row-ltr" aria-label="Spesialisasi Industri Baris 1 - Bergerak ke Kanan">
-        <div class="marquee-track">
-          <!-- Grup 1: 8 Kartu Industri Asli -->
-          <div class="marquee-group">
-            <!-- 1. Landing Page -->
-            <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+      <!-- Category Filter Tabs Bar -->
+      <div class="cat-filter-bar" role="tablist" aria-label="Filter Ceruk Website">
+        <button type="button" class="cat-filter-btn active" data-filter="semua" onclick="setChipKategori('semua')">Semua (15)</button>
+        <button type="button" class="cat-filter-btn" data-filter="landing-page" onclick="setChipKategori('landing-page')">Landing Page Ads</button>
+        <button type="button" class="cat-filter-btn" data-filter="company-profile" onclick="setChipKategori('company-profile')">Company Profile</button>
+        <button type="button" class="cat-filter-btn" data-filter="toko-online" onclick="setChipKategori('toko-online')">Toko Online</button>
+        <button type="button" class="cat-filter-btn" data-filter="sekolah" onclick="setChipKategori('sekolah')">Sekolah & Kampus</button>
+        <button type="button" class="cat-filter-btn" data-filter="tour-travel" onclick="setChipKategori('tour-travel')">Tour & Travel</button>
+        <button type="button" class="cat-filter-btn" data-filter="instansi" onclick="setChipKategori('instansi')">Instansi Pemda</button>
+        <button type="button" class="cat-filter-btn" data-filter="pesantren" onclick="setChipKategori('pesantren')">Pesantren & Masjid</button>
+        <button type="button" class="cat-filter-btn" data-filter="klinik" onclick="setChipKategori('klinik')">Klinik & Faskes</button>
+        <button type="button" class="cat-filter-btn" data-filter="resto" onclick="setChipKategori('resto')">Resto & Kuliner</button>
+        <button type="button" class="cat-filter-btn" data-filter="properti" onclick="setChipKategori('properti')">Listing Properti</button>
+        <button type="button" class="cat-filter-btn" data-filter="custom" onclick="setChipKategori('custom')">Custom & Sistem</button>
+      </div>
+
+      <!-- Static Filterable 15 Niche Grid -->
+      <div class="cat-grid" id="catGridContainer">
+        <div class="cat-card" data-tags="landing-page ads pengiklan promo">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4137,6 +4402,7 @@
               <div class="cat-top">
                 <span class="cat-pill">High Conversion</span>
               </div>
+              <h3 class="cat-title">Landing Page Ads</h3>
               <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
               <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
               <div class="cat-feature-tags">
@@ -4147,8 +4413,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Landing%20Page" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 2. Company Profile -->
-            <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+        <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4161,6 +4426,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Branding Korporat</span>
               </div>
+              <h3 class="cat-title">Company Profile Bisnis</h3>
               <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
               <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
               <div class="cat-feature-tags">
@@ -4171,8 +4437,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Company%20Profile" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 3. Toko Online / E-Commerce -->
-            <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+        <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4185,6 +4450,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Katalog & Jualan</span>
               </div>
+              <h3 class="cat-title">Toko Online / E-Commerce</h3>
               <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
               <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
               <div class="cat-feature-tags">
@@ -4195,8 +4461,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Toko%20Online" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 4. Sales Marketing Kendaraan & Internet -->
-            <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+        <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4209,6 +4474,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Lead Generation</span>
               </div>
+              <h3 class="cat-title">Sales Dealer & Internet</h3>
               <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
               <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
               <div class="cat-feature-tags">
@@ -4219,8 +4485,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sales%20Marketing" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 5. Tour & Travel -->
-            <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+        <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4233,6 +4498,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Paket Wisata</span>
               </div>
+              <h3 class="cat-title">Tour & Travel Wisata</h3>
               <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
               <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
               <div class="cat-feature-tags">
@@ -4243,8 +4509,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Tour%20Travel" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 6. Instansi Pemerintahan -->
-            <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+        <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4257,6 +4522,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Layanan Publik</span>
               </div>
+              <h3 class="cat-title">Instansi & Pemerintahan</h3>
               <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
               <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
               <div class="cat-feature-tags">
@@ -4267,8 +4533,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Instansi%20Pemerintahan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 7. Lembaga & Organisasi -->
-            <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+        <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4281,6 +4546,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Yayasan & LSM</span>
               </div>
+              <h3 class="cat-title">Lembaga & Organisasi</h3>
               <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
               <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
               <div class="cat-feature-tags">
@@ -4291,8 +4557,7 @@
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Lembaga%20Organisasi" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 8. Sekolah & Kampus -->
-            <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
+        <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
@@ -4305,6 +4570,7 @@
               <div class="cat-top">
                 <span class="cat-pill">Edukasi & PPDB</span>
               </div>
+              <h3 class="cat-title">Sekolah & Kampus</h3>
               <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
               <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
               <div class="cat-feature-tags">
@@ -4314,550 +4580,185 @@
               </div>
               <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sekolah" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
-          </div>
 
-          <!-- Grup 2: Duplikat Seamless (Cards 1 s/d 8) -->
-          <div class="marquee-group" aria-hidden="true">
-            <!-- 1. Landing Page (Duplicate) -->
-            <div class="cat-card" data-tags="landing-page ads pengiklan promo">
+        <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/landing-page</span>
+                  <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Mockup Website Landing Page" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">High Conversion</span>
+                <span class="cat-pill">Media & Adsense</span>
               </div>
-              <div class="cat-target">Cocok untuk Pengiklan Google Ads, FB Ads & TikTok Ads</div>
-              <p class="cat-desc">Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.</p>
+              <h3 class="cat-title">Portal Berita & Media</h3>
+              <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
+              <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Fast Loading</span>
-                <span class="cat-tag">Tombol WhatsApp Sticky</span>
-                <span class="cat-tag">Pixel Tracking</span>
+                <span class="cat-tag">Slot Google AdSense</span>
+                <span class="cat-tag">Kategori Multi-Kanal</span>
+                <span class="cat-tag">SEO Google News</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Landing%20Page" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 2. Company Profile (Duplicate) -->
-            <div class="cat-card" data-tags="company-profile perusahaan bisnis umkm kantor pt cv">
+        <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/company-profile</span>
+                  <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Mockup Company Profile Bisnis" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Branding Korporat</span>
+                <span class="cat-pill">Real Estate</span>
               </div>
-              <div class="cat-target">Cocok untuk Perusahaan PT/CV, UMKM, Kontraktor & Konsultan</div>
-              <p class="cat-desc">Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.</p>
+              <h3 class="cat-title">Listing Properti & Rumah</h3>
+              <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
+              <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Domain .com / .id</span>
-                <span class="cat-tag">Email @namabisnis.com</span>
-                <span class="cat-tag">Portofolio Klien</span>
+                <span class="cat-tag">Filter Harga & Luas</span>
+                <span class="cat-tag">Virtual Tour 360</span>
+                <span class="cat-tag">Jadwal Survei</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Company%20Profile" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 3. Toko Online (Duplicate) -->
-            <div class="cat-card" data-tags="toko-online ecommerce katalog retail produk jualan">
+        <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/toko-online</span>
+                  <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Mockup Toko Online & Katalog Produk" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Katalog & Jualan</span>
+                <span class="cat-pill">Direct Reservation</span>
               </div>
-              <div class="cat-target">Cocok untuk Pebisnis Fashion, Herbal, Kuliner Kering & Kerajinan</div>
-              <p class="cat-desc">Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.</p>
+              <h3 class="cat-title">Hotel & Penginapan</h3>
+              <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
+              <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Katalog Dinamis</span>
-                <span class="cat-tag">Hitung Ongkir</span>
-                <span class="cat-tag">Checkout WhatsApp</span>
+                <span class="cat-tag">Direct WhatsApp Booking</span>
+                <span class="cat-tag">Galeri Foto Kamar</span>
+                <span class="cat-tag">Peta Lokasi Google</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Toko%20Online" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 4. Sales Marketing (Duplicate) -->
-            <div class="cat-card" data-tags="sales marketing mobil motor internet indihome dealer">
+        <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/sales-marketing</span>
+                  <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Mockup Website Sales & Marketing" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Lead Generation</span>
+                <span class="cat-pill">Fasilitas Kesehatan</span>
               </div>
-              <div class="cat-target">Cocok untuk Sales Mobil/Motor, Properti & Agen Provider Internet</div>
-              <p class="cat-desc">Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.</p>
+              <h3 class="cat-title">Rumah Sakit & Klinik</h3>
+              <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
+              <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Kalkulator Kredit</span>
-                <span class="cat-tag">Brosur Digital</span>
-                <span class="cat-tag">Call-to-Action Cepat</span>
+                <span class="cat-tag">Jadwal Dokter</span>
+                <span class="cat-tag">Booking Janji Temu</span>
+                <span class="cat-tag">Paket Treatment</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sales%20Marketing" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 5. Tour & Travel (Duplicate) -->
-            <div class="cat-card" data-tags="tour-travel wisata rental mobil liburan open trip">
+        <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/tour-travel</span>
+                  <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Mockup Website Tour & Travel" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Paket Wisata</span>
+                <span class="cat-pill">F&B & Menu Digital</span>
               </div>
-              <div class="cat-target">Cocok untuk Biro Wisata, Sewa Mobil/Motor & Open Trip</div>
-              <p class="cat-desc">Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.</p>
+              <h3 class="cat-title">Resto & Cafe Kuliner</h3>
+              <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
+              <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Itinerary Visual</span>
-                <span class="cat-tag">Katalog Armada Mobil</span>
-                <span class="cat-tag">Booking Tanggal</span>
+                <span class="cat-tag">Menu Digital QR</span>
+                <span class="cat-tag">Reservasi Meja</span>
+                <span class="cat-tag">Pesanan Katering</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Tour%20Travel" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 6. Instansi Pemerintahan (Duplicate) -->
-            <div class="cat-card" data-tags="instansi pemerintah dinas pemda kelurahan militer">
+        <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/instansi-pemerintah</span>
+                  <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Mockup Portal Instansi & Pemerintahan" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Layanan Publik</span>
+                <span class="cat-pill">Dakwah & Donasi</span>
               </div>
-              <div class="cat-target">Cocok untuk Kantor Dinas, Pemda, Kelurahan & Lembaga Negara</div>
-              <p class="cat-desc">Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.</p>
+              <h3 class="cat-title">Pesantren & Masjid</h3>
+              <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
+              <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Domain .go.id / .id</span>
-                <span class="cat-tag">Unduh Dokumen Publik</span>
-                <span class="cat-tag">Keamanan Ekstra</span>
+                <span class="cat-tag">Kanal Infaq Online</span>
+                <span class="cat-tag">Jadwal Kajian Sholat</span>
+                <span class="cat-tag">Profil Pesantren</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Instansi%20Pemerintahan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
 
-            <!-- 7. Lembaga & Organisasi (Duplicate) -->
-            <div class="cat-card" data-tags="lembaga organisasi yayasan lsm ormas npo komunitas">
+        <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
               <div class="cat-mockup-frame">
                 <div class="cat-mockup-topbar">
                   <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/lembaga-organisasi</span>
+                  <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Mockup Website Lembaga & Organisasi" class="cat-mockup-img" loading="lazy">
+                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
-                <span class="cat-pill">Yayasan & LSM</span>
+                <span class="cat-pill">Full Custom</span>
               </div>
-              <div class="cat-target">Cocok untuk Yayasan Sosial, NGO, Asosiasi Profesi & Ormas</div>
-              <p class="cat-desc">Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.</p>
+              <h3 class="cat-title">Custom & Sistem Informasi</h3>
+              <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
+              <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
               <div class="cat-feature-tags">
-                <span class="cat-tag">Domain .or.id</span>
-                <span class="cat-tag">Laporan Transparansi</span>
-                <span class="cat-tag">Form Relawan</span>
+                <span class="cat-tag">Database PostgreSQL</span>
+                <span class="cat-tag">Rest API</span>
+                <span class="cat-tag">Role Admin Multi-User</span>
               </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Lembaga%20Organisasi" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
             </div>
-
-            <!-- 8. Sekolah & Kampus (Duplicate) -->
-            <div class="cat-card" data-tags="sekolah kampus pendidikan sma smk universitas bimbel">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/sekolah-kampus</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Mockup Website Sekolah & PPDB Online" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Edukasi & PPDB</span>
-              </div>
-              <div class="cat-target">Cocok untuk SD, SMP, SMA/SMK, Universitas & Bimbel</div>
-              <p class="cat-desc">Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Domain .sch.id / .ac.id</span>
-                <span class="cat-tag">PPDB Online</span>
-                <span class="cat-tag">Kalender Akademik</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Sekolah" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- BARIS 2: 7 CERUK INDUSTRI (BERGERAK KE KIRI) -->
-      <div class="marquee-row row-rtl" aria-label="Spesialisasi Industri Baris 2 - Bergerak ke Kiri">
-        <div class="marquee-track">
-          <!-- Grup 1: 7 Kartu Industri Asli -->
-          <div class="marquee-group">
-            <!-- 9. Portal Berita & Media Online -->
-            <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Media & Adsense</span>
-              </div>
-              <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
-              <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Slot Google AdSense</span>
-                <span class="cat-tag">Kategori Multi-Kanal</span>
-                <span class="cat-tag">SEO Google News</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 10. Listing Properti & Rumah -->
-            <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Real Estate</span>
-              </div>
-              <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
-              <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Filter Harga & Luas</span>
-                <span class="cat-tag">Virtual Tour 360</span>
-                <span class="cat-tag">Jadwal Survei</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 11. Hotel & Penginapan -->
-            <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Direct Reservation</span>
-              </div>
-              <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
-              <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Direct WhatsApp Booking</span>
-                <span class="cat-tag">Galeri Foto Kamar</span>
-                <span class="cat-tag">Peta Lokasi Google</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 12. Rumah Sakit & Klinik -->
-            <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Fasilitas Kesehatan</span>
-              </div>
-              <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
-              <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Jadwal Dokter</span>
-                <span class="cat-tag">Booking Janji Temu</span>
-                <span class="cat-tag">Paket Treatment</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 13. Resto & Cafe Kuliner -->
-            <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">F&B & Menu Digital</span>
-              </div>
-              <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
-              <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Menu Digital QR</span>
-                <span class="cat-tag">Reservasi Meja</span>
-                <span class="cat-tag">Pesanan Katering</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 14. Pesantren & Masjid -->
-            <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Dakwah & Donasi</span>
-              </div>
-              <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
-              <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Kanal Infaq Online</span>
-                <span class="cat-tag">Jadwal Kajian Sholat</span>
-                <span class="cat-tag">Profil Pesantren</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 15. Custom & Sistem Informasi -->
-            <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Full Custom</span>
-              </div>
-              <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
-              <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Database PostgreSQL</span>
-                <span class="cat-tag">Rest API</span>
-                <span class="cat-tag">Role Admin Multi-User</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-          </div>
-
-          <!-- Grup 2: Duplikat Seamless (Cards 9 s/d 15) -->
-          <div class="marquee-group" aria-hidden="true">
-            <!-- 9. Portal Berita (Duplicate) -->
-            <div class="cat-card" data-tags="portal berita media online majalah kabar koran adsense">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Media & Adsense</span>
-              </div>
-              <div class="cat-target">Cocok untuk Kantor Berita Daerah, Majalah Digital & Blogger Media</div>
-              <p class="cat-desc">Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Slot Google AdSense</span>
-                <span class="cat-tag">Kategori Multi-Kanal</span>
-                <span class="cat-tag">SEO Google News</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Portal%20Berita" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 10. Listing Properti (Duplicate) -->
-            <div class="cat-card" data-tags="properti rumah apartemen tanah agen real estate jual">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Real Estate</span>
-              </div>
-              <div class="cat-target">Cocok untuk Developer Perumahan & Agen Jual-Beli Rumah/Tanah</div>
-              <p class="cat-desc">Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Filter Harga & Luas</span>
-                <span class="cat-tag">Virtual Tour 360</span>
-                <span class="cat-tag">Jadwal Survei</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Properti" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 11. Hotel & Penginapan (Duplicate) -->
-            <div class="cat-card" data-tags="hotel villa penginapan homestay kost booking kamar">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Direct Reservation</span>
-              </div>
-              <div class="cat-target">Cocok untuk Hotel Butik, Villa Liburan, Homestay & Kost Eksklusif</div>
-              <p class="cat-desc">Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Direct WhatsApp Booking</span>
-                <span class="cat-tag">Galeri Foto Kamar</span>
-                <span class="cat-tag">Peta Lokasi Google</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Hotel%20Penginapan" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 12. Rumah Sakit & Klinik (Duplicate) -->
-            <div class="cat-card" data-tags="klinik rumah sakit faskes dokter gigi kecantikan medis">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Fasilitas Kesehatan</span>
-              </div>
-              <div class="cat-target">Cocok untuk Klinik Gigi, Klinik Kecantikan, Faskes & Praktik Dokter</div>
-              <p class="cat-desc">Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Jadwal Dokter</span>
-                <span class="cat-tag">Booking Janji Temu</span>
-                <span class="cat-tag">Paket Treatment</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Klinik" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 13. Resto & Cafe Kuliner (Duplicate) -->
-            <div class="cat-card" data-tags="resto cafe kuliner makanan katering kopi menu digital">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">F&B & Menu Digital</span>
-              </div>
-              <div class="cat-target">Cocok untuk Restoran, Coffee Shop, Katering & Usaha Kuliner</div>
-              <p class="cat-desc">Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Menu Digital QR</span>
-                <span class="cat-tag">Reservasi Meja</span>
-                <span class="cat-tag">Pesanan Katering</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Resto%20Kuliner" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 14. Pesantren & Masjid (Duplicate) -->
-            <div class="cat-card" data-tags="pesantren masjid panti asuhan tempat ibadah donasi infaq">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Dakwah & Donasi</span>
-              </div>
-              <div class="cat-target">Cocok untuk Pondok Pesantren, Masjid Raya, Rumah Tahfidz & Panti</div>
-              <p class="cat-desc">Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Kanal Infaq Online</span>
-                <span class="cat-tag">Jadwal Kajian Sholat</span>
-                <span class="cat-tag">Profil Pesantren</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Pesantren%20Masjid" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-
-            <!-- 15. Custom & Sistem Informasi (Duplicate) -->
-            <div class="cat-card" data-tags="custom sistem informasi database web app erp crm">
-              <div class="cat-mockup-frame">
-                <div class="cat-mockup-topbar">
-                  <div class="cat-mockup-dots"><span class="cat-dot dot-red"></span><span class="cat-dot dot-yellow"></span><span class="cat-dot dot-green"></span></div>
-                  <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
-                </div>
-                <div class="cat-mockup-body">
-                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
-                </div>
-              </div>
-              <div class="cat-top">
-                <span class="cat-pill">Full Custom</span>
-              </div>
-              <div class="cat-target">Cocok untuk Bisnis Unik, Manajemen Operasional & SaaS Engine</div>
-              <p class="cat-desc">Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.</p>
-              <div class="cat-feature-tags">
-                <span class="cat-tag">Database PostgreSQL</span>
-                <span class="cat-tag">Rest API</span>
-                <span class="cat-tag">Role Admin Multi-User</span>
-              </div>
-              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20buat%20Website%20Custom" target="_blank" rel="noopener" class="cat-btn-wa">Konsultasi Paket Ini →</a>
-            </div>
-          </div>
-        </div>
+      <!-- Empty State for Live Search / Filter -->
+      <div class="cat-empty-state" id="catEmptyState" style="display: none;">
+        <div class="cat-empty-icon">🔍</div>
+        <h3 class="cat-empty-title">Kategori Belum Ditemukan</h3>
+        <p class="cat-empty-desc">Industri atau model bisnis Anda belum terdaftar di atas? Jangan ragu, tim spesialis Khodim siap merancang arsitektur website kustom sesuai kebutuhan spesifik Anda.</p>
+        <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20punya%20kebutuhan%20website%20kustom" target="_blank" rel="noopener" class="btn-empty-wa">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Konsultasikan Kebutuhan Kustom via WhatsApp</span>
+        </a>
       </div>
     </div>
   </section>
@@ -5002,7 +4903,13 @@
               <p class="port-desc">Website biro wisata dan rental mobil dengan katalog paket trip, galeri destinasi, dan tombol direct booking WhatsApp.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">Landing + Catalog</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Nusantara%20Horizon%20Travel" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Nusantara%20Horizon%20Travel" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5023,7 +4930,13 @@
               <p class="port-desc">Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan invoice WhatsApp otomatis.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">E-Commerce WA</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Kencana%20Batik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Kencana%20Batik" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5044,7 +4957,13 @@
               <p class="port-desc">Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), direktori guru, dan berita kegiatan siswa.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">Portal + PPDB</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20sekolah" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20sekolah" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5065,7 +4984,13 @@
               <p class="port-desc">Website layanan kesehatan modern dengan informasi jadwal dokter spesialis, pricelist perawatan gigi, dan form reservasi jam kunjungan.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">Booking Jadwal</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20klinik" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20klinik" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5086,7 +5011,13 @@
               <p class="port-desc">Company profile korporat untuk tender konstruksi, menyajikan rekam jejak proyek bernilai miliaran, sertifikasi ISO, dan profil manajemen.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">Company Profile</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20company%20profile%20kontraktor" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20company%20profile%20kontraktor" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5107,7 +5038,13 @@
               <p class="port-desc">Website cafe kekinian dengan menu digital interaktif ber-barcode, foto hidangan aesthetic, dan form reservasi acara gathering.</p>
               <div class="port-footer-row">
                 <span class="port-tag-spec">Menu Digital QR</span>
-                <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20cafe%20resto" target="_blank" rel="noopener" class="btn-port-demo">Tanya Proyek Serupa →</a>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
+                    <span>Demo</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20cafe%20resto" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -5127,6 +5064,113 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue-400)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>Lihat Katalog Lengkap Portofolio (150+ Karya) →</span>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       KOMPARASI TRANSPARAN (KHODIM VS JASA LAIN / FREELANCE BIASA)
+       ═══════════════════════════════════════════════════════════════ -->
+  <section class="comparison-sec" id="komparasi">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-chip">Faktor Penentu Keputusan</div>
+        <h2 class="sec-h2">Kenapa Ratusan Klien Memilih <span class="gradient-text">Khodim.com</span>?</h2>
+        <p class="sec-p">Jangan tergiur janji murah yang berujung lepas tangan atau website lambat. Bandingkan standar kualitas, keamanan transaksi, dan layanan purna jual kami sebelum Anda memutuskan:</p>
+      </div>
+
+      <div class="comp-table-wrap">
+        <table class="comp-table" role="table" aria-label="Tabel Perbandingan Layanan Khodim vs Jasa Lain">
+          <thead>
+            <tr>
+              <th scope="col" class="col-feature">Parameter Layanan</th>
+              <th scope="col" class="col-khodim">
+                <span>Khodim.com Studio</span>
+                <span class="comp-khodim-badge">⭐ Standar Unggul</span>
+              </th>
+              <th scope="col" class="col-others">Agensi Lain / Freelance Lepas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-feature">Masa Garansi & Pemeliharaan</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>Garansi 1 Tahun Penuh</strong> resmi bebas biaya untuk perbaikan error, backup berkala, dan optimasi keamanan.
+              </td>
+              <td class="col-others">
+                <span class="comp-loss-tag">✗</span>
+                Rata-rata hanya 1-3 bulan, setelah itu dikenakan biaya tinggi atau dilepas tanpa bantuan.
+              </td>
+            </tr>
+            <tr>
+              <td class="col-feature">Domain & Sertifikat SSL</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>Gratis Domain .com/.id & SSL HTTPS Lifetime</strong> aktif selamanya tanpa biaya tersembunyi.
+              </td>
+              <td class="col-others">
+                <span class="comp-warn-tag">⚠</span>
+                Sering dikenakan biaya perpanjangan domain & SSL yang dinaikkan berkali-kali lipat tiap tahun.
+              </td>
+            </tr>
+            <tr>
+              <td class="col-feature">Bantuan Pembuatan Konten</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>Layanan Terima Beres:</strong> Belum punya materi? Kami bantu susun copywriting, pemilihan foto, hingga logo sederhana.
+              </td>
+              <td class="col-others">
+                <span class="comp-loss-tag">✗</span>
+                Klien diwajibkan menyetor teks tulisan dan foto 100% jadi. Proyek mangkrak jika klien sibuk.
+              </td>
+            </tr>
+            <tr>
+              <td class="col-feature">Kecepatan & Optimasi SEO</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>Google PageSpeed 95+</strong>, koding bersih, arsitektur mobile-first, dan terindeks cepat di Google Search.
+              </td>
+              <td class="col-others">
+                <span class="comp-warn-tag">⚠</span>
+                Sering memakai template bajakan/berat yang lambat dibuka di ponsel dan rawan disusupi malware.
+              </td>
+            </tr>
+            <tr>
+              <td class="col-feature">Skema Pembayaran Transparan</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>Aman dengan DP 50% di awal.</strong> Pelunasan sisa 50% hanya dibayarkan setelah demo website disetujui klien.
+              </td>
+              <td class="col-others">
+                <span class="comp-loss-tag">✗</span>
+                Sering meminta pembayaran lunas 100% di awal sebelum ada bukti pengerjaan sama sekali.
+              </td>
+            </tr>
+            <tr>
+              <td class="col-feature">Hak Milik & Source Code</td>
+              <td class="col-khodim">
+                <span class="comp-win-tag">✓</span>
+                <strong>100% Hak Milik Klien.</strong> Akses CPanel, database, dan email bisnis diserahterimakan penuh tanpa syarat tebusan.
+              </td>
+              <td class="col-others">
+                <span class="comp-loss-tag">✗</span>
+                Akses hosting disandera; klien kesulitan memindahkan website saat ingin migrasi atau mandiri.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Reassurance Footer Bar -->
+        <div class="comp-reassurance-bar">
+          <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; color: var(--text-2);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>Investasi website aman, tenang, dan transparan bersama tim profesional Khodim.</span>
+          </div>
+          <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20Garansi%201%20Tahun%20dan%20skema%20DP%2050%25%20Bikin%20Website" target="_blank" rel="noopener" class="btn-teaser-cta" style="padding: 0.65rem 1.4rem; font-size: 0.84rem;">
+            <span>Konsultasi DP 50% Sekarang →</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -5368,6 +5412,7 @@
             <li><a href="/paket-harga">Paket Harga</a></li>
             <li><a href="#kalkulator">Estimator Biaya</a></li>
             <li><a href="/portofolio">Portofolio Klien</a></li>
+            <li><a href="#komparasi">Komparasi Khodim</a></li>
             <li><a href="#cara-order">Cara Order</a></li>
           </ul>
         </div>
@@ -5393,16 +5438,14 @@
        FLOATING ACTION BAR: SHARE WA & CHAT CS
        ═══════════════════════════════════════════════════════════════ -->
   <div class="floating-actions-bar" id="floatingActionsBar">
-    <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20mau%20tanya%20jasa%20pembuatan%20website" target="_blank" rel="noopener" class="floating-wa-btn" title="Chat WhatsApp dengan CS">
+    <div class="floating-online-badge">
+      <span class="live-dot-pulse"></span>
+      <span>CS Online • Respon &lt; 5 mnt</span>
+    </div>
+    <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20konsultasi%20jasa%20pembuatan%20website" target="_blank" rel="noopener" class="floating-wa-btn" id="floatingWaBtn" title="Chat WhatsApp dengan CS">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-      <span>Tanya Web Sekarang</span>
+      <span id="floatingWaLabel">Tanya Web Sekarang</span>
     </a>
-  </div>
-
-  <!-- Share Toast Alert -->
-  <div class="share-toast" id="shareToast">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue-400)" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-    <span id="shareToastMsg">Membuka WhatsApp... Preview gambar banner otomatis muncul!</span>
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════
@@ -5473,313 +5516,75 @@
     }
     typeEffect();
 
-    // ═══════════════════════════════════════════════════════════════
-    // 2B. 16:9 AUTOMATIC VALUE BANNER SLIDER LOGIC
-    // ═══════════════════════════════════════════════════════════════
-    let currentTrustSlide = 0;
-    const trustSlides = document.querySelectorAll('.trust-slide-item');
-    const trustIndicators = document.querySelectorAll('.slider-indicator-pill');
-    const totalTrustSlides = trustSlides.length;
-    let trustSliderTimer = null;
-    const TRUST_SLIDE_DURATION = 5000;
-
-    function showTrustSlide(idx) {
-      if (!trustSlides || trustSlides.length === 0) return;
-      currentTrustSlide = (idx + totalTrustSlides) % totalTrustSlides;
-
-      trustSlides.forEach((slide, i) => {
-        if (i === currentTrustSlide) {
-          slide.classList.add('active');
-          slide.setAttribute('aria-hidden', 'false');
-        } else {
-          slide.classList.remove('active');
-          slide.setAttribute('aria-hidden', 'true');
-        }
-      });
-
-      trustIndicators.forEach((dot, i) => {
-        const fill = dot.querySelector('.indicator-progress-fill');
-        if (i === currentTrustSlide) {
-          dot.classList.add('active');
-          dot.setAttribute('aria-selected', 'true');
-          if (fill) {
-            fill.style.animation = 'none';
-            void fill.offsetWidth; // trigger reflow to reset progress bar
-            fill.style.animation = `fillSlideProgress ${TRUST_SLIDE_DURATION}ms linear infinite`;
-          }
-        } else {
-          dot.classList.remove('active');
-          dot.setAttribute('aria-selected', 'false');
-          if (fill) fill.style.animation = 'none';
-        }
-      });
-    }
-
-    function nextTrustSlide() {
-      showTrustSlide(currentTrustSlide + 1);
-      restartTrustSliderTimer();
-    }
-
-    function prevTrustSlide() {
-      showTrustSlide(currentTrustSlide - 1);
-      restartTrustSliderTimer();
-    }
-
-    function goToTrustSlide(idx) {
-      showTrustSlide(idx);
-      restartTrustSliderTimer();
-    }
-
-    function startTrustSliderTimer() {
-      if (trustSliderTimer) clearInterval(trustSliderTimer);
-      trustSliderTimer = setInterval(() => {
-        showTrustSlide(currentTrustSlide + 1);
-      }, TRUST_SLIDE_DURATION);
-    }
-
-    function restartTrustSliderTimer() {
-      startTrustSliderTimer();
-    }
-
-    function pauseTrustSlider() {
-      if (trustSliderTimer) {
-        clearInterval(trustSliderTimer);
-        trustSliderTimer = null;
-      }
-      const activeFill = document.querySelector('.slider-indicator-pill.active .indicator-progress-fill');
-      if (activeFill) {
-        activeFill.style.animationPlayState = 'paused';
-      }
-    }
-
-    function resumeTrustSlider() {
-      startTrustSliderTimer();
-      const activeFill = document.querySelector('.slider-indicator-pill.active .indicator-progress-fill');
-      if (activeFill) {
-        activeFill.style.animationPlayState = 'running';
-      }
-    }
-
-    // Touch swipe gestures on mobile
-    const trustBannerSlider = document.getElementById('trustBannerSlider');
-    if (trustBannerSlider) {
-      let touchStartX = 0;
-      let touchEndX = 0;
-
-      trustBannerSlider.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-        pauseTrustSlider();
-      }, { passive: true });
-
-      trustBannerSlider.addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        const diffX = touchEndX - touchStartX;
-        if (Math.abs(diffX) > 40) {
-          if (diffX < 0) nextTrustSlide();
-          else prevTrustSlide();
-        }
-        resumeTrustSlider();
-      }, { passive: true });
-    }
-
-    // Initialize slider timer on load
-    startTrustSliderTimer();
-
-    // 3. HERO CANVAS MESH ANIMATION
-    const canvas = document.getElementById('heroCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    let particles = [];
-
-    function resizeCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = canvas.parentElement.offsetHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.45;
-        this.vy = (Math.random() - 0.5) * 0.45;
-        this.radius = Math.random() * 1.6 + 0.8;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if (this.x < 0 || this.x > width) this.vx *= -1;
-        if (this.y < 0 || this.y > height) this.vy *= -1;
-      }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.35)';
-        ctx.fill();
-      }
-    }
-
-    const particleCount = Math.min(Math.floor(window.innerWidth / 25), 45);
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new Particle());
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particles.length; i++) {
-        particles[i].update();
-        particles[i].draw();
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 110) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(37, 99, 235, ${0.22 * (1 - dist / 110)})`;
-            ctx.lineWidth = 0.75;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-
-    // 4. LIVE CATEGORY SEARCH & CHIPS FILTER
+    // 3. LIVE CATEGORY SEARCH & FILTER ENGINE (STATIC 15 NICHE GRID)
     function filterKategoriLive() {
-      const query = document.getElementById('catSearchInput').value.toLowerCase().trim();
+      const input = document.getElementById('catSearchInput');
+      const query = input ? input.value.toLowerCase().trim() : '';
       const cards = document.querySelectorAll('.cat-card');
-      const tracks = document.querySelectorAll('.marquee-track');
+      let matchCount = 0;
 
-      if (query) {
-        tracks.forEach(t => t.style.animationPlayState = 'paused');
-      } else {
-        tracks.forEach(t => t.style.animationPlayState = '');
-      }
+      // Reset active filter button states when typing
+      document.querySelectorAll('.cat-filter-btn, .quick-chip').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const allBtn = document.querySelector('.cat-filter-btn[data-filter="semua"]');
+      if (allBtn && !query) allBtn.classList.add('active');
 
       cards.forEach(card => {
-        const text = card.textContent.toLowerCase() + ' ' + (card.getAttribute('data-tags') || '');
+        const text = card.textContent.toLowerCase() + ' ' + (card.getAttribute('data-tags') || '').toLowerCase();
         if (!query || text.includes(query)) {
           card.style.display = 'flex';
+          matchCount++;
         } else {
           card.style.display = 'none';
         }
       });
+
+      const emptyEl = document.getElementById('catEmptyState');
+      if (emptyEl) {
+        emptyEl.style.display = (matchCount === 0) ? 'block' : 'none';
+      }
     }
 
     function setChipKategori(slug) {
-      document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('active'));
-      if (event && event.target) event.target.classList.add('active');
+      // Sync active state on quick-chips in hero and category filter tabs
+      document.querySelectorAll('.quick-chip, .cat-filter-btn').forEach(btn => {
+        const btnFilter = btn.getAttribute('data-filter');
+        const btnOnclick = btn.getAttribute('onclick') || '';
+        if (btnFilter === slug || btnOnclick.includes("'" + slug + "'")) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const searchInput = document.getElementById('catSearchInput');
+      if (searchInput) searchInput.value = '';
 
       const cards = document.querySelectorAll('.cat-card');
-      const tracks = document.querySelectorAll('.marquee-track');
-      const searchInput = document.getElementById('catSearchInput');
-      searchInput.value = '';
+      let matchCount = 0;
 
-      if (slug === 'semua') {
-        tracks.forEach(t => t.style.animationPlayState = '');
-        cards.forEach(c => c.style.display = 'flex');
-      } else {
-        tracks.forEach(t => t.style.animationPlayState = 'paused');
-        cards.forEach(card => {
-          const tags = card.getAttribute('data-tags') || '';
-          if (tags.includes(slug)) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
-        });
+      cards.forEach(card => {
+        const tags = (card.getAttribute('data-tags') || '').toLowerCase();
+        if (slug === 'semua' || tags.includes(slug.toLowerCase())) {
+          card.style.display = 'flex';
+          matchCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      const emptyEl = document.getElementById('catEmptyState');
+      if (emptyEl) {
+        emptyEl.style.display = (matchCount === 0) ? 'block' : 'none';
       }
+
       fokusKategori();
     }
 
     function fokusKategori() {
       const el = document.getElementById('kategori');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // 5. INTERACTIVE COST CALCULATOR
-    let selectedPackagePrice = 1000000;
-    let selectedPackageName = 'Company Profile';
-    let selectedAddons = [];
-
-    function pilihPaketCalc(el, price, name) {
-      document.querySelectorAll('.calc-pkg-opt').forEach(opt => opt.classList.remove('active'));
-      el.classList.add('active');
-      selectedPackagePrice = price;
-      selectedPackageName = name;
-      renderCalcSummary();
-    }
-
-    function toggleAddon(el) {
-      el.classList.toggle('checked');
-      const svg = el.querySelector('svg');
-      if (svg) svg.style.display = el.classList.contains('checked') ? 'block' : 'none';
-
-      const price = parseInt(el.getAttribute('data-price'), 10);
-      const name = el.getAttribute('data-name');
-
-      if (el.classList.contains('checked')) {
-        selectedAddons.push({ name, price });
-      } else {
-        selectedAddons = selectedAddons.filter(item => item.name !== name);
-      }
-      renderCalcSummary();
-    }
-
-    function formatRupiah(num) {
-      return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
-
-    function renderCalcSummary() {
-      document.getElementById('sumPkgLabel').textContent = selectedPackageName;
-      document.getElementById('sumPkgVal').textContent = formatRupiah(selectedPackagePrice);
-
-      const listContainer = document.getElementById('sumListItems');
-      listContainer.innerHTML = `
-        <div class="sum-row">
-          <span>${selectedPackageName}</span>
-          <span style="color:var(--text-1);font-family:var(--font-mono)">${formatRupiah(selectedPackagePrice)}</span>
-        </div>
-      `;
-
-      let totalAddons = 0;
-      selectedAddons.forEach(item => {
-        totalAddons += item.price;
-        const div = document.createElement('div');
-        div.className = 'sum-row';
-        div.innerHTML = `
-          <span>+ ${item.name}</span>
-          <span style="color:var(--blue-400);font-family:var(--font-mono)">+${formatRupiah(item.price)}</span>
-        `;
-        listContainer.appendChild(div);
-      });
-
-      const total = selectedPackagePrice + totalAddons;
-      const dp50 = Math.round(total * 0.5);
-
-      document.getElementById('sumTotalDisplay').textContent = formatRupiah(total);
-      document.getElementById('sumDpDisplay').textContent = `Opsi DP 50% = ${formatRupiah(dp50)}`;
-    }
-
-    function kirimEstimasiWa() {
-      const total = document.getElementById('sumTotalDisplay').textContent;
-      const dp = document.getElementById('sumDpDisplay').textContent;
-      let addonText = selectedAddons.map(a => `• ${a.name} (+${formatRupiah(a.price)})`).join('%0A');
-      if (!addonText) addonText = '- (Tanpa Add-on)';
-
-      const text = `Halo Khodim.com, saya ingin memesan website dengan spesifikasi berikut:%0A%0A` +
-        `📦 *Paket Utama:* ${selectedPackageName} (${formatRupiah(selectedPackagePrice)})%0A` +
-        `🧩 *Add-On Tambahan:*%0A${addonText}%0A%0A` +
-        `💰 *Estimasi Total:* ${total}%0A` +
-        `💳 *${dp}*%0A%0A` +
-        `Mohon informasi ketersediaan slot pengerjaan dan langkah selanjutnya. Terima kasih!`;
-
-      const waUrl = `https://wa.me/6285385515582?text=${text}`;
-      window.open(waUrl, '_blank');
     }
 
     // 6. FAQ ACCORDION LOGIC
@@ -5919,30 +5724,7 @@
     updatePortSliderPosition();
     startPortAutoSlide();
 
-    // 9. SHARE TO WHATSAPP LOGIC
-    function sharePageToWA(customTitle) {
-      const shareUrl = 'https://khodim.com/bikin-website';
-      const defaultText = '*Rekomendasi Jasa Pembuatan Website Murah & Profesional Se-Nusantara*\n\n' +
-        'Layanan terima beres mulai Rp 500rb. Gratis Domain & SSL Lifetime, Garansi Maintenance 1 Tahun & Desain Custom:\n' +
-        shareUrl;
-      const textToSend = customTitle ? (customTitle + '\n\n' + shareUrl) : defaultText;
 
-      // Copy link to clipboard if supported
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).catch(() => {});
-      }
-
-      // Show toast
-      const toast = document.getElementById('shareToast');
-      if (toast) {
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 3800);
-      }
-
-      // Open WhatsApp web / mobile
-      const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(textToSend);
-      window.open(waUrl, '_blank');
-    }
 
     // 10. MOBILE NAVIGATION DRAWER & MEGA MENU HANDLERS
     function toggleMobileNav(e) {
@@ -5998,36 +5780,25 @@
 
     function selectMegaItem(tag) {
       closeMegaMenu();
-      const catSec = document.getElementById('kategori');
-      if (catSec) {
-        catSec.scrollIntoView({ behavior: 'smooth' });
-      }
       if (tag) {
+        setChipKategori(tag);
         setTimeout(() => {
           const cards = document.querySelectorAll('.cat-card');
-          const tracks = document.querySelectorAll('.marquee-track');
           let found = false;
-
-          // Pause marquee tracks so user can read the selected card
-          tracks.forEach(t => t.style.animationPlayState = 'paused');
-
           cards.forEach(card => {
             const tags = (card.getAttribute('data-tags') || '').toLowerCase();
-            if (tags.includes(tag)) {
+            if (tags.includes(tag.toLowerCase())) {
               card.classList.add('highlight-pulse');
               if (!found) {
-                card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 found = true;
               }
+              setTimeout(() => card.classList.remove('highlight-pulse'), 3000);
             }
           });
-
-          // Resume marquee animation after 3.5 seconds
-          setTimeout(() => {
-            cards.forEach(card => card.classList.remove('highlight-pulse'));
-            tracks.forEach(t => t.style.animationPlayState = '');
-          }, 3500);
-        }, 450);
+        }, 300);
+      } else {
+        fokusKategori();
       }
     }
 
@@ -6106,6 +5877,73 @@
     document.querySelectorAll('.mobile-nav-link:not(.mobile-acc-trigger)').forEach(link => {
       link.addEventListener('click', closeMobileNav);
     });
+  
+    // 7. DYNAMIC FLOATING WHATSAPP CONTEXT ENGINE (INTERSECTION OBSERVER)
+    const waContexts = {
+      'home': {
+        label: 'Tanya Web Sekarang',
+        text: 'Halo Khodim.com, saya tertarik untuk konsultasi jasa pembuatan website.'
+      },
+      'keunggulan': {
+        label: 'Tanya Garansi & Domain',
+        text: 'Halo Khodim.com, saya ingin tanya seputar Garansi 1 Tahun dan Gratis Domain/SSL Lifetime.'
+      },
+      'kategori': {
+        label: 'Konsultasi Ceruk Bisnis',
+        text: 'Halo Khodim.com, saya sedang melihat Katalog Kategori Website & ingin konsultasi paket yang cocok untuk bisnis saya.'
+      },
+      'paket': {
+        label: 'Tanya Paket Harga',
+        text: 'Halo Khodim.com, saya sedang melihat Pilihan Paket Harga Website & ingin penawaran terbaik.'
+      },
+      'kalkulator': {
+        label: 'Simulasi Biaya via WA',
+        text: 'Halo Khodim.com, saya ingin konsultasi simulasi estimasi biaya pembuatan website impian saya.'
+      },
+      'portofolio': {
+        label: 'Pesan Desain Serupa',
+        text: 'Halo Khodim.com, saya sedang melihat Portofolio Klien Khodim & ingin membuat website dengan kualitas serupa.'
+      },
+      'komparasi': {
+        label: 'Tanya Standar Khodim',
+        text: 'Halo Khodim.com, saya tertarik dengan standar Garansi 1 Tahun dan skema aman DP 50% Khodim.'
+      },
+      'cara-order': {
+        label: 'Mulai Konsultasi Order',
+        text: 'Halo Khodim.com, saya siap memulai pembuatan website. Bagaimana alur dan langkah awalnya?'
+      },
+      'faq': {
+        label: 'Tanya CS Khodim',
+        text: 'Halo Khodim.com, saya ingin konsultasi beberapa pertanyaan seputar proses pengerjaan website.'
+      }
+    };
+
+    const floatingWaBtn = document.getElementById('floatingWaBtn');
+    const floatingWaLabel = document.getElementById('floatingWaLabel');
+
+    if (floatingWaBtn && 'IntersectionObserver' in window) {
+      const waObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const secId = entry.target.id;
+            const ctx = waContexts[secId];
+            if (ctx) {
+              const url = `https://wa.me/6285385515582?text=${encodeURIComponent(ctx.text)}`;
+              floatingWaBtn.setAttribute('href', url);
+              if (floatingWaLabel && window.innerWidth > 640) {
+                floatingWaLabel.textContent = ctx.label;
+              }
+            }
+          }
+        });
+      }, { threshold: 0.25 });
+
+      Object.keys(waContexts).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) waObserver.observe(el);
+      });
+    }
+
   </script>
 </body>
 </html>
