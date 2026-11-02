@@ -56,15 +56,12 @@
       "destination": "/estimator-biaya.html"
     },
     {
+      "source": "/portofolio",
+      "destination": "/portofolio.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/portofolio",
-      "destination": "/bikin-website#portofolio",
-      "permanent": false
     }
   ]
 }
