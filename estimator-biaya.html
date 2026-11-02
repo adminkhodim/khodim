@@ -1735,8 +1735,29 @@
         </li>
 
         <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
-        <li><a href="/bikin-website#cara-order" class="nav-link">Cara Order</a></li>
-        <li><a href="#faq" class="nav-link">FAQ</a></li>
+        <!-- Dropdown: Layanan (Cara Order & FAQ) -->
+        <li class="nav-item-dropdown" id="navItemDropdownLayanan">
+          <a href="/bikin-website#cara-order" class="nav-link nav-dropdown-trigger" id="layananDropdownTrigger" onclick="toggleSimpleDropdown(event, 'navItemDropdownLayanan')" aria-haspopup="true" aria-expanded="false">
+            <span>Layanan</span>
+            <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="dropdown-menu-simple" id="layananDropdownWindow" role="region" aria-label="Pilihan Layanan Khodim">
+            <a href="/bikin-website#cara-order" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
+              <span class="dropdown-item-icon">📋</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">Cara Order</span>
+                <span class="dropdown-item-desc">5 langkah mudah memiliki website impian</span>
+              </div>
+            </a>
+            <a href="#faq" class="dropdown-simple-item" onclick="closeSimpleDropdowns()">
+              <span class="dropdown-item-icon">❓</span>
+              <div class="dropdown-item-text">
+                <span class="dropdown-item-title">FAQ</span>
+                <span class="dropdown-item-desc">Pertanyaan umum seputar pengerjaan & garansi</span>
+              </div>
+            </a>
+          </div>
+        </li>
       </ul>
 
       <div class="nav-actions">
@@ -1837,8 +1858,34 @@
       </li>
 
       <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
-      <li><a href="/bikin-website#cara-order" onclick="closeMobileNav()" class="mobile-nav-link"><span>Cara Order</span> <span>→</span></a></li>
-      <li><a href="#faq" onclick="closeMobileNav()" class="mobile-nav-link"><span>FAQ</span> <span>→</span></a></li>
+      <!-- Accordion: Layanan -->
+      <li class="mobile-nav-accordion">
+        <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
+          <span style="display:flex; align-items:center; gap:0.4rem;">
+            <span>Layanan</span>
+            <span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:999px; background:rgba(37,99,235,0.14); color:var(--blue-400); font-family:var(--font-mono);">Alur & FAQ</span>
+          </span>
+          <svg class="mobile-acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="mobile-acc-content">
+          <div class="mobile-mega-list">
+            <a href="/bikin-website#cara-order" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>📋</span>
+              <div>
+                <strong>Cara Order</strong>
+                <small>5 langkah alur kerja praktis</small>
+              </div>
+            </a>
+            <a href="#faq" onclick="closeMobileNav()" class="mobile-mega-item">
+              <span>❓</span>
+              <div>
+                <strong>FAQ</strong>
+                <small>Pertanyaan sering ditanyakan</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </li>
     </ul>
 
     <div class="mobile-nav-footer">
@@ -2221,6 +2268,27 @@
     const hamburgerBtn = document.getElementById('navHamburgerBtn');
     const mobileDrawer = document.getElementById('mobileNavDrawer');
     const mobileBackdrop = document.getElementById('mobileNavBackdrop');
+
+        function toggleSimpleDropdown(e, id) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isCurrentlyActive = target.classList.contains('active');
+      document.getElementById('navItemDropdown')?.classList.remove('active');
+      document.getElementById('navItemDropdownHarga')?.classList.remove('active');
+      document.getElementById('navItemDropdownLayanan')?.classList.remove('active');
+      if (!isCurrentlyActive) {
+        target.classList.add('active');
+      }
+    }
+
+    function closeSimpleDropdowns() {
+      document.getElementById('navItemDropdownHarga')?.classList.remove('active');
+      document.getElementById('navItemDropdownLayanan')?.classList.remove('active');
+    }
 
     function toggleMobileNav() {
       if (mobileDrawer.classList.contains('active')) {
