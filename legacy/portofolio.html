@@ -2,7 +2,7 @@
 <html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Khodim Studio (@khodim.studio) • Portofolio Website & Aplikasi</title>
   <meta name="description" content="150+ postingan portofolio website & aplikasi buatan Khodim Studio. Klien se-Nusantara: Company Profile, Toko Online, Tour Travel, Sekolah, Klinik Medis, dan Web Custom.">
   <meta name="keywords" content="portofolio website, profil instagram khodim, khodim studio, contoh website tour travel, contoh toko online, portofolio web sekolah">
@@ -76,7 +76,7 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       1. TOP APP BAR (KHODIM BRAND & THEME SWITCHER)
+       1. TOP APP BAR (INSTAGRAM NATIVE TOP BAR)
        ═══════════════════════════════════════════════════════════════ */
     .ig-topbar {
       position: sticky;
@@ -84,7 +84,7 @@
       z-index: 100;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
-      height: 60px;
+      height: 54px;
       display: flex;
       align-items: center;
       transition: background-color 0.2s;
@@ -94,7 +94,7 @@
       max-width: 935px;
       margin: 0 auto;
       width: 100%;
-      padding: 0 20px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -103,12 +103,12 @@
     .ig-brand-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ig-brand-logo {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--ig-gradient);
       color: #fff;
@@ -116,7 +116,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       box-shadow: 0 2px 8px rgba(220, 39, 67, 0.3);
     }
 
@@ -131,17 +131,27 @@
       color: var(--emerald-400);
     }
 
+    /* Top bar username di mobile */
+    .ig-topbar-mobile-user {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
     .ig-topbar-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ig-home-btn {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 6px 12px;
       border-radius: 8px;
       background: var(--bg-surface-2);
       color: var(--text-1);
@@ -155,8 +165,8 @@
     }
 
     .ig-theme-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--bg-surface-2);
@@ -173,19 +183,19 @@
     .ig-main-container {
       max-width: 935px;
       margin: 0 auto;
-      padding: 30px 20px 80px;
+      padding: 24px 20px 80px;
     }
 
-    /* Profile Header Layout */
+    /* Profile Header Section */
     .ig-profile-header {
       display: flex;
       align-items: flex-start;
-      margin-bottom: 44px;
-      gap: 60px;
+      margin-bottom: 36px;
+      gap: 50px;
     }
 
     .ig-avatar-col {
-      flex: 0 0 160px;
+      flex: 0 0 152px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -228,8 +238,8 @@
     }
 
     .ig-avatar-ring {
-      width: 152px;
-      height: 152px;
+      width: 148px;
+      height: 148px;
       border-radius: 50%;
       background: var(--ig-gradient);
       padding: 3px;
@@ -259,12 +269,11 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      object-fit: cover;
       background: #1e3a8a;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 54px;
+      font-size: 52px;
       font-weight: 900;
       color: #60a5fa;
       user-select: none;
@@ -275,7 +284,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .ig-title-row {
@@ -299,6 +308,7 @@
       height: 18px;
       color: #0095f6;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .ig-btn-group {
@@ -313,7 +323,7 @@
       padding: 7px 18px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       border: none;
       cursor: pointer;
       transition: background-color 0.15s;
@@ -332,7 +342,7 @@
       padding: 7px 16px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       border: none;
       cursor: pointer;
       transition: opacity 0.15s;
@@ -353,23 +363,29 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Stats Row */
     .ig-stats-row {
       display: flex;
       align-items: center;
-      gap: 40px;
+      gap: 36px;
       font-size: 15px;
     }
 
     .ig-stat-item {
       display: flex;
-      gap: 4px;
+      align-items: center;
+      gap: 5px;
     }
 
     .ig-stat-num {
       font-weight: 700;
+    }
+
+    .ig-stat-label {
+      color: var(--text-2);
     }
 
     /* Bio Block */
@@ -409,11 +425,12 @@
     .ig-stories-wrap {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       overflow-x: auto;
-      padding: 10px 0 24px;
-      margin-bottom: 20px;
+      padding: 6px 0 20px;
+      margin-bottom: 12px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .ig-stories-wrap::-webkit-scrollbar {
@@ -424,7 +441,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
       flex: 0 0 auto;
       background: none;
@@ -434,11 +451,11 @@
     }
 
     .ig-story-ring {
-      width: 76px;
-      height: 76px;
+      width: 70px;
+      height: 70px;
       border-radius: 50%;
       border: 2px solid var(--border-strong);
-      padding: 3px;
+      padding: 2.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -459,14 +476,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
       color: var(--text-1);
     }
 
     .ig-story-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      max-width: 80px;
+      max-width: 74px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -481,14 +498,14 @@
       display: flex;
       justify-content: center;
       gap: 60px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .ig-tab-btn {
       display: flex;
       align-items: center;
       gap: 6px;
-      height: 52px;
+      height: 48px;
       background: none;
       border: none;
       border-top: 1px solid transparent;
@@ -503,8 +520,8 @@
     }
 
     .ig-tab-btn svg {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
     }
 
     .ig-tab-btn.active {
@@ -518,14 +535,14 @@
     .ig-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      gap: 16px;
     }
 
     .ig-post-card {
       position: relative;
       aspect-ratio: 1 / 1;
       background-color: var(--bg-surface-2);
-      border-radius: 4px;
+      border-radius: 2px;
       overflow: hidden;
       cursor: pointer;
       user-select: none;
@@ -546,14 +563,14 @@
     /* Badge Niche & Multi Icon */
     .ig-post-niche-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(4px);
       color: #ffffff;
-      padding: 4px 8px;
+      padding: 3px 6px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
@@ -562,8 +579,8 @@
 
     .ig-post-type-icon {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 8px;
+      right: 8px;
       color: #ffffff;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
       z-index: 2;
@@ -577,12 +594,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 24px;
+      gap: 20px;
       opacity: 0;
       transition: opacity 0.2s ease;
       color: #ffffff;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       z-index: 3;
     }
 
@@ -593,11 +610,11 @@
     .ig-stat-counter {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       6. LIGHTBOX MODAL DIALOG (INSTAGRAM POST POP-UP)
+       6. LIGHTBOX MODAL DIALOG (INSTAGRAM POST POP-UP LANDSCAPE 16:9)
        ═══════════════════════════════════════════════════════════════ */
     .ig-modal-backdrop {
       position: fixed;
@@ -608,7 +625,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       opacity: 0;
       visibility: hidden;
       transition: all 0.25s ease;
@@ -804,108 +821,301 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       7. FLOATING ACTION WIDGET ("MESSAGES (4)") ALA INSTAGRAM WEB
+       7. FLOATING ACTION WIDGET (WHATSAPP CS)
        ═══════════════════════════════════════════════════════════════ */
     .ig-messages-floating {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 24px;
-      padding: 8px 16px;
+      background: #25d366;
+      color: #ffffff;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
       cursor: pointer;
       z-index: 90;
-      transition: transform 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
 
     .ig-messages-floating:hover {
-      transform: translateY(-2px);
+      transform: scale(1.08);
+      box-shadow: 0 10px 28px rgba(37, 211, 102, 0.55);
     }
 
     .ig-msg-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
       background: #ef4444;
       color: #ffffff;
       font-size: 10px;
       font-weight: 800;
       border-radius: 10px;
-      padding: 1px 6px;
+      padding: 1px 5px;
+      border: 2px solid var(--bg);
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       RESPONSIVE BREAKPOINTS (MOBILE & TABLET)
+       8. RESPONSIVE BREAKPOINTS (MOBILE VIEW PERSIS INSTAGRAM ASLI)
        ═══════════════════════════════════════════════════════════════ */
     @media (max-width: 768px) {
+      .ig-topbar-inner {
+        padding: 0 12px;
+      }
+
+      .ig-brand-text {
+        display: none; /* Sembunyikan teks brand panjang di mobile */
+      }
+
+      .ig-topbar-mobile-user {
+        display: flex; /* Tampilkan username di tengah top bar persis IG */
+      }
+
+      .ig-home-btn span {
+        display: none; /* Hanya ikon di mobile */
+      }
+
+      .ig-home-btn {
+        padding: 6px 10px;
+      }
+
+      .ig-main-container {
+        padding: 14px 14px 70px;
+      }
+
+      /* Profile Header disusun dengan CSS Grid 3 Area */
       .ig-profile-header {
-        gap: 20px;
-        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: 82px 1fr;
+        grid-template-areas:
+          "avatar stats"
+          "bio    bio"
+          "btns   btns";
+        column-gap: 20px;
+        row-gap: 12px;
+        margin-bottom: 18px;
       }
 
       .ig-avatar-col {
-        flex: 0 0 86px;
+        grid-area: avatar;
+        width: 82px;
+        flex: none;
       }
 
       .ig-avatar-ring {
-        width: 84px;
-        height: 84px;
+        width: 80px;
+        height: 80px;
+        padding: 2.5px;
       }
 
       .ig-avatar-img {
-        font-size: 32px;
+        font-size: 28px;
       }
 
       .ig-note-bubble {
-        top: -18px;
+        top: -16px;
         font-size: 9px;
-        padding: 2px 8px;
+        padding: 2px 7px;
+        border-radius: 12px;
       }
 
-      .ig-username {
-        font-size: 17px;
+      .ig-note-bubble::after {
+        left: 14px;
+        bottom: -4px;
+        width: 6px;
+        height: 6px;
       }
 
-      .ig-btn-primary, .ig-btn-secondary {
-        padding: 6px 12px;
-        font-size: 12px;
+      /* info-col dibuka agar anak-anaknya langsung mengisi grid areas */
+      .ig-info-col {
+        display: contents;
       }
 
+      .ig-title-row {
+        display: none; /* Username sudah ada di topbar mobile */
+      }
+
+      /* 3 Kolom Statistik Berjejer Sejajar di Kanan Avatar */
       .ig-stats-row {
-        gap: 20px;
-        font-size: 13px;
+        grid-area: stats;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 0;
+        margin: 0;
+        width: 100%;
+        padding-top: 6px;
       }
 
-      .ig-grid {
-        gap: 6px;
+      .ig-stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 2px;
+      }
+
+      .ig-stat-num {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .ig-stat-label {
+        font-size: 12px;
+        color: var(--text-2);
+        line-height: 1.2;
+      }
+
+      /* Bio full width di bawah avatar & stats */
+      .ig-bio-block {
+        grid-area: bio;
+        font-size: 13px;
+        line-height: 1.4;
+        margin-top: 2px;
+      }
+
+      .ig-bio-name {
+        font-size: 14px;
+      }
+
+      /* Tombol aksi full width 50:50 di bawah bio */
+      .ig-btn-group {
+        grid-area: btns;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 4px;
+      }
+
+      .ig-btn-primary {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .ig-btn-secondary {
+        flex: 1;
+        text-align: center;
+        justify-content: center;
+        padding: 7px 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .ig-icon-btn {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 34px;
+      }
+
+      /* Story Highlights di mobile */
+      .ig-stories-wrap {
+        gap: 12px;
+        padding: 4px 0 16px;
+        margin-bottom: 8px;
       }
 
       .ig-story-ring {
-        width: 64px;
-        height: 64px;
+        width: 62px;
+        height: 62px;
+        padding: 2px;
       }
 
       .ig-story-thumb {
         font-size: 20px;
       }
 
+      .ig-story-title {
+        font-size: 11px;
+        max-width: 64px;
+      }
+
+      /* Tab bar di mobile: HANYA IKON (Teks disembunyikan persis IG mobile!) */
+      .ig-tabs-bar {
+        gap: 0;
+        justify-content: space-around;
+        margin-bottom: 4px;
+      }
+
+      .ig-tab-btn {
+        flex: 1;
+        justify-content: center;
+        height: 44px;
+      }
+
+      .ig-tab-btn span {
+        display: none; /* Sembunyikan teks "POSTS", "LIVE DEMO" di mobile */
+      }
+
+      .ig-tab-btn svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Grid post rapat 2px khas Instagram Mobile */
+      .ig-grid {
+        gap: 2px;
+        margin: 0 -14px; /* Full width edge-to-edge di mobile */
+      }
+
+      .ig-post-card {
+        border-radius: 0;
+      }
+
+      .ig-post-niche-tag {
+        display: none; /* Bersih tanpa badge di thumbnail mobile */
+      }
+
+      /* Modal Pop-up di mobile */
+      .ig-modal-backdrop {
+        padding: 10px;
+      }
+
       .ig-modal-box {
         flex-direction: column;
-        max-height: 92vh;
+        max-height: 94vh;
+        border-radius: 12px;
       }
 
       .ig-modal-media-col {
         flex: none;
         width: 100%;
-        max-height: 48vh;
+        max-height: 44vh;
         padding: 10px;
         background: #000;
       }
+
       .ig-modal-media-col img {
-        max-height: 44vh;
+        max-height: 40vh;
         object-fit: contain;
+      }
+
+      .ig-modal-content-col {
+        padding: 16px;
+      }
+
+      .ig-modal-caption-title {
+        font-size: 16px;
+      }
+
+      .ig-modal-caption-desc {
+        font-size: 13px;
+      }
+
+      /* Floating WA button di mobile */
+      .ig-messages-floating {
+        bottom: 20px;
+        right: 16px;
+        width: 48px;
+        height: 48px;
       }
     }
   </style>
@@ -915,23 +1125,26 @@
   <!-- Top App Bar -->
   <header class="ig-topbar">
     <div class="ig-topbar-inner">
-      <div class="ig-brand-row">
-        <a href="/bikin-website" class="ig-brand-row">
-          <div class="ig-brand-logo">K</div>
-          <div class="ig-brand-text">KHODIM<span>.COM</span></div>
-        </a>
+      <!-- Brand Logo / Name di kiri -->
+      <a href="/bikin-website" class="ig-brand-row" title="Ke Beranda Khodim.com">
+        <div class="ig-brand-logo">K</div>
+        <div class="ig-brand-text">KHODIM<span>.COM</span></div>
+      </a>
+
+      <!-- Username di tengah pada layar mobile persis IG -->
+      <div class="ig-topbar-mobile-user">
+        <span>khodim.studio</span>
+        <svg class="ig-verified-badge" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
       </div>
 
+      <!-- Actions di kanan -->
       <div class="ig-topbar-actions">
         <a href="/bikin-website" class="ig-home-btn" title="Kembali ke Beranda">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Beranda</span>
         </a>
-        <a href="/bikin-website#kategori" class="ig-home-btn" title="Paket Website">
-          <span>Paket</span>
-        </a>
         <button class="ig-theme-btn" id="igThemeToggle" title="Ganti Tema Dark/Light" onclick="toggleIgTheme()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </div>
@@ -942,6 +1155,7 @@
 
     <!-- Profile Header Section -->
     <section class="ig-profile-header">
+      <!-- 1. Avatar dengan Ring Story & Note Bubble -->
       <div class="ig-avatar-col">
         <div class="ig-note-bubble">💡 Open Order 🚀</div>
         <div class="ig-avatar-ring" onclick="filterIgPosts('all', document.querySelector('.ig-story-item'))" title="Lihat Cerita Khodim.studio">
@@ -951,43 +1165,57 @@
         </div>
       </div>
 
+      <!-- 2. Profile Details Info -->
       <div class="ig-info-col">
+        <!-- Desktop Username & Buttons Row -->
         <div class="ig-title-row">
           <h1 class="ig-username">
             <span>khodim.studio</span>
             <svg class="ig-verified-badge" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
           </h1>
+        </div>
 
-          <div class="ig-btn-group">
-            <a href="https://wa.me/6285385515582?text=Halo%20Mas%20Nazirul%20Khodim,%20saya%20melihat%20portofolio%20Instagram%20Khodim%20Studio%20dan%20ingin%20konsultasi%20pembuatan%20website" target="_blank" rel="noopener" class="ig-btn-primary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-              <span>Chat WhatsApp</span>
-            </a>
-            <a href="/bikin-website#biaya" class="ig-btn-secondary">Cek Paket Harga</a>
-            <button class="ig-icon-btn" onclick="shareIgPortfolio()" title="Bagikan Profil">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </button>
+        <!-- Stats Row (3 Kolom Sejajar Rapi) -->
+        <div class="ig-stats-row">
+          <div class="ig-stat-item">
+            <span class="ig-stat-num">150+</span>
+            <span class="ig-stat-label">posts</span>
+          </div>
+          <div class="ig-stat-item">
+            <span class="ig-stat-num">120+</span>
+            <span class="ig-stat-label">klien</span>
+          </div>
+          <div class="ig-stat-item">
+            <span class="ig-stat-num">1 Thn</span>
+            <span class="ig-stat-label">garansi</span>
           </div>
         </div>
 
-        <div class="ig-stats-row">
-          <div class="ig-stat-item"><span class="ig-stat-num">150+</span> postingan karya</div>
-          <div class="ig-stat-item"><span class="ig-stat-num">120+</span> klien se-Indonesia</div>
-          <div class="ig-stat-item"><span class="ig-stat-num">1 Thn</span> garansi resmi</div>
-        </div>
-
+        <!-- Bio Block -->
         <div class="ig-bio-block">
           <div class="ig-bio-name">Khodim Studio</div>
-          <div class="ig-bio-category">Web Designer & Fullstack Engineering Studio</div>
+          <div class="ig-bio-category">Web Designer & Fullstack Engineering</div>
           <div class="ig-bio-lines">
             💡 Santry-Enterpreneur-Digital<br>
-            🛠️ Jasa Pembuatan Website Profesional & Sistem Web App Custom<br>
+            🛠️ Jasa Pembuatan Website & Web App Custom<br>
             📍 Demak, Jawa Tengah • Layanan Se-Nusantara
           </div>
           <a href="/bikin-website" class="ig-bio-link">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>khodim.com/bikin-website</span>
           </a>
+        </div>
+
+        <!-- Action Buttons (Di mobile 50:50 lebar penuh) -->
+        <div class="ig-btn-group">
+          <a href="https://wa.me/6285385515582?text=Halo%20Mas%20Nazirul%20Khodim,%20saya%20melihat%20portofolio%20Instagram%20Khodim%20Studio%20dan%20ingin%20konsultasi%20pembuatan%20website" target="_blank" rel="noopener" class="ig-btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            <span>Chat WhatsApp</span>
+          </a>
+          <a href="/bikin-website#biaya" class="ig-btn-secondary">Cek Paket Harga</a>
+          <button class="ig-icon-btn" onclick="shareIgPortfolio()" title="Bagikan Profil">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
         </div>
       </div>
     </section>
@@ -1012,7 +1240,7 @@
         <div class="ig-story-ring">
           <div class="ig-story-thumb">🛍️</div>
         </div>
-        <span class="ig-story-title">Toko Online</span>
+        <span class="ig-story-title">Toko</span>
       </button>
 
       <button type="button" class="ig-story-item" data-filter="sekolah" onclick="filterIgPosts('sekolah', this)">
@@ -1066,24 +1294,24 @@
 
       <button type="button" class="ig-story-item" onclick="location.href='https://wa.me/6285385515582?text=Halo%20Khodim,%20saya%20ingin%20request%20pembuatan%20website%20baru'">
         <div class="ig-story-ring" style="border-style:dashed;">
-          <div class="ig-story-thumb" style="font-size:20px;">➕</div>
+          <div class="ig-story-thumb" style="font-size:18px;">➕</div>
         </div>
-        <span class="ig-story-title">Request Baru</span>
+        <span class="ig-story-title">Request</span>
       </button>
     </section>
 
     <!-- Instagram Tab Navigation -->
     <nav class="ig-tabs-bar">
-      <button type="button" class="ig-tab-btn active" id="tabPosts" onclick="switchIgTab('posts', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <button type="button" class="ig-tab-btn active" id="tabPosts" onclick="switchIgTab('posts', this)" title="Postingan Feed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span>POSTS</span>
       </button>
-      <button type="button" class="ig-tab-btn" id="tabDemo" onclick="switchIgTab('demo', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <button type="button" class="ig-tab-btn" id="tabDemo" onclick="switchIgTab('demo', this)" title="Live Demo / Reels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         <span>LIVE DEMO</span>
       </button>
-      <button type="button" class="ig-tab-btn" id="tabReviews" onclick="switchIgTab('reviews', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <button type="button" class="ig-tab-btn" id="tabReviews" onclick="switchIgTab('reviews', this)" title="Ulasan & Klien">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         <span>REVIEWS</span>
       </button>
     </nav>
@@ -1095,7 +1323,7 @@
       <article class="ig-post-card" data-category="travel" onclick="openIgModal('dieng', 'Jeep Wisata Dieng Adventure', 'Tour & Travel', 'assets/portfolio/travel.jpg', 'Website pemesanan jeep wisata alam Dieng Plateau dengan katalog rute (Short, Medium, Long), galeri petualangan, dan direct booking ke WhatsApp armada.', 'Halo Mas Nazirul Khodim, saya berminat membuat website tour seperti Jeep Wisata Dieng Adventure', ['Katalog Rute & Harga Transparan', 'Tombol WhatsApp Booking Otomatis', 'Galeri Instagram Terintegrasi', 'Load Speed 98 Mobile Friendly'])">
         <span class="ig-post-niche-tag">Tour & Travel</span>
         <div class="ig-post-type-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
         </div>
         <img src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&auto=format&fit=crop&q=80';" alt="Jeep Wisata Dieng" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
@@ -1128,7 +1356,7 @@
       <article class="ig-post-card" data-category="toko" onclick="openIgModal('batik', 'Kencana Batik Heritage', 'Toko Online & UMKM', 'assets/portfolio/batik.jpg', 'Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan direct checkout invoice WhatsApp otomatis.', 'Halo Khodim Studio, saya tertarik membuat toko online katalog seperti Kencana Batik Heritage', ['Katalog Produk dengan Filter Motif', 'Keranjang Belanja Simpel', 'Checkout Otomatis ke WhatsApp', 'Banner Promo & Koleksi Eksklusif'])">
         <span class="ig-post-niche-tag">Toko Online</span>
         <div class="ig-post-type-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
         </div>
         <img src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&auto=format&fit=crop&q=80';" alt="Kencana Batik Heritage" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
@@ -1161,7 +1389,7 @@
       <article class="ig-post-card" data-category="pesantren" onclick="openIgModal('pesantren', 'Pondok Pesantren Al-Fath', 'Pesantren & Tahfidz', 'assets/portfolio/pesantren.jpg', 'Portal pesantren modern dengan sistem pendaftaran santri baru online (PSB), kurikulum tahfidz & kitab kuning, serta rekening donasi dakwah umat.', 'Assalamu alaikum Khodim, kami berminat membuat portal pondok pesantren seperti Ponpes Al-Fath', ['Pendaftaran Santri Baru (PSB Online)', 'Kurikulum Diniyah & Tahfidz Al-Quran', 'Rekening Donasi & Ziswaf Online', 'Galeri Aktivitas Harian Santri'])">
         <span class="ig-post-niche-tag">Pesantren</span>
         <div class="ig-post-type-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
         </div>
         <img src="assets/portfolio/pesantren.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80';" alt="Pondok Pesantren Al-Fath" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
@@ -1214,7 +1442,7 @@
       <article class="ig-post-card" data-category="custom" onclick="openIgModal('presensi-app', 'Sistem Presensi & Rapor Digital', 'Aplikasi Web Custom', 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80', 'Aplikasi berbasis web untuk absensi berbasis GPS & foto selfie guru, rekap otomatis gaji, dan input rapor nilai kurikulum merdeka.', 'Halo Mas Nazirul Khodim, instansi kami ingin membangun sistem aplikasi web custom seperti Presensi Rapor Digital', ['Login Multi Role (Admin, Guru, Wali Murid)', 'Absensi GPS Geolocation + Selfie', 'Generate Rapor PDF & Ekspor Excel', 'Keamanan Database & Backup Otomatis'])">
         <span class="ig-post-niche-tag">Web App Custom</span>
         <div class="ig-post-type-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </div>
         <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80" alt="Sistem Presensi Web App" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
@@ -1259,11 +1487,10 @@
     </div>
   </div>
 
-  <!-- Floating Direct Messages Pill ala Instagram Web -->
-  <a href="https://wa.me/6285385515582?text=Halo%20Mas%20Nazirul%20Khodim,%20saya%20tertarik%20tanya%20portofolio%20website" target="_blank" rel="noopener" class="ig-messages-floating" title="Kirim Pesan Langsung ke Mas Nazirul">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span style="font-weight:600; font-size:13px;">Messages</span>
-    <span class="ig-msg-badge">4</span>
+  <!-- Floating Direct WhatsApp Button (Round Floating Button, No Collision with Tabs) -->
+  <a href="https://wa.me/6285385515582?text=Halo%20Mas%20Nazirul%20Khodim,%20saya%20tertarik%20tanya%20portofolio%20website" target="_blank" rel="noopener" class="ig-messages-floating" title="Kirim Pesan WhatsApp Langsung ke Mas Nazirul">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+    <span class="ig-msg-badge">1</span>
   </a>
 
   <!-- Instagram Profile Interactive Script -->
@@ -1381,7 +1608,6 @@
       try { localStorage.setItem('theme', target); } catch(e) {}
     }
 
-    // Load saved theme
     (function() {
       try {
         const saved = localStorage.getItem('theme');
