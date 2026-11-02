@@ -3997,17 +3997,33 @@
       -webkit-transform: translate3d(0, 0, 0) !important;
     }
 
-    /* 2. Ultra-Smooth Scroll-Reveal (Animasi Tampil Elegan dari Arah Bawah) */
+    /* 2. Ultra-Smooth Scroll-Reveal (Hardware-Accelerated, Zero VRAM Thrashing) */
     .scroll-reveal {
       opacity: 0;
-      transform: translate3d(0, 24px, 0);
-      transition: opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
+      transform: translate3d(0, 20px, 0);
+      transition: opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
     .scroll-reveal.is-revealed {
       opacity: 1 !important;
       transform: translate3d(0, 0, 0) !important;
     }
+
+    /* Cascading Stagger Wave Delays */
+    .trust-grid > .trust-card:nth-child(1) { transition-delay: 0s; }
+    .trust-grid > .trust-card:nth-child(2) { transition-delay: 0.06s; }
+    .trust-grid > .trust-card:nth-child(3) { transition-delay: 0.12s; }
+    .trust-grid > .trust-card:nth-child(4) { transition-delay: 0.18s; }
+
+    .cat-grid > .cat-card:nth-child(3n+1) { transition-delay: 0s; }
+    .cat-grid > .cat-card:nth-child(3n+2) { transition-delay: 0.06s; }
+    .cat-grid > .cat-card:nth-child(3n)   { transition-delay: 0.12s; }
+
+    .steps-grid > .step-card:nth-child(1) { transition-delay: 0s; }
+    .steps-grid > .step-card:nth-child(2) { transition-delay: 0.06s; }
+    .steps-grid > .step-card:nth-child(3) { transition-delay: 0.12s; }
+    .steps-grid > .step-card:nth-child(4) { transition-delay: 0.18s; }
+    .steps-grid > .step-card:nth-child(5) { transition-delay: 0.24s; }
+
     @media (prefers-reduced-motion: reduce) {
       .scroll-reveal {
         opacity: 1 !important;
@@ -4016,39 +4032,47 @@
       }
     }
 
-    /* 3. Mobile Performance Tuning: Remove Heavy Backdrop Filters on Moving Cards */
+    /* 3. Mobile Performance Tuning: Kill Heavy Backdrop Filters on Moving Cards */
     @media (max-width: 768px) {
       .navbar {
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
         background: rgba(6, 12, 19, 0.94) !important;
       }
       [data-theme="light"] .navbar {
         background: rgba(255, 255, 255, 0.96) !important;
       }
-      .kategori-card,
-      .paket-card,
-      .kalkulator-card,
+      /* Remove GPU-crushing blur from all moving cards on mobile */
+      .trust-card,
+      .cat-card,
+      .pricing-teaser-card,
+      .calc-teaser-card,
       .port-card,
-      .port-slider-card {
+      .comp-table-wrap,
+      .step-card,
+      .testi-card,
+      .faq-item {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         background: #0d1829 !important;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
       }
-      [data-theme="light"] .kategori-card,
-      [data-theme="light"] .paket-card,
-      [data-theme="light"] .kalkulator-card,
+      [data-theme="light"] .trust-card,
+      [data-theme="light"] .cat-card,
+      [data-theme="light"] .pricing-teaser-card,
+      [data-theme="light"] .calc-teaser-card,
       [data-theme="light"] .port-card,
-      [data-theme="light"] .port-slider-card {
+      [data-theme="light"] .comp-table-wrap,
+      [data-theme="light"] .step-card,
+      [data-theme="light"] .testi-card,
+      [data-theme="light"] .faq-item {
         background: #ffffff !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
       }
       .trust-banner-slider-16-9 {
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
       }
     }
-
   </style>
   <script id="khodim_theme_init">
     
@@ -6540,20 +6564,9 @@
       const elements = Array.from(document.querySelectorAll(validSelectors));
       if (!elements.length) return;
 
-      const viewportH = window.innerHeight || document.documentElement.clientHeight;
-
-      // Inisialisasi: elemen yang sudah berada di viewport atas langsung tampil instan tanpa lag
-      elements.forEach(el => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < viewportH * 0.95 && rect.bottom > 0) {
-          el.classList.add('scroll-reveal', 'is-revealed');
-        } else {
-          el.classList.add('scroll-reveal');
-        }
-      });
-
-      // Observer dengan rootMargin 80px: animasi meluncur dimulai 80px SEBELUM masuk layar
       if ('IntersectionObserver' in window) {
+        elements.forEach(el => el.classList.add('scroll-reveal'));
+
         const revealObs = new IntersectionObserver((entries, obs) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -6562,18 +6575,11 @@
             }
           });
         }, {
-          rootMargin: '0px 0px 80px 0px',
+          rootMargin: '0px 0px 50px 0px',
           threshold: 0.02
         });
 
-        elements.forEach(el => {
-          if (!el.classList.contains('is-revealed')) {
-            revealObs.observe(el);
-          }
-        });
-      } else {
-        // Fallback browser lawas
-        elements.forEach(el => el.classList.add('is-revealed'));
+        elements.forEach(el => revealObs.observe(el));
       }
     })();
   </script>
