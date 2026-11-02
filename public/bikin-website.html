@@ -3997,19 +3997,23 @@
       -webkit-transform: translate3d(0, 0, 0) !important;
     }
 
-    /* 2. Modern Content-Visibility: Offscreen Sections Skip Paint Until Needed */
-    .keunggulan-sec,
-    .kategori-sec,
-    .paket-sec,
-    .kalkulator-sec,
-    .portofolio-sec,
-    .komparasi-sec,
-    .cara-order-sec,
-    .testi-sec,
-    .faq-sec,
-    .cta-banner-sec {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 700px;
+    /* 2. Ultra-Smooth Scroll-Reveal (Animasi Tampil Elegan dari Arah Bawah) */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-revealed {
+      opacity: 1 !important;
+      transform: translate3d(0, 0, 0) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
     }
 
     /* 3. Mobile Performance Tuning: Remove Heavy Backdrop Filters on Moving Cards */
@@ -4860,7 +4864,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/landing-page</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Mockup Website Landing Page" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Mockup Website Landing Page" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -4884,7 +4888,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/company-profile</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Mockup Company Profile Bisnis" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Mockup Company Profile Bisnis" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -4908,7 +4912,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/toko-online</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Mockup Toko Online & Katalog Produk" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Mockup Toko Online & Katalog Produk" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -4932,7 +4936,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/sales-marketing</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Mockup Website Sales & Marketing" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Mockup Website Sales & Marketing" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -4956,7 +4960,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/tour-travel</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Mockup Website Tour & Travel" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Mockup Website Tour & Travel" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -4980,7 +4984,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/instansi-pemerintah</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Mockup Portal Instansi & Pemerintahan" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Mockup Portal Instansi & Pemerintahan" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5004,7 +5008,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/lembaga-organisasi</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Mockup Website Lembaga & Organisasi" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Mockup Website Lembaga & Organisasi" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5028,7 +5032,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/sekolah-kampus</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Mockup Website Sekolah & PPDB Online" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Mockup Website Sekolah & PPDB Online" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5052,7 +5056,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/portal-berita</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Mockup Portal Berita & Media Online" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5076,7 +5080,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/listing-properti</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Mockup Website Listing Properti" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5100,7 +5104,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/hotel-penginapan</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Mockup Hotel, Villa & Penginapan" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5124,7 +5128,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/klinik-kesehatan</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Mockup Rumah Sakit & Klinik" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5148,7 +5152,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/resto-kuliner</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Mockup Website Resto & Kuliner" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5172,7 +5176,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/pesantren-masjid</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Mockup Pesantren & Masjid" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5196,7 +5200,7 @@
                   <span class="cat-mockup-url">demo.khodim.id/custom-sistem</span>
                 </div>
                 <div class="cat-mockup-body">
-                  <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
+                  <img decoding="async" src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Mockup Website Custom & Sistem Informasi" class="cat-mockup-img" loading="lazy">
                 </div>
               </div>
               <div class="cat-top">
@@ -5357,7 +5361,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/travel.jpg';" alt="Nusantara Horizon Travel" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/travel.jpg';" alt="Nusantara Horizon Travel" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -5384,7 +5388,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/batik.jpg';" alt="Kencana Batik Heritage" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/batik.jpg';" alt="Kencana Batik Heritage" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -5411,7 +5415,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/sekolah.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/sekolah.jpg';" alt="SMK IT Madani Mandiri" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/sekolah.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/sekolah.jpg';" alt="SMK IT Madani Mandiri" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -5438,7 +5442,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/klinik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/klinik.jpg';" alt="Klinik Gigi & Estetika Medika" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/klinik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/klinik.jpg';" alt="Klinik Gigi & Estetika Medika" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -5465,7 +5469,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/konstruksi.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/konstruksi.jpg';" alt="PT. Sinergi Konstruksi Pratama" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/konstruksi.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/konstruksi.jpg';" alt="PT. Sinergi Konstruksi Pratama" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -5492,7 +5496,7 @@
               <div class="port-mockup-screen">
                 <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
                 <div class="port-screen-body">
-                  <img src="assets/portfolio/cafe.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/cafe.jpg';" alt="Seduh Senja Coffee & Eatery" class="port-real-img" loading="lazy">
+                  <img decoding="async" src="assets/portfolio/cafe.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/cafe.jpg';" alt="Seduh Senja Coffee & Eatery" class="port-real-img" loading="lazy">
                 </div>
               </div>
             </div>
@@ -6512,6 +6516,68 @@
         if (el) waObserver.observe(el);
       });
     }
+
+  
+    /* ==========================================================================
+       SCROLL-REVEAL OBSERVER: ANIMASI HALUS TAMPIL DARI BAWAH SAAT SCROLL
+       ========================================================================== */
+    (function initScrollRevealObserver() {
+      if (typeof window === 'undefined') return;
+
+      const selectorList = [
+        '.section-header',
+        '.sec-head',
+        '.keunggulan-card',
+        '.kategori-card',
+        '.paket-card',
+        '.kalkulator-card',
+        '.port-slider-wrap',
+        '.komparasi-card',
+        '.step-card',
+        '.testi-card',
+        '.faq-item',
+        '.cta-banner-card'
+      ].join(', ');
+
+      const elements = Array.from(document.querySelectorAll(selectorList));
+      if (!elements.length) return;
+
+      const viewportH = window.innerHeight || document.documentElement.clientHeight;
+
+      // Inisialisasi: elemen yang sudah ada di viewport awal langsung aktif tanpa delay
+      elements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < viewportH * 0.9 && rect.bottom > 0) {
+          el.classList.add('scroll-reveal', 'is-revealed');
+        } else {
+          el.classList.add('scroll-reveal');
+        }
+      });
+
+      // Gunakan IntersectionObserver dengan rootMargin antisipatif 60px sebelum masuk layar
+      if ('IntersectionObserver' in window) {
+        const revealObs = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, {
+          rootMargin: '0px 0px 60px 0px',
+          threshold: 0.05
+        });
+
+        elements.forEach(el => {
+          if (!el.classList.contains('is-revealed')) {
+            revealObs.observe(el);
+          }
+        });
+      } else {
+        // Fallback jika browser lawas
+        elements.forEach(el => el.classList.add('is-revealed'));
+      }
+    })();
 
   </script>
 </body>
