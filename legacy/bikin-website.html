@@ -983,10 +983,10 @@
     .mobile-nav-backdrop {
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      z-index: 1998;
+      z-index: 9998;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -1003,7 +1003,7 @@
       background: rgba(11, 23, 51, 0.98);
       border-left: 1px solid var(--border-strong);
       box-shadow: -15px 0 45px rgba(0, 0, 0, 0.7);
-      z-index: 1999;
+      z-index: 9999;
       transform: translateX(100%);
       transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex;
@@ -3974,6 +3974,56 @@
 
   </style>
   <script id="khodim_theme_init">
+    
+    // INSTANT GLOBAL MOBILE NAV CONTROLLER
+    function toggleMobileNav(e) {
+      if (e) {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+      }
+      var drawer = document.getElementById('mobileNavDrawer');
+      var backdrop = document.getElementById('mobileNavBackdrop');
+      var btn = document.getElementById('navHamburgerBtn');
+      if (!drawer) return;
+
+      var isOpen = drawer.classList.contains('active');
+      if (isOpen) {
+        drawer.classList.remove('active');
+        if (backdrop) backdrop.classList.remove('active');
+        if (btn) btn.classList.remove('active');
+        document.body.style.overflow = '';
+      } else {
+        drawer.classList.add('active');
+        if (backdrop) backdrop.classList.add('active');
+        if (btn) btn.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function openMobileNav() {
+      var drawer = document.getElementById('mobileNavDrawer');
+      var backdrop = document.getElementById('mobileNavBackdrop');
+      var btn = document.getElementById('navHamburgerBtn');
+      if (drawer) drawer.classList.add('active');
+      if (backdrop) backdrop.classList.add('active');
+      if (btn) btn.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileNav() {
+      var drawer = document.getElementById('mobileNavDrawer');
+      var backdrop = document.getElementById('mobileNavBackdrop');
+      var btn = document.getElementById('navHamburgerBtn');
+      if (drawer) drawer.classList.remove('active');
+      if (backdrop) backdrop.classList.remove('active');
+      if (btn) btn.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    window.toggleMobileNav = toggleMobileNav;
+    window.openMobileNav = openMobileNav;
+    window.closeMobileNav = closeMobileNav;
+
     (function() {
       try {
         var saved = localStorage.getItem('khodim_theme');
@@ -6313,10 +6363,7 @@
     window.toggleSimpleDropdown = toggleSimpleDropdown;
     window.closeSimpleDropdowns = closeSimpleDropdowns;
 
-    const hamburgerBtn = document.getElementById('navHamburgerBtn');
-    if (hamburgerBtn) {
-      hamburgerBtn.addEventListener('click', toggleMobileNav);
-    }
+    // Hamburger listener handled exclusively via inline onclick to prevent double-toggle
     const mobileBackdrop = document.getElementById('mobileNavBackdrop');
     if (mobileBackdrop) {
       mobileBackdrop.addEventListener('click', closeMobileNav);
