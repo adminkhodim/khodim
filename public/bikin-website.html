@@ -2571,231 +2571,725 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════
-       9. PORTFOLIO SHOWCASE (SLIDER OTOMATIS 3 DETIK)
+       9. INSTAGRAM-NATIVE PORTFOLIO PROFILE & SQUARE FEED GRID
        ═══════════════════════════════════════════════════════════════ */
     .portfolio-sec {
-      padding: 4.5rem 0 5rem;
+      padding: clamp(3.5rem, 5vw, 5rem) 0 4.5rem;
       position: relative;
     }
-    .port-slider-container {
+    .ig-container {
+      max-width: 935px; /* Standar Lebar Instagram Desktop Feed */
+      margin: 0 auto;
+    }
+
+    /* Instagram Profile Header */
+    .ig-profile-header {
+      display: flex;
+      gap: clamp(1.75rem, 5vw, 4.5rem);
+      align-items: flex-start;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+    }
+    .ig-avatar-wrap {
       position: relative;
-      overflow: hidden;
-      padding: 1rem 0;
+      flex-shrink: 0;
+    }
+    .ig-avatar-story-ring {
+      width: clamp(86px, 16vw, 150px);
+      height: clamp(86px, 16vw, 150px);
+      border-radius: 50%;
+      padding: 3.5px;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 4px 18px rgba(220, 39, 67, 0.35);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .ig-avatar-story-ring:hover {
+      transform: scale(1.03);
+    }
+    .ig-avatar-inner {
       width: 100%;
-    }
-    .port-slider-track {
-      display: flex;
-      gap: 1.5rem;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform;
-    }
-    .port-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: var(--transition);
-      display: flex;
-      flex-direction: column;
-      flex: 0 0 calc((100% - 3rem) / 3);
-      max-width: calc((100% - 3rem) / 3);
-      box-sizing: border-box;
-    }
-    [data-theme="light"] .port-card {
-      background: #ffffff;
-      border-color: rgba(37, 99, 235, 0.20);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    }
-    .port-card:hover {
-      border-color: var(--blue-400);
-      transform: translateY(-4px);
-      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4), var(--glow-blue);
-    }
-    [data-theme="light"] .port-card:hover {
-      border-color: #2563EB;
-      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.16);
-    }
-    .port-preview-frame {
-      height: 220px;
-      background: linear-gradient(135deg, #0F2044 0%, #0B1733 100%);
-      border-bottom: 1px solid var(--border);
-      position: relative;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 3.5px solid var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 10px;
-    }
-    [data-theme="light"] .port-preview-frame {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    }
-    .port-mockup-screen {
-      width: 100%;
-      height: 100%;
-      background: rgba(11, 23, 51, 0.95);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: transform 0.35s ease, border-color 0.35s ease;
-    }
-    .port-card:hover .port-mockup-screen {
-      transform: scale(1.02);
-      border-color: var(--blue-400);
-    }
-    .port-screen-topbar {
-      height: 22px;
-      background: rgba(11, 23, 51, 0.96);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      padding: 0 8px;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .port-screen-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-    }
-    .port-screen-body {
-      flex: 1;
       position: relative;
-      overflow: hidden;
-      background: #000;
     }
-    .port-real-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top;
-      display: block;
-      transition: transform 0.5s ease;
+    [data-theme="light"] .ig-avatar-inner {
+      background: #f1f5f9;
+      border-color: #ffffff;
     }
-    .port-card:hover .port-real-img {
-      transform: scale(1.06);
-    }
-
-    .port-info {
-      padding: 1.4rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .port-cat-badge {
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      color: var(--blue-400);
-      margin-bottom: 0.35rem;
-    }
-    [data-theme="light"] .port-cat-badge { color: #1D4ED8; font-weight: 600; }
-    .port-name {
+    .ig-avatar-letter {
       font-family: var(--font-display);
-      font-size: 1.15rem;
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue-400), #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ig-note-bubble {
+      position: absolute;
+      top: -12px;
+      left: 10px;
+      background: rgba(15, 32, 68, 0.95);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 0.22rem 0.65rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text-1);
-      margin-bottom: 0.35rem;
-    }
-    .port-desc {
-      font-size: 0.84rem;
-      color: var(--text-3);
-      line-height: 1.5;
-      margin-bottom: 1.25rem;
-      flex: 1;
-    }
-    .port-footer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      padding-top: 0.85rem;
-      font-size: 0.78rem;
-    }
-    .port-tag-spec {
-      color: var(--text-4);
-      font-family: var(--font-mono);
-    }
-    .btn-port-demo {
-      color: var(--blue-400);
-      font-weight: 700;
+      color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: noteFloat 3s infinite ease-in-out;
+      pointer-events: none;
+      white-space: nowrap;
     }
-    .btn-port-demo:hover { color: #fff; }
-    [data-theme="light"] .btn-port-demo { color: #1D4ED8; }
-    [data-theme="light"] .btn-port-demo:hover { color: #2563EB; }
+    [data-theme="light"] .ig-note-bubble {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    @keyframes noteFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
 
-    /* Slider Navigation Buttons & Dots */
-    .port-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
+    .ig-profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .ig-top-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .ig-username-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ig-username {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+      font-weight: 600;
       color: var(--text-1);
+      margin: 0;
+    }
+    .ig-verified-badge {
+      flex-shrink: 0;
+    }
+    .ig-gear-icon {
+      font-size: 1rem;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+    .ig-gear-icon:hover { opacity: 1; }
+
+    .ig-action-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .ig-btn {
+      padding: 0.45rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ig-btn-primary {
+      background: #0095F6;
+      color: #FFFFFF;
+      border: 1px solid #0095F6;
+    }
+    .ig-btn-primary:hover {
+      background: #1877F2;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 149, 246, 0.35);
+    }
+    .ig-btn-secondary {
+      background: var(--bg-surface-2);
+      color: var(--text-1);
+      border: 1px solid var(--border);
+    }
+    [data-theme="light"] .ig-btn-secondary {
+      background: #efefef;
+      border-color: #dbdbdb;
+      color: #000000;
+    }
+    .ig-btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Stats Row (Posts, Followers, Following style) */
+    .ig-stats-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(1.2rem, 3.5vw, 2.5rem);
+      margin-bottom: 1.15rem;
+    }
+    .ig-stat-item {
+      font-size: 0.95rem;
+      color: var(--text-2);
+    }
+    .ig-stat-item strong {
+      font-weight: 700;
+      color: var(--text-1);
+      margin-right: 0.25rem;
+    }
+
+    /* Bio Block */
+    .ig-bio-block {
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .ig-fullname {
+      font-weight: 700;
+      color: var(--text-1);
+      font-size: 0.95rem;
+    }
+    .ig-business-cat {
+      font-size: 0.8rem;
+      color: var(--text-4);
+      margin-bottom: 0.4rem;
+    }
+    .ig-bio-lines {
+      color: var(--text-2);
+      margin-bottom: 0.6rem;
+    }
+    .ig-bio-lines p {
+      margin: 0.15rem 0;
+    }
+    .ig-bio-link {
+      font-weight: 600;
+      color: var(--blue-400);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s;
+    }
+    [data-theme="light"] .ig-bio-link { color: #00376B; font-weight: 700; }
+    .ig-bio-link:hover { text-decoration: underline; }
+
+    /* Story Highlights Circular Bar */
+    .ig-stories-wrap {
+      margin: 1.5rem 0 2rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .ig-stories-wrap::-webkit-scrollbar { display: none; }
+    .ig-stories-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2.5vw, 1.75rem);
+      width: max-content;
+      padding: 0 0.5rem;
+    }
+    .ig-story-item {
+      background: none;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: transform 0.2s ease;
+      outline: none;
+    }
+    .ig-story-item:hover {
+      transform: translateY(-2px);
+      color: var(--text-1);
+    }
+    .ig-story-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--border-strong);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+    .ig-story-item.active .ig-story-ring,
+    .ig-story-item:hover .ig-story-ring {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 2px 10px rgba(220, 39, 67, 0.4);
+    }
+    .ig-story-thumb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 2px solid var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1.45rem;
+    }
+    [data-theme="light"] .ig-story-thumb {
+      background: #f8fafc;
+      border-color: #ffffff;
+    }
+    .ig-story-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+    .ig-story-item.active .ig-story-label {
+      color: var(--blue-400);
+      font-weight: 700;
+    }
+    [data-theme="light"] .ig-story-item.active .ig-story-label {
+      color: #000000;
+    }
+
+    /* Instagram Tabs Bar */
+    .ig-tabs-bar {
+      display: flex;
+      justify-content: center;
+      gap: 3.5rem;
+      border-top: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    [data-theme="light"] .ig-tabs-bar {
+      border-top-color: #dbdbdb;
+    }
+    .ig-tab-btn {
+      background: none;
+      border: none;
+      border-top: 1.5px solid transparent;
+      margin-top: -1px;
+      padding: 1rem 0;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-4);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .ig-tab-btn:hover {
+      color: var(--text-2);
+    }
+    .ig-tab-btn.active {
+      color: var(--text-1);
+      border-top-color: var(--text-1);
+    }
+
+    /* Instagram 3-Column Square Post Grid (Ratio 1:1) */
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(4px, 1.8vw, 24px);
+    }
+    .ig-post-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #060e1d;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: 4px;
+      user-select: none;
+    }
+    [data-theme="light"] .ig-post-card {
+      background: #e2e8f0;
+    }
+    .ig-post-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ig-post-card:hover .ig-post-img {
+      transform: scale(1.06);
+    }
+
+    /* Top Right Type Icon (Reel or Carousel) */
+    .ig-post-type-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      color: #FFFFFF;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Post Corner Niche Badge */
+    .ig-post-corner-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #FFFFFF;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .ig-post-card:hover .ig-post-corner-badge {
+      opacity: 0;
+    }
+
+    /* Hover Overlay with Likes & Comments */
+    .ig-post-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 3;
+      padding: 1rem;
+      text-align: center;
+    }
+    .ig-post-card:hover .ig-post-overlay {
+      opacity: 1;
+    }
+    .ig-overlay-title {
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      max-width: 90%;
+    }
+    .ig-overlay-stats {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .ig-overlay-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .ig-overlay-cta {
+      font-size: 0.76rem;
+      color: #60a5fa;
+      background: rgba(15, 32, 68, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+
+    /* Instagram Lightbox Modal */
+    .ig-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 3vw, 30px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s;
+    }
+    .ig-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .ig-modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      max-width: 1000px;
+      width: 100%;
+      max-height: 88vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      transform: scale(0.95);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="light"] .ig-modal-dialog {
+      background: #ffffff;
+      border-color: #dbdbdb;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+    }
+    .ig-modal-backdrop.open .ig-modal-dialog {
+      transform: scale(1);
+    }
+    .ig-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
       cursor: pointer;
       z-index: 10;
-      transition: var(--transition);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
     }
-    [data-theme="light"] .port-nav-btn {
-      background: #ffffff;
-      border-color: #cbd5e1;
-      color: #0B1733;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    .ig-modal-close:hover {
+      background: #ef4444;
+      transform: scale(1.1);
     }
-    .port-nav-btn:hover {
-      background: var(--blue-500);
-      border-color: var(--blue-500);
-      color: #FFFFFF;
-      transform: translateY(-50%) scale(1.08);
-    }
-    .port-nav-btn.prev { left: 8px; }
-    .port-nav-btn.next { right: 8px; }
 
-    .port-dots-row {
+    .ig-modal-content {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      height: 100%;
+      max-height: 88vh;
+      overflow: hidden;
+    }
+    .ig-modal-media {
+      background: #000;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
-      margin-top: 1.75rem;
+      overflow: hidden;
+      min-height: 380px;
     }
-    .port-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--border-strong);
-      cursor: pointer;
-      transition: all 0.3s ease;
+    .ig-modal-media img {
+      width: 100%;
+      height: 100%;
+      max-height: 85vh;
+      object-fit: cover;
+      object-position: top;
+      display: block;
     }
-    [data-theme="light"] .port-dot { background: #cbd5e1; }
-    .port-dot.active {
-      width: 28px;
+    .ig-media-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(11, 23, 51, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--blue-400);
+      color: #60a5fa;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
       border-radius: var(--radius-pill);
-      background: var(--blue-400);
     }
-    [data-theme="light"] .port-dot.active { background: #2563EB; }
 
-    @media (max-width: 960px) {
-      .port-card {
-        flex: 0 0 calc((100% - 1.5rem) / 2);
-        max-width: calc((100% - 1.5rem) / 2);
-      }
+    .ig-modal-sidebar {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      height: 100%;
+      background: var(--bg-surface);
     }
-    @media (max-width: 640px) {
-      .port-card {
-        flex: 0 0 100%;
-        max-width: 100%;
+    [data-theme="light"] .ig-modal-sidebar {
+      background: #ffffff;
+      border-left-color: #efefef;
+    }
+    .ig-modal-author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="light"] .ig-modal-author {
+      border-bottom-color: #efefef;
+    }
+    .ig-modal-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue-500), #06b6d4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+    }
+    .ig-modal-author-info {
+      line-height: 1.35;
+    }
+    .ig-author-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--text-1);
+    }
+    .ig-follow-btn {
+      color: var(--blue-400);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+    [data-theme="light"] .ig-follow-btn { color: #0095f6; }
+    .ig-modal-sub {
+      font-size: 0.72rem;
+      color: var(--text-4);
+    }
+
+    .ig-modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .ig-modal-post-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin: 0;
+    }
+    .ig-modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin: 0;
+    }
+    .ig-modal-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+    .ig-spec-tag {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: var(--bg-surface-2);
+      color: var(--blue-400);
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    [data-theme="light"] .ig-spec-tag {
+      background: #f1f5f9;
+      color: #1d4ed8;
+      border-color: #e2e8f0;
+    }
+    .ig-modal-hashtags {
+      font-size: 0.8rem;
+      color: var(--blue-400);
+      line-height: 1.5;
+    }
+    [data-theme="light"] .ig-modal-hashtags { color: #00376B; }
+    .ig-modal-time {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      color: var(--text-4);
+      margin-top: auto;
+      letter-spacing: 0.04em;
+    }
+
+    .ig-modal-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    [data-theme="light"] .ig-modal-footer {
+      border-top-color: #efefef;
+      background: #f8fafc;
+    }
+    .ig-btn-modal-wa {
+      width: 100%;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      background: #25D366;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.35);
+      transition: all 0.2s ease;
+    }
+    .ig-btn-modal-wa:hover {
+      background: #1eb855;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .ig-profile-header {
+        gap: 1.25rem;
       }
-      .port-nav-btn { display: none; }
+      .ig-top-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .ig-stats-row {
+        gap: 1rem;
+      }
+      .ig-modal-content {
+        grid-template-columns: 1fr;
+        max-height: 82vh;
+        overflow-y: auto;
+      }
+      .ig-modal-media {
+        min-height: 250px;
+        max-height: 320px;
+      }
+      .ig-modal-sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
     }
 
     /* ═══════════════════════════════════════════════════════════════
@@ -3927,7 +4421,7 @@
             </a>
           </div>
         </li>
-        <li><a href="/portofolio" class="nav-link">Portofolio</a></li>
+        <li><a href="#portofolio" class="nav-link">Portofolio</a></li>
         <!-- Dropdown: Layanan (Cara Order & FAQ) -->
         <li class="nav-item-dropdown" id="navItemDropdownLayanan">
           <a href="#cara-order" class="nav-link nav-dropdown-trigger" id="layananDropdownTrigger" onclick="toggleSimpleDropdown(event, 'navItemDropdownLayanan')" aria-haspopup="true" aria-expanded="false">
@@ -4133,7 +4627,7 @@
           </div>
         </div>
       </li>
-      <li><a href="/portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
+      <li><a href="#portofolio" onclick="closeMobileNav()" class="mobile-nav-link"><span>Portofolio</span> <span>→</span></a></li>
       <!-- Accordion: Layanan -->
       <li class="mobile-nav-accordion">
         <button type="button" class="mobile-nav-link mobile-acc-trigger" onclick="toggleMobileAccordion(this)" style="background:none; border:none; width:100%; text-align:left;">
@@ -4877,194 +5371,395 @@
        PORTOFOLIO SHOWCASE (SLIDER OTOMATIS 3 DETIK)
        ═══════════════════════════════════════════════════════════════ -->
   <section class="portfolio-sec" id="portofolio">
-    <div class="container">
-      <div class="sec-head">
-        <div class="sec-chip">Karya & Rekam Jejak</div>
-        <h2 class="sec-h2">Portofolio Desain <span class="gradient-text">Terbaru Klien Kami</span></h2>
-        <p class="sec-p">Beberapa karya website profesional yang dirancang khusus sesuai identitas brand dan tujuan bisnis masing-masing klien se-Nusantara.</p>
+    <div class="container ig-container">
+      
+      <!-- Instagram Profile Header -->
+      <div class="ig-profile-header">
+        <div class="ig-avatar-wrap">
+          <div class="ig-avatar-story-ring" onclick="filterIgPosts('all', document.querySelector('.ig-story-item'))" title="Lihat Cerita Khodim.studio">
+            <div class="ig-avatar-inner">
+              <span class="ig-avatar-letter">K</span>
+            </div>
+          </div>
+          <div class="ig-note-bubble">
+            <span class="ig-note-emoji">💡</span>
+            <span class="ig-note-text">Open Order 🚀</span>
+          </div>
+        </div>
+
+        <div class="ig-profile-info">
+          <!-- Username & Action Buttons Row -->
+          <div class="ig-top-row">
+            <div class="ig-username-badge">
+              <h2 class="ig-username">khodim.studio</h2>
+              <svg class="ig-verified-badge" width="18" height="18" viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.5l-3.8-3.8 1.4-1.4 2.4 2.4 5.4-5.4 1.4 1.4-6.8 6.8z"/></svg>
+              <span class="ig-gear-icon" title="Studio Pengembang Web Terpercaya">⚙️</span>
+            </div>
+            <div class="ig-action-btns">
+              <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20katalog%20portofolio%20website%20Anda" target="_blank" rel="noopener" class="ig-btn ig-btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>Chat WhatsApp</span>
+              </a>
+              <a href="#paket" class="ig-btn ig-btn-secondary">
+                <span>Cek Paket Harga</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Stats Counters (Posts, Clients, Guarantee) -->
+          <div class="ig-stats-row">
+            <div class="ig-stat-item">
+              <strong>150+</strong> <span>postingan karya</span>
+            </div>
+            <div class="ig-stat-item">
+              <strong>120+</strong> <span>klien se-Indonesia</span>
+            </div>
+            <div class="ig-stat-item">
+              <strong>1 Thn</strong> <span>garansi resmi</span>
+            </div>
+          </div>
+
+          <!-- Bio Block -->
+          <div class="ig-bio-block">
+            <div class="ig-fullname">Khodim.com Studio 🇮🇩</div>
+            <div class="ig-business-cat">Jasa Pembuatan Website & Aplikasi Se-Nusantara</div>
+            <div class="ig-bio-lines">
+              <p>💡 Santry-Enterpreneur-Digital || Fullstack Engineering Studio</p>
+              <p>🚀 Bikin Website Murah, Elegan, Terpercaya & Terima Beres</p>
+              <p>⚡ Skor Google PageSpeed 98+ • SEO Friendly • SSL Grade A+</p>
+              <p>🛡️ Garansi 1 Tahun Penuh • Domain & SSL Lifetime • Aman DP 50%</p>
+            </div>
+            <a href="#kategori" class="ig-bio-link">
+              <span>🔗 khodim.com/bikin-website (Pilih 15 Ceruk Industri)</span>
+            </a>
+          </div>
+        </div>
       </div>
 
-      <!-- Slider Container with 3-Second Auto Transition -->
-      <div class="port-slider-container" id="portSliderContainer">
-        <div class="port-slider-track" id="portSliderTrack">
-          <!-- 1. Nusantara Tour -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/travel.jpg';" alt="Nusantara Horizon Travel" class="port-real-img" loading="lazy">
-                </div>
-              </div>
+      <!-- Story Highlights (Kategori Ceruk Berbentuk Story IG) -->
+      <div class="ig-stories-wrap" role="region" aria-label="Kategori Story Highlights">
+        <div class="ig-stories-track" id="igStoriesTrack">
+          <button type="button" class="ig-story-item active" data-filter="all" onclick="filterIgPosts('all', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🌟</div>
             </div>
-            <div class="port-info">
-              <div class="port-cat-badge">TOUR & TRAVEL</div>
-              <h3 class="port-name">Nusantara Horizon Travel</h3>
-              <p class="port-desc">Website biro wisata dan rental mobil dengan katalog paket trip, galeri destinasi, dan tombol direct booking WhatsApp.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">Landing + Catalog</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Nusantara%20Horizon%20Travel" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="ig-story-label">Semua (12)</span>
+          </button>
 
-          <!-- 2. Batik Heritage -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/batik.jpg';" alt="Kencana Batik Heritage" class="port-real-img" loading="lazy">
-                </div>
-              </div>
+          <button type="button" class="ig-story-item" data-filter="company" onclick="filterIgPosts('company', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🏢</div>
             </div>
-            <div class="port-info">
-              <div class="port-cat-badge">TOKO ONLINE & UMKM</div>
-              <h3 class="port-name">Kencana Batik Heritage</h3>
-              <p class="port-desc">Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan invoice WhatsApp otomatis.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">E-Commerce WA</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20seperti%20Kencana%20Batik" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="ig-story-label">Company</span>
+          </button>
 
-          <!-- 3. Sekolah SMK -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/sekolah.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/sekolah.jpg';" alt="SMK IT Madani Mandiri" class="port-real-img" loading="lazy">
-                </div>
-              </div>
+          <button type="button" class="ig-story-item" data-filter="toko" onclick="filterIgPosts('toko', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🛍️</div>
             </div>
-            <div class="port-info">
-              <div class="port-cat-badge">PENDIDIKAN & SEKOLAH</div>
-              <h3 class="port-name">SMK IT Madani Mandiri</h3>
-              <p class="port-desc">Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), direktori guru, dan berita kegiatan siswa.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">Portal + PPDB</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20sekolah" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="ig-story-label">Toko Online</span>
+          </button>
 
-          <!-- 4. Medika Farma Clinic -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/klinik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/klinik.jpg';" alt="Klinik Gigi & Estetika Medika" class="port-real-img" loading="lazy">
-                </div>
-              </div>
+          <button type="button" class="ig-story-item" data-filter="sekolah" onclick="filterIgPosts('sekolah', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🎓</div>
             </div>
-            <div class="port-info">
-              <div class="port-cat-badge">KLINIK & FASKES</div>
-              <h3 class="port-name">Klinik Gigi & Estetika Medika</h3>
-              <p class="port-desc">Website layanan kesehatan modern dengan informasi jadwal dokter spesialis, pricelist perawatan gigi, dan form reservasi jam kunjungan.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">Booking Jadwal</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20klinik" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="ig-story-label">Sekolah</span>
+          </button>
 
-          <!-- 5. Perusahaan Konstruksi -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/konstruksi.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/konstruksi.jpg';" alt="PT. Sinergi Konstruksi Pratama" class="port-real-img" loading="lazy">
-                </div>
-              </div>
+          <button type="button" class="ig-story-item" data-filter="klinik" onclick="filterIgPosts('klinik', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🏥</div>
             </div>
-            <div class="port-info">
-              <div class="port-cat-badge">KORPORASI & KONTRAKTOR</div>
-              <h3 class="port-name">PT. Sinergi Konstruksi Pratama</h3>
-              <p class="port-desc">Company profile korporat untuk tender konstruksi, menyajikan rekam jejak proyek bernilai miliaran, sertifikasi ISO, dan profil manajemen.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">Company Profile</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20company%20profile%20kontraktor" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="ig-story-label">Klinik & RS</span>
+          </button>
 
-          <!-- 6. Cafe & Resto -->
-          <div class="port-card">
-            <div class="port-preview-frame">
-              <div class="port-mockup-screen">
-                <div class="port-screen-topbar"><span class="port-screen-dot" style="background:#ef4444;"></span><span class="port-screen-dot" style="background:#f59e0b;"></span><span class="port-screen-dot" style="background:#22c55e;"></span></div>
-                <div class="port-screen-body">
-                  <img src="assets/portfolio/cafe.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/cafe.jpg';" alt="Seduh Senja Coffee & Eatery" class="port-real-img" loading="lazy">
+          <button type="button" class="ig-story-item" data-filter="travel" onclick="filterIgPosts('travel', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">✈️</div>
+            </div>
+            <span class="ig-story-label">Tour Travel</span>
+          </button>
+
+          <button type="button" class="ig-story-item" data-filter="resto" onclick="filterIgPosts('resto', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">☕</div>
+            </div>
+            <span class="ig-story-label">Resto Cafe</span>
+          </button>
+
+          <button type="button" class="ig-story-item" data-filter="pesantren" onclick="filterIgPosts('pesantren', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🕌</div>
+            </div>
+            <span class="ig-story-label">Pesantren</span>
+          </button>
+
+          <button type="button" class="ig-story-item" data-filter="properti" onclick="filterIgPosts('properti', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">🏡</div>
+            </div>
+            <span class="ig-story-label">Properti</span>
+          </button>
+
+          <button type="button" class="ig-story-item" data-filter="custom" onclick="filterIgPosts('custom', this)">
+            <div class="ig-story-ring">
+              <div class="ig-story-thumb">⚙️</div>
+            </div>
+            <span class="ig-story-label">Custom Web</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Instagram Profile Tabs Bar -->
+      <div class="ig-tabs-bar" role="tablist">
+        <button type="button" class="ig-tab-btn active" role="tab" aria-selected="true" onclick="switchIgTab('posts', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>POSTINGAN KARYA</span>
+        </button>
+        <button type="button" class="ig-tab-btn" role="tab" aria-selected="false" onclick="switchIgTab('demo', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>DEMO RESPONSIVE</span>
+        </button>
+        <button type="button" class="ig-tab-btn" role="tab" aria-selected="false" onclick="switchIgTab('reviews', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>TESTIMONI RESMI</span>
+        </button>
+      </div>
+
+      <!-- Instagram 3-Column Square Post Grid (Ratio 1:1) -->
+      <div class="ig-grid" id="igGrid">
+        <div class="ig-post-card" data-category="travel" onclick="openIgModal(1, 'Nusantara Horizon Travel', 'TOUR & WISATA', 'assets/portfolio/travel.jpg', 'Website biro wisata dan rental mobil dengan katalog paket trip domestik/internasional, galeri destinasi liburan, dan alur direct booking WhatsApp cepat.', 'proyek%20website%20tour%20travel%20Nusantara%20Horizon', [&quot;Katalog Open Trip&quot;,&quot;Booking Online WA&quot;,&quot;Fast Loading&quot;,&quot;SEO Friendly&quot;])">
+          <img src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/travel.jpg';" alt="Nusantara Horizon Travel" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">TOUR & WISATA</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Nusantara Horizon Travel</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 142</span>
+              <span class="ig-overlay-stat">💬 28</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="toko" onclick="openIgModal(2, 'Kencana Batik Heritage', 'TOKO ONLINE', 'assets/portfolio/batik.jpg', 'Toko online busana batik khas nusantara lengkap dengan fitur filter motif, varian ukuran, keranjang belanja interaktif, dan invoice checkout WhatsApp instan.', 'proyek%20website%20toko%20online%20Kencana%20Batik', [&quot;E-Commerce WA&quot;,&quot;Filter Ukuran & Motif&quot;,&quot;Hitung Ongkir&quot;,&quot;Mobile First&quot;])">
+          <img src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/batik.jpg';" alt="Kencana Batik Heritage" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">TOKO ONLINE</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Kencana Batik Heritage</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 189</span>
+              <span class="ig-overlay-stat">💬 34</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="sekolah" onclick="openIgModal(3, 'SMK IT Madani Mandiri', 'SEKOLAH & EDUKASI', 'assets/portfolio/sekolah.jpg', 'Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), agenda akademik sekolah, direktori guru, dan berita kegiatan siswa.', 'proyek%20website%20sekolah%20SMK%20IT%20Madani', [&quot;Portal PPDB Online&quot;,&quot;Direktori Guru&quot;,&quot;Pengumuman Kelulusan&quot;,&quot;Domain .sch.id&quot;])">
+          <img src="assets/portfolio/sekolah.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/sekolah.jpg';" alt="SMK IT Madani Mandiri" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">SEKOLAH & EDUKASI</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">SMK IT Madani Mandiri</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 215</span>
+              <span class="ig-overlay-stat">💬 42</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="klinik" onclick="openIgModal(4, 'Klinik Gigi & Estetika Medika', 'KLINIK & FASKES', 'assets/portfolio/klinik.jpg', 'Website fasilitas kesehatan modern dengan jadwal praktik dokter spesialis, tarif transparansi perawatan gigi, dan formulir reservasi jam kunjungan online.', 'proyek%20website%20klinik%20Medika', [&quot;Booking Jadwal Dokter&quot;,&quot;Pricelist Perawatan&quot;,&quot;Form Pasien Baru&quot;,&quot;SSL Grade A+&quot;])">
+          <img src="assets/portfolio/klinik.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/klinik.jpg';" alt="Klinik Gigi & Estetika Medika" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">KLINIK & FASKES</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Klinik Gigi & Estetika Medika</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 167</span>
+              <span class="ig-overlay-stat">💬 19</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="company" onclick="openIgModal(5, 'PT. Sinergi Konstruksi Pratama', 'COMPANY PROFILE', 'assets/portfolio/konstruksi.jpg', 'Company profile korporat untuk tender konstruksi, menyajikan rekam jejak proyek bernilai miliaran, legalitas perusahaan, sertifikasi ISO, dan profil manajemen.', 'proyek%20company%20profile%20kontraktor%20PT%20Sinergi', [&quot;Branding Korporat&quot;,&quot;Rekam Jejak Tender&quot;,&quot;Legalitas & ISO&quot;,&quot;Email Bisnis&quot;])">
+          <img src="assets/portfolio/konstruksi.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/konstruksi.jpg';" alt="PT. Sinergi Konstruksi Pratama" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">COMPANY PROFILE</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">PT. Sinergi Konstruksi Pratama</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 198</span>
+              <span class="ig-overlay-stat">💬 25</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="resto" onclick="openIgModal(6, 'Seduh Senja Coffee & Eatery', 'RESTO & KULINER', 'assets/portfolio/cafe.jpg', 'Website cafe kekinian dengan menu makanan & minuman digital berbasis barcode scan meja, galeri hidangan aesthetic, dan form reservasi acara gathering.', 'proyek%20website%20cafe%20resto%20Seduh%20Senja', [&quot;Menu Digital Barcode QR&quot;,&quot;Reservasi Meja&quot;,&quot;Peta Lokasi Google Maps&quot;,&quot;Fast Loading&quot;])">
+          <img src="assets/portfolio/cafe.jpg" onerror="this.onerror=null; this.src='/assets/portfolio/cafe.jpg';" alt="Seduh Senja Coffee & Eatery" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">RESTO & KULINER</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Seduh Senja Coffee & Eatery</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 230</span>
+              <span class="ig-overlay-stat">💬 51</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="pesantren" onclick="openIgModal(7, 'Pondok Pesantren Madani', 'PESANTREN & DAKWAH', 'assets/niches/pesantren-masjid.jpg', 'Portal dakwah dan pesantren terpadu dengan transparansi kas infaq online, jadwal kajian rutin santri, profil asatidz, dan pendaftaran santri baru.', 'proyek%20website%20pesantren%20dan%20masjid', [&quot;Kanal Infaq Online&quot;,&quot;Jadwal Kajian&quot;,&quot;Buku Kas Terbuka&quot;,&quot;Profil Kyai&quot;])">
+          <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Pondok Pesantren Madani" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">PESANTREN & DAKWAH</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Pondok Pesantren Madani</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 310</span>
+              <span class="ig-overlay-stat">💬 64</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="properti" onclick="openIgModal(8, 'Grand Harmoni Residence', 'PROPERTI & DEVELOPER', 'assets/niches/listing-properti.jpg', 'Website listing perumahan dan agen properti dengan filter luas tanah/tipe rumah, perhitungan estimasi angsuran KPR, dan booking jadwal survei lokasi via WA.', 'proyek%20website%20listing%20properti', [&quot;Listing Unit Rumah&quot;,&quot;Simulasi KPR&quot;,&quot;Jadwal Survei Lokasi&quot;,&quot;Virtual Tour&quot;])">
+          <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Grand Harmoni Residence" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">PROPERTI & DEVELOPER</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Grand Harmoni Residence</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 176</span>
+              <span class="ig-overlay-stat">💬 23</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="travel" onclick="openIgModal(9, 'Villa Arum Manis Bali', 'HOTEL & PENGINAPAN', 'assets/niches/hotel-penginapan.jpg', 'Situs reservasi langsung villa liburan dan homestay eksklusif tanpa potongan komisi aplikasi OTA. Dilengkapi pengecekan ketersediaan tanggal dan pricelist kamar.', 'proyek%20website%20villa%20dan%20hotel', [&quot;Direct Reservation&quot;,&quot;Galeri Kamar 360&quot;,&quot;Cek Tanggal Menginap&quot;,&quot;Zero OTA Fee&quot;])">
+          <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Villa Arum Manis Bali" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">HOTEL & PENGINAPAN</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Villa Arum Manis Bali</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 184</span>
+              <span class="ig-overlay-stat">💬 31</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="custom" onclick="openIgModal(10, 'Multi-Tenant SaaS ERP Hub', 'CUSTOM WEB & SISTEM', 'assets/niches/custom-sistem.jpg', 'Aplikasi web kustom berbasis dashboard SaaS untuk operasional perusahaan, manajemen database terpusat, integrasi payment gateway, dan otomasi laporan berkala.', 'proyek%20website%20custom%20dan%20sistem', [&quot;PostgreSQL Database&quot;,&quot;REST API&quot;,&quot;Role Multi-User Admin&quot;,&quot;Keamanan Tinggi&quot;])">
+          <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Multi-Tenant SaaS ERP Hub" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">CUSTOM WEB & SISTEM</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Multi-Tenant SaaS ERP Hub</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 245</span>
+              <span class="ig-overlay-stat">💬 38</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="company" onclick="openIgModal(11, 'Kabar Nusantara Online', 'MEDIA & PORTAL BERITA', 'assets/niches/portal-berita.jpg', 'Portal majalah berita siber daerah dengan tata letak modern, slot iklan Google AdSense teroptimasi tinggi, dan indeks cepat mesin pencari Google News.', 'proyek%20website%20portal%20berita', [&quot;Slot Google AdSense&quot;,&quot;Kategori Berita&quot;,&quot;Breaking News Ticker&quot;,&quot;Google News SEO&quot;])">
+          <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Kabar Nusantara Online" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">MEDIA & PORTAL BERITA</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Kabar Nusantara Online</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 156</span>
+              <span class="ig-overlay-stat">💬 20</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+        <div class="ig-post-card" data-category="toko" onclick="openIgModal(12, 'Landing Page Promo Kilat', 'LANDING PAGE ADS', 'assets/niches/landing-page.jpg', 'Satu halaman penawaran khusus pengiklan digital (FB/Google/TikTok Ads) dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik WA tinggi.', 'proyek%20landing%20page%20iklan%20ads', [&quot;High Conversion Copy&quot;,&quot;Pixel FB / TikTok Ads&quot;,&quot;Sticky Button WA&quot;,&quot;0.8s Speed&quot;])">
+          <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Landing Page Promo Kilat" class="ig-post-img" loading="lazy">
+          <div class="ig-post-type-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="ig-post-corner-badge">LANDING PAGE ADS</div>
+          <div class="ig-post-overlay">
+            <div class="ig-overlay-title">Landing Page Promo Kilat</div>
+            <div class="ig-overlay-stats">
+              <span class="ig-overlay-stat">❤️ 278</span>
+              <span class="ig-overlay-stat">💬 49</span>
+            </div>
+            <span class="ig-overlay-cta">Buka Detail ↗</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instagram Lightbox Post Modal -->
+      <div class="ig-modal-backdrop" id="igModalBackdrop" onclick="closeIgModal(event)">
+        <div class="ig-modal-dialog" onclick="event.stopPropagation()">
+          <button class="ig-modal-close" onclick="closeIgModal()" aria-label="Tutup Detail Modal">✕</button>
+          <div class="ig-modal-content">
+            <!-- Left: Big Mockup Screen -->
+            <div class="ig-modal-media">
+              <img id="igModalImg" src="" alt="Detail Mockup Proyek Khodim">
+              <div class="ig-media-badge" id="igModalBadge">PORTAL + PPDB</div>
+            </div>
+            <!-- Right: Post Details, Caption & Order CTA -->
+            <div class="ig-modal-sidebar">
+              <div class="ig-modal-author">
+                <div class="ig-modal-avatar">K</div>
+                <div class="ig-modal-author-info">
+                  <div class="ig-author-name-row">
+                    <strong>khodim.studio</strong>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.5l-3.8-3.8 1.4-1.4 2.4 2.4 5.4-5.4 1.4 1.4-6.8 6.8z"/></svg>
+                    <span>•</span>
+                    <a href="#paket" class="ig-follow-btn" onclick="closeIgModal()">Paket Web</a>
+                  </div>
+                  <small class="ig-modal-sub">Indonesia • Layanan Se-Nusantara</small>
                 </div>
               </div>
-            </div>
-            <div class="port-info">
-              <div class="port-cat-badge">RESTO & CAFE</div>
-              <h3 class="port-name">Seduh Senja Coffee & Eatery</h3>
-              <p class="port-desc">Website cafe kekinian dengan menu digital interaktif ber-barcode, foto hidangan aesthetic, dan form reservasi acara gathering.</p>
-              <div class="port-footer-row">
-                <span class="port-tag-spec">Menu Digital QR</span>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <a href="/portofolio" class="btn-port-view" title="Lihat Demo Karya">
-                    <span>Demo</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                  </a>
-                  <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20tertarik%20dengan%20proyek%20website%20cafe%20resto" target="_blank" rel="noopener" class="btn-port-demo">Pesan Desain Ini →</a>
+
+              <div class="ig-modal-body">
+                <h3 class="ig-modal-post-title" id="igModalTitle">Nama Proyek</h3>
+                <p class="ig-modal-desc" id="igModalDesc">Deskripsi lengkap proyek.</p>
+                <div class="ig-modal-specs" id="igModalSpecs">
+                  <span class="ig-spec-tag">Fast Loading</span>
+                  <span class="ig-spec-tag">Mobile First</span>
                 </div>
+                <div class="ig-modal-hashtags" id="igModalHashtags">
+                  #jasabikinwebsite #companyprofile #khodimstudio #webindonesia #garansi1tahun
+                </div>
+                <div class="ig-modal-time">PROYEK TERVERIFIKASI • GARANSI 1 TAHUN PENUH</div>
+              </div>
+
+              <div class="ig-modal-footer">
+                <a href="#" id="igModalWaBtn" target="_blank" rel="noopener" class="ig-btn-modal-wa">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  <span>Pesan Desain Serupa via WhatsApp</span>
+                </a>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Slider Arrows -->
-        <button class="port-nav-btn prev" id="portPrevBtn" onclick="geserPortManual(-1)" aria-label="Slide Sebelumnya">❮</button>
-        <button class="port-nav-btn next" id="portNextBtn" onclick="geserPortManual(1)" aria-label="Slide Selanjutnya">❯</button>
       </div>
 
-      <!-- Slider Indicator Dots -->
-      <div class="port-dots-row" id="portDotsRow"></div>
-
-      <!-- Direct Link to Dedicated Portfolio Page & Share WA -->
-      <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem;">
-        <a href="/portofolio" class="btn-all-portfolio" style="display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.9rem 2rem; border-radius: var(--radius-pill); background: var(--bg-surface-2); border: 2px solid var(--border-strong); color: var(--text-1); font-weight: 700; font-size: 0.95rem; box-shadow: 0 6px 20px rgba(0,0,0,0.3); transition: var(--transition);">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue-400)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <span>Lihat Katalog Lengkap Portofolio (150+ Karya) →</span>
-        </a>
-      </div>
     </div>
   </section>
 
@@ -5411,7 +6106,7 @@
             <li><a href="/bikin-website">Beranda</a></li>
             <li><a href="/paket-harga">Paket Harga</a></li>
             <li><a href="#kalkulator">Estimator Biaya</a></li>
-            <li><a href="/portofolio">Portofolio Klien</a></li>
+            <li><a href="#portofolio">Portofolio Klien</a></li>
             <li><a href="#komparasi">Komparasi Khodim</a></li>
             <li><a href="#cara-order">Cara Order</a></li>
           </ul>
@@ -5597,134 +6292,105 @@
       }
     }
 
-    // 7. PORTOFOLIO SLIDER OTOMATIS 3 DETIK (DENGAN PAUSE ON HOVER & TOUCH)
-    let currentPortIdx = 0;
-    let portIntervalId = null;
-    const portTrack = document.getElementById('portSliderTrack');
-    const portContainer = document.getElementById('portSliderContainer');
-    const portDotsRow = document.getElementById('portDotsRow');
-    const portCards = document.querySelectorAll('.port-card');
-    const totalCards = portCards.length;
-
-    function getVisibleCards() {
-      if (window.innerWidth <= 640) return 1;
-      if (window.innerWidth <= 960) return 2;
-      return 3;
-    }
-
-    function getMaxPortIdx() {
-      const visible = getVisibleCards();
-      return Math.max(0, totalCards - visible);
-    }
-
-    function renderPortDots() {
-      portDotsRow.innerHTML = '';
-      const maxIdx = getMaxPortIdx();
-      const dotCount = maxIdx + 1;
-      for (let i = 0; i < dotCount; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'port-dot' + (i === currentPortIdx ? ' active' : '');
-        dot.onclick = () => goToPortSlide(i);
-        portDotsRow.appendChild(dot);
+    // 7. INSTAGRAM PROFILE NATIVE PORTFOLIO ENGINE (STORY FILTER, TABS, & MODAL)
+    function filterIgPosts(category, triggerEl) {
+      // Update story items active state
+      const storyItems = document.querySelectorAll('.ig-story-item');
+      storyItems.forEach(el => el.classList.remove('active'));
+      if (triggerEl && triggerEl.classList.contains('ig-story-item')) {
+        triggerEl.classList.add('active');
+      } else {
+        const matchingStory = document.querySelector(`.ig-story-item[data-filter="${category}"]`);
+        if (matchingStory) matchingStory.classList.add('active');
       }
-    }
 
-    function updatePortSliderPosition() {
-      const maxIdx = getMaxPortIdx();
-      if (currentPortIdx > maxIdx) currentPortIdx = 0;
-      if (currentPortIdx < 0) currentPortIdx = maxIdx;
-
-      // Hitung pergeseran
-      const firstCard = portCards[0];
-      if (!firstCard) return;
-      const cardWidth = firstCard.offsetWidth;
-      const gap = 24; // 1.5rem = 24px
-      const offset = currentPortIdx * (cardWidth + gap);
-      portTrack.style.transform = `translateX(-${offset}px)`;
-
-      // Update dots
-      const dots = portDotsRow.querySelectorAll('.port-dot');
-      dots.forEach((d, idx) => {
-        d.classList.toggle('active', idx === currentPortIdx);
+      // Filter grid posts
+      const cards = document.querySelectorAll('.ig-post-card');
+      cards.forEach(card => {
+        const cats = (card.getAttribute('data-category') || '').toLowerCase();
+        if (category === 'all' || cats.includes(category.toLowerCase())) {
+          card.style.display = 'block';
+          card.style.opacity = '0';
+          setTimeout(() => { card.style.opacity = '1'; }, 30);
+        } else {
+          card.style.display = 'none';
+        }
       });
     }
 
-    function goToPortSlide(idx) {
-      currentPortIdx = idx;
-      updatePortSliderPosition();
-      restartPortAutoSlide();
-    }
+    function switchIgTab(tabName, btn) {
+      const tabBtns = document.querySelectorAll('.ig-tab-btn');
+      tabBtns.forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
 
-    function geserPortManual(direction) {
-      const maxIdx = getMaxPortIdx();
-      currentPortIdx += direction;
-      if (currentPortIdx > maxIdx) currentPortIdx = 0;
-      if (currentPortIdx < 0) currentPortIdx = maxIdx;
-      updatePortSliderPosition();
-      restartPortAutoSlide();
-    }
-
-    function nextPortSlideAuto() {
-      const maxIdx = getMaxPortIdx();
-      currentPortIdx++;
-      if (currentPortIdx > maxIdx) {
-        currentPortIdx = 0;
-      }
-      updatePortSliderPosition();
-    }
-
-    function startPortAutoSlide() {
-      if (portIntervalId) clearInterval(portIntervalId);
-      portIntervalId = setInterval(nextPortSlideAuto, 3000); // Otomatis setiap 3 detik
-    }
-
-    function stopPortAutoSlide() {
-      if (portIntervalId) {
-        clearInterval(portIntervalId);
-        portIntervalId = null;
-      }
-    }
-
-    function restartPortAutoSlide() {
-      stopPortAutoSlide();
-      startPortAutoSlide();
-    }
-
-    // Pause on Hover
-    if (portContainer) {
-      portContainer.addEventListener('mouseenter', stopPortAutoSlide);
-      portContainer.addEventListener('mouseleave', startPortAutoSlide);
-
-      // Touch / Swipe Support
-      let touchStartX = 0;
-      let touchEndX = 0;
-      portContainer.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-        stopPortAutoSlide();
-      }, { passive: true });
-
-      portContainer.addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        if (touchStartX - touchEndX > 50) {
-          geserPortManual(1); // Swipe kiri -> next
-        } else if (touchEndX - touchStartX > 50) {
-          geserPortManual(-1); // Swipe kanan -> prev
+      if (tabName === 'posts') {
+        filterIgPosts('all');
+      } else if (tabName === 'demo') {
+        // Tampilkan kategori unggulan yang punya live link
+        filterIgPosts('company');
+      } else if (tabName === 'reviews') {
+        const testSection = document.getElementById('testimoni');
+        if (testSection) {
+          testSection.scrollIntoView({ behavior: 'smooth' });
         }
-        startPortAutoSlide();
-      }, { passive: true });
+      }
     }
 
-    window.addEventListener('resize', () => {
-      renderPortDots();
-      updatePortSliderPosition();
+    function openIgModal(id, title, niche, imgUrl, desc, waPreset, specs) {
+      const backdrop = document.getElementById('igModalBackdrop');
+      if (!backdrop) return;
+
+      const imgEl = document.getElementById('igModalImg');
+      const badgeEl = document.getElementById('igModalBadge');
+      const titleEl = document.getElementById('igModalTitle');
+      const descEl = document.getElementById('igModalDesc');
+      const specsEl = document.getElementById('igModalSpecs');
+      const waBtn = document.getElementById('igModalWaBtn');
+
+      if (imgEl) imgEl.src = imgUrl;
+      if (badgeEl) badgeEl.textContent = niche;
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = desc;
+
+      if (specsEl) {
+        specsEl.innerHTML = '';
+        if (Array.isArray(specs)) {
+          specs.forEach(s => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="ig-spec-icon">✓</span> ${s}`;
+            specsEl.appendChild(li);
+          });
+        }
+      }
+
+      if (waBtn) {
+        const phone = '6285385515582';
+        const msg = encodeURIComponent(waPreset || `Halo Mas Nazirul Khodim, saya tertarik melihat portofolio ${title} (${niche}). Boleh info estimasi biaya dan konsultasi pembuatannya?`);
+        waBtn.href = `https://wa.me/${phone}?text=${msg}`;
+      }
+
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeIgModal(event) {
+      if (event && event.target && event.target.id !== 'igModalBackdrop' && !event.target.classList.contains('ig-modal-close')) {
+        return;
+      }
+      const backdrop = document.getElementById('igModalBackdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Escape key listener untuk modal
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const backdrop = document.getElementById('igModalBackdrop');
+        if (backdrop && backdrop.classList.contains('open')) {
+          closeIgModal();
+        }
+      }
     });
-
-    // Inisialisasi Slider Portofolio
-    renderPortDots();
-    updatePortSliderPosition();
-    startPortAutoSlide();
-
-
 
     // 10. MOBILE NAVIGATION DRAWER & MEGA MENU HANDLERS
     function toggleMobileNav(e) {

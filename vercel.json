@@ -48,10 +48,6 @@
       "destination": "/bikin-aplikasi.html"
     },
     {
-      "source": "/portofolio",
-      "destination": "/portofolio.html"
-    },
-    {
       "source": "/paket-harga",
       "destination": "/paket-harga.html"
     },
@@ -62,6 +58,13 @@
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/portofolio",
+      "destination": "/bikin-website#portofolio",
+      "permanent": false
     }
   ]
 }
