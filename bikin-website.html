@@ -141,7 +141,7 @@
        2. BASE & RESET
        ═══════════════════════════════════════════════════════════════ */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    html { -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: var(--font-sans);
       background-color: var(--bg);
@@ -3970,6 +3970,79 @@
       }
       .hero-tech-dot { display: none; }
       .hero-tech-item { font-size: 0.74rem; justify-content: flex-start; gap: 0.4rem; }
+    }
+
+  
+
+    /* ==========================================================================
+       SCROLL & RENDER PERFORMANCE OPTIMIZATIONS (60-120 FPS FLUIDITY)
+       ========================================================================== */
+    /* 1. Hardware Accelerated Layers for Sticky & Fixed Overlays */
+    .navbar {
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      contain: layout style;
+    }
+    .floating-actions-bar {
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+    }
+    .mobile-nav-drawer {
+      transform: translate3d(100%, 0, 0);
+      -webkit-transform: translate3d(100%, 0, 0);
+      will-change: transform;
+    }
+    .mobile-nav-drawer.open {
+      transform: translate3d(0, 0, 0) !important;
+      -webkit-transform: translate3d(0, 0, 0) !important;
+    }
+
+    /* 2. Modern Content-Visibility: Offscreen Sections Skip Paint Until Needed */
+    .keunggulan-sec,
+    .kategori-sec,
+    .paket-sec,
+    .kalkulator-sec,
+    .portofolio-sec,
+    .komparasi-sec,
+    .cara-order-sec,
+    .testi-sec,
+    .faq-sec,
+    .cta-banner-sec {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 700px;
+    }
+
+    /* 3. Mobile Performance Tuning: Remove Heavy Backdrop Filters on Moving Cards */
+    @media (max-width: 768px) {
+      .navbar {
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        background: rgba(6, 12, 19, 0.94) !important;
+      }
+      [data-theme="light"] .navbar {
+        background: rgba(255, 255, 255, 0.96) !important;
+      }
+      .kategori-card,
+      .paket-card,
+      .kalkulator-card,
+      .port-card,
+      .port-slider-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #0d1829 !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+      }
+      [data-theme="light"] .kategori-card,
+      [data-theme="light"] .paket-card,
+      [data-theme="light"] .kalkulator-card,
+      [data-theme="light"] .port-card,
+      [data-theme="light"] .port-slider-card {
+        background: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+      }
+      .trust-banner-slider-16-9 {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+      }
     }
 
   </style>
