@@ -1,6 +1,6 @@
 {
   "files.associations": {
-    "*.gs": "javascript"
+    "*.gs": "plaintext"
   },
   "javascript.validate.enable": false,
   "typescript.validate.enable": false
