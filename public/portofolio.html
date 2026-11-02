@@ -1228,70 +1228,96 @@
         </div>
         <span class="ig-story-title">Semua</span>
       </button>
-
+      <button type="button" class="ig-story-item" data-filter="landing" onclick="filterIgPosts('landing', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">🚀</div>
+        </div>
+        <span class="ig-story-title">Landing Page</span>
+      </button>
       <button type="button" class="ig-story-item" data-filter="company" onclick="filterIgPosts('company', this)">
         <div class="ig-story-ring">
           <div class="ig-story-thumb">🏢</div>
         </div>
         <span class="ig-story-title">Company</span>
       </button>
-
       <button type="button" class="ig-story-item" data-filter="toko" onclick="filterIgPosts('toko', this)">
         <div class="ig-story-ring">
           <div class="ig-story-thumb">🛍️</div>
         </div>
-        <span class="ig-story-title">Toko</span>
+        <span class="ig-story-title">Toko Online</span>
       </button>
-
-      <button type="button" class="ig-story-item" data-filter="sekolah" onclick="filterIgPosts('sekolah', this)">
+      <button type="button" class="ig-story-item" data-filter="sales" onclick="filterIgPosts('sales', this)">
         <div class="ig-story-ring">
-          <div class="ig-story-thumb">🎓</div>
+          <div class="ig-story-thumb">🚗</div>
         </div>
-        <span class="ig-story-title">Sekolah</span>
+        <span class="ig-story-title">Sales & Dealer</span>
       </button>
-
-      <button type="button" class="ig-story-item" data-filter="klinik" onclick="filterIgPosts('klinik', this)">
-        <div class="ig-story-ring">
-          <div class="ig-story-thumb">🏥</div>
-        </div>
-        <span class="ig-story-title">Klinik</span>
-      </button>
-
       <button type="button" class="ig-story-item" data-filter="travel" onclick="filterIgPosts('travel', this)">
         <div class="ig-story-ring">
           <div class="ig-story-thumb">✈️</div>
         </div>
         <span class="ig-story-title">Travel</span>
       </button>
-
-      <button type="button" class="ig-story-item" data-filter="resto" onclick="filterIgPosts('resto', this)">
+      <button type="button" class="ig-story-item" data-filter="instansi" onclick="filterIgPosts('instansi', this)">
         <div class="ig-story-ring">
-          <div class="ig-story-thumb">☕</div>
+          <div class="ig-story-thumb">🏛️</div>
         </div>
-        <span class="ig-story-title">Kuliner</span>
+        <span class="ig-story-title">Instansi</span>
       </button>
-
-      <button type="button" class="ig-story-item" data-filter="pesantren" onclick="filterIgPosts('pesantren', this)">
+      <button type="button" class="ig-story-item" data-filter="lembaga" onclick="filterIgPosts('lembaga', this)">
         <div class="ig-story-ring">
-          <div class="ig-story-thumb">🕌</div>
+          <div class="ig-story-thumb">🤝</div>
         </div>
-        <span class="ig-story-title">Pesantren</span>
+        <span class="ig-story-title">Lembaga</span>
       </button>
-
+      <button type="button" class="ig-story-item" data-filter="sekolah" onclick="filterIgPosts('sekolah', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">🎓</div>
+        </div>
+        <span class="ig-story-title">Sekolah</span>
+      </button>
+      <button type="button" class="ig-story-item" data-filter="media" onclick="filterIgPosts('media', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">📰</div>
+        </div>
+        <span class="ig-story-title">Media</span>
+      </button>
       <button type="button" class="ig-story-item" data-filter="properti" onclick="filterIgPosts('properti', this)">
         <div class="ig-story-ring">
           <div class="ig-story-thumb">🏡</div>
         </div>
         <span class="ig-story-title">Properti</span>
       </button>
-
+      <button type="button" class="ig-story-item" data-filter="hotel" onclick="filterIgPosts('hotel', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">🏨</div>
+        </div>
+        <span class="ig-story-title">Hotel</span>
+      </button>
+      <button type="button" class="ig-story-item" data-filter="klinik" onclick="filterIgPosts('klinik', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">🏥</div>
+        </div>
+        <span class="ig-story-title">Klinik</span>
+      </button>
+      <button type="button" class="ig-story-item" data-filter="resto" onclick="filterIgPosts('resto', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">☕</div>
+        </div>
+        <span class="ig-story-title">Kuliner</span>
+      </button>
+      <button type="button" class="ig-story-item" data-filter="pesantren" onclick="filterIgPosts('pesantren', this)">
+        <div class="ig-story-ring">
+          <div class="ig-story-thumb">🕌</div>
+        </div>
+        <span class="ig-story-title">Pesantren</span>
+      </button>
       <button type="button" class="ig-story-item" data-filter="custom" onclick="filterIgPosts('custom', this)">
         <div class="ig-story-ring">
           <div class="ig-story-thumb">⚙️</div>
         </div>
         <span class="ig-story-title">Web App</span>
       </button>
-
       <button type="button" class="ig-story-item" onclick="location.href='https://wa.me/6285385515582?text=Halo%20Khodim,%20saya%20ingin%20request%20pembuatan%20website%20baru'">
         <div class="ig-story-ring" style="border-style:dashed;">
           <div class="ig-story-thumb" style="font-size:18px;">➕</div>
@@ -1319,135 +1345,198 @@
     <!-- Instagram 3-Column Square 1:1 Feed Grid -->
     <section class="ig-grid" id="igFeedGrid">
 
-      <!-- 1. Jeep Wisata Dieng -->
-      <article class="ig-post-card" data-category="travel" onclick="openIgModal('dieng', 'Jeep Wisata Dieng Adventure', 'Tour & Travel', 'assets/portfolio/travel.jpg', 'Website pemesanan jeep wisata alam Dieng Plateau dengan katalog rute (Short, Medium, Long), galeri petualangan, dan direct booking ke WhatsApp armada.', 'Halo Mas Nazirul Khodim, saya berminat membuat website tour seperti Jeep Wisata Dieng Adventure', ['Katalog Rute & Harga Transparan', 'Tombol WhatsApp Booking Otomatis', 'Galeri Instagram Terintegrasi', 'Load Speed 98 Mobile Friendly'])">
-        <span class="ig-post-niche-tag">Tour & Travel</span>
+      <!-- 1. Landing Page Ads -->
+      <article class="ig-post-card" data-category="landing" onclick="openIgModal('landing', 'Landing Page Ads', 'Landing Page', 'assets/niches/landing-page.jpg', 'Halaman khusus satu lembar dengan copywriting memikat, minim distraksi, dan terbukti menghasilkan klik tombol WhatsApp yang tinggi.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Landing Page Ads (Landing Page). Boleh info konsultasi dan pembuatannya?', [&quot;Fast Loading&quot;,&quot;Tombol WhatsApp Sticky&quot;,&quot;Pixel Tracking&quot;])">
+        <span class="ig-post-niche-tag">Landing Page</span>
         <div class="ig-post-type-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
         </div>
-        <img src="assets/portfolio/travel.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&auto=format&fit=crop&q=80';" alt="Jeep Wisata Dieng" class="ig-post-img" loading="lazy">
+        <img src="assets/niches/landing-page.jpg" onerror="this.onerror=null; this.src='/assets/niches/landing-page.jpg';" alt="Landing Page Ads" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 184</div>
-          <div class="ig-stat-counter">💬 29</div>
-        </div>
-      </article>
-
-      <!-- 2. Yogyakarta Holiday Tour -->
-      <article class="ig-post-card" data-category="travel" onclick="openIgModal('jogja-tour', 'Yogyakarta Holiday Tour', 'Tour & Travel', 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?w=600&auto=format&fit=crop&q=80', 'Biro perjalanan wisata Jogja dan sewa mobil lengkap dengan paket One Day Tour, City Tour, dan Honeymoon trip.', 'Halo Khodim, saya tertarik membuat website tour travel seperti Yogyakarta Holiday Tour', ['Sistem Booking Paket Wisata', 'Integrasi Google Maps Destinasi', 'Kalkulator Sewa Mobil', 'Mobile First Responsive'])">
-        <span class="ig-post-niche-tag">Tour & Travel</span>
-        <img src="https://images.unsplash.com/photo-1596402184320-417e7178b2cd?w=600&auto=format&fit=crop&q=80" alt="Yogyakarta Holiday Tour" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 142</div>
-          <div class="ig-stat-counter">💬 18</div>
-        </div>
-      </article>
-
-      <!-- 3. Urug Puing Kontraktor Jogja -->
-      <article class="ig-post-card" data-category="company" onclick="openIgModal('urug-puing', 'Urug Puing Kontraktor Jogja', 'Company Profile', 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f7?w=600&auto=format&fit=crop&q=80', 'Website profesional jasa pengurugan tanah, buang puing bangunan, sewa alat berat, dan cut & fill di D.I Yogyakarta.', 'Halo Mas Nazirul, saya mau buat website kontraktor dan jasa teknik seperti Urug Puing Jogja', ['Katalog Jasa & Alat Berat', 'Formulir Permintaan Penawaran Cepat', 'Optimasi SEO Dominasi Google Lokal', 'Galeri Proyek Selesai'])">
-        <span class="ig-post-niche-tag">Company Profile</span>
-        <img src="https://images.unsplash.com/photo-1541888946425-d0fbb18615f7?w=600&auto=format&fit=crop&q=80" alt="Urug Puing Kontraktor" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 129</div>
-          <div class="ig-stat-counter">💬 15</div>
-        </div>
-      </article>
-
-      <!-- 4. Kencana Batik Heritage -->
-      <article class="ig-post-card" data-category="toko" onclick="openIgModal('batik', 'Kencana Batik Heritage', 'Toko Online & UMKM', 'assets/portfolio/batik.jpg', 'Toko online busana batik khas nusantara lengkap dengan fitur filter motif, ukuran, keranjang belanja, dan direct checkout invoice WhatsApp otomatis.', 'Halo Khodim Studio, saya tertarik membuat toko online katalog seperti Kencana Batik Heritage', ['Katalog Produk dengan Filter Motif', 'Keranjang Belanja Simpel', 'Checkout Otomatis ke WhatsApp', 'Banner Promo & Koleksi Eksklusif'])">
-        <span class="ig-post-niche-tag">Toko Online</span>
-        <div class="ig-post-type-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
-        </div>
-        <img src="assets/portfolio/batik.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&auto=format&fit=crop&q=80';" alt="Kencana Batik Heritage" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 215</div>
-          <div class="ig-stat-counter">💬 34</div>
-        </div>
-      </article>
-
-      <!-- 5. SMK IT Madani Mandiri -->
-      <article class="ig-post-card" data-category="sekolah" onclick="openIgModal('sekolah', 'SMK IT Madani Mandiri', 'Pendidikan & Sekolah', 'assets/portfolio/sekolah.jpg', 'Portal resmi sekolah kejuruan terpadu dengan modul pendaftaran siswa baru (PPDB Online), direktori jurusan, jadwal pelajaran, dan pengumuman prestasi.', 'Halo Mas Nazirul, sekolah kami membutuhkan portal resmi terpadu seperti SMK IT Madani', ['Formulir Pendaftaran Siswa Baru (PPDB)', 'Direktori Guru & Profil Jurusan', 'Berita & Pengumuman Sekolah', 'Download Berkas Formulir'])">
-        <span class="ig-post-niche-tag">Sekolah</span>
-        <img src="assets/portfolio/sekolah.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&auto=format&fit=crop&q=80';" alt="SMK IT Madani" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 167</div>
-          <div class="ig-stat-counter">💬 21</div>
-        </div>
-      </article>
-
-      <!-- 6. Klinik Pratama Medika Sehat -->
-      <article class="ig-post-card" data-category="klinik" onclick="openIgModal('klinik', 'Klinik Pratama Medika Sehat', 'Klinik & Faskes', 'assets/portfolio/klinik.jpg', 'Website fasilitas kesehatan primer dengan jadwal dokter spesialis interaktif, booking antrean online, layanan IGD 24 jam, dan informasi klaim BPJS.', 'Halo Khodim.com, klinik kami ingin membuat web faskes resmi seperti Klinik Pratama Medika Sehat', ['Jadwal Praktik Dokter Real-time', 'Reservasi Nomor Antrean Online', 'Daftar Layanan Medis & Lab', 'Lokasi & Panggilan Darurat IGD'])">
-        <span class="ig-post-niche-tag">Klinik & Medis</span>
-        <img src="assets/portfolio/klinik.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&auto=format&fit=crop&q=80';" alt="Klinik Pratama Medika" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 198</div>
-          <div class="ig-stat-counter">💬 27</div>
-        </div>
-      </article>
-
-      <!-- 7. Al-Fath Islamic Boarding School -->
-      <article class="ig-post-card" data-category="pesantren" onclick="openIgModal('pesantren', 'Pondok Pesantren Al-Fath', 'Pesantren & Tahfidz', 'assets/portfolio/pesantren.jpg', 'Portal pesantren modern dengan sistem pendaftaran santri baru online (PSB), kurikulum tahfidz & kitab kuning, serta rekening donasi dakwah umat.', 'Assalamu alaikum Khodim, kami berminat membuat portal pondok pesantren seperti Ponpes Al-Fath', ['Pendaftaran Santri Baru (PSB Online)', 'Kurikulum Diniyah & Tahfidz Al-Quran', 'Rekening Donasi & Ziswaf Online', 'Galeri Aktivitas Harian Santri'])">
-        <span class="ig-post-niche-tag">Pesantren</span>
-        <div class="ig-post-type-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
-        </div>
-        <img src="assets/portfolio/pesantren.jpg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80';" alt="Pondok Pesantren Al-Fath" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 289</div>
-          <div class="ig-stat-counter">💬 43</div>
-        </div>
-      </article>
-
-      <!-- 8. Java Heritage Hotel & Resort -->
-      <article class="ig-post-card" data-category="company" onclick="openIgModal('hotel', 'Java Heritage Hotel & Resort', 'Hospitality & Hotel', 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&auto=format&fit=crop&q=80', 'Website eksklusif perhotelan dengan virtual tour kamar, booking reservation engine, menu restoran fine-dining, dan paket venue wedding.', 'Halo Mas Nazirul, saya ingin membangun website hotel dan villa mewah seperti Java Heritage', ['Katalog Tipe Kamar & Fasilitas', 'Integrasi Direct Reservation WA', 'Galeri Ballroom & Paket Wedding', 'Desain Mewah Premium'])">
-        <span class="ig-post-niche-tag">Hotel & Resort</span>
-        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&auto=format&fit=crop&q=80" alt="Java Heritage Hotel" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 176</div>
-          <div class="ig-stat-counter">💬 19</div>
-        </div>
-      </article>
-
-      <!-- 9. Warkop & Resto Nusantara -->
-      <article class="ig-post-card" data-category="resto" onclick="openIgModal('resto', 'Warkop & Resto Nusantara', 'Kuliner & Cafe', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80', 'Menu digital interaktif cafe resto dengan scan barcode meja, reservasi tempat VIP, promo seasonal, dan direct order WhatsApp.', 'Halo Khodim Studio, kami butuh website resto & menu digital seperti Warkop Nusantara', ['Daftar Menu Digital Scan QR Meja', 'Formulir Reservasi Meja VIP', 'Pilihan Lokasi Cabang & Google Map', 'Desain Modern & Menggugah Selera'])">
-        <span class="ig-post-niche-tag">Resto & Cafe</span>
-        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80" alt="Warkop Resto Nusantara" class="ig-post-img" loading="lazy">
-        <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 154</div>
+          <div class="ig-stat-counter">❤️ 137</div>
           <div class="ig-stat-counter">💬 22</div>
         </div>
       </article>
 
-      <!-- 10. Griya Asri Harmoni Properti -->
-      <article class="ig-post-card" data-category="properti" onclick="openIgModal('properti', 'Griya Asri Harmoni Properti', 'Properti & Developer', 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80', 'Website perumahan modern dengan simulasi angsuran KPR instan, denah 3D rumah, download brosur PDF, dan kontak agen marketing.', 'Halo Mas Nazirul Khodim, saya butuh website perumahan developer seperti Griya Asri Harmoni', ['Listing Tipe Unit & Denah 3D', 'Simulasi Perhitungan KPR Bank', 'Download Brosur PDF Resmi', 'Chat Agen Marketing Terdekat'])">
-        <span class="ig-post-niche-tag">Properti</span>
-        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&auto=format&fit=crop&q=80" alt="Griya Asri Harmoni" class="ig-post-img" loading="lazy">
+      <!-- 2. Company Profile Bisnis -->
+      <article class="ig-post-card" data-category="company" onclick="openIgModal('company', 'Company Profile Bisnis', 'Company Profile', 'assets/niches/company-profile.jpg', 'Membangun citra profesional perusahaan dengan tampilan elegan, portofolio proyek, struktur tim, dan legalitas yang jelas.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Company Profile Bisnis (Company Profile). Boleh info konsultasi dan pembuatannya?', [&quot;Domain .com / .id&quot;,&quot;Email @namabisnis.com&quot;,&quot;Portofolio Klien&quot;])">
+        <span class="ig-post-niche-tag">Company Profile</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/company-profile.jpg" onerror="this.onerror=null; this.src='/assets/niches/company-profile.jpg';" alt="Company Profile Bisnis" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 203</div>
-          <div class="ig-stat-counter">💬 31</div>
+          <div class="ig-stat-counter">❤️ 154</div>
+          <div class="ig-stat-counter">💬 29</div>
         </div>
       </article>
 
-      <!-- 11. CV Bintang Samudra Logistik -->
-      <article class="ig-post-card" data-category="company" onclick="openIgModal('logistik', 'CV Bintang Samudra Logistik', 'Company Profile Ekspedisi', 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&auto=format&fit=crop&q=80', 'Profil perusahaan ekspedisi pengiriman kargo darat dan laut dengan cek tarif estimasi, lacak armada, dan sertifikasi ISO resmi.', 'Halo Khodim.com, saya ingin membuat website company profile korporat seperti Bintang Samudra Logistik', ['Profil Legalitas & Armada Truk/Kapal', 'Kalkulator Cek Tarif Pengiriman', 'Form Permintaan Kerjasama B2B', 'Sertifikasi & Portofolio Klien Korporat'])">
-        <span class="ig-post-niche-tag">Logistik B2B</span>
-        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&auto=format&fit=crop&q=80" alt="Bintang Samudra Logistik" class="ig-post-img" loading="lazy">
+      <!-- 3. Toko Online / E-Commerce -->
+      <article class="ig-post-card" data-category="toko" onclick="openIgModal('toko', 'Toko Online / E-Commerce', 'Toko Online', 'assets/niches/toko-online.jpg', 'Pajang ribuan produk dengan rapi, pembeli dapat memilih varian ukuran/warna, dan melakukan checkout instan via WhatsApp.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Toko Online / E-Commerce (Toko Online). Boleh info konsultasi dan pembuatannya?', [&quot;Katalog Dinamis&quot;,&quot;Hitung Ongkir&quot;,&quot;Checkout WhatsApp&quot;])">
+        <span class="ig-post-niche-tag">Toko Online</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/toko-online.jpg" onerror="this.onerror=null; this.src='/assets/niches/toko-online.jpg';" alt="Toko Online / E-Commerce" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 138</div>
-          <div class="ig-stat-counter">💬 14</div>
+          <div class="ig-stat-counter">❤️ 171</div>
+          <div class="ig-stat-counter">💬 36</div>
         </div>
       </article>
 
-      <!-- 12. Sistem Presensi & Penilaian Guru -->
-      <article class="ig-post-card" data-category="custom" onclick="openIgModal('presensi-app', 'Sistem Presensi & Rapor Digital', 'Aplikasi Web Custom', 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80', 'Aplikasi berbasis web untuk absensi berbasis GPS & foto selfie guru, rekap otomatis gaji, dan input rapor nilai kurikulum merdeka.', 'Halo Mas Nazirul Khodim, instansi kami ingin membangun sistem aplikasi web custom seperti Presensi Rapor Digital', ['Login Multi Role (Admin, Guru, Wali Murid)', 'Absensi GPS Geolocation + Selfie', 'Generate Rapor PDF & Ekspor Excel', 'Keamanan Database & Backup Otomatis'])">
+      <!-- 4. Sales Dealer & Internet -->
+      <article class="ig-post-card" data-category="sales" onclick="openIgModal('sales', 'Sales Dealer & Internet', 'Sales & Marketing', 'assets/niches/sales-marketing.jpg', 'Website personal branding khusus sales untuk menjaring prospek baru dengan simulasi kredit, tabel paket harga, dan promo bulanan.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Sales Dealer & Internet (Sales & Marketing). Boleh info konsultasi dan pembuatannya?', [&quot;Kalkulator Kredit&quot;,&quot;Brosur Digital&quot;,&quot;Call-to-Action Cepat&quot;])">
+        <span class="ig-post-niche-tag">Sales & Marketing</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/sales-marketing.jpg" onerror="this.onerror=null; this.src='/assets/niches/sales-marketing.jpg';" alt="Sales Dealer & Internet" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 188</div>
+          <div class="ig-stat-counter">💬 43</div>
+        </div>
+      </article>
+
+      <!-- 5. Tour & Travel Wisata -->
+      <article class="ig-post-card" data-category="travel" onclick="openIgModal('travel', 'Tour & Travel Wisata', 'Tour & Travel', 'assets/niches/tour-travel.jpg', 'Tampilkan itinerary perjalanan menarik, galeri destinasi wisata, daftar armada sewa mobil lengkap dengan tarif per hari.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Tour & Travel Wisata (Tour & Travel). Boleh info konsultasi dan pembuatannya?', [&quot;Itinerary Visual&quot;,&quot;Katalog Armada Mobil&quot;,&quot;Booking Tanggal&quot;])">
+        <span class="ig-post-niche-tag">Tour & Travel</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/tour-travel.jpg" onerror="this.onerror=null; this.src='/assets/niches/tour-travel.jpg';" alt="Tour & Travel Wisata" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 205</div>
+          <div class="ig-stat-counter">💬 15</div>
+        </div>
+      </article>
+
+      <!-- 6. Instansi & Pemerintahan -->
+      <article class="ig-post-card" data-category="instansi" onclick="openIgModal('instansi', 'Instansi & Pemerintahan', 'Instansi Pemerintah', 'assets/niches/instansi-pemerintah.jpg', 'Kanal informasi publik yang transparan, aman, dan berstandar pemerintahan lengkap dengan fitur pengumuman, LPSE, dan arsip dokumen.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Instansi & Pemerintahan (Instansi Pemerintah). Boleh info konsultasi dan pembuatannya?', [&quot;Domain .go.id / .id&quot;,&quot;Unduh Dokumen Publik&quot;,&quot;Keamanan Ekstra&quot;])">
+        <span class="ig-post-niche-tag">Instansi Pemerintah</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/instansi-pemerintah.jpg" onerror="this.onerror=null; this.src='/assets/niches/instansi-pemerintah.jpg';" alt="Instansi & Pemerintahan" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 222</div>
+          <div class="ig-stat-counter">💬 22</div>
+        </div>
+      </article>
+
+      <!-- 7. Lembaga & Organisasi -->
+      <article class="ig-post-card" data-category="lembaga" onclick="openIgModal('lembaga', 'Lembaga & Organisasi', 'Lembaga & Yayasan', 'assets/niches/lembaga-organisasi.jpg', 'Wadah publikasi visi-misi kemasyarakatan, laporan kegiatan sosial, dan penyambung komunikasi antara anggota dengan pengurus.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Lembaga & Organisasi (Lembaga & Yayasan). Boleh info konsultasi dan pembuatannya?', [&quot;Domain .or.id&quot;,&quot;Laporan Transparansi&quot;,&quot;Form Relawan&quot;])">
+        <span class="ig-post-niche-tag">Lembaga & Yayasan</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/lembaga-organisasi.jpg" onerror="this.onerror=null; this.src='/assets/niches/lembaga-organisasi.jpg';" alt="Lembaga & Organisasi" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 239</div>
+          <div class="ig-stat-counter">💬 29</div>
+        </div>
+      </article>
+
+      <!-- 8. Sekolah & Kampus -->
+      <article class="ig-post-card" data-category="sekolah" onclick="openIgModal('sekolah', 'Sekolah & Kampus', 'Sekolah & Kampus', 'assets/niches/sekolah-kampus.jpg', 'Dilengkapi formulir pendaftaran murid baru (PPDB Online), agenda akademik, profil dewan guru, dan pengumuman kelulusan.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Sekolah & Kampus (Sekolah & Kampus). Boleh info konsultasi dan pembuatannya?', [&quot;Domain .sch.id / .ac.id&quot;,&quot;PPDB Online&quot;,&quot;Kalender Akademik&quot;])">
+        <span class="ig-post-niche-tag">Sekolah & Kampus</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/sekolah-kampus.jpg" onerror="this.onerror=null; this.src='/assets/niches/sekolah-kampus.jpg';" alt="Sekolah & Kampus" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 256</div>
+          <div class="ig-stat-counter">💬 36</div>
+        </div>
+      </article>
+
+      <!-- 9. Portal Berita & Media -->
+      <article class="ig-post-card" data-category="media" onclick="openIgModal('media', 'Portal Berita & Media', 'Portal Berita', 'assets/niches/portal-berita.jpg', 'Tata letak majalah berita modern dengan slot penempatan banner iklan Google AdSense teroptimasi, kolom editor, dan breaking news ticker.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Portal Berita & Media (Portal Berita). Boleh info konsultasi dan pembuatannya?', [&quot;Slot Google AdSense&quot;,&quot;Kategori Multi-Kanal&quot;,&quot;SEO Google News&quot;])">
+        <span class="ig-post-niche-tag">Portal Berita</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/portal-berita.jpg" onerror="this.onerror=null; this.src='/assets/niches/portal-berita.jpg';" alt="Portal Berita & Media" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 273</div>
+          <div class="ig-stat-counter">💬 43</div>
+        </div>
+      </article>
+
+      <!-- 10. Listing Properti & Rumah -->
+      <article class="ig-post-card" data-category="properti" onclick="openIgModal('properti', 'Listing Properti & Rumah', 'Listing Properti', 'assets/niches/listing-properti.jpg', 'Cari rumah idaman dengan filter lokasi, luas tanah, kamar tidur, dan harga. Pengunjung bisa menjadwalkan survei lokasi langsung via WA.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Listing Properti & Rumah (Listing Properti). Boleh info konsultasi dan pembuatannya?', [&quot;Filter Harga & Luas&quot;,&quot;Virtual Tour 360&quot;,&quot;Jadwal Survei&quot;])">
+        <span class="ig-post-niche-tag">Listing Properti</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/listing-properti.jpg" onerror="this.onerror=null; this.src='/assets/niches/listing-properti.jpg';" alt="Listing Properti & Rumah" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 290</div>
+          <div class="ig-stat-counter">💬 15</div>
+        </div>
+      </article>
+
+      <!-- 11. Hotel & Penginapan -->
+      <article class="ig-post-card" data-category="hotel" onclick="openIgModal('hotel', 'Hotel & Penginapan', 'Hotel & Resort', 'assets/niches/hotel-penginapan.jpg', 'Hindari potongan komisi OTA yang besar dengan memiliki website reservasi langsung. Dilengkapi galeri kamar dan pengecekan ketersediaan tanggal.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Hotel & Penginapan (Hotel & Resort). Boleh info konsultasi dan pembuatannya?', [&quot;Direct WhatsApp Booking&quot;,&quot;Galeri Foto Kamar&quot;,&quot;Peta Lokasi Google&quot;])">
+        <span class="ig-post-niche-tag">Hotel & Resort</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/hotel-penginapan.jpg" onerror="this.onerror=null; this.src='/assets/niches/hotel-penginapan.jpg';" alt="Hotel & Penginapan" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 307</div>
+          <div class="ig-stat-counter">💬 22</div>
+        </div>
+      </article>
+
+      <!-- 12. Rumah Sakit & Klinik -->
+      <article class="ig-post-card" data-category="klinik" onclick="openIgModal('klinik', 'Rumah Sakit & Klinik', 'Klinik & Medis', 'assets/niches/klinik-kesehatan.jpg', 'Permudah pasien melihat jadwal praktek dokter, layanan unggulan poli, konsultasi tarif paket perawatan, serta booking nomor antrean.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Rumah Sakit & Klinik (Klinik & Medis). Boleh info konsultasi dan pembuatannya?', [&quot;Jadwal Dokter&quot;,&quot;Booking Janji Temu&quot;,&quot;Paket Treatment&quot;])">
+        <span class="ig-post-niche-tag">Klinik & Medis</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/klinik-kesehatan.jpg" onerror="this.onerror=null; this.src='/assets/niches/klinik-kesehatan.jpg';" alt="Rumah Sakit & Klinik" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 134</div>
+          <div class="ig-stat-counter">💬 29</div>
+        </div>
+      </article>
+
+      <!-- 13. Resto & Cafe Kuliner -->
+      <article class="ig-post-card" data-category="resto" onclick="openIgModal('resto', 'Resto & Cafe Kuliner', 'Resto & Cafe', 'assets/niches/resto-kuliner.jpg', 'Menu makanan digital berbasis barcode scan meja, informasi paket katering nasi boks/prasmanan, dan reservasi meja makan keluarga.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Resto & Cafe Kuliner (Resto & Cafe). Boleh info konsultasi dan pembuatannya?', [&quot;Menu Digital QR&quot;,&quot;Reservasi Meja&quot;,&quot;Pesanan Katering&quot;])">
+        <span class="ig-post-niche-tag">Resto & Cafe</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/resto-kuliner.jpg" onerror="this.onerror=null; this.src='/assets/niches/resto-kuliner.jpg';" alt="Resto & Cafe Kuliner" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 151</div>
+          <div class="ig-stat-counter">💬 36</div>
+        </div>
+      </article>
+
+      <!-- 14. Pesantren & Masjid -->
+      <article class="ig-post-card" data-category="pesantren" onclick="openIgModal('pesantren', 'Pesantren & Masjid', 'Pesantren', 'assets/niches/pesantren-masjid.jpg', 'Khas Khodim: Terintegrasi laporan transparansi kas infaq, jadwal kajian rutin, profil kyai/asatidz, serta rekening donasi online.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Pesantren & Masjid (Pesantren). Boleh info konsultasi dan pembuatannya?', [&quot;Kanal Infaq Online&quot;,&quot;Jadwal Kajian Sholat&quot;,&quot;Profil Pesantren&quot;])">
+        <span class="ig-post-niche-tag">Pesantren</span>
+        <div class="ig-post-type-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
+        </div>
+        <img src="assets/niches/pesantren-masjid.jpg" onerror="this.onerror=null; this.src='/assets/niches/pesantren-masjid.jpg';" alt="Pesantren & Masjid" class="ig-post-img" loading="lazy">
+        <div class="ig-post-overlay">
+          <div class="ig-stat-counter">❤️ 168</div>
+          <div class="ig-stat-counter">💬 43</div>
+        </div>
+      </article>
+
+      <!-- 15. Custom & Sistem Informasi -->
+      <article class="ig-post-card" data-category="custom" onclick="openIgModal('custom', 'Custom & Sistem Informasi', 'Web App Custom', 'assets/niches/custom-sistem.jpg', 'Dikembangkan khusus mengikuti alur kerja dan database Anda. Mulai dari integrasi inventori, absensi RFID, hingga payment gateway.', 'Halo Mas Nazirul Khodim, saya tertarik membuat website kategori Custom & Sistem Informasi (Web App Custom). Boleh info konsultasi dan pembuatannya?', [&quot;Database PostgreSQL&quot;,&quot;Rest API&quot;,&quot;Role Admin Multi-User&quot;])">
         <span class="ig-post-niche-tag">Web App Custom</span>
         <div class="ig-post-type-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="16" height="16" rx="2"/><rect x="6" y="6" width="16" height="16" rx="2"/></svg>
         </div>
-        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80" alt="Sistem Presensi Web App" class="ig-post-img" loading="lazy">
+        <img src="assets/niches/custom-sistem.jpg" onerror="this.onerror=null; this.src='/assets/niches/custom-sistem.jpg';" alt="Custom & Sistem Informasi" class="ig-post-img" loading="lazy">
         <div class="ig-post-overlay">
-          <div class="ig-stat-counter">❤️ 312</div>
-          <div class="ig-stat-counter">💬 58</div>
+          <div class="ig-stat-counter">❤️ 185</div>
+          <div class="ig-stat-counter">💬 15</div>
         </div>
       </article>
 
