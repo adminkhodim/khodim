@@ -3712,6 +3712,137 @@
       50% { opacity: 0.4; transform: scale(0.85); }
     }
 
+  
+    /* ═══════════════════════════════════════════════════════════════
+       MOBILE HERO ENHANCEMENT (HIGH-CONVERSION & TRUST-FIRST)
+       ═══════════════════════════════════════════════════════════════ */
+    .hero-mobile-cta-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 1.25rem auto 0;
+      max-width: 520px;
+      width: 100%;
+    }
+    .hero-btn-primary {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .hero-btn-whatsapp {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: #25D366;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .hero-sec {
+        padding: 1.5rem 0 1rem;
+      }
+      .hero-title {
+        font-size: clamp(2.15rem, 8.5vw, 2.9rem);
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+        margin-bottom: 0.65rem;
+      }
+      .hero-title-line-1 {
+        font-weight: 900;
+      }
+      .hero-sub {
+        font-size: 0.92rem;
+        line-height: 1.5;
+        margin-bottom: 1.15rem;
+        padding: 0 0.5rem;
+      }
+      .hero-search-wrap {
+        padding: 0.35rem 0.45rem;
+        border-radius: var(--radius-pill);
+        margin-bottom: 0.85rem;
+      }
+      .hero-search-input {
+        padding: 0.55rem 0.4rem;
+        font-size: 0.88rem;
+      }
+      .btn-search-go {
+        padding: 0.65rem 1.15rem;
+        font-size: 0.82rem;
+        border-radius: var(--radius-pill);
+      }
+      .btn-search-go span {
+        display: inline;
+      }
+
+      /* Quick Chips Single-Row Horizontal Scroll */
+      .quick-chips-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        gap: 0.45rem;
+        padding: 0.25rem 0.75rem 0.5rem;
+        margin: 0 -1rem 0.85rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .quick-chips-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .quick-chip {
+        flex-shrink: 0;
+        padding: 0.35rem 0.85rem;
+        font-size: 0.76rem;
+        border-radius: var(--radius-pill);
+      }
+
+      /* Tampilkan Tombol CTA Utama di Mobile */
+      .hero-mobile-cta-row {
+        display: flex;
+      }
+
+      /* Tech Strip jadi Grid 2x2 Sertifikasi Keamanan & Kecepatan */
+      .hero-tech-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.55rem 0.85rem;
+        background: rgba(37, 99, 235, 0.05);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: 0.85rem 1rem;
+        margin-top: 1.25rem;
+      }
+      .hero-tech-dot {
+        display: none;
+      }
+      .hero-tech-item {
+        font-size: 0.74rem;
+        justify-content: flex-start;
+        gap: 0.4rem;
+      }
+    }
+
   </style>
   <script id="khodim_theme_init">
     (function() {
@@ -4190,7 +4321,7 @@
       </h1>
 
       <p class="hero-sub">
-        Anda fokus melayani klien dan membesarkan bisnis, biar tim Khodim yang menangani desain, domain, hosting, SEO, hingga keamanan website Anda. Bergaransi 1 tahun penuh dengan harga bersahabat.
+        Terima beres tanpa ribet. Gratis Domain .COM, SSL, Desain Premium & Garansi 1 Tahun Penuh. Bayar DP 50% di awal, pelunasan setelah website siap tayang.
       </p>
 
       <!-- Live Search Box -->
@@ -4217,6 +4348,17 @@
         <span class="quick-chip" onclick="setChipKategori('pesantren')">Pesantren & Masjid</span>
         <span class="quick-chip" onclick="setChipKategori('klinik')">Klinik & Faskes</span>
         <span class="quick-chip" onclick="setChipKategori('resto')">Resto & Kuliner</span>
+      </div>
+
+      <!-- High-Conversion Action Buttons for Mobile -->
+      <div class="hero-mobile-cta-row">
+        <a href="https://wa.me/6285385515582?text=Halo%20Khodim.com,%20saya%20ingin%20konsultasi%20bikin%20website" target="_blank" rel="noopener" class="hero-btn-whatsapp">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          <span>Konsultasi WhatsApp</span>
+        </a>
+        <a href="#paket" class="hero-btn-primary">
+          <span>Pilih Paket Website →</span>
+        </a>
       </div>
 
       <!-- Technical & Speed Guarantee Badges -->
