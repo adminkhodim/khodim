@@ -1442,7 +1442,7 @@
                 <div class="relative hidden xl:block w-72">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-                        <input type="text" id="admin-quick-search-input" oninput="handleAdminQuickSearch(this.value)" onfocus="handleAdminQuickSearch(this.value)" placeholder="Cari menu & modul... (Alt+F)" class="w-full bg-slate-100/90 dark:bg-[#1e2c3d] text-xs rounded-xl pl-9 pr-14 py-2 border border-slate-200/80 dark:border-slate-700/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder-slate-400 transition" autocomplete="off">
+                        <input type="text" name="search_menu_query" id="admin-quick-search-input" oninput="handleAdminQuickSearch(this.value)" onfocus="handleAdminQuickSearch(this.value)" placeholder="Cari menu & modul... (Alt+F)" class="w-full bg-slate-100/90 dark:bg-[#1e2c3d] text-xs rounded-xl pl-9 pr-14 py-2 border border-slate-200/80 dark:border-slate-700/70 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder-slate-400 transition" autocomplete="off" spellcheck="false" data-lpignore="true">
                         <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono font-bold text-slate-400 bg-white dark:bg-slate-700 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-600 pointer-events-none">Alt+F</span>
                     </div>
                     <div id="admin-quick-search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-[#1a2634] rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
@@ -1783,17 +1783,17 @@
                                     <span id="admin-donut-breakdown-tepat" class="font-bold text-slate-800 dark:text-slate-200">46.3%</span>
                                 </div>
 
-                                <!-- Lembur / Ekstra -->
+                                <!-- Terlambat / Izin -->
                                 <div class="flex items-center gap-1">
                                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                    <span class="text-slate-500 dark:text-slate-400">Lembur:</span>
+                                    <span class="text-slate-500 dark:text-slate-400">Terlambat:</span>
                                     <span id="admin-donut-breakdown-lembur" class="font-bold text-slate-800 dark:text-slate-200">32.6%</span>
                                 </div>
 
-                                <!-- Cuti / Izin -->
+                                <!-- Sakit / Izin -->
                                 <div class="flex items-center gap-1">
                                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                    <span class="text-slate-500 dark:text-slate-400">Cuti:</span>
+                                    <span class="text-slate-500 dark:text-slate-400">Sakit / Izin:</span>
                                     <span id="admin-donut-breakdown-cuti" class="font-bold text-slate-800 dark:text-slate-200">22.1%</span>
                                 </div>
                             </div>
@@ -19573,10 +19573,10 @@
             // Kategori: RINGKASAN & OVERVIEW
             { id: 'dashboard', category: 'RINGKASAN & OVERVIEW', icon: 'dashboard', faIcon: 'fa-solid fa-gauge-high', label: 'Dashboard Utama', sub: [] },
 
-            // Kategori: KESANTRIAN
+            // Kategori: OPERASIONAL PESANTREN
             { 
                 id: 'kesantrian', 
-                category: 'KESANTRIAN', 
+                category: 'OPERASIONAL PESANTREN', 
                 icon: 'group', 
                 faIcon: 'fa-solid fa-users', 
                 label: 'Kesantrian', 
@@ -19596,27 +19596,9 @@
                     { label: 'Laporan Kesantrian', isReport: true }
                 ] 
             },
-
-            // Kategori: KEPEGAWAIAN
-            { 
-                id: 'kepegawaian', 
-                category: 'KEPEGAWAIAN', 
-                icon: 'badge', 
-                faIcon: 'fa-solid fa-users-gear', 
-                label: 'Kepegawaian', 
-                sub: [
-                    'Data Pegawai', 
-                    'Jabatan & Struktur Org', 
-                    'Absensi Pegawai', 
-                    'Cuti & Izin Pegawai', 
-                    { label: 'Laporan Kepegawaian', isReport: true }
-                ] 
-            },
-
-            // Kategori: AKADEMIK
             { 
                 id: 'akademik', 
-                category: 'AKADEMIK', 
+                category: 'OPERASIONAL PESANTREN', 
                 icon: 'school', 
                 faIcon: 'fa-solid fa-book-quran', 
                 label: 'Akademik', 
@@ -19628,6 +19610,20 @@
                     'Ujian & Evaluasi', 
                     'Penilaian & Rapor', 
                     { label: 'Laporan Akademik', isReport: true }
+                ] 
+            },
+            { 
+                id: 'kepegawaian', 
+                category: 'OPERASIONAL PESANTREN', 
+                icon: 'badge', 
+                faIcon: 'fa-solid fa-users-gear', 
+                label: 'Kepegawaian', 
+                sub: [
+                    'Data Pegawai', 
+                    'Jabatan & Struktur Org', 
+                    'Absensi Pegawai', 
+                    'Cuti & Izin Pegawai', 
+                    { label: 'Laporan Kepegawaian', isReport: true }
                 ] 
             },
 
@@ -19663,10 +19659,10 @@
                 ] 
             },
 
-            // Kategori: PENGUMUMAN & NOTIF
+            // Kategori: KOMUNIKASI & INFORMASI
             { 
                 id: 'pengumuman', 
-                category: 'PENGUMUMAN & NOTIF', 
+                category: 'KOMUNIKASI & INFORMASI', 
                 icon: 'campaign', 
                 faIcon: 'fa-solid fa-bullhorn', 
                 badge: 'BARU', 
@@ -19679,10 +19675,10 @@
                 ] 
             },
 
-            // Kategori: LAPORAN & PIMPINAN
+            // Kategori: LAPORAN & EKSEKUTIF
             { 
                 id: 'laporan', 
-                category: 'LAPORAN & PIMPINAN', 
+                category: 'LAPORAN & EKSEKUTIF', 
                 icon: 'analytics', 
                 faIcon: 'fa-solid fa-chart-line', 
                 label: 'Laporan (Admin)', 
@@ -19697,7 +19693,7 @@
             },
             { 
                 id: 'pimpinan', 
-                category: 'LAPORAN & PIMPINAN', 
+                category: 'LAPORAN & EKSEKUTIF', 
                 icon: 'stars', 
                 faIcon: 'fa-solid fa-circle-check', 
                 label: 'Pimpinan', 
@@ -19709,6 +19705,20 @@
             },
 
             // Kategori: PENGATURAN & SISTEM
+            { 
+                id: 'pengaturan', 
+                category: 'PENGATURAN & SISTEM', 
+                icon: 'settings', 
+                faIcon: 'fa-solid fa-sliders', 
+                label: 'Pengaturan', 
+                sub: [
+                    'Manajemen Pengguna', 
+                    'Manajemen Peran (Role)', 
+                    'Data Pesantren', 
+                    'Paket & Langganan', 
+                    'Backup & Keamanan'
+                ] 
+            },
             { 
                 id: 'master_control', 
                 category: 'PENGATURAN & SISTEM', 
@@ -19724,20 +19734,6 @@
                     'Paket & Billing SaaS', 
                     'Log Keamanan Global', 
                     'Pengaturan Sistem Global'
-                ] 
-            },
-            { 
-                id: 'pengaturan', 
-                category: 'PENGATURAN & SISTEM', 
-                icon: 'settings', 
-                faIcon: 'fa-solid fa-sliders', 
-                label: 'Pengaturan', 
-                sub: [
-                    'Manajemen Pengguna', 
-                    'Manajemen Peran (Role)', 
-                    'Data Pesantren', 
-                    'Paket & Langganan', 
-                    'Backup & Keamanan'
                 ] 
             },
         ];
@@ -19941,9 +19937,12 @@
 
             nav.innerHTML = categories.map(cat => {
                 const catMenus = visibleMenus.filter(m => (m.category || 'MENU UTAMA') === cat);
+                // Cegah tampilan judul/kategori ganda jika sebuah kategori hanya punya 1 menu yang namanya sama dengan kategori
+                const isRedundantSingle = catMenus.length === 1 && catMenus[0].label.trim().toLowerCase() === cat.trim().toLowerCase();
+                const catHeaderHtml = isRedundantSingle ? '' : `<div class="px-3 pt-3 pb-1 text-[9.5px] font-extrabold tracking-widest text-emerald-300/60 uppercase select-none">${cat}</div>`;
                 let catHtml = `
                     <div class="sidebar-category-group mb-2">
-                        <div class="px-3 pt-3 pb-1 text-[9.5px] font-extrabold tracking-widest text-emerald-300/60 uppercase select-none">${cat}</div>
+                        ${catHeaderHtml}
                         <div class="space-y-1">
                 `;
 
